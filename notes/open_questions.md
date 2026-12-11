@@ -1,5 +1,8 @@
 # Câu hỏi đang mở
 
+11. **AXI crossbar:** tự viết hay dùng `pulp-platform/axi`? **SDRAM controller:** tự viết hay dùng mã nguồn mở? (Claude đã đề xuất bảng tự viết / mã nguồn mở theo từng khối.)
+12. **Tối ưu diện tích engine** (bỏ state trùng + tham số DOUBLE_BUF để làm ablation): làm ngay hay để sau?
+
 _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D10 · Q11 → D11 · Q13 → D12 · Q14 → D13 · Q15 → đã tải và đối chiếu manual DE2-115 v2.3._
 
 10. **Hạn nộp và template báo cáo** — người dùng sẽ trả lời sau.
