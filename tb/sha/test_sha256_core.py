@@ -12,40 +12,15 @@ import hashlib
 import hmac
 import os
 import random
-from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
 
 import sha256_model as M
+from nist_vectors import VEC_DIR, parse_rsp
 
-VEC_DIR = Path(__file__).resolve().parents[2] / "docs" / "references" / "test_vectors"
 INIT_CONT, INIT_IV, INIT_LOAD = 0, 1, 2
-
-
-# -----------------------------------------------------------------------------
-# Đọc file .rsp của NIST CAVP
-# -----------------------------------------------------------------------------
-def parse_rsp(path, section=None):
-    """Trả về list dict các bản ghi. Nếu có section (vd '[L=32]') thì chỉ lấy trong section đó."""
-    recs, cur, in_sec = [], {}, section is None
-    for line in Path(path).read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            if cur:
-                if in_sec:
-                    recs.append(cur)
-                cur = {}
-            continue
-        if line.startswith("["):
-            in_sec = section is None or line == section
-            continue
-        k, _, v = line.partition("=")
-        cur[k.strip()] = v.strip()
-    if cur and in_sec:
-        recs.append(cur)
-    return recs
 
 
 # -----------------------------------------------------------------------------

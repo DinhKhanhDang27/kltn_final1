@@ -36,3 +36,9 @@ output_files/
 sim_build*/
 results.xml
 __pycache__/
+# synth_compare: sinh tự động bởi run.sh
+fpga/de2-115/synth_compare/conv/
+fpga/de2-115/synth_compare/out_*
+fpga/de2-115/synth_compare/*.qsf
+fpga/de2-115/synth_compare/*.sdc
+fpga/de2-115/synth_compare/*.qpf

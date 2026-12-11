@@ -20,7 +20,7 @@
 - **Giao diện:** menu CLI Python trên PC (D16), nguồn dữ liệu gồm cả webcam 720p30 (D17).
 - **Ứng dụng:** PC stream video raw qua UDP → SoC băm từng frame (hash chain + HMAC) → hiển thị VGA với overlay VERIFIED/TAMPERED và gửi kết quả về PC.
 - **Hai cấu hình:** FPGA (đầy đủ) và ASIC (Ibex + bus + SHA cluster + DMA + SRAM + UART/SPI/QSPI).
-- **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike.
+- **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike, sv2v 0.0.13 (~/tools/sv2v).
 - **FPGA pin map:** `fpga/de2-115/DE2_115_pins.qsf` (+ `.csv`), 518 tín hiệu trích từ manual v2.3; blink test compile OK.
 - **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/spec/soc_spec.md` v0.2.
 
@@ -39,6 +39,6 @@
 - [x] Spec v0.2
 - [x] Tài liệu SHA-256: test vector NIST CAVP, SHAVS, RFC 4231, SP 800-107; mã nguồn mở tham khảo (secworks, OpenTitan HMAC) kèm SPEC.md
 - [x] `rtl/sha/sha256_core.sv` + testbench cocotb `tb/sha/` (PASS NIST/RFC/random), tổng hợp Quartus: 2254 LE, 86,6 MHz
-- [ ] `sha256_padder` + `sha256_engine` (AXIS)
+- [x] `sha256_padder` + `sha256_engine` (AXIS): 65 cycle/block, 4065 LE, 87,6 MHz. So sánh cùng quy trình (sv2v → Quartus) với OpenTitan: thông lượng +38%, LE +31%
 - [ ] SHA-256 phần mềm trên Ibex (baseline) · Ibex hello world
 - [ ] HMAC keyring, cluster, dispatcher

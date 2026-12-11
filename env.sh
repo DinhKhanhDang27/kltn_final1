@@ -13,3 +13,4 @@ export PDK_ROOT=$HOME/.ciel
 export PDK=sky130A
 # oss-cad-suite (yosys/sby/eqy) — đặt CUỐI PATH để không đè iverilog/verilator của env soc
 export PATH=$PATH:$HOME/tools/oss-cad-suite/bin
+export PATH=$PATH:$HOME/tools/sv2v/sv2v-Linux

@@ -11,7 +11,9 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] Cài udev rule cho USB-Blaster (cần sudo) + nạp thử blink_test khi có board. Cần cáp USB–RS232 cho UART.
 - [x] Spec v0.2: đã cập nhật theo D14–D17 (2026-12-11).
 - [ ] Review spec v0.2, chốt các mục [TBD] trong mục 13 (frame_id trong AXIS, SRAM ASIC, outstanding OBI→AXI, UDP checksum, Zbb, tốc độ gửi UDP của Python).
-- [ ] **Kế tiếp:** `sha256_padder` (AXIS + tkeep → block đã padding) + `sha256_engine`, kèm testbench cocotb.
+- [x] `sha256_padder` + `sha256_engine` (AXIS), testbench + mutation 5/5, so sánh với OpenTitan (2026-12-11).
+- [ ] Hỏi người dùng: có tối ưu diện tích engine không (bỏ state trùng, tham số DOUBLE_BUF để làm ablation)?
+- [ ] (Phụ) secworks `sha256_core_with_final_padding`: chưa điều khiển đúng được → chưa có số cycle.
 - [ ] SHA-256 phần mềm (C) trên Ibex làm baseline + Ibex hello world trên Verilator.
 - [ ] HMAC keyring, dispatcher, cluster N_CORES.
 - [ ] Đo công suất PC bằng RAPL (cần sudo, lệnh đã đưa cho người dùng) để thay cho ước lượng theo TDP.

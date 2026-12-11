@@ -1,3 +1,5 @@
+# Đo sha256_core (lõi trần) của secworks.
+# (Wrapper sha256_core_with_final_padding: chưa điều khiển đúng được → không đo, xem notes phiên 01.)
 SIM ?= icarus
 TOPLEVEL_LANG = verilog
 S = $(abspath ../../docs/references/opensource/secworks_sha256/src/rtl)

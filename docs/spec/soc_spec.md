@@ -233,17 +233,47 @@ Theo FIPS 180-4 §6.2.2. Hằng số và hàm logic ở `rtl/sha/sha256_pkg.sv` 
 | **Đồ án `sha256_core`** | **2 254** | 1 290 | **86,6 MHz** | **65** | **682 Mbit/s (85 MB/s)** | **303** |
 | secworks `sha256_core` (commit `ccb3c08`) | 2 356 | 1 034 | 67,8 MHz | 66 | 526 Mbit/s (66 MB/s) | 223 |
 
-**So sánh 3 lõi qua cùng một quy trình** (yosys-slang → Quartus; số cycle đo bằng mô phỏng). Chi tiết ở `docs/references/opensource/opentitan_hmac/SPEC.md` §5:
+Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest khi nhận block kế tiếp ngay. Bảng trên là số khi Quartus đọc trực tiếp RTL (`fpga/de2-115/synth_sha256_core/`). Bảng so sánh chính thức, khi mọi thiết kế đi chung một quy trình, nằm ở mục 5.3.
 
-| Lõi | LE | Fmax | Cycle/block | Thông lượng | Mbit/s/kLE |
-|---|---|---|---|---|---|
-| **Đồ án** | **2 257** | 82,8 MHz | **65** | **652 Mbit/s** | **289** |
-| secworks | 2 581 | 65,7 MHz | 66 | 510 Mbit/s | 198 |
-| OpenTitan `prim_sha2` (SHA-256, có cả padding) | 2 873 | 85,5 MHz | 81 | 540 Mbit/s | 188 |
+### 5.3 `sha256_padder` + `sha256_engine` (đã hiện thực)
 
-Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest khi nhận block kế tiếp ngay. Project tổng hợp nằm ở `fpga/de2-115/synth_sha256_core/` và `fpga/de2-115/synth_secworks_ref/`.
+```
+ AXIS 32 bit ─► sha256_padder ──────────────────────────────► sha256_core ──► res_* (valid/ready)
+ tdata/tkeep/   ┌───────────────┐  move   ┌───────────────┐ blk_*   (65 cycle/   digest cuối
+ tlast +        │ asm_q 16×32b  ├────────►│ blk 512b +    ├───────► block)       của message
+ s_init/s_state │ (ghép word,   │         │ init/state/   │            │
+ /s_len_off     │  0x80, 0…,    │         │ last          │      hàng đợi cờ last (2)
+                │  độ dài 64b)  │         └───────────────┘      + chặn block cuối khi
+                └───────────────┘   double buffer: ghép block k+1    còn kết quả chưa đọc
+                                    trong lúc lõi nén block k
+```
 
-### 5.3 Thanh ghi (base `0x5000_0000`)
+- **Quy ước AXIS:** byte đầu ở `tdata[31:24]`. Chỉ beat cuối được có `tkeep` thiếu, và phải dồn trái (`0000/1000/1100/1110/1111`). Message rỗng là 1 beat có `tlast` và `tkeep = 0000`. Vi phạm quy ước thì `proto_err` lên một xung.
+- **Kênh phụ ở beat đầu:** `s_init` (IV hoặc LOAD), `s_state`, `s_len_off`. Với HMAC: LOAD + trạng thái ipad/opad + `s_len_off` = 64.
+- **Thông lượng (đo):** **65 cycle/block** khi dữ liệu liên tục. Message ngắn 1 block chạy liên tiếp thì mất 68 cycle mỗi message.
+- **Kiểm chứng (2026-12-11):** `tb/sha/test_sha256_engine.py`, chạy trên Icarus, Verilator và cả file sau sv2v.
+  - PASS: NIST ShortMsg 65/65 và LongMsg 64/64, padding hoàn toàn bằng phần cứng.
+  - PASS: mọi độ dài 0..200 byte.
+  - PASS: 400 message ngẫu nhiên, có nghỉ `tvalid` và backpressure `res_ready`.
+  - PASS: HMAC RFC 4231 và toàn bộ CAVP [L=32] (225 vector).
+  - PASS: kiểm tra `proto_err`.
+  - Mutation test 5/5 mutant bị bắt (`tb/sha/mutation.sh`).
+
+**So sánh tổng hợp, cùng một quy trình** (`fpga/de2-115/synth_compare/run.sh`: sv2v → Quartus Lite 24.1, EP4CE115F29C7, Slow 85°C). Số cycle/block đều đo bằng mô phỏng có kiểm digest:
+
+| Thiết kế | Phạm vi | LE | Fmax | Cycle/block | Thông lượng | Mbit/s/kLE |
+|---|---|---|---|---|---|---|
+| **Đồ án `sha256_core`** | chỉ hàm nén | **2 257** | 87,0 MHz | **65** | 685 Mbit/s | **304** |
+| secworks `sha256_core` | chỉ hàm nén | 2 357 | 66,5 MHz | 66 | 516 Mbit/s | 219 |
+| **Đồ án `sha256_engine`** | nén + padding + AXIS | 4 065 | **87,6 MHz** | **65** | **690 Mbit/s** | **170** |
+| OpenTitan `prim_sha2` (SHA-256) | nén + padding | 3 113 | 78,9 MHz | 81 | 499 Mbit/s | 160 |
+| OpenTitan `prim_sha2` (multimode) | SHA-256/384/512 | 6 641 | 70,0 MHz | 81 | 443 Mbit/s | 67 |
+| secworks có padding | nén + padding | 3 248 | 67,4 MHz | chưa đo được | — | — |
+
+- Engine của đồ án đổi **+31% LE lấy +38% thông lượng** so với OpenTitan. Phần LE thêm chủ yếu nằm ở double buffer (512 bit) và thanh ghi trạng thái khởi tạo (2 × 256 bit). Đây là hướng tối ưu diện tích [TBD], xem mục 13.
+- secworks có padding: driver của mình cho digest sai với message từ 1 block đầy đủ trở lên. Chưa xác định do wrapper upstream hay do cách điều khiển, nên không đưa vào so sánh thông lượng.
+
+### 5.4 Thanh ghi (base `0x5000_0000`)
 
 | Offset | Tên | Quyền | Mô tả |
 |---|---|---|---|
@@ -469,5 +499,6 @@ docs/          spec, proposal, references (standards, test_vectors, opensource),
 5. Đưa hash chain và chế độ Merkle vào phần cứng (v2).
 6. SD 4-bit mode (v2).
 7. Biến thể tối ưu của lõi (tính trước W+K, CSA, unroll ×2): làm sau khi SoC chạy, dùng cho phần nghiên cứu.
+10. Tối ưu diện tích engine: bỏ thanh ghi trạng thái trùng (`state_q`/`blk_state`), thêm tham số `DOUBLE_BUF` = 0/1 để đo đánh đổi diện tích và thông lượng (ablation).
 8. Ibex cấu hình có Zbb hay không (ảnh hưởng baseline phần mềm và diện tích).
 9. Tốc độ gửi UDP thực tế của Python trên PC (phải đo trước khi chốt kiến trúc gửi).

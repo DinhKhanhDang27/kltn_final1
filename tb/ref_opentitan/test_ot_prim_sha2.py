@@ -1,5 +1,5 @@
 """Đo số cycle/block của OpenTitan prim_sha2 (MultimodeEn=0, SHA-256), bản đã chuyển sang Verilog
-bằng yosys-slang (fpga/de2-115/synth_opentitan_ref/prim_sha2_mm0_conv.v). Chỉ dùng để lấy số liệu so sánh.
+bằng sv2v (fpga/de2-115/synth_compare/conv/ot_sha2_mm*.v), chọn bằng make MM=0|1. Chỉ dùng để lấy số liệu so sánh.
 Digest được kiểm với hashlib, đảm bảo đã điều khiển engine đúng cách trước khi đo."""
 import hashlib, os
 import cocotb

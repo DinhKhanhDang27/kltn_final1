@@ -60,23 +60,21 @@ File gốc: `hw/ip/hmac/doc/sha2_block_diagram.svg`. Ngoài ra còn có `hmac_da
 
 Hai điểm khác biệt chính của đồ án là: **thông lượng ở cấp hệ thống** (stream + nhiều lõi), và **HMAC tính sẵn trạng thái** cho luồng nhiều message ngắn.
 
-## 5. Số liệu đo được (tự tổng hợp và mô phỏng, 2026-12-11)
+## 5. Số liệu đo được (tự tổng hợp và mô phỏng, cập nhật 2026-12-11)
 
-OpenTitan **không công bố** số LE/Fmax cho FPGA Cyclone, nên mình tự đo:
+OpenTitan **không công bố** số LE/Fmax cho FPGA Cyclone, nên mình tự đo bằng quy trình chung cho mọi lõi trong `fpga/de2-115/synth_compare/run.sh`:
+1. `sv2v` v0.0.13 chuyển SystemVerilog sang Verilog 2005, vì Quartus Lite không đọc được toán tử streaming của OT. Lõi secworks là Verilog thuần nên đọc trực tiếp.
+2. Quartus Prime Lite 24.1, chip EP4CE115F29C7, ràng buộc 100 MHz, đọc Fmax ở corner Slow 1200 mV 85°C. Mọi port là virtual pin.
+3. Số cycle/block đo bằng cocotb trên chính file sau `sv2v` (`tb/ref_opentitan`, Verilator), digest kiểm với `hashlib`. Icarus bị treo với file sv2v của OT nên dùng Verilator.
 
-- **Tổng hợp:** Quartus Lite 24.1 không đọc được một số cú pháp SV của OpenTitan (toán tử streaming `{<<}`). Vì vậy cả 3 lõi đều được chuyển sang Verilog bằng `yosys -m slang` (chỉ chạy `proc; opt_clean`, không tối ưu logic), rồi tổng hợp bằng Quartus trên EP4CE115F29C7. Ràng buộc 100 MHz, đọc Fmax ở corner Slow 1200 mV 85°C. Project ở `fpga/de2-115/synth_opentitan_ref/`.
-- **Số cycle/block:** đo bằng cocotb (`tb/ref_opentitan/`, `tb/ref_secworks/`), dữ liệu liên tục ở tốc độ tối đa. Mỗi lần chạy đều kiểm digest với `hashlib`.
-
-| Lõi | Phạm vi | LE | Reg | Fmax | Cycle/block (đo) | Thông lượng | Mbit/s/kLE |
+| Thiết kế | Phạm vi | LE | Reg | Fmax | Cycle/block | Thông lượng | Mbit/s/kLE |
 |---|---|---|---|---|---|---|---|
-| **Đồ án `sha256_core`** | chỉ hàm nén | **2 257** | 1 289 | 82,8 MHz | **65** | **652 Mbit/s** | **289** |
-| secworks `sha256_core` | chỉ hàm nén | 2 581 | 1 033 | 65,7 MHz | 66 | 510 Mbit/s | 198 |
-| OpenTitan `prim_sha2` MultimodeEn=0 | hàm nén + **padding** + wipe | 2 873 | 1 115 | **85,5 MHz** | **81** | 540 Mbit/s | 188 |
-| OpenTitan `prim_sha2` MultimodeEn=1 | SHA-256/384/512 | 6 686 | 2 203 | 68,3 MHz | (chưa đo, giả định 81) | ~432 Mbit/s | ~65 |
+| **Đồ án `sha256_engine`** | nén + padding + AXIS + double buffer | 4 065 | 3 166 | **87,6 MHz** | **65** | **690 Mbit/s** | **170** |
+| **OpenTitan `prim_sha2` MultimodeEn=0** | nén + padding + wipe | **3 113** | 1 120 | 78,9 MHz | 81 | 499 Mbit/s | 160 |
+| OpenTitan `prim_sha2` MultimodeEn=1 | như trên, SHA-256/384/512 | 6 641 | 2 208 | 70,0 MHz | 81 (đo ở chế độ SHA-256) | 443 Mbit/s | 67 |
 
 **Nhận xét:**
-- OpenTitan cần 81 cycle/block = 16 cycle nạp 16 word từ FIFO (mỗi cycle 1 word) + 64 round + 1. Engine không nạp dữ liệu trong lúc nén, đúng như tài liệu upstream mô tả.
-- Fmax của OpenTitan cao nhất, nhưng phải tốn 16 cycle nạp dữ liệu nên thông lượng thấp hơn.
-- **So sánh chưa hoàn toàn ngang nhau:** `prim_sha2` có sẵn khối padding và logic xóa bí mật (wipe). Khi đồ án có `sha256_engine` (lõi + padder) sẽ so lại.
-- Datapath hợp nhất SHA-2 (MultimodeEn=1) tốn khoảng 2,3 lần LE và giảm Fmax khoảng 20%. Đây là số liệu ủng hộ quyết định chỉ làm SHA-256 (D15).
-- Cùng lõi của đồ án: nạp RTL trực tiếp vào Quartus đạt 86,6 MHz, đi qua yosys thì đạt 82,8 MHz. Bước chuyển đổi làm lệch Fmax khoảng 4%, nhưng áp dụng đều cho cả 3 lõi.
+- OT mất 81 cycle/block: 16 cycle nạp từng word, rồi 64 round, rồi 1 cycle cộng. Engine không nhận dữ liệu trong lúc nén, đúng như tài liệu upstream.
+- Engine của đồ án **nhanh hơn 38%** (65 so với 81 cycle, Fmax cũng cao hơn), đổi lại **tốn thêm 31% LE**. Phần LE thêm này chủ yếu là double buffer 512 bit và thanh ghi trạng thái khởi tạo. **Hiệu suất (Mbit/s/kLE) cao hơn khoảng 6%.**
+- Datapath hợp nhất SHA-2 tốn khoảng 2,1 lần LE và giảm Fmax khoảng 11%. Đây là số liệu ủng hộ quyết định chỉ làm SHA-256 (D15).
+- Cùng một RTL nhưng Fmax lệch theo bộ chuyển đổi: OT qua yosys-slang đạt 85,5 MHz, qua sv2v đạt 78,9 MHz. Vì vậy mọi thiết kế phải đi chung một quy trình. Số liệu ở bảng trên là bản chính thức.
