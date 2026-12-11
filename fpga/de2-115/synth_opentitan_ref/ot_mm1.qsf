@@ -1,0 +1,15 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY prim_sha2
+set_global_assignment -name VERILOG_FILE prim_sha2_mm1_conv.v
+set_global_assignment -name SDC_FILE ot_mm1.sdc
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY out_ot_mm1
+set_instance_assignment -name VIRTUAL_PIN ON -to wipe_*
+set_instance_assignment -name VIRTUAL_PIN ON -to fifo_*
+set_instance_assignment -name VIRTUAL_PIN ON -to sha_en_i
+set_instance_assignment -name VIRTUAL_PIN ON -to hash_*
+set_instance_assignment -name VIRTUAL_PIN ON -to digest_*
+set_instance_assignment -name VIRTUAL_PIN ON -to message_length_i
+set_instance_assignment -name VIRTUAL_PIN ON -to idle_o
+
+set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"

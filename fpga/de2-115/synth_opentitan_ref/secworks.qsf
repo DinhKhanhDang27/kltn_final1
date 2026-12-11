@@ -1,0 +1,14 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY sha256_core
+set_global_assignment -name VERILOG_FILE secworks_conv.v
+set_global_assignment -name SDC_FILE secworks.sdc
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY out_secworks
+set_instance_assignment -name VIRTUAL_PIN ON -to init
+set_instance_assignment -name VIRTUAL_PIN ON -to next
+set_instance_assignment -name VIRTUAL_PIN ON -to mode
+set_instance_assignment -name VIRTUAL_PIN ON -to block*
+set_instance_assignment -name VIRTUAL_PIN ON -to ready
+set_instance_assignment -name VIRTUAL_PIN ON -to digest*
+
+set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"

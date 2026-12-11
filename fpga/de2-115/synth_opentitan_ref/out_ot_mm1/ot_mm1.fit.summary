@@ -1,0 +1,16 @@
+Fitter Status : Successful - Fri Dec 11 16:14:03 2026
+Quartus Prime Version : 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+Revision Name : ot_mm1
+Top-level Entity Name : prim_sha2
+Family : Cyclone IV E
+Device : EP4CE115F29C7
+Timing Models : Final
+Total logic elements : 6,686 / 114,480 ( 6 % )
+    Total combinational functions : 5,971 / 114,480 ( 5 % )
+    Dedicated logic registers : 2,203 / 114,480 ( 2 % )
+Total registers : 2203
+Total pins : 2 / 529 ( < 1 % )
+Total virtual pins : 1,218
+Total memory bits : 0 / 3,981,312 ( 0 % )
+Embedded Multiplier 9-bit elements : 0 / 532 ( 0 % )
+Total PLLs : 0 / 4 ( 0 % )

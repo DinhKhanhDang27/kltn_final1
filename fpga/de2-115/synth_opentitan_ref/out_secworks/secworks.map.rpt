@@ -1,0 +1,1111 @@
+Analysis & Synthesis report for secworks
+Fri Dec 11 16:09:15 2026
+Quartus Prime Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Analysis & Synthesis Summary
+  3. Analysis & Synthesis Settings
+  4. Parallel Compilation
+  5. Analysis & Synthesis Source Files Read
+  6. Analysis & Synthesis Resource Usage Summary
+  7. Analysis & Synthesis Resource Utilization by Entity
+  8. General Register Statistics
+  9. Multiplexer Restructuring Statistics (Restructuring Performed)
+ 10. Post-Synthesis Netlist Statistics for Top Partition
+ 11. Elapsed Time Per Partition
+ 12. Analysis & Synthesis Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2025  Altera Corporation. All rights reserved.
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, the Altera Quartus Prime License Agreement,
+the Altera IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Altera and sold by Altera or its authorized distributors.  Please
+refer to the Altera Software License Subscription Agreements 
+on the Quartus Prime software download page.
+
+
+
++--------------------------------------------------------------------------------------+
+; Analysis & Synthesis Summary                                                         ;
++------------------------------------+-------------------------------------------------+
+; Analysis & Synthesis Status        ; Successful - Fri Dec 11 16:09:15 2026           ;
+; Quartus Prime Version              ; 24.1std.0 Build 1077 03/04/2025 SC Lite Edition ;
+; Revision Name                      ; secworks                                        ;
+; Top-level Entity Name              ; sha256_core                                     ;
+; Family                             ; Cyclone IV E                                    ;
+; Total logic elements               ; 2,387                                           ;
+;     Total combinational functions  ; 2,387                                           ;
+;     Dedicated logic registers      ; 1,033                                           ;
+; Total registers                    ; 1033                                            ;
+; Total pins                         ; 2                                               ;
+; Total virtual pins                 ; 773                                             ;
+; Total memory bits                  ; 0                                               ;
+; Embedded Multiplier 9-bit elements ; 0                                               ;
+; Total PLLs                         ; 0                                               ;
++------------------------------------+-------------------------------------------------+
+
+
++------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Settings                                                                              ;
++------------------------------------------------------------------+--------------------+--------------------+
+; Option                                                           ; Setting            ; Default Value      ;
++------------------------------------------------------------------+--------------------+--------------------+
+; Device                                                           ; EP4CE115F29C7      ;                    ;
+; Top-level entity name                                            ; sha256_core        ; secworks           ;
+; Family name                                                      ; Cyclone IV E       ; Cyclone V          ;
+; Use smart compilation                                            ; Off                ; Off                ;
+; Enable parallel Assembler and Timing Analyzer during compilation ; On                 ; On                 ;
+; Enable compact report table                                      ; Off                ; Off                ;
+; Restructure Multiplexers                                         ; Auto               ; Auto               ;
+; Create Debugging Nodes for IP Cores                              ; Off                ; Off                ;
+; Preserve fewer node names                                        ; On                 ; On                 ;
+; Intel FPGA IP Evaluation Mode                                    ; Enable             ; Enable             ;
+; Verilog Version                                                  ; Verilog_2001       ; Verilog_2001       ;
+; VHDL Version                                                     ; VHDL_1993          ; VHDL_1993          ;
+; State Machine Processing                                         ; Auto               ; Auto               ;
+; Safe State Machine                                               ; Off                ; Off                ;
+; Extract Verilog State Machines                                   ; On                 ; On                 ;
+; Extract VHDL State Machines                                      ; On                 ; On                 ;
+; Ignore Verilog initial constructs                                ; Off                ; Off                ;
+; Iteration limit for constant Verilog loops                       ; 5000               ; 5000               ;
+; Iteration limit for non-constant Verilog loops                   ; 250                ; 250                ;
+; Add Pass-Through Logic to Inferred RAMs                          ; On                 ; On                 ;
+; Infer RAMs from Raw Logic                                        ; On                 ; On                 ;
+; Parallel Synthesis                                               ; On                 ; On                 ;
+; DSP Block Balancing                                              ; Auto               ; Auto               ;
+; NOT Gate Push-Back                                               ; On                 ; On                 ;
+; Power-Up Don't Care                                              ; On                 ; On                 ;
+; Remove Redundant Logic Cells                                     ; Off                ; Off                ;
+; Remove Duplicate Registers                                       ; On                 ; On                 ;
+; Ignore CARRY Buffers                                             ; Off                ; Off                ;
+; Ignore CASCADE Buffers                                           ; Off                ; Off                ;
+; Ignore GLOBAL Buffers                                            ; Off                ; Off                ;
+; Ignore ROW GLOBAL Buffers                                        ; Off                ; Off                ;
+; Ignore LCELL Buffers                                             ; Off                ; Off                ;
+; Ignore SOFT Buffers                                              ; On                 ; On                 ;
+; Limit AHDL Integers to 32 Bits                                   ; Off                ; Off                ;
+; Optimization Technique                                           ; Balanced           ; Balanced           ;
+; Carry Chain Length                                               ; 70                 ; 70                 ;
+; Auto Carry Chains                                                ; On                 ; On                 ;
+; Auto Open-Drain Pins                                             ; On                 ; On                 ;
+; Perform WYSIWYG Primitive Resynthesis                            ; Off                ; Off                ;
+; Auto ROM Replacement                                             ; On                 ; On                 ;
+; Auto RAM Replacement                                             ; On                 ; On                 ;
+; Auto DSP Block Replacement                                       ; On                 ; On                 ;
+; Auto Shift Register Replacement                                  ; Auto               ; Auto               ;
+; Allow Shift Register Merging across Hierarchies                  ; Auto               ; Auto               ;
+; Auto Clock Enable Replacement                                    ; On                 ; On                 ;
+; Strict RAM Replacement                                           ; Off                ; Off                ;
+; Allow Synchronous Control Signals                                ; On                 ; On                 ;
+; Force Use of Synchronous Clear Signals                           ; Off                ; Off                ;
+; Auto RAM Block Balancing                                         ; On                 ; On                 ;
+; Auto RAM to Logic Cell Conversion                                ; Off                ; Off                ;
+; Auto Resource Sharing                                            ; Off                ; Off                ;
+; Allow Any RAM Size For Recognition                               ; Off                ; Off                ;
+; Allow Any ROM Size For Recognition                               ; Off                ; Off                ;
+; Allow Any Shift Register Size For Recognition                    ; Off                ; Off                ;
+; Use LogicLock Constraints during Resource Balancing              ; On                 ; On                 ;
+; Ignore translate_off and synthesis_off directives                ; Off                ; Off                ;
+; Timing-Driven Synthesis                                          ; On                 ; On                 ;
+; Report Parameter Settings                                        ; On                 ; On                 ;
+; Report Source Assignments                                        ; On                 ; On                 ;
+; Report Connectivity Checks                                       ; On                 ; On                 ;
+; Ignore Maximum Fan-Out Assignments                               ; Off                ; Off                ;
+; Synchronization Register Chain Length                            ; 2                  ; 2                  ;
+; Power Optimization During Synthesis                              ; Normal compilation ; Normal compilation ;
+; HDL message level                                                ; Level2             ; Level2             ;
+; Suppress Register Optimization Related Messages                  ; Off                ; Off                ;
+; Number of Removed Registers Reported in Synthesis Report         ; 5000               ; 5000               ;
+; Number of Swept Nodes Reported in Synthesis Report               ; 5000               ; 5000               ;
+; Number of Inverted Registers Reported in Synthesis Report        ; 100                ; 100                ;
+; Clock MUX Protection                                             ; On                 ; On                 ;
+; Auto Gated Clock Conversion                                      ; Off                ; Off                ;
+; Block Design Naming                                              ; Auto               ; Auto               ;
+; SDC constraint protection                                        ; Off                ; Off                ;
+; Synthesis Effort                                                 ; Auto               ; Auto               ;
+; Shift Register Replacement - Allow Asynchronous Clear Signal     ; On                 ; On                 ;
+; Pre-Mapping Resynthesis Optimization                             ; Off                ; Off                ;
+; Analysis & Synthesis Message Level                               ; Medium             ; Medium             ;
+; Disable Register Merging Across Hierarchies                      ; Auto               ; Auto               ;
+; Resource Aware Inference For Block RAM                           ; On                 ; On                 ;
++------------------------------------------------------------------+--------------------+--------------------+
+
+
++------------------------------------------+
+; Parallel Compilation                     ;
++----------------------------+-------------+
+; Processors                 ; Number      ;
++----------------------------+-------------+
+; Number detected on machine ; 4           ;
+; Maximum allowed            ; 4           ;
+;                            ;             ;
+; Average used               ; 1.00        ;
+; Maximum used               ; 4           ;
+;                            ;             ;
+; Usage by Processor         ; % Time Used ;
+;     Processor 1            ; 100.0%      ;
+;     Processor 2            ;   0.2%      ;
+;     Processor 3            ;   0.1%      ;
+;     Processor 4            ;   0.0%      ;
++----------------------------+-------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Source Files Read                                                                                                                                   ;
++----------------------------------+-----------------+------------------------+----------------------------------------------------------------------------------+---------+
+; File Name with User-Entered Path ; Used in Netlist ; File Type              ; File Name with Absolute Path                                                     ; Library ;
++----------------------------------+-----------------+------------------------+----------------------------------------------------------------------------------+---------+
+; secworks_conv.v                  ; yes             ; User Verilog HDL File  ; /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v ;         ;
++----------------------------------+-----------------+------------------------+----------------------------------------------------------------------------------+---------+
+
+
++---------------------------------------------------------+
+; Analysis & Synthesis Resource Usage Summary             ;
++---------------------------------------------+-----------+
+; Resource                                    ; Usage     ;
++---------------------------------------------+-----------+
+; Estimated Total logic elements              ; 2,387     ;
+;                                             ;           ;
+; Total combinational functions               ; 2387      ;
+; Logic element usage by number of LUT inputs ;           ;
+;     -- 4 input functions                    ; 935       ;
+;     -- 3 input functions                    ; 1412      ;
+;     -- <=2 input functions                  ; 40        ;
+;                                             ;           ;
+; Logic elements by mode                      ;           ;
+;     -- normal mode                          ; 1824      ;
+;     -- arithmetic mode                      ; 563       ;
+;                                             ;           ;
+; Total registers                             ; 1033      ;
+;     -- Dedicated logic registers            ; 1033      ;
+;     -- I/O registers                        ; 0         ;
+;                                             ;           ;
+; Virtual pins                                ; 773       ;
+; I/O pins                                    ; 2         ;
+;                                             ;           ;
+; Embedded Multiplier 9-bit elements          ; 0         ;
+;                                             ;           ;
+; Maximum fan-out node                        ; clk~input ;
+; Maximum fan-out                             ; 1033      ;
+; Total fan-out                               ; 13117     ;
+; Average fan-out                             ; 3.13      ;
++---------------------------------------------+-----------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Analysis & Synthesis Resource Utilization by Entity                                                                                                                                                      ;
++----------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------+-------------+--------------+
+; Compilation Hierarchy Node ; Combinational ALUTs ; Dedicated Logic Registers ; Memory Bits ; DSP Elements ; DSP 9x9 ; DSP 18x18 ; Pins ; Virtual Pins ; Full Hierarchy Name ; Entity Name ; Library Name ;
++----------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------+-------------+--------------+
+; |sha256_core               ; 2387 (2387)         ; 1033 (1033)               ; 0           ; 0            ; 0       ; 0         ; 2    ; 773          ; |sha256_core        ; sha256_core ; work         ;
++----------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------+-------------+--------------+
+Note: For table entries with two numbers listed, the numbers in parentheses indicate the number of resources of the given type used by the specific entity alone. The numbers listed outside of parentheses indicate the total resources of the given type used by the specific entity and all of its sub-entities in the hierarchy.
+
+
++------------------------------------------------------+
+; General Register Statistics                          ;
++----------------------------------------------+-------+
+; Statistic                                    ; Value ;
++----------------------------------------------+-------+
+; Total registers                              ; 1033  ;
+; Number of registers using Synchronous Clear  ; 233   ;
+; Number of registers using Synchronous Load   ; 220   ;
+; Number of registers using Asynchronous Clear ; 1033  ;
+; Number of registers using Asynchronous Load  ; 0     ;
+; Number of registers using Clock Enable       ; 1030  ;
+; Number of registers using Preset             ; 0     ;
++----------------------------------------------+-------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------+
+; Multiplexer Restructuring Statistics (Restructuring Performed)                                                                                   ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------+
+; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output         ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------+
+; 3:1                ; 512 bits  ; 1024 LEs      ; 1024 LEs             ; 0 LEs                  ; Yes        ; |sha256_core|w_mem_inst.w_mem[457] ;
+; 4:1                ; 124 bits  ; 248 LEs       ; 248 LEs              ; 0 LEs                  ; Yes        ; |sha256_core|a_reg[17]             ;
+; 4:1                ; 132 bits  ; 264 LEs       ; 264 LEs              ; 0 LEs                  ; Yes        ; |sha256_core|f_reg[3]              ;
+; 17:1               ; 32 bits   ; 352 LEs       ; 352 LEs              ; 0 LEs                  ; No         ; |sha256_core|w_data[25]            ;
++--------------------+-----------+---------------+----------------------+------------------------+------------+------------------------------------+
+
+
++-----------------------------------------------------+
+; Post-Synthesis Netlist Statistics for Top Partition ;
++-----------------------+-----------------------------+
+; Type                  ; Count                       ;
++-----------------------+-----------------------------+
+; boundary_port         ; 775                         ;
+; cycloneiii_ff         ; 1033                        ;
+;     CLR               ; 3                           ;
+;     ENA CLR           ; 605                         ;
+;     ENA CLR SCLR      ; 205                         ;
+;     ENA CLR SCLR SLD  ; 28                          ;
+;     ENA CLR SLD       ; 192                         ;
+; cycloneiii_lcell_comb ; 2387                        ;
+;     arith             ; 563                         ;
+;         2 data inputs ; 5                           ;
+;         3 data inputs ; 558                         ;
+;     normal            ; 1824                        ;
+;         1 data inputs ; 1                           ;
+;         2 data inputs ; 34                          ;
+;         3 data inputs ; 854                         ;
+;         4 data inputs ; 935                         ;
+;                       ;                             ;
+; Max LUT depth         ; 13.10                       ;
+; Average LUT depth     ; 6.22                        ;
++-----------------------+-----------------------------+
+
+
++-------------------------------+
+; Elapsed Time Per Partition    ;
++----------------+--------------+
+; Partition Name ; Elapsed Time ;
++----------------+--------------+
+; Top            ; 00:00:07     ;
++----------------+--------------+
+
+
++-------------------------------+
+; Analysis & Synthesis Messages ;
++-------------------------------+
+Info: *******************************************************************
+Info: Running Quartus Prime Analysis & Synthesis
+    Info: Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+    Info: Processing started: Fri Dec 11 16:08:55 2026
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off sha256_core -c secworks
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
+Info (12021): Found 1 design units, including 1 entities, in source file secworks_conv.v
+    Info (12023): Found entity 1: sha256_core File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 3
+Info (12127): Elaborating entity "sha256_core" for the top level hierarchy
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(800): object "k_constants_inst.K" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 800
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(801): object "k_constants_inst.round" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 801
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(802): object "k_constants_inst.tmp_K" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 802
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(804): object "ready_flag" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 804
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(823): object "w_mem_inst.block" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 823
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(824): object "w_mem_inst.clk" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 824
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(825): object "w_mem_inst.init" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 825
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(827): object "w_mem_inst.reset_n" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 827
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(828): object "w_mem_inst.round" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 828
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(829): object "w_mem_inst.w" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 829
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(849): object "w_mem_inst.w_mem_update_logic.w_0" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 849
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(850): object "w_mem_inst.w_mem_update_logic.w_1" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 850
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(851): object "w_mem_inst.w_mem_update_logic.w_14" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 851
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(852): object "w_mem_inst.w_mem_update_logic.w_9" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 852
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(855): object "w_mem_inst.w_tmp" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 855
+Warning (10036): Verilog HDL or VHDL warning at secworks_conv.v(856): object "w_next" assigned a value but never read File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 856
+Warning (10935): Verilog HDL Casex/Casez warning at secworks_conv.v(1431): casex/casez item expression overlaps with a previous casex/casez item expression File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 1431
+Warning (10935): Verilog HDL Casex/Casez warning at secworks_conv.v(1433): casex/casez item expression overlaps with a previous casex/casez item expression File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 1433
+Warning (10209): Verilog HDL Case Statement warning at secworks_conv.v(1428): honored parallel_case synthesis attribute - differences between design synthesis and simulation may occur File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 1428
+Warning (10935): Verilog HDL Casex/Casez warning at secworks_conv.v(1453): casex/casez item expression overlaps with a previous casex/casez item expression File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 1453
+Warning (10209): Verilog HDL Case Statement warning at secworks_conv.v(1450): honored parallel_case synthesis attribute - differences between design synthesis and simulation may occur File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 1450
+Warning (10030): Net "$auto$proc_rom.cc:155:do_switch$2.data_a" at secworks_conv.v(857) has no driver or initial value, using a default initial value '0' File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 857
+Warning (10030): Net "$auto$proc_rom.cc:155:do_switch$2.waddr_a" at secworks_conv.v(857) has no driver or initial value, using a default initial value '0' File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 857
+Warning (10030): Net "$auto$proc_rom.cc:155:do_switch$2.we_a" at secworks_conv.v(857) has no driver or initial value, using a default initial value '0' File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 857
+Info (286030): Timing-Driven Synthesis is running
+Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
+    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Info (15717): Design contains 773 virtual pins; timing numbers associated with paths containing virtual pins are estimates
+    Info (15719): Pin "ready" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 16
+    Info (15719): Pin "digest[0]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[1]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[2]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[3]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[4]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[5]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[6]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[7]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[8]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[9]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[10]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[11]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[12]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[13]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[14]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[15]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[16]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[17]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[18]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[19]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[20]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[21]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[22]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[23]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[24]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[25]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[26]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[27]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[28]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[29]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[30]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[31]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[32]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[33]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[34]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[35]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[36]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[37]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[38]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[39]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[40]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[41]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[42]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[43]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[44]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[45]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[46]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[47]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[48]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[49]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[50]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[51]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[52]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[53]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[54]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[55]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[56]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[57]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[58]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[59]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[60]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[61]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[62]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[63]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[64]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[65]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[66]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[67]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[68]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[69]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[70]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[71]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[72]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[73]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[74]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[75]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[76]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[77]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[78]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[79]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[80]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[81]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[82]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[83]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[84]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[85]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[86]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[87]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[88]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[89]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[90]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[91]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[92]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[93]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[94]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[95]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[96]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[97]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[98]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[99]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[100]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[101]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[102]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[103]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[104]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[105]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[106]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[107]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[108]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[109]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[110]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[111]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[112]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[113]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[114]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[115]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[116]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[117]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[118]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[119]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[120]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[121]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[122]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[123]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[124]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[125]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[126]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[127]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[128]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[129]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[130]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[131]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[132]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[133]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[134]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[135]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[136]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[137]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[138]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[139]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[140]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[141]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[142]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[143]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[144]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[145]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[146]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[147]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[148]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[149]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[150]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[151]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[152]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[153]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[154]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[155]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[156]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[157]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[158]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[159]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[160]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[161]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[162]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[163]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[164]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[165]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[166]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[167]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[168]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[169]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[170]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[171]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[172]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[173]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[174]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[175]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[176]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[177]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[178]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[179]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[180]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[181]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[182]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[183]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[184]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[185]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[186]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[187]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[188]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[189]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[190]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[191]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[192]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[193]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[194]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[195]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[196]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[197]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[198]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[199]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[200]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[201]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[202]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[203]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[204]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[205]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[206]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[207]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[208]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[209]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[210]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[211]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[212]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[213]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[214]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[215]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[216]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[217]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[218]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[219]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[220]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[221]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[222]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[223]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[224]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[225]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[226]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[227]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[228]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[229]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[230]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[231]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[232]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[233]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[234]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[235]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[236]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[237]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[238]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[239]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[240]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[241]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[242]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[243]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[244]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[245]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[246]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[247]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[248]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[249]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[250]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[251]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[252]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[253]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[254]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest[255]" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 18
+    Info (15719): Pin "digest_valid" is virtual output pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 20
+    Info (15718): Pin "init" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 6
+    Info (15718): Pin "next" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 10
+    Info (15718): Pin "mode" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 12
+    Info (15718): Pin "block[480]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[451]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[455]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[466]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[192]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[49]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[42]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[51]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[384]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[288]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[416]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[256]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[96]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[224]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[64]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[448]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[352]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[320]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[32]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[128]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[160]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[0]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[481]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[452]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[456]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[467]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[193]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[50]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[43]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[52]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[289]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[97]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[353]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[33]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[385]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[449]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[129]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[417]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[225]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[161]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[65]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[257]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[321]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[1]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[482]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[453]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[457]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[468]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[194]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[44]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[53]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[98]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[226]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[66]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[290]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[386]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[418]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[258]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[354]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[450]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[322]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[130]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[34]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[162]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[2]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[483]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[454]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[458]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[469]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[195]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[45]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[54]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[387]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[131]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[99]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[291]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[355]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[35]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[227]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[419]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[163]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[259]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[67]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[323]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[3]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[484]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[459]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[470]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[196]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[46]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[55]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[388]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[292]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[420]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[260]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[100]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[228]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[68]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[356]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[324]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[36]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[132]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[164]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[4]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[485]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[460]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[471]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[197]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[47]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[56]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[389]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[133]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[293]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[101]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[357]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[37]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[421]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[229]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[165]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[69]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[261]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[325]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[5]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[486]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[461]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[472]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[198]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[48]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[57]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[102]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[230]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[70]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[390]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[294]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[422]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[262]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[358]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[326]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[134]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[38]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[166]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[6]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[487]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[462]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[473]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[199]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[58]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[391]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[135]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[103]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[295]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[359]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[39]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[423]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[231]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[167]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[263]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[71]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[327]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[7]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[488]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[463]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[474]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[200]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[59]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[392]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[296]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[424]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[264]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[104]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[232]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[72]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[360]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[328]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[136]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[40]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[168]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[8]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[489]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[464]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[475]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[201]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[60]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[393]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[137]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[297]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[105]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[361]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[41]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[425]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[233]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[169]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[265]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[73]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[329]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[9]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[490]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[465]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[476]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[202]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[61]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[394]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[298]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[426]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[266]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[106]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[234]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[74]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[362]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[330]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[138]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[170]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[10]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[491]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[477]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[203]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[62]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[395]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[139]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[299]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[107]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[363]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[427]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[235]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[171]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[267]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[75]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[331]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[11]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[492]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[478]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[204]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[63]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[396]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[300]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[428]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[268]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[108]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[236]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[76]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[364]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[332]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[140]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[172]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[12]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[493]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[479]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[205]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[397]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[141]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[301]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[109]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[365]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[429]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[237]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[173]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[269]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[77]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[333]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[13]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[494]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[206]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[398]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[302]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[430]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[270]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[110]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[238]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[78]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[366]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[334]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[142]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[174]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[14]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[495]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[207]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[399]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[143]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[303]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[111]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[367]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[431]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[239]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[175]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[271]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[79]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[335]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[15]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[496]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[208]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[400]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[304]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[432]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[272]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[112]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[240]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[80]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[368]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[336]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[144]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[176]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[16]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[497]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[209]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[401]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[145]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[305]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[113]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[369]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[433]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[241]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[177]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[273]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[81]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[337]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[17]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[498]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[210]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[402]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[306]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[434]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[274]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[114]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[242]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[82]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[370]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[338]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[146]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[178]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[18]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[499]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[211]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[403]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[147]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[307]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[115]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[371]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[435]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[243]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[179]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[275]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[83]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[339]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[19]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[500]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[212]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[404]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[308]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[436]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[276]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[116]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[244]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[84]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[372]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[340]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[148]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[180]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[20]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[501]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[213]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[405]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[149]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[309]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[117]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[373]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[437]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[245]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[181]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[277]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[85]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[341]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[21]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[502]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[214]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[406]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[310]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[438]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[278]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[118]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[246]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[86]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[374]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[342]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[150]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[182]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[22]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[503]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[215]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[407]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[343]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[279]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[183]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[119]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[247]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[439]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[375]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[311]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[151]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[87]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[23]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[504]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[216]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[184]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[312]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[440]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[344]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[88]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[248]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[376]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[120]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[280]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[152]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[408]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[24]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[505]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[217]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[345]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[89]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[185]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[313]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[441]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[249]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[377]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[121]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[281]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[153]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[409]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[25]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[506]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[218]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[186]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[314]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[442]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[346]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[90]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[250]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[378]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[122]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[282]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[154]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[410]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[26]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[507]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[219]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[347]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[91]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[187]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[315]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[443]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[251]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[379]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[123]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[283]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[155]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[411]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[27]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[508]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[220]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[188]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[316]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[444]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[348]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[92]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[252]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[380]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[124]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[284]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[156]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[412]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[28]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[509]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[221]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[349]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[93]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[189]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[317]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[445]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[253]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[381]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[125]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[285]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[157]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[413]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[29]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[510]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[222]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[190]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[318]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[446]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[350]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[94]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[254]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[382]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[126]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[286]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[158]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[414]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[30]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[511]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[223]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[191]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[319]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[447]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[351]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[95]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[255]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[383]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[127]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[287]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[159]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[415]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+    Info (15718): Pin "block[31]" is virtual input pin File: /home/chidat/project_sha256_soc/fpga/de2-115/synth_opentitan_ref/secworks_conv.v Line: 14
+Warning (15752): Ignored 2 Virtual Pin logic option assignments
+    Warning (15720): Ignored Virtual Pin assignment to node "digest_valid_reg"
+    Warning (15720): Ignored Virtual Pin assignment to node "digest_valid_reg~0"
+Info (21057): Implemented 3162 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 2 input pins
+    Info (21059): Implemented 0 output pins
+    Info (21061): Implemented 3160 logic cells
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 28 warnings
+    Info: Peak virtual memory: 412 megabytes
+    Info: Processing ended: Fri Dec 11 16:09:15 2026
+    Info: Elapsed time: 00:00:20
+    Info: Total CPU time (on all processors): 00:00:27
+
+

@@ -233,6 +233,14 @@ Theo FIPS 180-4 §6.2.2. Hằng số và hàm logic ở `rtl/sha/sha256_pkg.sv` 
 | **Đồ án `sha256_core`** | **2 254** | 1 290 | **86,6 MHz** | **65** | **682 Mbit/s (85 MB/s)** | **303** |
 | secworks `sha256_core` (commit `ccb3c08`) | 2 356 | 1 034 | 67,8 MHz | 66 | 526 Mbit/s (66 MB/s) | 223 |
 
+**So sánh 3 lõi qua cùng một quy trình** (yosys-slang → Quartus; số cycle đo bằng mô phỏng). Chi tiết ở `docs/references/opensource/opentitan_hmac/SPEC.md` §5:
+
+| Lõi | LE | Fmax | Cycle/block | Thông lượng | Mbit/s/kLE |
+|---|---|---|---|---|---|
+| **Đồ án** | **2 257** | 82,8 MHz | **65** | **652 Mbit/s** | **289** |
+| secworks | 2 581 | 65,7 MHz | 66 | 510 Mbit/s | 198 |
+| OpenTitan `prim_sha2` (SHA-256, có cả padding) | 2 873 | 85,5 MHz | 81 | 540 Mbit/s | 188 |
+
 Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest khi nhận block kế tiếp ngay. Project tổng hợp nằm ở `fpga/de2-115/synth_sha256_core/` và `fpga/de2-115/synth_secworks_ref/`.
 
 ### 5.3 Thanh ghi (base `0x5000_0000`)
