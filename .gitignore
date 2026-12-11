@@ -27,3 +27,8 @@ runs/
 .idea/
 *.swp
 .DS_Store
+# Quartus
+db/
+incremental_db/
+output_files/
+*.qws

@@ -19,7 +19,8 @@
 - **Accelerator:** cụm SHA-256 (4–8 lõi trên FPGA) + HMAC + Merkle scheduler, nhận stream trực tiếp từ MAC.
 - **Ứng dụng:** PC stream video raw qua UDP → SoC băm từng frame (hash chain + HMAC) → hiển thị VGA với overlay VERIFIED/TAMPERED và gửi kết quả về PC.
 - **Hai cấu hình:** FPGA (đầy đủ) và ASIC (Ibex + bus + SHA cluster + DMA + SRAM + UART/SPI/QSPI).
-- **Toolchain:** Quartus 24.1 std, Questa FSE, Verilator, Icarus, Yosys + slang, SBY, OpenROAD, riscv-none-elf-gcc 15.2, Spike. Còn thiếu: cocotb, OpenLane2, PDK.
+- **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike.
+- **FPGA pin map:** `fpga/de2-115/DE2_115_pins.qsf` (+ `.csv`), 518 tín hiệu trích từ manual v2.3; blink test compile OK.
 - **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v2.docx`.
 
 ## Trạng thái hiện tại
