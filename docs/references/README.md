@@ -32,7 +32,7 @@ Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/�
 ## Manuals
 | | Tài liệu | Ghi chú |
 |---|---|---|
-| ⬜ | DE0-Nano User Manual + sơ đồ chân (pin assignment) | Terasic, trang sản phẩm DE0-Nano, mục Resources (cần đăng ký) |
+| ✅ | DE0-Nano User Manual v1.9 (có bảng pin assignment, mục 3.x) | `manuals/DE0-Nano_User_Manual_v1.9.pdf` |
 | 🌐 | Ibex Documentation | https://ibex-core.readthedocs.io |
 | 🌐 | OpenLane2 Documentation | https://openlane2.readthedocs.io |
 | 🌐 | OpenROAD Documentation | https://openroad.readthedocs.io |
@@ -43,8 +43,9 @@ Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/�
 | | Tài liệu | Ghi chú |
 |---|---|---|
 | ⬜ | RISC-V Unprivileged ISA + Privileged Architecture | https://github.com/riscv/riscv-isa-manual/releases |
-| ⬜ | AMBA AXI and ACE Protocol Spec (IHI0022) | developer.arm.com (cần tài khoản Arm) |
-| ⬜ | AMBA APB Protocol Spec (IHI0024) | developer.arm.com |
+| ✅ | AMBA AXI Protocol Spec IHI0022 **Issue L** (08/2025, bản mới nhất — dùng làm chuẩn chính) | `specs/IHI0022L_amba_axi_protocol_spec.pdf` |
+| ✅ | AMBA AXI Protocol Spec IHI0022 Issue J (03/2023) | `specs/IHI0022J_amba_axi_protocol_spec.pdf` |
+| ✅ | AMBA APB Protocol Spec IHI0024 **Issue E** (2023, gồm APB4/APB5) | `specs/IHI0024E_amba_apb_architecture_spec.pdf` |
 | 🌐 | OBI (Open Bus Interface) | https://github.com/openhwgroup/obi |
 | 🌐 | OpenTitan HMAC IP (SHA-256/HMAC chạy cùng Ibex) — tham khảo thiết kế | https://opentitan.org/book/hw/ip/hmac/ |
 

@@ -4,7 +4,7 @@
 
 ## [2026-12-11] D1 — Board FPGA: Terasic DE0-Nano (Cyclone IV E, EP4CE22F17C6N)
 - **Quyết định:** dùng board DE0-Nano mà người dùng đang có.
-- **Tài nguyên:** 22.320 LE, 594 Kbit M9K (~74 KB), 66 bộ nhân 18x18, 4 PLL, 32 MB SDRAM 16-bit, EPCS16, 2 header GPIO 40 chân, thạch anh 50 MHz, USB-Blaster tích hợp, 8 LED, 2 nút bấm, 4 DIP switch.
+- **Tài nguyên:** 22.320 LE, 594 Kbit M9K (~74 KB), 66 bộ nhân 18x18, 4 PLL, 32 MB SDRAM 16-bit, EPCS64 (manual v1.9: "Modified Altera EPCS16 to be Spansion EPCS64"), 2 header GPIO 40 chân, thạch anh 50 MHz, USB-Blaster tích hợp, 8 LED, 2 nút bấm, 4 DIP switch.
 - **Board KHÔNG có:** Ethernet, khe SD, HDMI/VGA, camera → phải gắn module ngoài qua GPIO (xem câu hỏi mở Q7, Q8).
 - **Hệ quả:**
   - Bỏ hướng camera + HDMI overlay. Video đến từ PC, kết quả VERIFIED/TAMPERED hiển thị trên ứng dụng phía PC.
