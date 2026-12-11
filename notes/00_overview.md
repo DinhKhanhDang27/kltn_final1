@@ -28,6 +28,7 @@
 - [x] Thư mục tài liệu `docs/references/` (standards, manual DE0-Nano, AXI, APB)
 - [x] Đề xuất v2
 - [x] Chốt D10–D12 (định dạng dữ liệu, app PC, bus)
-- [ ] Trả lời Q10, Q14, Q15
+- [x] Chốt D13 (SKY130), tải và đối chiếu manual DE2-115
+- [ ] Q10 (hạn nộp, template báo cáo)
 - [ ] Cài cocotb, OpenLane2 + PDK
 - [ ] Viết spec chi tiết (memory map, register map)

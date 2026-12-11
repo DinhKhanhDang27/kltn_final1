@@ -32,7 +32,8 @@ Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/�
 ## Manuals
 | | Tài liệu | Ghi chú |
 |---|---|---|
-| ✅ | DE0-Nano User Manual v1.9 (có bảng pin assignment, mục 3.x) | `manuals/DE0-Nano_User_Manual_v1.9.pdf` |
+| ✅ | **DE2-115 User Manual v2.3** (Terasic, 14/08/2017, bản mới nhất; có pin assignment, chương 4) | `manuals/DE2-115_User_Manual_v2.3.pdf` |
+| ✅ | DE0-Nano User Manual v1.9 (board cũ, giữ để tham khảo) (có bảng pin assignment, mục 3.x) | `manuals/DE0-Nano_User_Manual_v1.9.pdf` |
 | 🌐 | Ibex Documentation | https://ibex-core.readthedocs.io |
 | 🌐 | OpenLane2 Documentation | https://openlane2.readthedocs.io |
 | 🌐 | OpenROAD Documentation | https://openroad.readthedocs.io |

@@ -36,13 +36,13 @@
 
 ## [2026-12-11] D7 — Đổi board sang Terasic DE2-115 (thay D1)
 - **Quyết định:** dùng DE2-115 (Cyclone IV E EP4CE115F29C7).
-- **Tài nguyên** (theo hiểu biết của Claude, cần đối chiếu manual DE2-115): 114.480 LE, ~3,9 Mbit M9K, 266 bộ nhân 18x18, 4 PLL; 128 MB SDRAM (bus 32-bit), 2 MB SRAM, 8 MB flash; khe SD; 2 cổng Gigabit Ethernet (PHY Marvell 88E1111); VGA (DAC ADV7123); RS-232; 18 switch, 4 nút bấm, LED, LED 7 đoạn, LCD 16x2; header HSMC và GPIO; EPCS64.
+- **Tài nguyên** (✅ đã đối chiếu DE2-115 User Manual v2.3): EP4CE115F29, 114.480 LE, 432 khối M9K (~3,9 Mbit), 4 PLL; 128 MB SDRAM (32M x 32-bit, gồm 2 chip 64 MB); 2 MB SRAM (1M x 16); 8 MB flash; 32 Kb EEPROM; khe SD (hỗ trợ SPI và SD 4-bit); 2 cổng Ethernet 10/100/1000 (PHY Marvell 88E1111); VGA-out (triple DAC 8-bit); RS-232; USB host/slave; audio codec 24-bit; TV decoder; HSMC; 18 switch, 4 nút bấm, 18 LED đỏ + 9 LED xanh, 8 LED 7 đoạn, LCD 16x2; 3 nguồn clock 50 MHz; EPCS64.
 - **Lý do:** cùng dòng Cyclone IV nên vẫn dùng Quartus và giữ nguyên D2–D6. Có sẵn Ethernet và SD. Logic gấp khoảng 5 lần DE0-Nano. Có VGA nên khôi phục được demo hiển thị trên board.
 - **Lưu ý:** speed grade C7 chậm hơn C6 của DE0-Nano → mục tiêu clock thận trọng (Ibex ~50 MHz, SHA ~100 MHz).
 - **Đã loại:** DE0-Nano (thiếu I/O), Nexys A7 / Nexys Video (phải chuyển sang Vivado).
 
 ## [2026-12-11] D8 — Ethernet: Gigabit Ethernet trên board, tự viết MAC + UDP offload
-- Q7 (chọn module Ethernet) không còn cần thiết. Tự viết MAC RGMII/GMII trên 88E1111 và bộ lọc/bóc tách UDP bằng phần cứng, đưa payload thẳng vào cụm SHA ("hash-on-the-fly", zero-copy) và SDRAM.
+- Q7 (chọn module Ethernet) không còn cần thiết. Tự viết MAC **RGMII** trên 88E1111 (manual v2.3: board chỉ hỗ trợ RGMII và MII, KHÔNG có GMII; jumper JP1/JP2, mặc định RGMII). Gigabit bắt buộc chạy RGMII (125 MHz DDR). Phương án dự phòng là MII 100 Mbps và bộ lọc/bóc tách UDP bằng phần cứng, đưa payload thẳng vào cụm SHA ("hash-on-the-fly", zero-copy) và SDRAM.
 - Ibex không xử lý kịp từng gói ở tốc độ Gigabit → đường dữ liệu phải chạy hoàn toàn bằng phần cứng, CPU chỉ cấu hình và điều khiển.
 
 ## [2026-12-11] D9 — SD: dùng khe SD trên board
@@ -63,3 +63,8 @@
 ## [2026-12-11] D12 — Bus chính: AXI4 (+ APB cho ngoại vi)
 - AXI4 32-bit có burst cho đường dữ liệu chính, AXI4-Stream cho đường dữ liệu MAC → SHA, APB cho ngoại vi. Tuân theo spec IHI0022 Issue L và IHI0024 Issue E trong `docs/references/specs/`.
 - **Đã loại:** TL-UL.
+
+## [2026-12-11] D13 — PDK: SKY130 (sky130_fd_sc_hd)
+- **Quyết định:** cấu hình ASIC dùng PDK SkyWater SKY130 với thư viện cell `sky130_fd_sc_hd`, chạy trên OpenLane2. SRAM dùng macro OpenRAM (hoặc DFFRAM).
+- **Lý do:** là PDK mặc định của OpenLane, tài liệu và ví dụ nhiều nhất, Ibex đã từng được làm trên PDK này → rủi ro thấp nhất để ra GDSII sạch DRC/LVS.
+- **Đã loại:** GF180MCU (chậm, tốn diện tích), IHP SG13G2 (hỗ trợ trong OpenLane2 mới, ít ví dụ).
