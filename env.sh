@@ -1,7 +1,15 @@
 # Nạp môi trường cho dự án: source env.sh
 export MAMBA_ROOT_PREFIX=$HOME/tools/mamba
-export PATH=$HOME/tools/mamba/envs/soc/bin:$HOME/tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin:$HOME/altera/24.1std/quartus/bin:$HOME/altera/24.1std/questa_fse/bin:$PATH
+# Python env 'soc': cocotb, openlane (python), ciel, iverilog, verilator
+export PATH=$HOME/tools/mamba/envs/soc/bin:$HOME/tools/xpack-riscv-none-elf-gcc-15.2.0-1/bin:$PATH
+# Nix (OpenLane2: nix run github:efabless/openlane2/2.3.10 -- ...)
+export PATH=/nix/var/nix/profiles/default/bin:$PATH
+# Quartus Prime Lite 24.1 (CHƯA CÀI — sửa đường dẫn sau khi cài, mặc định ~/altera_lite/24.1std)
+QL=$HOME/altera_lite/24.1std
+[ -d "$QL" ] && export PATH=$QL/quartus/bin:$QL/questa_fse/bin:$PATH
+export SALT_LICENSE_SERVER="$HOME/.altera.quartus/questa_lic.dat"
+# PDK
 export PDK_ROOT=$HOME/.ciel
 export PDK=sky130A
-# oss-cad-suite (yosys/sby/eqy) — đặt CUỐI PATH để không đè iverilog/verilator của env soc (cocotb)
+# oss-cad-suite (yosys/sby/eqy) — đặt CUỐI PATH để không đè iverilog/verilator của env soc
 export PATH=$PATH:$HOME/tools/oss-cad-suite/bin
