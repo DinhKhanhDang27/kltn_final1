@@ -47,3 +47,19 @@
 
 ## [2026-12-11] D9 — SD: dùng khe SD trên board
 - Q8 không còn cần thiết. Bộ điều khiển SD host chạy SPI mode trước, nâng lên SD 4-bit sau nếu còn thời gian.
+
+## [2026-12-11] D10 — Hỗ trợ nhiều loại dữ liệu: 2 định dạng video + text/file
+- **Quyết định:** hỗ trợ 3 chế độ:
+  1. `VIDEO_720P_RGB565`: 1280x720, 2 byte/pixel, ~55 MB/s ở 30 fps. Băm từng frame + hash chain + HMAC, hiển thị VGA 720p đầy đủ.
+  2. `VIDEO_1080P_YUV420`: 1920x1080, 1,5 byte/pixel, ~93 MB/s ở 30 fps. Băm từng frame ở độ phân giải gốc.
+  3. `FILE` (text hoặc file bất kỳ): SHA-256 / HMAC chuẩn của toàn bộ file, kết quả phải khớp `sha256sum` / `hashlib`. Có thể thêm chế độ Merkle cho file lớn.
+- **Lý do:** lõi SHA không phụ thuộc loại dữ liệu, nên khác biệt chỉ nằm ở cách chia gói (frame hay file) và phần hiển thị. Chế độ FILE còn dùng được để kiểm chứng so với các tool chuẩn.
+- **Giới hạn:** 1080p không hiển thị đầy đủ qua VGA được. Pixel clock 148,5 MHz quá căng cho Cyclone IV C7, và đọc frame buffer 1080p60 cần khoảng 250 MB/s, vượt băng thông SDRAM. → Với 1080p, board vẫn băm ở độ phân giải gốc, nhưng VGA chỉ hiển thị bản thu nhỏ (preview) kèm kết quả; video đầy đủ xem trên app PC.
+- **Giao thức:** gói UDP có header chứa `mode`, `stream_id`, `frame_id`, `offset`, `len` (chi tiết sẽ chốt trong spec).
+
+## [2026-12-11] D11 — App phía PC: Python + OpenCV
+- Gửi video/file qua UDP, cố ý sửa/chèn/xóa frame để demo, hiển thị kết quả, tính golden hash bằng `hashlib` để so sánh.
+
+## [2026-12-11] D12 — Bus chính: AXI4 (+ APB cho ngoại vi)
+- AXI4 32-bit có burst cho đường dữ liệu chính, AXI4-Stream cho đường dữ liệu MAC → SHA, APB cho ngoại vi. Tuân theo spec IHI0022 Issue L và IHI0024 Issue E trong `docs/references/specs/`.
+- **Đã loại:** TL-UL.
