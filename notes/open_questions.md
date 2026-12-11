@@ -6,5 +6,6 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 
 ## Việc cần làm (không phải câu hỏi)
 - [x] Đề xuất v3: sửa RGMII/GMII, thêm D10–D13.
-- [ ] Cài bộ tool OpenLane2 (OpenROAD/Magic/Netgen/KLayout bản đúng version) qua **Nix**, cần người dùng chạy lệnh có sudo.
+- [x] Bộ tool OpenLane2 qua Nix: smoke test PASS.
+- [ ] Người dùng cài Quartus Prime Lite 24.1 (Individual Files: QuartusLite + Questa + cyclone .qdz) → Claude compile thử cho DE2-115, cài udev rule cho USB-Blaster.
 - [ ] Review spec v0.1 (`docs/spec/soc_spec.md`), chốt các mục [TBD].
