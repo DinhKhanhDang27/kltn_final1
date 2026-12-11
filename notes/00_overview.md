@@ -30,5 +30,5 @@
 - [x] Chốt D10–D12 (định dạng dữ liệu, app PC, bus)
 - [x] Chốt D13 (SKY130), tải và đối chiếu manual DE2-115
 - [ ] Q10 (hạn nộp, template báo cáo)
-- [ ] Cài cocotb, OpenLane2 + PDK
-- [ ] Viết spec chi tiết (memory map, register map)
+- [x] Cài cocotb, OpenLane2 (Python), PDK SKY130 · [ ] bộ tool OpenLane qua Nix
+- [x] Spec v0.1 (`docs/spec/soc_spec.md`)

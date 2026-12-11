@@ -5,4 +5,6 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 10. **Hạn nộp và template báo cáo** — người dùng sẽ trả lời sau.
 
 ## Việc cần làm (không phải câu hỏi)
-- Đề xuất v3: sửa "MAC RGMII/GMII" thành "MAC RGMII" (board không có GMII), thêm D10–D13.
+- [x] Đề xuất v3: sửa RGMII/GMII, thêm D10–D13.
+- [ ] Cài bộ tool OpenLane2 (OpenROAD/Magic/Netgen/KLayout bản đúng version) qua **Nix**, cần người dùng chạy lệnh có sudo.
+- [ ] Review spec v0.1 (`docs/spec/soc_spec.md`), chốt các mục [TBD].
