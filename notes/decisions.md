@@ -68,3 +68,24 @@
 - **Quyết định:** cấu hình ASIC dùng PDK SkyWater SKY130 với thư viện cell `sky130_fd_sc_hd`, chạy trên OpenLane2. SRAM dùng macro OpenRAM (hoặc DFFRAM).
 - **Lý do:** là PDK mặc định của OpenLane, tài liệu và ví dụ nhiều nhất, Ibex đã từng được làm trên PDK này → rủi ro thấp nhất để ra GDSII sạch DRC/LVS.
 - **Đã loại:** GF180MCU (chậm, tốn diện tích), IHP SG13G2 (hỗ trợ trong OpenLane2 mới, ít ví dụ).
+
+## [2026-12-11] D14 — Phân loại ngoại vi
+- **A. Bắt buộc:** UART, GPIO (LED/SW/KEY/HEX), Timer + CLINT, PLIC, SDRAM controller, DMA, GbE MAC + UDP (RGMII, ENET0), SYSCTRL, BootROM + SRAM.
+- **B. Nên có (làm sau khi luồng chính chạy):** VGA, SD (SPI mode), SPI master. → Hạ VGA và SD từ "bắt buộc" xuống mức B so với spec v0.1, để không chặn lộ trình.
+- **C. Để dành nâng cấp (mục "hướng phát triển"):** ENET1 (bump-in-the-wire), camera TRDB-D5M qua GPIO header, TV decoder ADV7180, Flash 8 MB, EEPROM I²C (lưu khóa), LCD 16×2, SRAM 2 MB, audio WM8731.
+- **D. Không dùng:** USB OTG, PS/2, IrDA, HSMC, SMA, EX_IO.
+- **Lý do:** chỉ giữ những gì phục vụ trực tiếp SIGN/VERIFY/FILE và đo hiệu năng; giảm rủi ro tiến độ.
+
+## [2026-12-11] D15 — Chỉ dùng SHA-256; so sánh phần cứng với phần mềm
+- **Quyết định:** chỉ hỗ trợ SHA-256 (+ HMAC-SHA-256). Đối chứng chính là SHA-256 phần mềm (C) chạy trên Ibex, đo bằng timer/mcycle. Có thể thêm mức Ibex + Zbb (có lệnh rotate) để so sánh 3 mức: SW thuần / mở rộng tập lệnh / bộ tăng tốc.
+- **Lý do:** đây là số liệu bắt buộc để chứng minh giá trị của bộ tăng tốc, công sức nhỏ. SHA-256 có nhiều tài liệu và số liệu đối chiếu (OpenTitan cũng dùng Ibex + HMAC-SHA-256), và so sánh công bằng vì word 32 bit khớp với CPU 32 bit.
+- **Đã loại:** SHA-512 / lõi SHA-2 hợp nhất (tốn 4–7 ngày; tốc độ tăng bị "thổi phồng" do CPU 32 bit phải giả lập 64 bit; ít số liệu đối chiếu). SHA-224/384 cũng bỏ.
+
+## [2026-12-11] D16 — Giao diện: menu terminal bằng Python trên PC + chế độ text qua UART
+- **Quyết định:** thay app GUI (D11) bằng script CLI `sha_soc.py` có menu nhiều bước: chọn dữ liệu (720p / 1080p / file / text / webcam) → chọn kịch bản (hash thuần / SIGN / VERIFY). Script tự gửi cấu hình qua UDP, đẩy dữ liệu và so kết quả với `hashlib`. UART của board dùng để in log, kèm chế độ gõ text trực tiếp để demo khi không có mạng.
+- **Lý do:** đơn giản, dễ demo, và PC vẫn phải gửi dữ liệu qua Ethernet nên đặt menu ở PC là tự nhiên nhất. OpenCV vẫn dùng để đọc video/webcam và hiển thị.
+
+## [2026-12-11] D17 — Thêm nguồn dữ liệu webcam (real-time)
+- **Quyết định:** có thêm chế độ lấy video trực tiếp từ webcam của laptop. Webcam hiện có (Integrated_Webcam_HD, /dev/video0) hỗ trợ 1280×720 MJPEG @30 fps (đã đo: 30 fps). Ảnh raw (YUYV) chỉ đến 640×480. → PC giải nén MJPEG, chuyển sang RGB565 720p rồi gửi (~55 MB/s), dùng lại đường VIDEO_720P_RGB565.
+- **Lý do:** chứng minh xử lý real-time bằng nguồn sống, không phải file có sẵn.
+- **Rủi ro:** Python gửi UDP 55 MB/s (~40k gói/s) có thể nghẽn ở phía PC → cần gửi theo lô (numpy, sendmmsg) hoặc dùng helper viết bằng C. Phải đo sớm.
