@@ -17,8 +17,38 @@ Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/�
 | ✅ | FIPS 198-1 — The Keyed-Hash MAC (HMAC) | `standards/NIST.FIPS.198-1.pdf` |
 | ✅ | RFC 2104 — HMAC | `standards/rfc2104.txt` |
 | ✅ | RFC 6234 — US Secure Hash Algorithms (có code C tham chiếu và test vector) | `standards/rfc6234.txt` |
-| 🌐 | NIST CAVP — test vector SHA và HMAC | https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program |
+| ✅ | RFC 4231 — test vector HMAC-SHA-224/256/384/512 | `standards/rfc4231.txt` |
+| ✅ | NIST SP 800-107 Rev.1 — ứng dụng hàm băm, độ an toàn của HMAC và digest cắt ngắn | `standards/NIST.SP.800-107r1.pdf` |
+| 🌐 | NIST CAVP — trang gốc của test vector | https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program |
 | 🌐 | C2PA Specification — chuẩn nguồn gốc nội dung (động lực ứng dụng) | https://c2pa.org/specifications/ |
+
+## Test vectors (`test_vectors/`, tải từ NIST CSRC ngày 2026-12-11)
+| | Tài liệu | File |
+|---|---|---|
+| ✅ | SHAVS — The Secure Hash Algorithm Validation System (quy trình kiểm định chính thức) | `test_vectors/SHAVS.pdf` |
+| ✅ | CAVP SHA-256 byte-oriented: ShortMsg (65 vector), LongMsg (64 vector), Monte Carlo | `test_vectors/SHA256ShortMsg.rsp`, `SHA256LongMsg.rsp`, `SHA256Monte.rsp` |
+| ✅ | CAVP HMAC (dùng các mục `[L=32]` cho HMAC-SHA-256) | `test_vectors/HMAC.rsp` |
+| ✅ | NIST ví dụ có giá trị trung gian từng round: SHA-256 ("abc", 2 block) | `test_vectors/NIST_example_SHA256.pdf` |
+| ✅ | NIST ví dụ HMAC-SHA-256 | `test_vectors/NIST_example_HMAC_SHA256.pdf` |
+
+Nguồn: https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing và https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines/example-values
+
+## Mã nguồn mở tham khảo (`opensource/`)
+Xem [`opensource/README.md`](opensource/README.md): secworks/sha256, OpenTitan HMAC. Mỗi nguồn có `SPEC.md` kèm link, commit, license và block diagram.
+
+## Số liệu hiệu năng phần mềm (dùng cho chương Đánh giá)
+| | Nguồn | Số liệu |
+|---|---|---|
+| 🌐 | Oryx Embedded — Crypto benchmark STM32F4 (Cortex-M4 @180 MHz) | SHA-256 phần mềm 2,36 MB/s; bộ tăng tốc phần cứng có sẵn 75,8 MB/s — https://www.oryx-embedded.com/benchmark/st/crypto-stm32f4.html |
+| ✅ | Đo trên PC phát triển (i5-6300HQ, không có SHA-NI), `openssl speed -evp sha256`, 1 luồng, block 16 KB | ~340 MB/s (2026-12-11) |
+
+## Bài báo liên quan đến ứng dụng (cần đọc kỹ trước khi trích dẫn)
+| | Bài | Link |
+|---|---|---|
+| 🌐 | Signing Right Away (ký video tại camera; kết luận soft-core trên FPGA không đủ cho real-time) | https://arxiv.org/abs/2510.09656 |
+| 🌐 | ProvCam (nguồn gốc frame camera bằng phần cứng, ZCU106) | https://par.nsf.gov/servlets/purl/10529016 |
+| 🌐 | TUM — xác thực luồng GigE bằng FPGA ở tốc độ đường truyền | https://mediatum.ub.tum.de/doc/1471857/document.pdf |
+| 🌐 | MPSoC secure video pipeline cho IoT | https://arxiv.org/abs/2301.06180 |
 
 ## Datasheets
 | | Tài liệu | Ghi chú |

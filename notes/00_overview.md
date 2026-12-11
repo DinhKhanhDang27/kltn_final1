@@ -15,13 +15,14 @@
 - **CPU:** Ibex RV32IMC (lowRISC) + bridge OBI→AXI.
 - **Bus:** AXI4 32-bit + AXI4-Stream + APB (D12).
 - **Bộ nhớ:** BootROM/SRAM on-chip (M9K) + SDRAM controller 128 MB.
-- **Ngoại vi:** UART, GPIO, Timer, SPI, PLIC/CLINT, DMA, GbE MAC + UDP offload, SD host, VGA controller (có overlay).
-- **Accelerator:** cụm SHA-256 (4–8 lõi trên FPGA) + HMAC + Merkle scheduler, nhận stream trực tiếp từ MAC.
+- **Ngoại vi (D14):** A (bắt buộc): UART, GPIO, Timer/CLINT, PLIC, SDRAM ctrl, DMA, GbE MAC + UDP, SYSCTRL. B (làm sau): VGA, SD, SPI. C (nâng cấp): ENET1, camera, flash, EEPROM, LCD… D: không dùng.
+- **Accelerator:** chỉ SHA-256 (D15). Cụm SHA-256 (4 lõi trên FPGA) + HMAC keyring (tính sẵn ipad/opad), nhận stream trực tiếp từ MAC. So sánh với SHA-256 phần mềm trên Ibex.
+- **Giao diện:** menu CLI Python trên PC (D16), nguồn dữ liệu gồm cả webcam 720p30 (D17).
 - **Ứng dụng:** PC stream video raw qua UDP → SoC băm từng frame (hash chain + HMAC) → hiển thị VGA với overlay VERIFIED/TAMPERED và gửi kết quả về PC.
 - **Hai cấu hình:** FPGA (đầy đủ) và ASIC (Ibex + bus + SHA cluster + DMA + SRAM + UART/SPI/QSPI).
 - **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike.
 - **FPGA pin map:** `fpga/de2-115/DE2_115_pins.qsf` (+ `.csv`), 518 tín hiệu trích từ manual v2.3; blink test compile OK.
-- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v2.docx`.
+- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/spec/soc_spec.md` v0.2.
 
 ## Trạng thái hiện tại
 - [x] Brainstorm (session 01)
@@ -33,3 +34,11 @@
 - [ ] Q10 (hạn nộp, template báo cáo)
 - [x] Cài cocotb, OpenLane2 (Python), PDK SKY130 · [x] bộ tool OpenLane qua Nix (smoke test PASS)
 - [x] Spec v0.1 (`docs/spec/soc_spec.md`)
+- [x] Quartus Prime Lite 24.1 + bảng chân DE2-115
+- [x] Chốt D14–D17 (ngoại vi, chỉ SHA-256, menu CLI, webcam)
+- [x] Spec v0.2
+- [x] Tài liệu SHA-256: test vector NIST CAVP, SHAVS, RFC 4231, SP 800-107; mã nguồn mở tham khảo (secworks, OpenTitan HMAC) kèm SPEC.md
+- [x] `rtl/sha/sha256_core.sv` + testbench cocotb `tb/sha/` (PASS NIST/RFC/random), tổng hợp Quartus: 2254 LE, 86,6 MHz
+- [ ] `sha256_padder` + `sha256_engine` (AXIS)
+- [ ] SHA-256 phần mềm trên Ibex (baseline) · Ibex hello world
+- [ ] HMAC keyring, cluster, dispatcher

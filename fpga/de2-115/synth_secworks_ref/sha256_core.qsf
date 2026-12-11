@@ -1,0 +1,17 @@
+# Tổng hợp lõi tham chiếu secworks/sha256_core với cùng điều kiện để so sánh công bằng
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE115F29C7
+set_global_assignment -name TOP_LEVEL_ENTITY sha256_core
+set_global_assignment -name VERILOG_FILE ../../../docs/references/opensource/secworks_sha256/src/rtl/sha256_core.v
+set_global_assignment -name VERILOG_FILE ../../../docs/references/opensource/secworks_sha256/src/rtl/sha256_w_mem.v
+set_global_assignment -name VERILOG_FILE ../../../docs/references/opensource/secworks_sha256/src/rtl/sha256_k_constants.v
+set_global_assignment -name SDC_FILE ../synth_sha256_core/sha256_core.sdc
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_instance_assignment -name VIRTUAL_PIN ON -to init
+set_instance_assignment -name VIRTUAL_PIN ON -to next
+set_instance_assignment -name VIRTUAL_PIN ON -to mode
+set_instance_assignment -name VIRTUAL_PIN ON -to block*
+set_instance_assignment -name VIRTUAL_PIN ON -to ready
+set_instance_assignment -name VIRTUAL_PIN ON -to digest*
+
+set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"

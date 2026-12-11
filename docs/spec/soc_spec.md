@@ -2,9 +2,10 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | **v0.1 (draft)**, 2026-12-11 |
+| Phiên bản | **v0.2 (draft)**, 2026-12-11 |
 | Trạng thái | Bản nháp đầu tiên. Các mục đánh dấu **[TBD]** sẽ chốt trong lúc thiết kế |
-| Căn cứ | Quyết định D1–D13 trong `notes/decisions.md`, đề xuất v3 |
+| Căn cứ | Quyết định D1–D17 trong `notes/decisions.md`, đề xuất v3 |
+| Thay đổi so với v0.1 | Chỉ SHA-256 (D15); phân loại ngoại vi A/B/C/D, VGA và SD xuống mức B (D14); giao diện lõi `sha256_core` chi tiết (mục 5.2); menu CLI + nguồn webcam (D16, D17, mục 9.4); phương pháp đánh giá hiệu năng (mục 11.2) |
 | Quy ước | Thanh ghi 32-bit, little-endian (theo RISC-V). Dữ liệu mạng big-endian. `RW` đọc/ghi, `RO` chỉ đọc, `WO` chỉ ghi, `W1C` ghi 1 để xóa, `W1S` ghi 1 để kích hoạt (tự xóa) |
 
 ---
@@ -15,22 +16,26 @@
 1. Băm SHA-256 / HMAC-SHA256 dữ liệu video và file với thông lượng vượt băng thông Gigabit Ethernet (≥ 125 MB/s).
 2. Xác thực tính toàn vẹn của luồng video theo từng frame bằng hash chain + HMAC. Phát hiện frame bị sửa, chèn, xóa hoặc đảo thứ tự.
 3. Chạy được trên FPGA DE2-115 và đi đến GDSII trên SKY130 (cấu hình ASIC).
+4. Định lượng lợi ích của bộ tăng tốc so với SHA-256 phần mềm trên chính Ibex, và so với các nền tảng khác bằng chỉ số đã chuẩn hóa (cycle/byte, nJ/byte, MB/s/kLE). Xem mục 11.2.
+5. Xử lý real-time nguồn video sống (webcam 720p30 của PC), không chỉ file có sẵn.
 
 ### 1.2 Hai cấu hình (tham số `SOC_TARGET`)
 
-| Khối | `FPGA` (DE2-115) | `ASIC` (SKY130) |
-|---|---|---|
-| Ibex RV32IMC | ✅ | ✅ |
-| AXI4 crossbar + APB | ✅ | ✅ |
-| BootROM | 16 KB (M9K) | 2 KB (ROM tổng hợp từ logic) |
-| SRAM on-chip | 64 KB (M9K) | 8 KB (macro OpenRAM/DFFRAM) [TBD] |
-| SHA cluster | `N_CORES` = 4 | `N_CORES` = 2 |
-| DMA | 4 kênh | 2 kênh |
-| UART, GPIO, Timer, SPI, CLINT, PLIC | ✅ | ✅ |
-| SDRAM controller (128 MB) | ✅ | ❌ |
-| GbE MAC + UDP offload (RGMII) | ✅ | ❌ |
-| SD host | ✅ | ❌ |
-| VGA controller | ✅ | ❌ |
+| Khối | `FPGA` (DE2-115) | `ASIC` (SKY130) | Mức (D14) |
+|---|---|---|---|
+| Ibex RV32IMC | ✅ | ✅ | A |
+| AXI4 crossbar + APB | ✅ | ✅ | A |
+| BootROM | 16 KB (M9K) | 2 KB (ROM tổng hợp từ logic) | A |
+| SRAM on-chip | 64 KB (M9K) | 8 KB (macro OpenRAM/DFFRAM) [TBD] | A |
+| SHA cluster | `N_CORES` = 4 | `N_CORES` = 2 | A |
+| DMA | 4 kênh | 2 kênh | A |
+| UART, GPIO, Timer, SPI, CLINT, PLIC | ✅ | ✅ | A (SPI: B) |
+| SDRAM controller (128 MB) | ✅ | ❌ | A |
+| GbE MAC + UDP offload (RGMII) | ✅ | ❌ | A |
+| SD host | B | ✅ | ❌ | **B** |
+| VGA controller | ✅ | ❌ | **B** |
+
+**Mức (D14):** **A** = bắt buộc cho luồng chính SIGN/VERIFY/FILE. **B** = làm sau khi luồng chính chạy trên board. Ngoại vi board **mức C** (để dành nâng cấp: ENET1, camera D5M, TV decoder, Flash, EEPROM, LCD, SRAM 2 MB, audio) và **mức D** (không dùng: USB OTG, PS/2, IrDA, HSMC, SMA) không có trong RTL v1; chân của chúng vẫn có trong `fpga/de2-115/DE2_115_pins.qsf`.
 
 ### 1.3 Sơ đồ khối
 
@@ -163,9 +168,10 @@
                                      └─► Core N-1┘
                          Keyring HMAC (4 slot, lưu sẵn trạng thái ipad/opad)
 ```
-- **Lõi (sha256_core):** 1 round/cycle, 64 round + 1 cycle cộng vào H → 65 cycle cho mỗi block 512 bit.
-  - Tối ưu critical path: tính trước `W[t] + K[t]`, dùng CSA cho phép cộng nhiều toán hạng, biến thể unroll ×2 làm hướng nghiên cứu [TBD].
-- **Padding bằng phần cứng:** lõi tự thêm bit `1`, các bit `0` và độ dài 64-bit khi gặp `tlast`. Hỗ trợ độ dài message bất kỳ tính theo byte.
+- **Phân tách khối:** `sha256_padder` (AXIS byte stream → block 512 bit đã padding) → `sha256_core` (chỉ hàm nén). Gói chung thành `sha256_engine`; cluster gồm `N_CORES` engine.
+- **Lõi (sha256_core):** 1 round/cycle, 65 cycle cho mỗi block 512 bit khi dữ liệu liên tục. Chi tiết ở mục 5.2.
+  - Biến thể tối ưu làm hướng nghiên cứu [TBD]: tính trước `W[t] + K[t]` một cycle trước, dùng CSA cho phép cộng 5 toán hạng của T1, unroll ×2 (33 cycle/block).
+- **Padding bằng phần cứng (`sha256_padder`):** thêm bit `1`, các bit `0` và độ dài 64 bit khi gặp `tlast` (FIPS 180-4 §5.1.1). Hỗ trợ độ dài message bất kỳ tính theo byte (`tkeep`).
 - **Dispatcher:** một message (frame hoặc file) được gán trọn cho một lõi đang rảnh. Đây là song song hóa **theo frame**, vì SHA-256 không song song hóa được bên trong một message.
   - Với chế độ FILE chỉ có một message nên chỉ dùng một lõi. Chế độ `MERKLE` [TBD, v2] chia file thành các chunk 4 KB để chạy song song.
 - **HMAC:** `HMAC(K, m) = H((K⊕opad) ‖ H((K⊕ipad) ‖ m))`.
@@ -175,7 +181,61 @@
   `C_0 = 0^256`, `C_i = SHA256(C_{i-1} ‖ frame_id_i ‖ D_i)` với `D_i` là digest của frame `i`.
   `tag = HMAC(K, C_n ‖ n)` dùng làm chữ ký cho toàn bộ luồng.
 
-### 5.2 Thanh ghi (base `0x5000_0000`)
+### 5.2 Lõi `sha256_core` (đã hiện thực: `rtl/sha/sha256_core.sv`)
+
+Theo FIPS 180-4 §6.2.2. Hằng số và hàm logic ở `rtl/sha/sha256_pkg.sv` (§4.1.2, §4.2.2, §5.3.3).
+
+```
+              in_init (CONT/IV/LOAD)   in_state[255:0]
+                        │                    │
+   in_block[511:0] ─┐   ▼                    ▼
+   in_valid ───────►│ ┌──────────────── mux trạng thái đầu ───────────────┐
+   in_ready ◄───────│ │  IV (H(0))  │  in_state  │  chain_q / h_sum (CONT)  │
+                    │ └───────────────────────┬────────────────────────────┘
+                    ▼                         ▼
+        ┌────────────────────┐      ┌──────────────────────────┐   K[t] (ROM 64×32)
+        │ Cửa sổ W 16×32b    │ W[t] │ a b c d e f g h (8×32b)  │◄──────────┐
+        │ w[0]=W[t]          ├─────►│ T1 = h+Σ1(e)+Ch(e,f,g)   │           │
+        │ W[t+16] = σ1(w14)+ │      │      +K[t]+W[t]          │      bộ đếm t (6 bit)
+        │   w9+σ0(w1)+w0     │      │ T2 = Σ0(a)+Maj(a,b,c)    │      FSM IDLE/ROUND/FINAL
+        └────────────────────┘      └────────────┬─────────────┘
+                                                 │ sau round 63
+                                  h_sum = chain_q + {a..h}  (8 bộ cộng 32 bit)
+                                                 │
+                              ┌──────────────────┴──────────────┐
+                              ▼                                 ▼
+                     chain_q (chaining value)          dig_q → digest[255:0], out_valid
+```
+
+| Port | Hướng | Mô tả |
+|---|---|---|
+| `clk`, `rst_n` | in | Reset bất đồng bộ, tích cực mức thấp |
+| `in_valid` / `in_ready` | in / out | Handshake kiểu AXIS. `in_ready` = 0 trong 64 cycle round |
+| `in_block[511:0]` | in | W0 ở bit [511:480], đúng thứ tự byte của message |
+| `in_init[1:0]` | in | `0 CONT`: tiếp tục message · `1 IV`: message mới · `2 LOAD`: bắt đầu từ `in_state` (HMAC, trạng thái ipad/opad tính sẵn) |
+| `in_state[255:0]` | in | Trạng thái nạp ngoài khi `LOAD` |
+| `out_valid` | out | Xung 1 cycle khi xong một block |
+| `digest[255:0]` | out | H0 ở bit [255:224]. Giữ nguyên đến block kế tiếp xong, kể cả khi message mới đã bắt đầu |
+| `busy` | out | Lõi đang xử lý |
+
+**Thời gian:** nhận block ở cycle 0, 64 round ở cycle 1..64, cycle 65 (`S_FINAL`) cộng H và **đồng thời nhận block kế tiếp** → 65 cycle/block khi liên tục.
+
+**Kết quả kiểm chứng (2026-12-11):** cocotb trên Icarus và Verilator.
+- PASS: NIST CAVP ShortMsg 65/65, LongMsg 64/64, Monte Carlo 100 checkpoint.
+- PASS: HMAC CAVP [L=32] (30 vector) và RFC 4231, theo luồng keyring (`LOAD`).
+- PASS: 310 message ngẫu nhiên so với `hashlib`, khoảng cách giữa 2 block đúng 65 cycle.
+- Mutation test: sửa 1 bit của K[37] thì test FAIL.
+
+**Kết quả tổng hợp (Quartus Prime Lite 24.1, EP4CE115F29C7, Slow 1200 mV 85°C), so với secworks/sha256 tổng hợp cùng điều kiện:**
+
+| Lõi | LE | Register | Fmax | Cycle/block | Thông lượng @Fmax | Mbit/s / kLE |
+|---|---|---|---|---|---|---|
+| **Đồ án `sha256_core`** | **2 254** | 1 290 | **86,6 MHz** | **65** | **682 Mbit/s (85 MB/s)** | **303** |
+| secworks `sha256_core` (commit `ccb3c08`) | 2 356 | 1 034 | 67,8 MHz | 66 | 526 Mbit/s (66 MB/s) | 223 |
+
+Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest khi nhận block kế tiếp ngay. Project tổng hợp nằm ở `fpga/de2-115/synth_sha256_core/` và `fpga/de2-115/synth_secworks_ref/`.
+
+### 5.3 Thanh ghi (base `0x5000_0000`)
 
 | Offset | Tên | Quyền | Mô tả |
 |---|---|---|---|
@@ -268,17 +328,17 @@
 
 ---
 
-## 8. Các ngoại vi khác (tóm tắt, chi tiết thanh ghi ở spec v0.2)
+## 8. Các ngoại vi khác (tóm tắt, chi tiết thanh ghi ở spec v0.3)
 
-| Khối | Chức năng chính |
-|---|---|
-| UART0 | 8N1, baud cấu hình được (mặc định 115200), FIFO TX/RX 16 byte, ngắt |
-| GPIO | 32 output (LEDR/LEDG/HEX), 32 input (SW/KEY), ngắt theo sườn |
-| TIMER | 2 timer 32-bit có prescaler, watchdog |
-| SPI0 | SPI master mode 0/3, dùng cho flash (ASIC boot) |
+| Khối | Mức | Chức năng chính |
+|---|---|---|
+| UART0 | A | 8N1, baud cấu hình được (mặc định 115200), FIFO TX/RX 16 byte, ngắt |
+| GPIO | A | 32 output (LEDR/LEDG/HEX), 32 input (SW/KEY), ngắt theo sườn |
+| TIMER | A | 2 timer 32-bit có prescaler, watchdog |
+| SPI0 | B | SPI master mode 0/3, dùng cho flash (ASIC boot) |
 | SD host | v1: SPI mode (CMD0/8/55/41/17/18). v2: SD 4-bit [TBD]. Firmware tự đọc FAT32 |
-| VGA | 1280x720@60, đọc frame buffer RGB565 tại `FB_BASE` trong SDRAM. Overlay chữ dùng font ROM 8x16 (thanh trạng thái 80x2 ký tự). Chế độ 1080p hiển thị preview grayscale từ plane Y, thu nhỏ ×2 còn 960x540 |
-| SYSCTRL | `SOC_ID`, `VERSION`, `TARGET` (FPGA/ASIC), `SCRATCH`, PLL locked |
+| VGA | B | 1280x720@60, đọc frame buffer RGB565 tại `FB_BASE` trong SDRAM. Overlay chữ dùng font ROM 8x16 (thanh trạng thái 80x2 ký tự). Chế độ 1080p hiển thị preview grayscale từ plane Y, thu nhỏ ×2 còn 960x540 |
+| SYSCTRL | A | `SOC_ID`, `VERSION`, `TARGET` (FPGA/ASIC), `SCRATCH`, PLL locked |
 
 ---
 
@@ -291,7 +351,7 @@
 | 0–1 | `magic` | `0x5356` ("SV") |
 | 2 | `version` | `1` |
 | 3 | `type` | 0 = DATA, 1 = CMD, 0x80 = RESULT, 0x81 = ACK/NACK |
-| 4 | `mode` | 0 = FILE, 1 = 720P_RGB565, 2 = 1080P_YUV420 |
+| 4 | `mode` | 0 = FILE (gồm cả text), 1 = 720P_RGB565 (gồm cả webcam), 2 = 1080P_YUV420 |
 | 5 | `flags` | [0] SOF (gói đầu message), [1] EOF (gói cuối message), [2] HMAC, [3] END_STREAM, [5:4] keyslot |
 | 6–7 | `stream_id` | ID luồng |
 | 8–11 | `frame_id` | Số thứ tự frame (với FILE luôn là 0) |
@@ -314,6 +374,21 @@ Gồm header, sau đó: `status` (1 B: 0 = OK, 1 = VERIFIED, 2 = TAMPERED, 3 = L
    - Chèn hoặc xóa frame sẽ làm chuỗi `C_i` bị lệch từ frame đó trở đi. `tag` cuối cùng chứng minh toàn bộ luồng.
 3. **FILE:** băm hoặc HMAC một file bất kỳ (text, ảnh...). Kết quả phải khớp `sha256sum` / `hashlib`.
 
+### 9.4 Giao diện người dùng: menu CLI `sw/pc_app/sha_soc.py` (D16, D17)
+
+Script Python chạy trong terminal, không có GUI. OpenCV dùng để đọc video/webcam và mở cửa sổ xem trước. Menu chọn theo 2 bước:
+
+```
+Chọn dữ liệu:   1. Video 720p RGB565 (file)   2. Video 1080p YUV420 (file)
+                3. Webcam 720p (real-time)     4. File bất kỳ     5. Text (nhập trực tiếp)
+Chọn kịch bản:  1. Hash thuần   2. SIGN (HMAC + hash chain → manifest JSON)   3. VERIFY (so manifest)
+```
+
+- **Webcam:** `/dev/video0` (Integrated_Webcam_HD) cho 1280×720 MJPEG ở 30 fps (đã đo). PC giải nén rồi chuyển sang RGB565 và gửi với `mode` = 1 (~55 MB/s). Webcam không có 1080p, chế độ 1080p chỉ dùng file.
+- Mỗi kết quả được đối chiếu với `hashlib`/`hmac` ngay trên PC. Script in thông lượng (MB/s, fps) và trạng thái OK / TAMPERED / LOST.
+- **UART:** board in log. Ngoài ra có chế độ text: gõ chuỗi trên terminal UART (115200 8N1), board trả về SHA-256, dùng để demo khi không cắm mạng.
+- **Rủi ro:** Python gửi khoảng 40 000 gói UDP mỗi giây. Nếu nghẽn thì gửi theo lô (`sendmmsg`) hoặc viết helper gửi bằng C. Cần đo sớm.
+
 ---
 
 ## 10. Boot và phần mềm
@@ -328,6 +403,8 @@ Gồm header, sau đó: `status` (1 B: 0 = OK, 1 = VERIFIED, 2 = TAMPERED, 3 = L
 
 ## 11. Kiểm chứng
 
+### 11.1 Kế hoạch kiểm chứng
+
 | Mức | Công cụ | Nội dung |
 |---|---|---|
 | Unit | cocotb + Icarus/Verilator | `sha256_core`: toàn bộ test vector NIST CAVP (ShortMsg/LongMsg) và hàng nghìn message ngẫu nhiên so với `hashlib`. HMAC: so với RFC 4231 và `hmac` của Python |
@@ -337,6 +414,20 @@ Gồm header, sau đó: `status` (1 B: 0 = OK, 1 = VERIFIED, 2 = TAMPERED, 3 = L
 | Ibex | Spike cosim (đã có trên máy) | So từng lệnh nếu cần debug CPU |
 | FPGA | SignalTap, UART, bộ đếm hiệu năng | Bring-up từng khối |
 | ASIC | OpenLane2 | STA (nhiều corner), DRC/LVS sạch, kiểm tra antenna |
+
+Test vector lấy từ NIST CAVP và RFC 4231, lưu ở `docs/references/test_vectors/` và `docs/references/standards/`. Quy trình kiểm theo SHAVS.
+
+### 11.2 Đánh giá hiệu năng (D15)
+
+So sánh trên 3 trục. Không so thông lượng tuyệt đối giữa các nền tảng khác xung nhịp và công suất.
+
+1. **Cùng hệ thống:** SHA-256 phần mềm (C, `-O2`) chạy trên Ibex so với bộ tăng tốc. Đo bằng `mcycle` và `PERF_CYCLES`. Tùy chọn thêm mức thứ 3 là Ibex có Zbb (lệnh rotate).
+2. **Đã chuẩn hóa:** cycle/byte, MB/s trên mỗi MHz, nJ/byte (công suất lấy từ Quartus PowerPlay và OpenLane). So với:
+   - PC phát triển i5-6300HQ: ~340 MB/s (`openssl speed`, 1 luồng, không có SHA-NI).
+   - STM32F439: SW 2,36 MB/s, HW 75,8 MB/s (Oryx Embedded).
+3. **Với thiết kế đã công bố:** LE, Fmax, Mbit/s/kLE trên FPGA (secworks đã tổng hợp cùng điều kiện, xem mục 5.2), µm² và Mbit/s/mm² trên SKY130.
+
+Kịch bản đo hệ thống: 720p30 RGB565 (55 MB/s), 1080p30 YUV420 (93 MB/s), webcam 720p30, file lớn. Chỉ số đo: fps duy trì được, tỉ lệ mất gói, tải CPU Ibex.
 
 ---
 
@@ -354,18 +445,21 @@ rtl/
   top/         soc_top.sv, de2_115_top.sv, asic_top.sv
 tb/            cocotb tests cho từng khối và toàn SoC
 fw/            bootloader, HAL, firmware chính, linker script
-sw/pc_app/     ứng dụng Python + OpenCV
-fpga/de2_115/  project Quartus, .qsf, .sdc
+sw/pc_app/     sha_soc.py: menu CLI Python + OpenCV (video, webcam, file, text)
+fpga/de2-115/  DE2_115_pins.qsf/.csv, blink_test, project tổng hợp từng khối, project SoC
 asic/openlane/ config.json, macro, constraint
-docs/          spec, proposal, references, báo cáo
+docs/          spec, proposal, references (standards, test_vectors, opensource), báo cáo
 ```
 
 ---
 
-## 13. Các mục [TBD] cần chốt ở v0.2
+## 13. Các mục [TBD] cần chốt ở v0.3
 1. Truyền `frame_id` trong luồng AXIS bằng kênh phụ hay header nội bộ.
 2. Kích thước SRAM của bản ASIC (macro OpenRAM hay DFFRAM).
 3. Bridge OBI→AXI cho phép bao nhiêu yêu cầu outstanding.
 4. Có kiểm UDP checksum hay không.
 5. Đưa hash chain và chế độ Merkle vào phần cứng (v2).
 6. SD 4-bit mode (v2).
+7. Biến thể tối ưu của lõi (tính trước W+K, CSA, unroll ×2): làm sau khi SoC chạy, dùng cho phần nghiên cứu.
+8. Ibex cấu hình có Zbb hay không (ảnh hưởng baseline phần mềm và diện tích).
+9. Tốc độ gửi UDP thực tế của Python trên PC (phải đo trước khi chốt kiến trúc gửi).
