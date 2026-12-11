@@ -1,0 +1,29 @@
+# Simulation / build outputs
+build/
+sim_build/
+*.vcd
+*.fst
+*.fsdb
+obj_dir/
+__pycache__/
+results.xml
+
+# FPGA (Vivado/Quartus)
+*.jou
+*.log
+.Xil/
+*.cache/
+*.runs/
+*.hw/
+*.ip_user_files/
+db/
+incremental_db/
+
+# Physical design runs (large)
+runs/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
