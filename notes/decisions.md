@@ -2,7 +2,7 @@
 
 Định dạng: `## [YYYY-MM-DD] Tiêu đề` → Quyết định / Lý do / Phương án đã loại.
 
-## [2026-12-11] D1 — Board FPGA: Terasic DE0-Nano (Cyclone IV E, EP4CE22F17C6N)
+## [2026-12-11] D1 — ~~Board FPGA: Terasic DE0-Nano~~ → ĐÃ THAY THẾ bởi D7 (DE2-115)
 - **Quyết định:** dùng board DE0-Nano mà người dùng đang có.
 - **Tài nguyên:** 22.320 LE, 594 Kbit M9K (~74 KB), 66 bộ nhân 18x18, 4 PLL, 32 MB SDRAM 16-bit, EPCS64 (manual v1.9: "Modified Altera EPCS16 to be Spansion EPCS64"), 2 header GPIO 40 chân, thạch anh 50 MHz, USB-Blaster tích hợp, 8 LED, 2 nút bấm, 4 DIP switch.
 - **Board KHÔNG có:** Ethernet, khe SD, HDMI/VGA, camera → phải gắn module ngoài qua GPIO (xem câu hỏi mở Q7, Q8).
@@ -33,3 +33,17 @@
 ## [2026-12-11] D6 — Nguồn video: truyền từ PC qua Ethernet (+ thẻ SD nếu có)
 - **Quyết định:** PC gửi video sang board qua Ethernet. Bổ sung đọc thẻ SD làm nguồn thứ hai.
 - **Thực tế:** DE0-Nano không có cổng Ethernet hay khe SD → cần module gắn ngoài qua GPIO.
+
+## [2026-12-11] D7 — Đổi board sang Terasic DE2-115 (thay D1)
+- **Quyết định:** dùng DE2-115 (Cyclone IV E EP4CE115F29C7).
+- **Tài nguyên** (theo hiểu biết của Claude, cần đối chiếu manual DE2-115): 114.480 LE, ~3,9 Mbit M9K, 266 bộ nhân 18x18, 4 PLL; 128 MB SDRAM (bus 32-bit), 2 MB SRAM, 8 MB flash; khe SD; 2 cổng Gigabit Ethernet (PHY Marvell 88E1111); VGA (DAC ADV7123); RS-232; 18 switch, 4 nút bấm, LED, LED 7 đoạn, LCD 16x2; header HSMC và GPIO; EPCS64.
+- **Lý do:** cùng dòng Cyclone IV nên vẫn dùng Quartus và giữ nguyên D2–D6. Có sẵn Ethernet và SD. Logic gấp khoảng 5 lần DE0-Nano. Có VGA nên khôi phục được demo hiển thị trên board.
+- **Lưu ý:** speed grade C7 chậm hơn C6 của DE0-Nano → mục tiêu clock thận trọng (Ibex ~50 MHz, SHA ~100 MHz).
+- **Đã loại:** DE0-Nano (thiếu I/O), Nexys A7 / Nexys Video (phải chuyển sang Vivado).
+
+## [2026-12-11] D8 — Ethernet: Gigabit Ethernet trên board, tự viết MAC + UDP offload
+- Q7 (chọn module Ethernet) không còn cần thiết. Tự viết MAC RGMII/GMII trên 88E1111 và bộ lọc/bóc tách UDP bằng phần cứng, đưa payload thẳng vào cụm SHA ("hash-on-the-fly", zero-copy) và SDRAM.
+- Ibex không xử lý kịp từng gói ở tốc độ Gigabit → đường dữ liệu phải chạy hoàn toàn bằng phần cứng, CPU chỉ cấu hình và điều khiển.
+
+## [2026-12-11] D9 — SD: dùng khe SD trên board
+- Q8 không còn cần thiết. Bộ điều khiển SD host chạy SPI mode trước, nâng lên SD 4-bit sau nếu còn thời gian.
