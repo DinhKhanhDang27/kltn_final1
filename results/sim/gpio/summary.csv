@@ -1,0 +1,6 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T19:44:34,379960a-dirty,gpio,gpio,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n32,"{NumIn: 32, NumOut: 32}",14,0,PASS,6.4,util/flow/simflow.py sim gpio --suite full
+2026-12-14T19:44:40,379960a-dirty,gpio,gpio,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),small,"{NumIn: 5, NumOut: 8}",14,0,PASS,5.4,util/flow/simflow.py sim gpio --suite full
+2026-12-14T19:44:45,379960a-dirty,gpio,gpio,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n32,"{NumIn: 32, NumOut: 32}",14,0,PASS,22.4,util/flow/simflow.py sim gpio --suite full
+2026-12-14T19:45:08,379960a-dirty,gpio,gpio,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,small,"{NumIn: 5, NumOut: 8}",14,0,PASS,20.5,util/flow/simflow.py sim gpio --suite full
+2026-12-14T19:46:02,379960a-dirty,gpio,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,21,0,PASS,,util/flow/simflow.py mutate gpio

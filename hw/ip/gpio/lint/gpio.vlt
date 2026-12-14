@@ -1,0 +1,5 @@
+// Waiver của IP gpio (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// gpio_reg_top do reggen sinh: rd_ok chỉ dùng khi có thanh ghi hw_re (xung đọc); gpio không có, nên
+// tín hiệu này không có tải. Sửa ở reggen (util/**) ngoài phạm vi IP, ghi vào báo cáo.
+lint_off -rule UNUSEDSIGNAL -file "*/gpio_reg_top.sv" -match "*'rd_ok'*"
