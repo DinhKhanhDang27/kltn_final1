@@ -1,0 +1,25 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T19:37:39,379960a-dirty,sysdbg,dtm,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},3,0,PASS,1.5,util/flow/simflow.py sim sysdbg --suite smoke
+2026-12-14T19:37:45,379960a-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},9,2,FAIL,11.1,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-14T19:37:56,379960a-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},9,2,FAIL,11.2,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-14T19:38:28,379960a-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},1,1,FAIL,2.1,util/flow/simflow.py sim sysdbg --suite regress --config a7 --test test_random_mix --test test_dmihardreset
+2026-12-14T19:38:39,379960a-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},11,0,PASS,14.8,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-14T19:38:54,379960a-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,14.9,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-14T19:40:54,379960a-dirty,sysdbg,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,23,1,FAIL,,util/flow/simflow.py mutate sysdbg
+2026-12-14T19:41:36,379960a-dirty,sysdbg,dtm,regress,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},11,0,PASS,32.1,util/flow/simflow.py sim sysdbg --suite regress --sim verilator --config a7
+2026-12-14T19:46:05,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,7,2,FAIL,21.6,hw/ip/sysdbg/dv/run_dm_adhoc.py 
+2026-12-14T19:46:34,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,1,FAIL,1.3,hw/ip/sysdbg/dv/run_dm_adhoc.py --test test_ndmreset --test test_sba_errors
+2026-12-14T19:46:44,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,8,1,FAIL,14.4,hw/ip/sysdbg/dv/run_dm_adhoc.py 
+2026-12-14T19:47:02,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,0,1,FAIL,0.9,hw/ip/sysdbg/dv/run_dm_adhoc.py --test test_ndmreset
+2026-12-14T19:47:31,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,0,1,FAIL,1.5,hw/ip/sysdbg/dv/run_dm_adhoc.py --test test_ndmreset
+2026-12-14T19:47:45,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,0,PASS,1.0,hw/ip/sysdbg/dv/run_dm_adhoc.py --test test_ndmreset
+2026-12-14T19:47:54,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,9,0,PASS,11.6,hw/ip/sysdbg/dv/run_dm_adhoc.py 
+2026-12-14T19:50:12,379960a-dirty,sysdbg,vjtag,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,0,9,FAIL,12.7,hw/ip/sysdbg/dv/run_dm_adhoc.py --bench vjtag
+2026-12-14T19:50:30,379960a-dirty,sysdbg,vjtag,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,0,PASS,0.7,hw/ip/sysdbg/dv/run_dm_adhoc.py --bench vjtag
+2026-12-14T19:55:00,379960a-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},11,0,PASS,16.1,util/flow/simflow.py sim sysdbg --suite full
+2026-12-14T19:55:16,379960a-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,15.1,util/flow/simflow.py sim sysdbg --suite full
+2026-12-14T19:55:31,379960a-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},11,0,PASS,9.3,util/flow/simflow.py sim sysdbg --suite full
+2026-12-14T19:55:40,379960a-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a5,{AbitsWidth: 5},11,0,PASS,23.0,util/flow/simflow.py sim sysdbg --suite full
+2026-12-14T19:56:35,379960a-dirty,sysdbg,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,23,0,PASS,,util/flow/simflow.py mutate sysdbg
+2026-12-14T19:57:21,379960a-dirty,sysdbg,dm,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,9,0,PASS,7.9,hw/ip/sysdbg/dv/run_dm_adhoc.py 
+2026-12-14T19:57:30,379960a-dirty,sysdbg,vjtag,adhoc,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,0,PASS,12.7,hw/ip/sysdbg/dv/run_dm_adhoc.py --bench vjtag

@@ -1,0 +1,22 @@
+# Cấu hình test của sysdbg — chạy: make sim IP=sysdbg [SUITE=smoke|regress|full]
+# Bench `dtm` (flow chuẩn): nhóm TEST-SYSDBG1.1…1.11 kiểm sysdbg_dtm với DM giả (SPEC mục Đặc tả kiểm chứng).
+#   1.1 test_idcode_dtmcs_bypass            1.2 test_dmi_write_read        1.3 test_dmi_nop_and_reserved
+#   1.4 test_busy_sticky_read               1.5 test_busy_sticky_update    1.6 test_op_failed_sticky
+#   1.7 test_dmihardreset                   1.8 test_hardreset_race_response   1.9 test_reset_midflight
+#   1.10 test_random_mix                    1.11 test_tck_ratio
+# Bench `dm` (DM thật + hart giả + SBA) chưa chạy được trong flow vì manifest chưa có mã vendor:
+# xem dv/run_dm_adhoc.py và SPEC mục TBD-001.
+benches:
+  dtm:
+    toplevel: sysdbg_dtm
+    module: test_sysdbg_dtm
+    configs:
+      a7: {AbitsWidth: 7}       # cấu hình thật (DM của upstream dùng 7 bit địa chỉ DMI)
+      a5: {AbitsWidth: 5}       # độ rộng khác: kiểm tính tham số hóa của thanh ghi dịch
+suites:
+  smoke:
+    - {bench: dtm, sims: [icarus], configs: [a7], tests: [test_idcode_dtmcs_bypass, test_dmi_write_read, test_busy_sticky_read]}
+  regress:
+    - {bench: dtm, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: dtm, sims: [icarus, verilator], configs: all, tests: all}

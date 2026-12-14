@@ -1,0 +1,18 @@
+// Waiver của IP sysdbg (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// Mã vendor (pulp-platform/riscv-dbg, common_cells) giữ nguyên bản upstream (D72, quy tắc 3): không sửa để
+// hết cảnh báo, nên bỏ qua toàn bộ cảnh báo trong thư mục vendor. Chỉ áp dụng khi top sysdbg được biên dịch
+// cùng mã vendor (dv/run_dm_adhoc.py); với manifest hiện tại (chỉ sysdbg_dtm) dòng này không có tác dụng.
+lint_off -file "*hw/vendor/riscv_dbg/*"
+// rst_por_ni vừa là reset bất đồng bộ trong sysdbg.sv, vừa được fifo_v3 (vendor) đọc đồng bộ trong macro ASSERT
+// (điều kiện tắt assertion khi reset). Không phải đường dữ liệu: chỉ có ý nghĩa khi mô phỏng.
+lint_off -rule SYNCASYNCNET -file "*/sysdbg.sv"
+// Bộ bọc sld_virtual_jtag: primitive có 25 cổng, bộ bọc chỉ dùng 8; các đầu ra không dùng để trống theo đúng
+// cách Altera hướng dẫn nối.
+lint_off -rule PINCONNECTEMPTY -file "*/sysdbg_vjtag_altera.sv"
+// Mô hình mô phỏng phải trùng tên module với primitive thật (sld_virtual_jtag) nên khác tên file.
+lint_off -rule DECLFILENAME -file "*/sld_virtual_jtag_sim.sv"
+// Mô hình mô phỏng giữ đủ tham số của primitive thật (để bộ bọc biên dịch không đổi) nhưng không dùng; sim_tdo và
+// sim_ir_out là tín hiệu để cocotb quan sát qua thứ bậc.
+lint_off -rule UNUSEDPARAM -file "*/sld_virtual_jtag_sim.sv"
+lint_off -rule UNUSEDSIGNAL -file "*/sld_virtual_jtag_sim.sv"
