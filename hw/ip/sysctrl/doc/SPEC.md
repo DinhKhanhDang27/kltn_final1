@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sysctrl"
 subtitle: "Điều khiển hệ thống: nhận dạng SoC, nguyên nhân reset, reset mềm, thanh ghi nháp, bộ điều khiển reset"
 doc_id: "BLK-SYSCTRL-001"
-version: "0.1"
-date: "2026-12-14"
+version: "0.2"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo hợp đồng thiết kế theo template BLK (D52, D69–D71): RTL, kiểm chứng TEST-SYSCTRL1…11 và mutation 25/25 đã chạy; chưa tổng hợp Quartus (TBD-001)"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Đổi đường dẫn tham chiếu spec SoC từ docs/spec/soc_spec.md sang docs/spec/soc/SPEC.md (D81); không đổi nội dung kỹ thuật"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sysctrl`.
@@ -41,7 +45,7 @@ revisions:
 
 | Mục | Đặc tả |
 |---|---|
-| SoC / loại sản phẩm | Secure Video Provenance SoC (Ibex + cụm SHA-256), spec `docs/spec/soc_spec.md` §2.3, §8.1 |
+| SoC / loại sản phẩm | Secure Video Provenance SoC (Ibex + cụm SHA-256), spec `docs/spec/soc/SPEC.md` §2.3, §8.1 |
 | Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13); RTL không dùng primitive riêng của vendor |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27); truy cập bus thưa thớt, không có yêu cầu thông lượng |
 | Bối cảnh bảo mật / đặc quyền | Reset mềm cần khóa 0xA5 để tránh ghi nhầm; không có phân quyền riêng (CPU là chủ duy nhất của bus ngoại vi); thanh ghi nháp không phải bí mật |
@@ -78,7 +82,7 @@ revisions:
 |---|---|---|---|
 | REF-001 | AMBA APB Protocol Specification, ARM IHI 0024E; `docs/references/specs/IHI0024E_amba_apb_architecture_spec.pdf` | Giao thức completer APB4, `PSTRB`, `PSLVERR` | Hành vi bus do `sysctrl_reg_top` (reggen) hiện thực; kiểm bằng scoreboard |
 | REF-002 | OpenTitan `rstmgr`, `docs/references/opensource/opentitan_rstmgr/SPEC.md` (REF-OTRSTMGR-001) | Khái niệm: nguyên nhân reset nhiều bit w1c, POR bất đồng bộ đặt/đồng bộ nhả | Chỉ tham khảo khái niệm, không phải chuẩn |
-| REF-003 | `docs/spec/soc_spec.md` v0.4 §2.3 (reset), §4 (memory map), §8.1 (tín hiệu liên khối), §10 (boot) | `rst_por_ni`, `wdt_rst`, `ndmreset`, `rst_sys_no`, `boot_sel_i` | Hợp đồng liên khối của SoC |
+| REF-003 | `docs/spec/soc/SPEC.md` v0.4 §2.3 (reset), §4 (memory map), §8.1 (tín hiệu liên khối), §10 (boot) | `rst_por_ni`, `wdt_rst`, `ndmreset`, `rst_sys_no`, `boot_sel_i` | Hợp đồng liên khối của SoC |
 
 **Không có chuẩn chính thức** cho hành vi bộ điều khiển reset của một SoC. Hành vi được định nghĩa bởi tài liệu này (D69–D71) và kiểm bằng mô hình Python độc lập theo cycle (mục Đặc tả kiểm chứng).
 

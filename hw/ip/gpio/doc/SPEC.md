@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "gpio"
 subtitle: "GPIO 32 vào / 32 ra: ghi đầu ra nguyên tử, ngắt theo sườn, lọc nảy nút bấm"
 doc_id: "BLK-GPIO-001"
-version: "0.1"
-date: "2026-12-14"
+version: "0.2"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo đặc tả theo template BLK: yêu cầu, giao tiếp, thanh ghi, hành vi theo cycle, kiểm chứng TEST-GPIO1…GPIO8 và 21 mutant (D50, D63, D64, D65)"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Đổi đường dẫn tham chiếu spec SoC từ docs/spec/soc_spec.md sang docs/spec/soc/SPEC.md (D81); không đổi nội dung kỹ thuật"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `gpio`.
@@ -43,7 +47,7 @@ revisions:
 
 | Mục | Đặc tả |
 |---|---|
-| SoC / loại sản phẩm | SoC RISC-V + SHA-256, ngoại vi sau cầu AXI→APB, base `0x4000_1000`, cửa sổ 4 KB (giải mã 6 bit địa chỉ), PLIC nguồn 2 (`docs/spec/soc_spec.md` §4.1) |
+| SoC / loại sản phẩm | SoC RISC-V + SHA-256, ngoại vi sau cầu AXI→APB, base `0x4000_1000`, cửa sổ 4 KB (giải mã 6 bit địa chỉ), PLIC nguồn 2 (`docs/spec/soc/SPEC.md` §4.1) |
 | Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27). Chân vào là nút/công tắc, thay đổi chậm; chân ra đi LED/HEX |
 | Bối cảnh bảo mật / đặc quyền | Không có. Mọi thanh ghi truy cập được ở mọi mức đặc quyền (ghép SoC xử lý phân quyền) |

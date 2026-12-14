@@ -19,7 +19,7 @@ Hiện có 1 IP (sha256), nên chuyển đổi bây giờ là rẻ nhất. Càng
 | G3 | Cấu trúc thư mục | `rtl/sha`, `tb/sha`, `fpga/de2-115/synth_compare`, `sw/` | Một IP nằm rải ở nhiều nơi; không có chỗ cố định cho lint/doc/syn của từng IP |
 | G4 | Lint / format | Lint chạy tay, không có file cấu hình, không có waiver | Không kiểm soát được cảnh báo; mỗi file định dạng một kiểu |
 | G5 | Wrapper / top | Chưa có; sẽ phải viết tay hàng trăm dòng nối cổng | Dễ nối sai, khó bảo trì khi đổi cổng |
-| G6 | Thanh ghi, memory map | Viết tay trong `soc_spec.md` | RTL, C header và tài liệu sẽ lệch nhau |
+| G6 | Thanh ghi, memory map | Viết tay trong `docs/spec/soc/SPEC.md` (trước đây `soc_spec.md`) | RTL, C header và tài liệu sẽ lệch nhau |
 | G7 | Danh sách test, mutant | Nằm trong code Python và bash | Không có bảng "IP nào, test nào, trạng thái gì" |
 | G8 | Phiên bản tool | `env.sh` chỉ đặt PATH | Không ghi lại, không kiểm tra phiên bản → khó tái tạo kết quả |
 | G9 | Kết quả đo | Các file `results.csv` rời rạc | Không gắn với commit hay phiên bản tool |
