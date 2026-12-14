@@ -8,7 +8,7 @@ version: "1.0"
 date: "2026-12-14"
 status: "Đã review"
 author:
-  - "Claude (soạn), người dùng (duyệt)"
+  - "Phạm Chí Đạt"
 ip_name: "sha256_core (src/rtl/sha256_core.v)"
 source_url: "https://github.com/secworks/sha256"
 commit: "ccb3c08a2e268dfffd14d0a9f3fc55bf36de2b48 (2026-12-09)"
@@ -19,11 +19,11 @@ diagram_origin: "Vẽ lại từ mã nguồn (upstream không có tài liệu ki
 revisions:
   - version: "0.1"
     date: "2026-12-11"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Tóm tắt đặc tả, số liệu upstream, so sánh lõi (định dạng tự do)"
   - version: "1.0"
     date: "2026-12-14"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Viết lại theo template chuẩn (D21); block diagram SVG vẽ lại; số đo lại sau D18/D22"
 ---
 

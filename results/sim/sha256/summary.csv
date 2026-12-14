@@ -1,3 +1,12 @@
 time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
 2026-12-14T11:22:20,ada0dac-dirty,sha256,core,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},2,0,PASS,0.7,util/flow/simflow.py sim sha256 --suite smoke
 2026-12-14T11:22:21,ada0dac-dirty,sha256,engine,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},1,0,PASS,6.2,util/flow/simflow.py sim sha256 --suite smoke
+2026-12-14T11:22:38,93ed274-dirty,sha256,core,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},8,0,PASS,52.8,util/flow/simflow.py regress --suite regress
+2026-12-14T11:23:31,93ed274-dirty,sha256,engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},7,0,PASS,81.1,util/flow/simflow.py regress --suite regress
+2026-12-14T11:24:52,93ed274-dirty,sha256,engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DoubleBuf: 0},7,0,PASS,88.8,util/flow/simflow.py regress --suite regress
+2026-12-14T11:26:21,93ed274-dirty,sha256,core,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},9,0,PASS,444.7,util/flow/simflow.py regress --suite full
+2026-12-14T11:33:46,93ed274-dirty,sha256,engine,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},7,0,PASS,82.4,util/flow/simflow.py regress --suite full
+2026-12-14T11:35:08,93ed274-dirty,sha256,engine,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DoubleBuf: 0},7,0,PASS,87.7,util/flow/simflow.py regress --suite full
+2026-12-14T11:36:36,93ed274-dirty,sha256,engine,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,db1,{DoubleBuf: 1},7,0,PASS,27.8,util/flow/simflow.py regress --suite full
+2026-12-14T11:37:04,93ed274-dirty,sha256,engine,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,db0,{DoubleBuf: 0},7,0,PASS,30.9,util/flow/simflow.py regress --suite full
+2026-12-14T11:41:21,93ed274-dirty,sha256,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,16,0,PASS,,util/flow/simflow.py mutate sha256

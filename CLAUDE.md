@@ -8,6 +8,13 @@ Ngôn ngữ trao đổi: tiếng Việt.
 2. **Trong phiên:** khi có quyết định được chốt → ghi ngay vào `notes/decisions.md` (ngày, quyết định, lý do, phương án đã loại).
 3. **Cuối phiên** (hoặc khi người dùng nói tạm dừng): tạo hoặc cập nhật `notes/sessions/YYYY-MM-DD_sessionNN.md`, cập nhật `open_questions.md` và mục "Trạng thái hiện tại" trong `00_overview.md`.
 
+## Quyền tác giả (bắt buộc, áp dụng cho mọi sản phẩm của dự án)
+- **Tác giả và người thực hiện đồ án là Phạm Chí Đạt.** Mọi tài liệu, mã nguồn, báo cáo, SPEC, slide, ghi chú đều ghi tác giả / người soạn / người sửa là **Phạm Chí Đạt**.
+- **Không** ghi Claude hay bất kỳ công cụ AI nào là tác giả, người soạn, người duyệt hoặc người sửa: trong metadata (`author`, `revisions`), bìa, byline, comment đầu file, nội dung báo cáo, nhật ký phiên.
+- **Git commit và pull request không có dòng `Co-Authored-By: Claude …` hay dòng ghi công AI nào** (áp dụng từ 2026-12-14; các commit cũ giữ nguyên, không viết lại lịch sử).
+- Ngoại lệ duy nhất: tên file cấu hình `CLAUDE.md` (công cụ bắt buộc tên này), không phải ghi công.
+- Trong `notes/`, viết theo ngôi trung tính ("đã đề xuất", "đã cài") hoặc theo người dùng, không viết "Claude đề xuất".
+
 ## Quy tắc tài liệu tham khảo và mã nguồn mở
 1. **Mỗi khối thiết kế đều phải có dẫn chứng.** Khi viết một khối (SHA, HMAC, AXI, MAC, SD...), tải chuẩn hoặc đặc tả gốc và test vector chính thức của khối đó vào `docs/references/`. Cập nhật `docs/references/README.md` (trạng thái, nguồn, ngày tải).
 2. **Mã nguồn mở được kéo về để tham khảo** vào `docs/references/opensource/<tên>/`. Mỗi nguồn bắt buộc có `SPEC.md` gồm:

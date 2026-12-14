@@ -13,9 +13,10 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] Viết lại 3 SPEC (secworks, opentitan_hmac, vendor/ibex) theo template + sinh PDF.
 - [x] P0 hạ tầng P0.2–P0.10 (2026-12-14).
 - [ ] Cài hook (`make hooks`) sau khi commit P0.
-- [ ] Chạy lại `make syn-fpga` trên commit sạch (kết quả hiện mang `ff35670-dirty`).
+- [x] syn-fpga chạy lại trên ef5a61c / 93ed274: số giống hệt.
 - [ ] Quét seed Quartus cho engine trước/sau đổi tên (Fmax 88,7 → 84,6 MHz, logic tương đương).
-- [ ] SPEC BLK cho 3 IP sha256 + testbench riêng cho sha256_padder (rule 3).
+- [x] SPEC BLK cho IP sha256 (D30).
+- [ ] TBD trong SPEC sha256: TBD-001 (init_e không hợp lệ), TBD-002 (xóa bí mật), TBD-003 (WaveDrom), TBD-004 (SVA/coverage), TBD-005 (scan), TBD-006 (sdc).
 - [x] Đề xuất v3: sửa RGMII/GMII, thêm D10–D13.
 - [x] Bộ tool OpenLane2 qua Nix: smoke test PASS.
 - [x] Quartus Prime Lite 24.1 đã cài (2026-12-11), compile blink test cho EP4CE115F29C7 OK, hết lỗi "evaluation expired".

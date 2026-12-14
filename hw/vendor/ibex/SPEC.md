@@ -8,7 +8,7 @@ version: "1.0"
 date: "2026-12-14"
 status: "Đã review"
 author:
-  - "Claude (soạn), người dùng (duyệt)"
+  - "Phạm Chí Đạt"
 ip_name: "ibex_top (rtl/ibex_top.sv)"
 source_url: "https://github.com/lowRISC/ibex"
 commit: "741f02acd1a9dddf5d4ce04a7274b97a04b60264 (2026-12-11)"
@@ -19,11 +19,11 @@ diagram_origin: "Của upstream: doc/03_reference/images/blockdiagram.svg"
 revisions:
   - version: "0.1"
     date: "2026-12-14"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Thông tin vendor, phần được giữ lại, môi trường build (định dạng tự do)"
   - version: "1.0"
     date: "2026-12-14"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Viết lại theo template chuẩn (D21); thêm cổng, cấu hình small (D26), cổng CHERIoT"
 ---
 

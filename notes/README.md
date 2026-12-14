@@ -10,5 +10,5 @@ Thư mục này lưu toàn bộ quá trình trao đổi, để mỗi lần mở 
 | `sessions/YYYY-MM-DD_sessionNN.md` | Tóm tắt từng buổi trao đổi |
 
 ## Quy trình
-- **Đầu phiên:** Claude đọc `00_overview.md`, `decisions.md`, `open_questions.md` và session gần nhất.
+- **Đầu phiên:** đọc `00_overview.md`, `decisions.md`, `open_questions.md` và session gần nhất.
 - **Cuối phiên (hoặc khi có quyết định quan trọng):** cập nhật session log, chuyển câu hỏi đã chốt từ `open_questions.md` sang `decisions.md`, cập nhật trạng thái trong `00_overview.md`.

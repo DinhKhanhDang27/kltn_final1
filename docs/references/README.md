@@ -76,8 +76,11 @@ Xem [`opensource/README.md`](opensource/README.md): secworks/sha256, OpenTitan H
 | | Tài liệu | Ghi chú |
 |---|---|---|
 | ⬜ | RISC-V Unprivileged ISA + Privileged Architecture | https://github.com/riscv/riscv-isa-manual/releases |
-| ✅ | AMBA AXI Protocol Spec IHI0022 **Issue L** (08/2025, bản mới nhất — dùng làm chuẩn chính) | `specs/IHI0022L_amba_axi_protocol_spec.pdf` |
-| ✅ | AMBA AXI Protocol Spec IHI0022 Issue J (03/2023) | `specs/IHI0022J_amba_axi_protocol_spec.pdf` |
+| ✅ | AMBA AXI and ACE Protocol Spec IHI0022 **Issue H.c** (01/2021, ID012621) — **chuẩn chính cho AXI4 và AXI4-Lite** (bản cuối còn mô tả hai lớp này; AXI4-Lite ở §B1). Tải 2026-12-14 từ documentation-service.arm.com/static/602a9df190ee6824a1e02b98 (D31) | `specs/IHI0022Hc_amba_axi_ace_protocol_spec.pdf` |
+| ✅ | AMBA AXI Protocol Spec IHI0022 Issue L (08/2025) — chỉ còn AXI5/AXI5-Lite; tham khảo khi cần tính năng AXI5 | `specs/IHI0022L_amba_axi_protocol_spec.pdf` |
+| ✅ | AMBA AXI Protocol Spec IHI0022 Issue J (03/2023) — đã bỏ AXI3/AXI4/AXI4-Lite | `specs/IHI0022J_amba_axi_protocol_spec.pdf` |
+| ✅ | AMBA AXI-Stream Protocol Spec IHI0051 **Issue B** (04/2021, ID040921) — **chuẩn chính cho AXIS** (D31). Tải 2026-12-14 từ documentation-service.arm.com/static/64819f1516f0f201aa6b963c | `specs/IHI0051B_amba_axi_stream_protocol_spec.pdf` |
+| ✅ | AMBA 4 AXI4-Stream Protocol Spec v1.0, IHI0051A (03/2010) — bản gốc, nhiều tài liệu Intel/AMD trích dẫn. Tải 2026-12-14 từ documentation-service.arm.com/static/60d5e2510320e92fa40b4788 | `specs/IHI0051A_amba4_axi4_stream_protocol_spec.pdf` |
 | ✅ | AMBA APB Protocol Spec IHI0024 **Issue E** (2023, gồm APB4/APB5) | `specs/IHI0024E_amba_apb_architecture_spec.pdf` |
 | 🌐 | OBI (Open Bus Interface) | https://github.com/openhwgroup/obi |
 | 🌐 | OpenTitan HMAC IP (SHA-256/HMAC chạy cùng Ibex) — tham khảo thiết kế | https://opentitan.org/book/hw/ip/hmac/ |

@@ -8,7 +8,7 @@ version: "1.0"
 date: "2026-12-14"
 status: "Đã review"
 author:
-  - "Claude (soạn), người dùng (duyệt)"
+  - "Phạm Chí Đạt"
 ip_name: "hmac (hw/ip/hmac), prim_sha2 (hw/ip/prim/rtl/prim_sha2.sv)"
 source_url: "https://github.com/lowRISC/opentitan"
 commit: "0e1c0c6a1a6fb596832d490788db218b1d04ee09 (2026-12-10)"
@@ -19,11 +19,11 @@ diagram_origin: "Của upstream: hw/ip/hmac/doc/hmac_block_diagram.svg, sha2_blo
 revisions:
   - version: "0.1"
     date: "2026-12-11"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Tóm tắt đặc tả, so sánh kiến trúc, số đo tổng hợp cùng điều kiện (định dạng tự do)"
   - version: "1.0"
     date: "2026-12-14"
-    author: "Claude"
+    author: "Phạm Chí Đạt"
     change: "Viết lại theo template chuẩn (D21); cập nhật số đo sau D18/D22 và kiến trúc cluster theo D27"
 ---
 

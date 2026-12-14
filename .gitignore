@@ -50,3 +50,4 @@ hw/dv/ref/*/sim_build*
 .pytest_cache/
 # bản tạm của lần chạy cuối; nguồn chính: results/syn_fpga/summary.csv
 fpga/de2-115/synth_compare/results.csv
+.*.build.md

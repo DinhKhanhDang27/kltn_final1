@@ -50,7 +50,9 @@ def git_rev() -> str:
     try:
         rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, check=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "hw", "util"],
+        # chỉ tính file ảnh hưởng tới kết quả: bỏ qua tài liệu (doc/) và git hook
+        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "hw", "util",
+                                ":(exclude)hw/*/*/doc", ":(exclude)util/hooks"],
                                capture_output=True, text=True).stdout.strip()
         return rev + ("-dirty" if dirty else "")
     except Exception:

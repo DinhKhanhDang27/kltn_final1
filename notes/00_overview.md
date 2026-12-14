@@ -45,5 +45,5 @@
 - [x] Ibex hello world (Simple System, Verilator) · SHA-256 phần mềm trên Ibex (D20): 6355 cycle/block (small -O2) → engine nhanh hơn 97,8×; tốt nhất 4207 (maxperf+Zbb -O3) → 64,7×
 - [x] P0 hạ tầng (D22–D25): hw/ip/<ip>/, manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
 - [x] SPEC theo template + PDF: secworks, OpenTitan, Ibex; template BLK cho IP của đồ án (D29)
-- [ ] SPEC (BLK) cho sha256_core / padder / engine; testbench riêng cho sha256_padder
+- [x] IP sha256 gộp (D30) + SPEC BLK-SHA256-001 (PDF), 16/16 mutant; spec AMBA đúng bản (D31)
 - [ ] HMAC keyring, dispatcher theo đoạn 4 KB, cluster NumCores (D27)

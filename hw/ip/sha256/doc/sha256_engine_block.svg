@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="13">
+  <!-- Block diagram IP sha256 (top sha256_engine), vẽ từ hw/ip/sha256/rtl/*.sv -->
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f4e79"/></marker></defs>
+  <rect x="1" y="1" width="978" height="358" fill="#fff" stroke="#9aa9b8"/>
+  <rect x="170" y="25" width="640" height="310" rx="6" fill="#f7f9fb" stroke="#1f4e79" stroke-dasharray="5 3"/>
+  <text x="180" y="45" font-weight="bold" fill="#1f4e79">sha256_engine (top, #(DoubleBuf))</text>
+
+  <text x="10" y="100">msg_tvalid_i / tready_o</text>
+  <text x="10" y="120">msg_tdata_i[31:0], tkeep, tlast</text>
+  <text x="10" y="150">msg_init_i, msg_state_i,</text>
+  <text x="10" y="168">msg_len_off_i (beat đầu)</text>
+
+  <!-- padder -->
+  <rect x="200" y="70" width="200" height="200" rx="4" fill="#dfe7ef" stroke="#1f4e79"/>
+  <text x="300" y="92" text-anchor="middle" font-weight="bold">u_padder (sha256_padder)</text>
+  <text x="300" y="115" text-anchor="middle" font-size="11">FSM: StData → StPad80 →</text>
+  <text x="300" y="130" text-anchor="middle" font-size="11">StPadZero → StLenHi → StLenLo</text>
+  <text x="300" y="152" text-anchor="middle" font-size="11">đếm byte (nbytes_q, 61 bit)</text>
+  <rect x="220" y="168" width="160" height="40" rx="3" fill="#eef4fa" stroke="#1f4e79" stroke-dasharray="4 2"/>
+  <text x="300" y="186" text-anchor="middle" font-size="11">g_asm: asm_q 16×32</text>
+  <text x="300" y="200" text-anchor="middle" font-size="11">(chỉ khi DoubleBuf = 1)</text>
+  <text x="300" y="232" text-anchor="middle" font-size="11">init_q, ld_state_q (kênh phụ)</text>
+  <text x="300" y="250" text-anchor="middle" font-size="11">proto_err (tkeep sai)</text>
+  <line x1="170" y1="110" x2="198" y2="110" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="170" y1="158" x2="198" y2="158" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- gate -->
+  <rect x="440" y="95" width="120" height="70" rx="4" fill="#eef4fa" stroke="#1f4e79"/>
+  <text x="500" y="118" text-anchor="middle" font-weight="bold" font-size="12">chặn block cuối</text>
+  <text x="500" y="136" text-anchor="middle" font-size="11">khi pending</text>
+  <text x="500" y="152" text-anchor="middle" font-size="11">(cur_last_q, res_valid)</text>
+  <line x1="400" y1="120" x2="438" y2="120" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="404" y="112" font-size="10" fill="#555">blk_*</text>
+
+  <!-- core -->
+  <rect x="600" y="70" width="180" height="120" rx="4" fill="#dfe7ef" stroke="#1f4e79"/>
+  <text x="690" y="92" text-anchor="middle" font-weight="bold">u_core (sha256_core)</text>
+  <text x="690" y="114" text-anchor="middle" font-size="11">#(LoadWords = !DoubleBuf)</text>
+  <text x="690" y="134" text-anchor="middle" font-size="11">1 round/cycle, 64 round</text>
+  <text x="690" y="152" text-anchor="middle" font-size="11">InitIv / InitCont / InitLoad</text>
+  <line x1="560" y1="130" x2="598" y2="130" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <!-- ld path -->
+  <path d="M400,230 L585,230 L585,175 L598,175" fill="none" stroke="#1f4e79" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#a)"/>
+  <text x="430" y="224" font-size="10" fill="#555">ld_en/ld_word (DoubleBuf = 0)</text>
+
+  <!-- result reg -->
+  <rect x="600" y="230" width="180" height="70" rx="4" fill="#dfe7ef" stroke="#1f4e79"/>
+  <text x="690" y="253" text-anchor="middle" font-weight="bold">thanh ghi kết quả</text>
+  <text x="690" y="272" text-anchor="middle" font-size="11">res_digest_o, res_valid_o</text>
+  <text x="690" y="288" text-anchor="middle" font-size="11">chốt digest ở block cuối</text>
+  <line x1="690" y1="190" x2="690" y2="228" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="697" y="212" font-size="10" fill="#555">digest_o (1 cycle)</text>
+
+  <line x1="780" y1="265" x2="820" y2="265" stroke="#1f4e79" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="825" y="260">res_valid_o / res_ready_i</text>
+  <text x="825" y="278">res_digest_o[255:0]</text>
+  <text x="825" y="315">busy_o, proto_err_o</text>
+</svg>

@@ -61,7 +61,7 @@
 - Gửi video/file qua UDP, cố ý sửa/chèn/xóa frame để demo, hiển thị kết quả, tính golden hash bằng `hashlib` để so sánh.
 
 ## [2026-12-11] D12 — Bus chính: AXI4 (+ APB cho ngoại vi)
-- AXI4 32-bit có burst cho đường dữ liệu chính, AXI4-Stream cho đường dữ liệu MAC → SHA, APB cho ngoại vi. Tuân theo spec IHI0022 Issue L và IHI0024 Issue E trong `docs/references/specs/`.
+- AXI4 32-bit có burst cho đường dữ liệu chính, AXI4-Stream cho đường dữ liệu MAC → SHA, APB cho ngoại vi. Tuân theo spec IHI0022 Issue L và IHI0024 Issue E trong `docs/references/specs/`. **(Viện dẫn đã sửa ở D31: AXI4 theo IHI0022 Issue H.c, AXIS theo IHI0051 Issue B.)**
 - **Đã loại:** TL-UL.
 
 ## [2026-12-11] D13 — PDK: SKY130 (sky130_fd_sc_hd)
@@ -179,3 +179,9 @@
 - **Lý do (người dùng):** về bản chất SHA-256 là một IP; tách ba thì phải quản lý ba manifest/lint/test/SPEC cho cùng một chức năng. Lint ở top phủ được cả hierarchy, nên waiver riêng cho padder không còn cần.
 - **Đã loại:** ba IP riêng (D23 ban đầu); gộp mọi module vào một file `.sv` (trái guide §2, làm Emacs AUTO, lint theo file và diff kém đi).
 - **Hệ quả:** `simflow` hỗ trợ nhiều bench trong một IP; khi làm cluster/dispatcher (D27), cân nhắc đưa vào cùng IP này (top đổi thành `sha256_cluster`) hay IP riêng.
+
+## [2026-12-14] D31 — Sửa viện dẫn của D12: AXI4/AXI4-Lite theo IHI0022 Issue H.c, AXIS theo IHI0051 Issue B
+- **Quyết định:** giữ nguyên nội dung D12 (AXI4 cho bus chính, AXI4-Stream cho đường MAC → SHA, APB cho ngoại vi), nhưng sửa tài liệu chuẩn: **AXI4 và AXI4-Lite** theo IHI0022 **Issue H.c**; **AXI4-Stream** theo IHI0051 **Issue B** (giữ thêm Issue A); APB giữ IHI0024 Issue E.
+- **Lý do:** khi kiểm chứng, phát hiện Issue J và L (đã có trong repo) **không còn mô tả AXI3/AXI4/AXI4-Lite** (ARM ghi: "superseded by the AXI5 interface"), nên D12 viện dẫn "AXI4 theo Issue L" là không khớp. Issue H.c là bản cuối còn mô tả AXI4/AXI4-Lite. Repo cũng chưa có spec AXIS dù SPEC của sha256 đã trích dẫn nó (vi phạm rule 1).
+- **Đã kiểm trong H.c:** AXI4-Lite (§B1.1): burst luôn 1, dùng hết độ rộng bus 32 hoặc 64 bit, không có exclusive access. AXI4: burst INCR 1–256, các kiểu burst khác 1–16.
+- **Đã loại:** chuyển sang gọi tên AXI5/AXI5-Lite theo Issue L (không đem lại lợi ích; `pulp-platform/axi` hiện thực theo AXI4).

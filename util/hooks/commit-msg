@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# commit-msg hook (CLAUDE.md, "Quyền tác giả"): tác giả là Phạm Chí Đạt; chặn dòng ghi công AI.
+if grep -qiE '^(co-authored-by|generated-by|signed-off-by):.*(claude|anthropic|openai|copilot|chatgpt)' "$1" \
+   || grep -qiE 'generated with \[?claude' "$1"; then
+  echo "[hook] commit message có dòng ghi công AI (Co-Authored-By/Generated with ...). Xóa dòng đó rồi commit lại." >&2
+  exit 1
+fi

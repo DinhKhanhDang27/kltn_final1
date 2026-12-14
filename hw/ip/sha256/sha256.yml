@@ -29,3 +29,4 @@ references:
   - docs/references/standards/NIST.FIPS.198-1.pdf
   - docs/references/standards/rfc4231.txt
   - docs/references/test_vectors/SHA256ShortMsg.rsp
+doc: doc/SPEC.md
