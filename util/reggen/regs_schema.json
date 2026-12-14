@@ -28,6 +28,7 @@
             "access": {"enum": ["rw", "ro", "wo", "w1c", "w1p"],
                        "description": "rw: đọc/ghi; ro: phần cứng cấp giá trị; wo: chỉ ghi, đọc ra 0, kèm xung _qe; w1c: phần cứng đặt (set), ghi 1 để xóa, set thắng nếu trùng cycle; w1p: ghi 1 tạo xung 1 cycle, đọc ra 0"},
             "reset":  {"type": "integer", "minimum": 0},
+            "hw_clr": {"type": "boolean", "description": "chỉ với w1c: thêm đầu vào hw2reg.<reg>_<field>_hwclr, phần cứng xóa bit (set của phần cứng vẫn thắng); dùng cho hủy mềm xóa cờ"},
             "desc":   {"type": "string", "minLength": 3}
           }}}
       }}}

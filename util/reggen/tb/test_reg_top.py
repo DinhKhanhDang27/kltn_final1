@@ -179,6 +179,42 @@ async def test_wo_qe_pulse(dut):
 
 
 @cocotb.test()
+async def test_w1c_hw_clear(dut):
+    """Field w1c có hw_clr: phần cứng xóa bit qua <n>_hwclr; chỉ xóa đúng bit được chỉ định; set cùng cycle thắng."""
+    tb = Tb(dut)
+    await tb.reset()
+    for r in LAYOUT["regs"]:
+        for f in [f for f in r["fields"] if f["access"] == "w1c" and f.get("hw_clr")]:
+            n = f"{r['name'].lower()}_{f['name']}"
+            w = f["msb"] - f["lsb"] + 1
+            allb = (1 << w) - 1
+            tb.h2r_set(f"{n}_set", allb)
+            await RisingEdge(dut.clk_i)
+            tb.h2r_set(f"{n}_set", 0)
+            rd, _ = await tb.apb(r["offset"])
+            assert (rd & fmask(f)) >> f["lsb"] == allb
+            tb.h2r_set(f"{n}_hwclr", 1)                  # chỉ xóa bit 0
+            await RisingEdge(dut.clk_i)
+            tb.h2r_set(f"{n}_hwclr", 0)
+            rd, _ = await tb.apb(r["offset"])
+            assert (rd & fmask(f)) >> f["lsb"] == allb & ~1, "hwclr chỉ được xóa bit chỉ định"
+            tb.h2r_set(f"{n}_hwclr", allb)               # xóa hết
+            await RisingEdge(dut.clk_i)
+            tb.h2r_set(f"{n}_hwclr", 0)
+            rd, _ = await tb.apb(r["offset"])
+            assert (rd & fmask(f)) >> f["lsb"] == 0, "hwclr phải xóa hết bit"
+            tb.h2r_set(f"{n}_set", 1)                    # set và hwclr cùng cycle → set thắng
+            tb.h2r_set(f"{n}_hwclr", allb)
+            await RisingEdge(dut.clk_i)
+            tb.h2r_set(f"{n}_set", 0)
+            tb.h2r_set(f"{n}_hwclr", 0)
+            rd, _ = await tb.apb(r["offset"])
+            assert (rd & fmask(f)) >> f["lsb"] == 1, "set phải thắng hwclr cùng cycle"
+            await tb.apb(r["offset"], True, fmask(f))    # dọn
+            tb.m.q[(r["name"], f["name"])] = 0
+
+
+@cocotb.test()
 async def test_w1c_set_clear_priority(dut):
     tb = Tb(dut)
     await tb.reset()

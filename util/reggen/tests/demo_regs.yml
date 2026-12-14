@@ -22,7 +22,7 @@ registers:
     desc: "Trạng thái ngắt (w1c)"
     fields:
       - {name: done, bits: "0", access: w1c, desc: "xong"}
-      - {name: err, bits: "3:1", access: w1c, desc: "mã lỗi 3 bit"}
+      - {name: err, bits: "3:1", access: w1c, hw_clr: true, desc: "mã lỗi 3 bit"}
   - name: DATA
     offset: 0x0c
     desc: "Dữ liệu ghi vào FIFO (wo)"

@@ -12,8 +12,8 @@ mutants:
     to:   'f"      {n}_qe_q <= 1''b0;",'
   - id: R3
     note: w1c đảo nghĩa (ghi 1 thì giữ, ghi 0 thì xóa)
-    from: '({n}_q & ~{n}_clr) |",'
-    to:   '({n}_q & {n}_clr) |",'
+    from: '({n}_q & ~{n}_clr) |"),'
+    to:   '({n}_q & {n}_clr) |"),'
   - id: R4
     note: w1c — lệnh xóa thắng set của phần cứng (mất sự kiện)
     from: 'f"      hw2reg_i.{n}_set;",'
@@ -54,6 +54,10 @@ mutants:
     note: offset trong C header sai (đổi sang thập phân sai chữ số)
     from: 'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset:03x}u"'
     to:   'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset + 4:03x}u"'
+  - id: R16
+    note: hw_clr không có tác dụng (phần cứng không xóa được bit w1c)
+    from: '{n}_clr &\n      ~hw2reg_i.{n}_hwclr) |" if f.hw_clr'
+    to:   '{n}_clr) |" if f.hw_clr'
   - id: R15
     note: addr_hit nối bằng một dòng dài (không xuống dòng) → dòng sinh ra vượt 100 cột
     from: 'any_hit = " |\n      ".join('

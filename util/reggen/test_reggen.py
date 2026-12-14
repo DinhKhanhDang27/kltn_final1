@@ -2,7 +2,7 @@
 
 - Unit test: generator từ chối mô tả sai.
 - Test RTL: sinh khối thanh ghi từ tests/demo_regs.yml, chạy testbench cocotb tb/test_reg_top.py trên Icarus
-  và Verilator (8 test: reset, rw, wo/_qe, w1c, w1p, _re, PSLVERR, 2000 thao tác ngẫu nhiên so với mô hình).
+  và Verilator (9 test: reset, rw, wo/_qe, w1c, w1c hw_clr, w1p, _re, PSLVERR, 2000 thao tác ngẫu nhiên so với mô hình).
 """
 import os
 import sys
@@ -52,6 +52,7 @@ def fld(name="v", bits="31:0", access="rw", **kw):
     ([reg("A", 0, [fld("x", "0", "rx")])], "schema"),
     ([reg("A", 2)], "schema"),                       # offset không chia hết cho 4
     ([reg("a", 0)], "schema"),                       # tên thanh ghi phải viết hoa
+    ([reg("A", 0, [fld("x", "0", "rw", hw_clr=True)])], "hw_clr chỉ dùng"),
 ])
 def test_rejects_bad_description(tmp_path, regs, msg):
     with pytest.raises(reggen.ReggenError, match=msg):
@@ -107,7 +108,7 @@ def test_generated_rtl(tmp_path, sim, yml):
     import xml.etree.ElementTree as ET
     cases = list(ET.parse(xml).getroot().iter("testcase"))
     failed = [c.get("name") for c in cases if c.find("failure") is not None or c.find("error") is not None]
-    assert len(cases) == 8 and not failed, f"{sim}/{name}: test FAIL {failed}"
+    assert len(cases) == 9 and not failed, f"{sim}/{name}: test FAIL {failed}"
 
 
 def test_many_registers_keep_lines_within_100_columns(tmp_path):

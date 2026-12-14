@@ -17,6 +17,7 @@ Hành vi APB của <ip>_reg_top:
       ro  : đọc giá trị phần cứng hw2reg.<reg>_<field>; ghi bị bỏ qua (không lỗi)
       wo  : ghi lưu giá trị + xung reg2hw.<reg>_<field>_qe (cùng cycle giá trị mới có hiệu lực); đọc ra 0
       w1c : hw2reg.<reg>_<field>_set đặt bit; ghi 1 xóa bit; set thắng nếu trùng cycle; reg2hw = giá trị
+            tùy chọn hw_clr: true → thêm hw2reg.<reg>_<field>_hwclr (phần cứng xóa bit, set vẫn thắng)
       w1p : ghi 1 tạo xung 1 cycle ở reg2hw.<reg>_<field>; đọc ra 0
   - hw_re: xung reg2hw.<reg>_re 1 cycle sau lần đọc hợp lệ (dữ liệu đọc là giá trị TRƯỚC xung, vd. pop FIFO).
 
@@ -56,6 +57,7 @@ class Field:
     access: str
     reset: int
     desc: str
+    hw_clr: bool = False
 
     @property
     def width(self) -> int:
@@ -114,7 +116,10 @@ def load(path: Path) -> Model:
             if f["name"] in fnames:
                 raise ReggenError(f"{r['name']}.{f['name']}: tên field trùng")
             used |= mask; fnames.add(f["name"])
-            fd = Field(f["name"], msb, lsb, f["access"], int(f.get("reset", 0)), f["desc"])
+            fd = Field(f["name"], msb, lsb, f["access"], int(f.get("reset", 0)), f["desc"],
+                       bool(f.get("hw_clr", False)))
+            if fd.hw_clr and fd.access != "w1c":
+                raise ReggenError(f"{r['name']}.{f['name']}: hw_clr chỉ dùng được với field w1c")
             if fd.reset >= (1 << fd.width):
                 raise ReggenError(f"{r['name']}.{f['name']}: reset 0x{fd.reset:x} không vừa {fd.width} bit")
             if fd.access in ("wo", "w1p") and fd.reset != 0:
@@ -154,6 +159,8 @@ def hw2reg_members(m: Model) -> list[tuple[str, int, str]]:
                 out.append((f"{rl}_{f.name}", f.width, f"{r.name}.{f.name} (ro)"))
             elif f.access == "w1c":
                 out.append((f"{rl}_{f.name}_set", f.width, f"{r.name}.{f.name}: phần cứng đặt bit"))
+                if f.hw_clr:
+                    out.append((f"{rl}_{f.name}_hwclr", f.width, f"{r.name}.{f.name}: phần cứng xóa bit"))
     return out
 
 
@@ -243,7 +250,8 @@ def gen_top(m: Model) -> str:
                 body += [f"  logic {rw}{n}_q, {n}_d, {n}_clr;",
                          f"  assign {n}_clr = {{{f.width}{{we_{rl}}}}} & wdata{sl};",
                          f"  // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)",
-                         f"  assign {n}_d = ({n}_q & ~{n}_clr) |",
+                         (f"  assign {n}_d = ({n}_q & ~{n}_clr &\n      ~hw2reg_i.{n}_hwclr) |" if f.hw_clr
+                          else f"  assign {n}_d = ({n}_q & ~{n}_clr) |"),
                          f"      hw2reg_i.{n}_set;",
                          f"  always_ff @(posedge clk_i or negedge rst_ni) begin",
                          f"    if (!rst_ni) {n}_q <= {rv};",
@@ -394,7 +402,8 @@ def layout(m: Model) -> dict:
             out[n] = {"lsb": cur, "width": w}
         return out
     regs = [{"name": r.name, "offset": r.offset, "hw_re": r.hw_re,
-             "fields": [{"name": f.name, "msb": f.msb, "lsb": f.lsb, "access": f.access, "reset": f.reset}
+             "fields": [{"name": f.name, "msb": f.msb, "lsb": f.lsb, "access": f.access, "reset": f.reset,
+                         "hw_clr": f.hw_clr}
                         for f in r.fields]} for r in m.regs]
     return {"name": m.name, "addr_width": m.addr_width, "regs": regs,
             "reg2hw": pos(reg2hw_members(m)), "hw2reg": pos(hw2reg_members(m))}
