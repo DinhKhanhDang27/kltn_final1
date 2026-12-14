@@ -276,7 +276,10 @@ async def test_hw_re_pulse(dut):
     tb = Tb(dut)
     await tb.reset()
     regs = [r for r in LAYOUT["regs"] if r["hw_re"]]
-    assert regs, "file mẫu phải có thanh ghi hw_re"
+    if not regs:
+        # IP thật có thể không có thanh ghi hw_re; chỉ file mẫu (REGGEN_DEMO = 1) bắt buộc phải có
+        assert os.environ.get("REGGEN_DEMO") != "1", "file mẫu phải có thanh ghi hw_re"
+        return
     for r in regs:
         n = f"{r['name'].lower()}_re"
         seen = []

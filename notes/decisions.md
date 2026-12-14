@@ -354,3 +354,9 @@
 - **Lý do (người dùng):** nhìn tên file biết file do Emacs sinh. Chọn chữ đủ `wrapper` theo cách lowRISC đặt trong mã vendor (`prim_pad_wrapper`), `_wrap` chưa file nào dùng nên đổi không tốn gì.
 - **Đã loại:** đổi cả top của IP thành `*_wrapper` (phải đổi manifest `top:`, SPEC, bench, tổng hợp và tên IP không còn trùng tên module); giữ `_wrap`.
 - **Hệ quả:** mọi wrapper sắp tới (Ibex + cầu OBI→AXI, adapter debug AXI↔mem, ghép SoC) đặt tên `*_wrapper`. Test: `util/ipgen/test_ipgen.py` (5 test mới, kiểm bằng cách tắt quy tắc thì 2 test fail).
+
+## [2026-12-14] D57 — Nguyên tắc vendor hay tự viết: vendor khi chỉ cần bọc wrapper, cần thêm cầu/logic thì tự viết
+- **Quyết định:** với mỗi khối mới, tìm IP mã nguồn mở tương ứng trước. Nếu kéo về chỉ cần **bọc `*_wrapper` (nối dây, tie-off tín hiệu không dùng, đổi tên cổng)** là đủ thì dùng vendor (vào `hw/vendor/<tên>/`, kèm quyết định và `SPEC.md` theo CLAUDE.md quy tắc 2, 3). Nếu phải **thêm cầu giao thức, thêm logic, đổi ngữ nghĩa thanh ghi hoặc sửa mã upstream** (ví dụ TL-UL→APB, thêm lọc nảy, đổi bark/bite) thì **tự viết RTL**. Giấy phép phải cho phép (Apache-2.0, Solderpad, MIT...).
+- **Lý do (người dùng):** tiết kiệm công cho phần chuẩn, giữ phần tự thiết kế cho nơi đồ án có yêu cầu riêng; tránh vendor kéo theo cầu/logic thêm khiến phần "bọc" lớn hơn việc tự viết.
+- **Áp dụng:** đã đúng nguyên tắc: Ibex, `riscv-dbg` Debug Module (D53), `pulp-platform/axi` (kế hoạch). Các khối kế tiếp phải được đánh giá theo tiêu chí này trước khi plan (CLINT, PLIC, SPI, SD host, DMA, MAC, SDRAM controller): ghi kết quả đánh giá (vendor đủ hay không, vì sao) vào quyết định của khối. Chưa kiểm ứng viên cụ thể nào trong phiên này; phải clone và đọc trước khi kết luận.
+- **Đã loại:** luôn tự viết (tốn công cho khối chuẩn lớn); luôn vendor kể cả khi phải thêm cầu và sửa (mã khó kiểm chứng, khó bảo trì).

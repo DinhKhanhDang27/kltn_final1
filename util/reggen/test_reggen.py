@@ -88,6 +88,10 @@ REAL_YMLS = sorted((HERE.parents[1] / "hw").glob("*/*/data/*_regs.yml"))
 @pytest.mark.parametrize("yml", [DEMO] + REAL_YMLS, ids=lambda p: p.stem)
 @pytest.mark.parametrize("sim", ["icarus", "verilator"])
 def test_generated_rtl(tmp_path, sim, yml):
+    run_rtl_bench(tmp_path, sim, yml, demo=(yml == DEMO))
+
+
+def run_rtl_bench(tmp_path, sim, yml, demo):
     from cocotb_tools.runner import get_runner
     name = reggen.load(yml).name
     out = tmp_path / "gen"
@@ -102,7 +106,8 @@ def test_generated_rtl(tmp_path, sim, yml):
     try:
         r.test(test_module="test_reg_top", hdl_toplevel=f"{name}_reg_top_tbw", build_dir=tmp_path / "b",
                test_dir=tmp_path / "b", results_xml=xml,
-               extra_env={"REGGEN_LAYOUT": str(out / f"{name}_layout.json")})
+               extra_env={"REGGEN_LAYOUT": str(out / f"{name}_layout.json"),
+                          "REGGEN_DEMO": "1" if demo else "0"})
     except Exception:
         pass
     import xml.etree.ElementTree as ET
@@ -120,3 +125,10 @@ def test_many_registers_keep_lines_within_100_columns(tmp_path):
             long = [ln for ln in text.splitlines() if len(ln) > 100]
             assert not long, f"{path.name}: dòng dài {len(long[0])} ký tự: {long[0][:60]}..."
 
+
+
+def test_ip_without_hw_re_register_passes_rtl_bench(tmp_path):
+    """IP thật không bắt buộc có thanh ghi hw_re (SYSCTRL, GPIO có thể không dùng); chỉ file mẫu bắt buộc."""
+    regs = [reg("A", offset=0), reg("B", offset=4)]
+    yml = write_yml(tmp_path, regs)
+    run_rtl_bench(tmp_path / "run", "icarus", yml, demo=False)
