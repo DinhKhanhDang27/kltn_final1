@@ -1,0 +1,35 @@
+# Cấu hình test của sha256_cluster — chạy: make sim IP=sha256_cluster [SUITE=smoke|regress|full]
+# Bench `cluster`: bộ TEST-CL1…CL9 (SPEC BLK-SHA256CL-001 mục Kiểm chứng).
+#   CL1 test_file_lengths_axis, test_file_nist_vectors, test_file_large
+#   CL2 test_video_chunking
+#   CL3 test_hmac_rfc4231, test_hmac_cavp, test_hmac_pipeline_and_slots, test_key_reload_between_messages
+#   CL4 test_errors_axis, test_keep_error_in_video_chunk, test_cpu_path, test_cpu_errors, test_merkle_tier2_via_cpu
+#   CL5 test_random_gaps_and_backpressure
+#   CL6 test_reset_and_cfg, test_en_gating_and_src_sel, test_result_pop_semantics, test_irq_and_status,
+#       test_key_buffer_and_clear
+#   CL7 test_throughput_video (chạy ở suite full: 64 đoạn, mất vài phút)
+#   CL8 test_soft_rst     CL9 test_perf_counters
+benches:
+  cluster:
+    toplevel: sha256_cluster
+    module: test_sha256_cluster
+    configs:
+      n4:  {NumCores: 4}                                  # cấu hình FPGA (D27)
+      n2:  {NumCores: 2}
+      n1:  {NumCores: 1}                                  # mốc so thông lượng (REQ-PERF-001)
+      n2s: {NumCores: 2, InFifoDepth: 16, ResFifoDepth: 4, CpuFifoDepth: 4}   # FIFO nhỏ: backpressure
+suites:
+  smoke:
+    - {bench: cluster, sims: [icarus], configs: [n4], tests: [test_reset_and_cfg, test_file_lengths_axis, test_hmac_rfc4231]}
+  regress:
+    - bench: cluster
+      sims: [icarus]
+      configs: all
+      tests: [test_reset_and_cfg, test_en_gating_and_src_sel, test_result_pop_semantics, test_irq_and_status,
+              test_file_lengths_axis, test_file_nist_vectors, test_file_large, test_video_chunking,
+              test_merkle_tier2_via_cpu, test_hmac_rfc4231, test_hmac_cavp, test_hmac_pipeline_and_slots,
+              test_key_reload_between_messages, test_key_buffer_and_clear, test_errors_axis,
+              test_keep_error_in_video_chunk, test_cpu_path, test_cpu_errors,
+              test_random_gaps_and_backpressure, test_soft_rst, test_perf_counters]
+  full:
+    - {bench: cluster, sims: [icarus, verilator], configs: all, tests: all}

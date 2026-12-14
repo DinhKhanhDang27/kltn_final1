@@ -81,11 +81,17 @@ package sha256_cluster_reg_pkg;
     logic status_res_full;  // STATUS.res_full (ro)
     logic status_key_busy;  // STATUS.key_busy (ro)
     logic irq_status_res_avail_set;  // IRQ_STATUS.res_avail: phần cứng đặt bit
+    logic irq_status_res_avail_hwclr;  // IRQ_STATUS.res_avail: phần cứng xóa bit
     logic irq_status_err_set;  // IRQ_STATUS.err: phần cứng đặt bit
+    logic irq_status_err_hwclr;  // IRQ_STATUS.err: phần cứng xóa bit
     logic err_flags_proto_set;  // ERR_FLAGS.proto: phần cứng đặt bit
+    logic err_flags_proto_hwclr;  // ERR_FLAGS.proto: phần cứng xóa bit
     logic err_flags_keyslot_set;  // ERR_FLAGS.keyslot: phần cứng đặt bit
+    logic err_flags_keyslot_hwclr;  // ERR_FLAGS.keyslot: phần cứng xóa bit
     logic err_flags_cpu_full_set;  // ERR_FLAGS.cpu_full: phần cứng đặt bit
+    logic err_flags_cpu_full_hwclr;  // ERR_FLAGS.cpu_full: phần cứng xóa bit
     logic err_flags_mode_set;  // ERR_FLAGS.mode: phần cứng đặt bit
+    logic err_flags_mode_hwclr;  // ERR_FLAGS.mode: phần cứng xóa bit
     logic [31:0] perf_cycles_cycles;  // PERF_CYCLES.cycles (ro)
     logic [31:0] perf_blocks_blocks;  // PERF_BLOCKS.blocks (ro)
     logic [7:0] cpu_fifo_lvl_free;  // CPU_FIFO_LVL.free (ro)

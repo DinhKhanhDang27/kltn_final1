@@ -92,7 +92,8 @@ module sha256_cluster_reg_top
   logic irq_status_res_avail_q, irq_status_res_avail_d, irq_status_res_avail_clr;
   assign irq_status_res_avail_clr = {1{we_irq_status}} & wdata[0];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign irq_status_res_avail_d = (irq_status_res_avail_q & ~irq_status_res_avail_clr) |
+  assign irq_status_res_avail_d = (irq_status_res_avail_q & ~irq_status_res_avail_clr &
+      ~hw2reg_i.irq_status_res_avail_hwclr) |
       hw2reg_i.irq_status_res_avail_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) irq_status_res_avail_q <= 1'h0;
@@ -102,7 +103,9 @@ module sha256_cluster_reg_top
   logic irq_status_err_q, irq_status_err_d, irq_status_err_clr;
   assign irq_status_err_clr = {1{we_irq_status}} & wdata[1];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign irq_status_err_d = (irq_status_err_q & ~irq_status_err_clr) | hw2reg_i.irq_status_err_set;
+  assign irq_status_err_d = (irq_status_err_q & ~irq_status_err_clr &
+      ~hw2reg_i.irq_status_err_hwclr) |
+      hw2reg_i.irq_status_err_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) irq_status_err_q <= 1'h0;
     else irq_status_err_q <= irq_status_err_d;
@@ -117,7 +120,8 @@ module sha256_cluster_reg_top
   logic err_flags_proto_q, err_flags_proto_d, err_flags_proto_clr;
   assign err_flags_proto_clr = {1{we_err_flags}} & wdata[0];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign err_flags_proto_d = (err_flags_proto_q & ~err_flags_proto_clr) |
+  assign err_flags_proto_d = (err_flags_proto_q & ~err_flags_proto_clr &
+      ~hw2reg_i.err_flags_proto_hwclr) |
       hw2reg_i.err_flags_proto_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) err_flags_proto_q <= 1'h0;
@@ -127,7 +131,8 @@ module sha256_cluster_reg_top
   logic err_flags_keyslot_q, err_flags_keyslot_d, err_flags_keyslot_clr;
   assign err_flags_keyslot_clr = {1{we_err_flags}} & wdata[1];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign err_flags_keyslot_d = (err_flags_keyslot_q & ~err_flags_keyslot_clr) |
+  assign err_flags_keyslot_d = (err_flags_keyslot_q & ~err_flags_keyslot_clr &
+      ~hw2reg_i.err_flags_keyslot_hwclr) |
       hw2reg_i.err_flags_keyslot_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) err_flags_keyslot_q <= 1'h0;
@@ -137,7 +142,8 @@ module sha256_cluster_reg_top
   logic err_flags_cpu_full_q, err_flags_cpu_full_d, err_flags_cpu_full_clr;
   assign err_flags_cpu_full_clr = {1{we_err_flags}} & wdata[2];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign err_flags_cpu_full_d = (err_flags_cpu_full_q & ~err_flags_cpu_full_clr) |
+  assign err_flags_cpu_full_d = (err_flags_cpu_full_q & ~err_flags_cpu_full_clr &
+      ~hw2reg_i.err_flags_cpu_full_hwclr) |
       hw2reg_i.err_flags_cpu_full_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) err_flags_cpu_full_q <= 1'h0;
@@ -147,7 +153,9 @@ module sha256_cluster_reg_top
   logic err_flags_mode_q, err_flags_mode_d, err_flags_mode_clr;
   assign err_flags_mode_clr = {1{we_err_flags}} & wdata[3];
   // set của phần cứng thắng lệnh xóa cùng cycle (không mất sự kiện)
-  assign err_flags_mode_d = (err_flags_mode_q & ~err_flags_mode_clr) | hw2reg_i.err_flags_mode_set;
+  assign err_flags_mode_d = (err_flags_mode_q & ~err_flags_mode_clr &
+      ~hw2reg_i.err_flags_mode_hwclr) |
+      hw2reg_i.err_flags_mode_set;
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) err_flags_mode_q <= 1'h0;
     else err_flags_mode_q <= err_flags_mode_d;

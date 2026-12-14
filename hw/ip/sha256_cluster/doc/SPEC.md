@@ -4,12 +4,12 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sha256_cluster"
 subtitle: "Cụm SHA-256: chia đoạn 4 KB, N engine song song, HMAC keyring, kết quả đúng thứ tự"
 doc_id: "BLK-SHA256CL-001"
-version: "0.1"
+version: "0.4"
 date: "2026-12-14"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
-ip_name: "sha256_cluster (top, chưa hiện thực; hiện có sha256_cluster_reg_top, sha256_cluster_pkg)"
+ip_name: "sha256_cluster (top; RTL P4, kiểm chứng P5, tổng hợp FPGA P6)"
 ip_version: "0.1.0"
 ip_status: "draft"
 manifest: "hw/ip/sha256_cluster/sha256_cluster.yml"
@@ -19,13 +19,25 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo hợp đồng thiết kế theo template BLK (D29): yêu cầu, giao tiếp, thanh ghi, lỗi; RTL và kiểm chứng làm ở P4, P5 (D39)"
+  - version: "0.2"
+    date: "2026-12-14"
+    author: "Phạm Chí Đạt"
+    change: "Chốt thiết kế P4 (D41): hoãn lệnh key (REQ-FUNC-006 e), PERF_BLOCKS tính theo job (REQ-FUNC-010), FIFO CPU mang siêu dữ liệu từng word (REQ-IF-002), FIFO vào 36 bit (MEM-001), đóng TBD-004"
+  - version: "0.3"
+    date: "2026-12-14"
+    author: "Phạm Chí Đạt"
+    change: "RTL P4 đã cài: mô tả FSM ingress/lane/collect/keyring (đóng TBD-002); REQ-PERF-001 và TEST-CL7 đổi từ 16 sang 64 đoạn (cận nguồn 1 word/cycle: 16 đoạn tối đa 3,45×, không đạt 3,5× dù phần cứng lý tưởng, D42)"
+  - version: "0.4"
+    date: "2026-12-14"
+    author: "Phạm Chí Đạt"
+    change: "P5, P6: kiểm chứng đầy đủ TEST-CL1…CL9 (22 test, 8 tổ hợp simulator x cấu hình PASS), mutation 28/28, tổng hợp Quartus 4 cấu hình; REQ-FUNC-009 xóa cả IRQ_STATUS (thuộc tính hw_clr của reggen); REQ-PPA-001 KHÔNG đạt (n4 = 23,7% LE); mutant tương đương của hoãn lệnh key"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sha256_cluster`.
 
 **Từ quy phạm:** **PHẢI** = bắt buộc và kiểm chứng được; **NÊN** = khuyến nghị; **CÓ THỂ** = tùy chọn. Mã định danh: `FEAT` tính năng · `CFG` cấu hình · `REQ` yêu cầu · `INV` bất biến · `OP` thao tác · `ERR` lỗi · `PPA` hiệu năng/diện tích · `TEST-CL*` test của bench `cluster` · `M*` mutant · `ASM` giả định · `TBD` chưa quyết · `REF` tài liệu · `Dxx` quyết định trong `notes/decisions.md`.
 
-**Trạng thái tài liệu (v0.1):** đây là hợp đồng trước khi có RTL. Mọi mục về RTL, kiểm chứng và số đo đều ghi rõ "chưa hiện thực / chưa chạy"; không có kết quả PASS nào trong tài liệu này.
+**Trạng thái tài liệu (v0.4):** RTL đã cài (P4), kiểm chứng theo hợp đồng này đã chạy (P5: 22 test × 8 tổ hợp simulator/cấu hình PASS, mutation 28/28) và đã tổng hợp Quartus (P6). Kết quả đo nằm ở `results/sim/sha256_cluster/` và `results/syn_fpga/cluster_summary.csv`. **Một yêu cầu cứng không đạt: REQ-PPA-001 (diện tích).** Chưa có SVA/coverage chức năng (TBD-005) và chưa có số ASIC (hoãn sang giai đoạn physical design, D44).
 
 # Mục đích, phạm vi và bối cảnh sản phẩm
 
@@ -96,7 +108,7 @@ Hành vi quan sát được:
 1. Chuẩn giao thức bên ngoài (đúng phiên bản đã khai báo) quy định hành vi giao thức.
 2. Quyết định đã chốt (`notes/decisions.md`) quy định hành vi riêng của sản phẩm: D27, D32, D34, D35, D37, D39, D40.
 3. Tài liệu này là hợp đồng của IP và **PHẢI** nhất quán với (1), (2) và guide đặt tên/viết mã (D22).
-4. Danh sách file, tham số, clock, reset, giao tiếp: nguồn duy nhất là manifest `hw/ip/sha256_cluster/sha256_cluster.yml` (D24). Bảng trong tài liệu phải khớp manifest. Ngoại lệ tạm thời của v0.1: các tham số của cluster (xem mục Tham số).
+4. Danh sách file, tham số, clock, reset, giao tiếp: nguồn duy nhất là manifest `hw/ip/sha256_cluster/sha256_cluster.yml` (D24). Bảng trong tài liệu phải khớp manifest. Từ v0.3 các tham số của cluster cũng khai báo trong manifest (không còn ngoại lệ).
 5. Thanh ghi: nguồn duy nhất là `data/sha256_cluster_regs.yml` (D25). Không khai báo lại offset, trường, quyền truy cập hay giá trị reset trong tài liệu này; bảng trong mục Thanh ghi được sinh tự động.
 6. Mâu thuẫn được giải quyết bằng một quyết định ghi trong `notes/decisions.md`; không đoán, không nới lỏng yêu cầu. Spec SoC v0.2 §5.4 đã lỗi thời so với D27–D39 và sẽ được cập nhật theo tài liệu này ở v0.3.
 
@@ -110,7 +122,7 @@ Hành vi quan sát được:
 
 # Yêu cầu và truy vết
 
-Các yêu cầu dưới đây là hợp đồng cho P4 (RTL) và P5 (kiểm chứng). "Chưa hiện thực" nghĩa là chưa có RTL.
+Các yêu cầu dưới đây là hợp đồng cho P4 (RTL) và P5 (kiểm chứng). Trạng thái kiểm chứng từng yêu cầu ghi ở ma trận truy vết (mục cuối).
 
 | Mã | Yêu cầu (PHẢI / NÊN / CÓ THỂ) | Nguồn | Áp dụng cho | Phương pháp kiểm chứng |
 |---|---|---|---|---|
@@ -119,16 +131,16 @@ Các yêu cầu dưới đây là hợp đồng cho P4 (RTL) và P5 (kiểm ch�
 | REQ-FUNC-003 | Các message và các đoạn **PHẢI** được giao cho các lane theo vòng tròn `0, 1, …, NumCores−1, 0, …` theo thứ tự chấp nhận, bắt đầu từ lane 0 sau reset hoặc `soft_rst`; mỗi message FILE chiếm một lượt. | D39 | `NumCores ≥ 1` | Mô phỏng: TEST-CL2, TEST-CL7; mutant (sai thứ tự vòng tròn) |
 | REQ-FUNC-004 | Các phần tử kết quả **PHẢI** vào FIFO kết quả đúng theo thứ tự chấp nhận message/đoạn, độc lập với lane nào xong trước (thu theo cùng vòng tròn của REQ-FUNC-003). | D39 | Mọi cấu hình | Mô phỏng: TEST-CL2 (đoạn cuối ngắn xong sớm), TEST-CL5 (nghỉ ngẫu nhiên) |
 | REQ-FUNC-005 | Với `hmac = 1`, `mode = ModeFile` và keyslot đã LOAD, phần tử kết quả **PHẢI** là HMAC-SHA-256 của message với key đã nạp, đúng REF-002 và REF-003. Bước băm ngoài **PHẢI** do phần cứng tự thực hiện trên đúng lane đó (D34); digest bước trong **PHẢI** không quan sát được từ thanh ghi. | REF-002, REF-003, D34 | Mọi cấu hình | Mô phỏng: TEST-CL3 (RFC 4231 case 1, 2, 6 qua keyring) |
-| REQ-FUNC-006 | Keyring **PHẢI** hiện thực: (a) `KEY_CMD.load` tính trạng thái ipad và opad của key trong bộ đệm (byte từ `KEY_LEN` trở đi coi là 0) bằng chế độ RAW của engine (REF-006), ghi vào slot `KEY_SEL`, rồi **xóa bộ đệm key**; (b) `KEY_CMD.clear` xóa bộ đệm và vô hiệu slot `KEY_SEL`; (c) không có đường đọc ngược khóa hay trạng thái ipad/opad ra thanh ghi hoặc cổng nào; (d) khóa không đi ra khỏi phần cứng, không đi qua phần mềm. Một slot chỉ hợp lệ trong `KEY_STATUS.valid` sau khi cả ipad và opad đã xong. | FIPS 198-1 §4; D39 | Mọi cấu hình | Mô phỏng: TEST-CL3, TEST-CL6; kiểm tra mã; mutant (không xóa bộ đệm) |
+| REQ-FUNC-006 | Keyring **PHẢI** hiện thực: (a) `KEY_CMD.load` tính trạng thái ipad và opad của key trong bộ đệm (byte từ `KEY_LEN` trở đi coi là 0) bằng chế độ RAW của engine (REF-006), ghi vào slot `KEY_SEL`, rồi **xóa bộ đệm key**; (b) `KEY_CMD.clear` xóa bộ đệm và vô hiệu slot `KEY_SEL`; (c) không có đường đọc ngược khóa hay trạng thái ipad/opad ra thanh ghi hoặc cổng nào; (d) khóa không đi ra khỏi phần cứng, không đi qua phần mềm. Một slot chỉ hợp lệ trong `KEY_STATUS.valid` sau khi cả ipad và opad đã xong; (e) `load` và `clear` được hoãn tới khi không còn message HMAC đang xử lý: message nhận trước lệnh dùng key cũ, message nhận sau dùng key mới, không bao giờ trộn hai key trong một HMAC; lệnh mới khi `KEY_STATUS.busy = 1` bị bỏ. | FIPS 198-1 §4; D39, D41 | Mọi cấu hình | Mô phỏng: TEST-CL3, TEST-CL6 (thêm: đổi key khi HMAC đang chạy); kiểm tra mã; mutant (không xóa bộ đệm, không hoãn lệnh key) |
 | REQ-FUNC-007 | Đọc `RES_META` **PHẢI** trả phần tử đầu FIFO với `valid = 1` và lấy phần tử đó ra khỏi FIFO, đồng thời chốt toàn bộ phần tử vào `RES_FRAME_ID`, `RES_LEN`, `RES_CHUNK`, `RES_DIGEST0..7` (các thanh ghi này giữ nguyên cho tới lần đọc `RES_META` kế tiếp có `valid = 1`). Khi FIFO rỗng, đọc `RES_META` **PHẢI** trả `valid = 0` và **PHẢI không** thay đổi các thanh ghi chốt. Hai lần đọc `RES_META` liên tiếp **PHẢI** lấy ra hai phần tử khác nhau. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL6 |
 | REQ-FUNC-008 | `irq_o` **PHẢI** bằng `|(IRQ_STATUS & IRQ_EN)`; `IRQ_STATUS.res_avail` **PHẢI** được đặt khi một phần tử mới vào FIFO kết quả; `IRQ_STATUS.err` **PHẢI** được đặt khi một cờ trong `ERR_FLAGS` được đặt; sự kiện đặt trùng cycle với lệnh xóa **PHẢI** thắng (không mất sự kiện, quy ước w1c của reggen). | D33 | Mọi cấu hình | Mô phỏng: TEST-CL6, TEST-CL4 |
-| REQ-FUNC-009 | Ghi `CTRL.soft_rst` **PHẢI** hủy mọi message và đoạn đang xử lý, xóa FIFO vào của mọi lane, FIFO đường CPU, FIFO kết quả, cờ lỗi, bộ đếm `PERF_*`, đưa con trỏ vòng tròn về lane 0, và **PHẢI không** xóa keyring hay cấu hình trong `CTRL`/`IRQ_EN`. Sau đó cluster **PHẢI** nhận message mới mà không cần reset. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL8 |
-| REQ-FUNC-010 | `PERF_CYCLES` **PHẢI** tăng 1 ở mỗi cycle có ít nhất một lane bận; `PERF_BLOCKS` **PHẢI** tăng 1 ở mỗi block được nén (kể cả block ipad/opad và bước HMAC ngoài). | D39 | Mọi cấu hình | Mô phỏng: TEST-CL9 |
+| REQ-FUNC-009 | Ghi `CTRL.soft_rst` **PHẢI** hủy mọi message và đoạn đang xử lý, xóa FIFO vào của mọi lane, FIFO đường CPU, FIFO kết quả, cờ lỗi (`ERR_FLAGS`) và trạng thái ngắt (`IRQ_STATUS`), bộ đếm `PERF_*`, đưa con trỏ vòng tròn về lane 0, và **PHẢI không** xóa keyring hay cấu hình trong `CTRL`/`IRQ_EN`. Sau đó cluster **PHẢI** nhận message mới mà không cần reset. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL8 |
+| REQ-FUNC-010 | `PERF_CYCLES` **PHẢI** tăng 1 ở mỗi cycle có ít nhất một lane bận; `PERF_BLOCKS` **PHẢI** cộng số block đã nén của mỗi job khi job trả kết quả (kể cả block ipad/opad và bước HMAC ngoài; job lỗi cộng 0); số block của job tính từ độ dài: ⌊(L + 8)/64⌋ + 1 với L là số byte đưa vào engine (đoạn VIDEO: dữ liệu + 8 byte header), job khóa 1, bước ngoài HMAC +1. | D39, D41 | Mọi cấu hình | Mô phỏng: TEST-CL9 |
 | REQ-IF-001 | Cổng `msg_*` **PHẢI** tuân theo quy ước AXIS của engine (byte đầu ở `[31:24]`, `tkeep` dồn trái, chỉ beat cuối thiếu byte, message rỗng = một beat `tlast` với `tkeep = 0000`) và **PHẢI** lấy `msg_tuser_i` ở beat đầu của mỗi message. `msg_tready_o` **PHẢI** bằng 0 khi `CTRL.en = 0` hoặc `CTRL.src_sel = 1`. | REF-004, REF-006 | Mọi cấu hình | Mô phỏng: TEST-CL1, TEST-CL5 |
-| REQ-IF-002 | Ở đường CPU (`CTRL.src_sel = 1`), mỗi lần ghi `CPU_DATA` **PHẢI** đẩy một word vào FIFO đường CPU cùng siêu dữ liệu từ `CPU_MSG_CTRL`/`CPU_MSG_ID`; message **PHẢI** có kết quả giống hệt khi nạp qua AXIS với cùng nội dung và siêu dữ liệu. Đổi nguồn (`src_sel`) **PHẢI** chỉ có hiệu lực ở ranh giới message. | D37, D39 | Mọi cấu hình | Mô phỏng: TEST-CL4 |
+| REQ-IF-002 | Ở đường CPU (`CTRL.src_sel = 1`), mỗi lần ghi `CPU_DATA` **PHẢI** đẩy một phần tử vào FIFO đường CPU gồm word và siêu dữ liệu chụp lúc ghi từ `CPU_MSG_CTRL`/`CPU_MSG_ID` (nên đổi siêu dữ liệu cho message sau không ảnh hưởng message đang nằm trong FIFO); message **PHẢI** có kết quả giống hệt khi nạp qua AXIS với cùng nội dung và siêu dữ liệu. Đổi nguồn (`src_sel`) **PHẢI** chỉ có hiệu lực ở ranh giới message. | D37, D39, D41 | Mọi cấu hình | Mô phỏng: TEST-CL4 |
 | REQ-ERR-001 | Message có vi phạm `tkeep` **PHẢI** đặt `ERR_FLAGS.proto`; `hmac = 1` với keyslot chưa `LOAD`, hoặc `KEY_LEN > 64` lúc `load`, **PHẢI** đặt `ERR_FLAGS.keyslot`; `hmac = 1` với `mode ≠ ModeFile` **PHẢI** đặt `ERR_FLAGS.mode`; ghi `CPU_DATA` khi FIFO đường CPU đầy **PHẢI** đặt `ERR_FLAGS.cpu_full` và bỏ word đó. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL4 |
 | REQ-ERR-002 | Message lỗi (proto, keyslot, mode) **PHẢI** vẫn được đọc hết khỏi nguồn (không treo luồng) và tạo đúng một phần tử kết quả với `err = 1` và digest = 0, đúng vị trí theo thứ tự chấp nhận. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL4 |
-| REQ-PERF-001 | Với `NumCores = 4`, nguồn AXIS cấp liên tục 1 word/cycle các frame VIDEO ≥ 16 đoạn và bên đọc kết quả đủ nhanh, thông lượng băm dữ liệu **PHẢI** ≥ 3,5 lần thông lượng của cùng cấu hình với `NumCores = 1`. | D27, D39 | `NumCores = 4` | Mô phỏng: TEST-CL7 (đo cycle) |
+| REQ-PERF-001 | Với `NumCores = 4`, nguồn AXIS cấp liên tục 1 word/cycle các frame VIDEO ≥ 64 đoạn (với 16 đoạn cận lý tưởng chỉ 3,45× vì đoạn cuối chỉ bắt đầu sau khi nguồn đẩy xong 15 đoạn trước) và bên đọc kết quả đủ nhanh, thông lượng băm dữ liệu **PHẢI** ≥ 3,5 lần thông lượng của cùng cấu hình với `NumCores = 1`. | D27, D39 | `NumCores = 4` | Mô phỏng: TEST-CL7 (đo cycle) |
 | REQ-PERF-002 | Khi mọi FIFO vào đầy, `msg_tready_o` **PHẢI** bằng 0 (backpressure) và **PHẢI không** mất hay đổi chỗ word nào. Khi FIFO kết quả đầy, lane **PHẢI** chờ (engine giữ kết quả) chứ không bỏ kết quả. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL5 |
 | REQ-CFG-001 | Các tham số `NumCores` (1..8), `InFifoDepth`, `ResFifoDepth`, `CpuFifoDepth` (lũy thừa của 2) **PHẢI** được kiểm tra lúc elaborate; giá trị sai dừng elaboration. `CFG` **PHẢI** phản ánh `NumCores`, log2 `ResFifoDepth`, log2 `InFifoDepth`. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL6 (đọc `CFG`); kiểm tra elaboration |
 | REQ-RST-001 | Sau `rst_ni` về 0, cluster **PHẢI** ở trạng thái rỗng: `CTRL.en = 0`, mọi FIFO rỗng, không slot nào hợp lệ, không cờ lỗi, `irq_o = 0`. | D22 | Mọi cấu hình | Mô phỏng: TEST-CL6 |
@@ -159,7 +171,7 @@ Các khối dưới đây sẽ được hiện thực ở P4. Mỗi module một
 
 ## Block diagram
 
-![IP sha256_cluster — kiến trúc dự kiến (vẽ cho đồ án từ hợp đồng này, chưa có RTL)](sha256_cluster_block.svg){width=90%}
+![IP sha256_cluster — kiến trúc dự kiến (vẽ từ hợp đồng, trước khi cài RTL; chi tiết thực tế ở mục Máy trạng thái)](sha256_cluster_block.svg){width=90%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -294,7 +306,35 @@ Chế độ của một message là `mode` lấy ở beat đầu:
 | 2 | `ModeVideo1080` | Như 1 (khác ở phía ứng dụng) |
 | 3 | Dự trữ | Coi như message lỗi `ERR_FLAGS.mode` (REQ-ERR-001) |
 
-Chi tiết FSM của ingress, lane và collect sẽ được mô tả ở P4 khi có RTL (TBD-002).
+## Máy trạng thái (TBD-002, mô tả theo RTL P4)
+
+**Ingress** (`sha256_cluster_ingress`) xử lý một beat mỗi cycle từ nguồn đã chọn; mọi message/đoạn được giao cho lane `lane_q`, sau đó `lane_q` tăng 1 theo vòng tròn.
+
+| Trạng thái | Việc làm | Chuyển |
+|---|---|---|
+| `StIdle` | Ranh giới message: nguồn chọn bằng `CTRL.src_sel`. Có lệnh key chờ thì không nhận message, chờ `hmac_inflight = 0` rồi thực hiện lệnh. Nhận beat khi `CTRL.en`, lane `lane_q` còn chỗ ở FIFO vào và hàng đợi job. Beat đầu: kiểm `hmac` với `mode`/keyslot; CPU phải có `sof`. | Hợp lệ: đẩy job + word đầu → `StData`, hoặc `StIdle` nếu beat đầu cũng là `tlast`. Lỗi biết từ đầu (mode, keyslot): đẩy job `JobErr`, đặt cờ → `StDrain` (hoặc `StIdle` nếu `tlast`). CPU thiếu `sof`: bỏ beat, đặt `ERR_FLAGS.proto`. Lệnh load → `StKey`; lệnh clear: xung `key_clear_exec`. |
+| `StData` | Ghi word vào FIFO vào của `lane_q`. Beat đầu mỗi đoạn (từ đoạn 1) kèm một job mới. Word thứ 1024 của đoạn mà message còn tiếp: word cuối đoạn (`InfoChunkEnd`), `lane_q` tăng 1, `chunk_idx` tăng 1. | `tlast` → `StIdle` (word cuối mang số byte hợp lệ). `tkeep` sai → word `InfoKeepErr`, cờ `proto`, nuốt phần còn lại (`StDrain`). |
+| `StDrain` | Nuốt beat tới `tlast`, không ghi vào lane | `tlast` → `StIdle` |
+| `StKey` | 16 word `K xor 0x36…` kèm job `JobKeyIpad` tới `lane_q`, rồi 16 word `K xor 0x5c…` kèm job `JobKeyOpad` tới lane kế (chế độ RAW) | Xong → `StIdle` |
+
+Hủy mềm: `StData`/`StDrain` với nguồn AXIS chuyển sang `StDrain` (nuốt nốt message đang gửi dở, tránh biến phần dư thành message mới); các trạng thái khác về `StIdle`; `lane_q`, bộ đếm đoạn và `hmac_inflight` về 0. Một beat rỗng `tlast` đứng riêng sau một đoạn đủ 4096 byte được coi là một đoạn rỗng thừa: nguồn phải đặt `tlast` ngay ở beat dữ liệu cuối.
+
+**Lane** (`sha256_cluster_lane`): lấy job từ hàng đợi job (Depth 4) rồi điều khiển `sha256_engine`.
+
+| Trạng thái | Việc làm | Chuyển |
+|---|---|---|
+| `StIdle` | Lấy job. `JobErr`: đặt `err`. | `JobErr` → `StResult`; VIDEO → `StHdr0`; còn lại → `StBody` |
+| `StHdr0`, `StHdr1` | Gửi header leaf: `LeafMagic` rồi `{16'd0, chunk_idx}`. Ở `StHdr1` xem word đầu FIFO để biết đoạn có rỗng không; đoạn rỗng: word này mang `tlast`, bỏ word rỗng. | → `StBody`, hoặc `StWaitIn` khi rỗng |
+| `StBody` | Chuyển word FIFO vào sang engine, đếm byte. Word `last`: `tkeep` theo số byte; `InfoKeepErr` đặt `err`. | Word `last` → `StWaitIn` |
+| `StWaitIn` | Nhận digest của engine vào `digest_q` | HMAC không lỗi → `StOuter`; còn lại → `StResult` |
+| `StOuter`, `StWaitOut` | Bước ngoài HMAC: 8 word digest bước trong, engine ở `InitLoad` với trạng thái opad và `len_off = 64`; nhận digest cuối | → `StResult` |
+| `StResult` | Giữ kết quả (`res_valid`) cho tới khi collect nhận | → `StIdle` |
+
+Engine được reset bằng `rst_ni && !soft_rst_i` (đầu ra flop của khối thanh ghi, không có glitch), FIFO của lane bị xóa bằng `clr_i`.
+
+**Collect** (`sha256_cluster_collect`): không có FSM; con trỏ `rr_q` đi theo vòng tròn cùng thứ tự với `lane_q`, chỉ nhận kết quả của lane `rr_q`. Job khóa đi tới keyring, job khác vào FIFO kết quả khi còn chỗ (đầy thì lane giữ kết quả). `RES_META` đọc → xung pop trễ 1 cycle; `head_valid_q` ghi lại FIFO có phần tử ở cycle đọc nên kết quả đến ngay sau một lần đọc "rỗng" không bị mất.
+
+**Keyring** (`sha256_cluster_keyring`): `KEY_DATA` bị bỏ khi `busy`; lệnh mới khi `busy` bị bỏ; `KEY_LEN > 64` lúc `load` đặt `ERR_FLAGS.keyslot`, xóa bộ đệm và không bận. Khi ingress báo bắt đầu, slot bị vô hiệu cho tới khi cả ipad và opad về (message HMAC dùng slot đang nạp nhận `ERR_FLAGS.keyslot`). Hủy mềm bỏ lệnh đang tính và xóa bộ đệm nhưng giữ các slot đã hợp lệ.
 
 ## Thao tác
 
@@ -324,7 +364,7 @@ Chi tiết FSM của ingress, lane và collect sẽ được mô tả ở P4 khi
 
 | Mã | Loại | Độ sâu × độ rộng | Cổng | Độ trễ đọc | Mask ghi | Reset / khởi tạo | ECC / parity | Hiện thực |
 |---|---|---|---|---|---|---|---|---|
-| MEM-001 | FIFO vào mỗi lane (`prim_fifo_sync`) | `InFifoDepth` × 32 | Ghi ingress, đọc lane | FWFT, 2 cycle ghi → đọc | Không | Rỗng sau reset/`soft_rst` | Không | FPGA: 4 M9K cho 1024 × 32 (REF-007) |
+| MEM-001 | FIFO vào mỗi lane (`prim_fifo_sync`) | `InFifoDepth` × 36 (`{last, bytes[2:0], data[31:0]}`, độ dài in-band, D41) | Ghi ingress, đọc lane | FWFT, 2 cycle ghi → đọc | Không | Rỗng sau reset/`soft_rst` | Không | FPGA: dự kiến 4 M9K cho 1024 × 36 (chế độ 1K×9; REF-007; kiểm khi tổng hợp ở P6) |
 | MEM-002 | FIFO kết quả (`prim_fifo_sync`) | `ResFifoDepth` × 357 | Ghi collect, đọc reg_top | FWFT | Không | Rỗng | Không | FPGA: M9K hoặc flip-flop tùy độ sâu |
 | MEM-003 | FIFO đường CPU (`prim_fifo_sync`) | `CpuFifoDepth` × 32 | Ghi reg_top (`CPU_DATA`), đọc ingress | FWFT | Không | Rỗng | Không | Flip-flop/M9K tùy độ sâu |
 | MEM-004 | Keyring | 4 slot × 2 × 256 bit | Ghi từ collect, đọc bởi lane (nạp vào engine) | – | Không | Không hợp lệ sau reset | Không | Flip-flop; không có đường đọc ra thanh ghi |
@@ -443,7 +483,7 @@ Nguồn duy nhất: `hw/ip/sha256_cluster/data/sha256_cluster_regs.yml` (D25), s
 2. Ghi 16 word vào `KEY_DATA` (word thứ nhất là 4 byte đầu của key; byte từ `KEY_LEN` trở đi bị coi là 0 dù ghi gì).
 3. Ghi `KEY_CMD.load`; chờ `KEY_STATUS.busy = 0` và `KEY_STATUS.valid[slot] = 1`.
 
-**Băm message qua CPU (`src_sel = 1`):** với mỗi message: ghi `CPU_MSG_ID`; ghi `CPU_MSG_CTRL` với `sof = 1`, `hmac`, `keyslot`, `mode`, `stream_id`; ghi các word vào `CPU_DATA` (kiểm `CPU_FIFO_LVL`); trước word cuối, đặt `CPU_MSG_CTRL.last = 1` và `last_keep`. Message rỗng: `last = 1`, `last_keep = 0`, không ghi word nào và ghi một lần `CPU_DATA` bất kỳ làm "kích hoạt" (TBD-004: cách kết thúc message rỗng đường CPU).
+**Băm message qua CPU (`src_sel = 1`):** với mỗi message: ghi `CPU_MSG_ID`; ghi `CPU_MSG_CTRL` với `sof = 1`, `hmac`, `keyslot`, `mode`, `stream_id`; ghi word đầu vào `CPU_DATA`; ghi lại `CPU_MSG_CTRL` với `sof = 0` cho các word giữa (kiểm `CPU_FIFO_LVL`); trước word cuối, ghi `CPU_MSG_CTRL` với `last = 1` và `last_keep`. Mỗi lần ghi `CPU_DATA` chụp siêu dữ liệu hiện tại cùng word (D41). Message rỗng: `sof = 1`, `last = 1`, `last_keep = 0` rồi ghi một lần `CPU_DATA` bất kỳ (word đó bị bỏ). `last_keep > 4` đặt `ERR_FLAGS.proto`.
 
 **Băm qua AXIS (`src_sel = 0`):** bên nguồn gửi message kèm `msg_tuser_i`.
 
@@ -485,11 +525,15 @@ Do reggen sinh (D33): không wait state; ghi hoặc đọc vào địa chỉ kh�
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | Diện tích FPGA | ≤ 15% LE (≤ 17 172) | `NumCores = 4`, `InFifoDepth = 1024` | Quartus fit | Chưa đo (chưa có RTL) | Cứng (REQ-PPA-001) |
-| PPA-002 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | Chưa đo | Cứng |
-| PPA-003 | Thông lượng | ≥ 3,5× so với `NumCores = 1` | 4 lane, nguồn 1 word/cycle | cocotb (TEST-CL7) | Chưa đo | Cứng (REQ-PERF-001) |
-| PPA-004 | Khối nhớ M9K | 4 × 4 (FIFO vào) + FIFO kết quả | `NumCores = 4` | Quartus fit | Chưa đo; số của `prim_fifo_sync` 32 × 1024 = 4 M9K (BLK-FIFOSYNC-001) | Mục tiêu |
-| PPA-005 | Diện tích / tần số ASIC | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo | – |
+| PPA-001 | Diện tích FPGA | ≤ 15% LE (≤ 17 172) | `NumCores = 4`, `InFifoDepth = 1024` | Quartus fit | **27 086 LE = 23,7%: KHÔNG ĐẠT** (n1 8 647, n2 13 510) | Cứng (REQ-PPA-001) |
+| PPA-002 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | n4 70,60 MHz; n2 84,03; n1 86,36: đạt | Cứng |
+| PPA-003 | Thông lượng | ≥ 3,5× so với `NumCores = 1` | 4 lane, nguồn 1 word/cycle, 64 đoạn | cocotb (TEST-CL7) | 3,806× (71 051 cycle; mô hình n1 270 400; cận lý tưởng 68 737): đạt; n2 1,975×; n1 271 726 cycle (0,995 so mô hình) | Cứng (REQ-PERF-001) |
+| PPA-004 | Khối nhớ M9K | 4 × 4 (FIFO vào) + FIFO kết quả | `NumCores = 4` | Quartus fit | 29 M9K (n1 17, n2 21): mỗi lane thêm đúng 4 M9K (FIFO vào 1024 × 36, D41); 13 M9K còn lại cho FIFO kết quả, FIFO CPU, hàng đợi job | Mục tiêu: đạt |
+| PPA-005 | Diện tích / tần số ASIC | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo: hoãn sang giai đoạn physical design (D44) | – |
+
+Điều kiện đo: Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, sv2v, ràng buộc 100 MHz, Slow 1200 mV 85°C, mọi cổng virtual pin; lệnh `fpga/de2-115/synth_cluster/run.sh`; số liệu `results/syn_fpga/cluster_summary.csv` (đo trên cây làm việc `80411d8-dirty`, RTL chưa commit lúc đo). Cấu hình n2 với FIFO vào 16 word (`InFifoDepth = 16`, `ResFifoDepth = 4`, `CpuFifoDepth = 4`): 15 671 LE, 11 273 FF, 2 M9K (nhiều LE hơn n2 thường vì Quartus giữ FIFO nhỏ ở thanh ghi thay vì M9K).
+
+Phân tích REQ-PPA-001 (ước lượng từ chênh lệch giữa các cấu hình, chưa có báo cáo theo phân cấp): mỗi lane thêm khoảng 4 900 LE (n1 → n2) đến 6 800 LE (n2 → n4, Fmax giảm còn 70,6 MHz nên Quartus nhân bản logic); riêng engine DB1 là khoảng 3 000 LE. Phần còn lại gồm thanh ghi digest 256 bit, FSM và bộ chọn của lane, cộng với keyring (ipad/opad 4 slot × 512 bit và bộ đệm key 512 bit nằm ở thanh ghi, khoảng 2 560 FF dùng chung). Hướng giảm: đưa ipad/opad vào RAM, bỏ thanh ghi digest dư của lane, hoặc `DoubleBuf = 0` (−512 FF mỗi engine, chậm thêm 25%). Quyết định tối ưu hay nới ngưỡng thuộc về người dùng (`notes/open_questions.md`).
 
 # Hợp đồng hiện thực RTL
 
@@ -510,7 +554,7 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). `make l
 | `sha256_cluster_keyring` | Khóa HMAC | `u_keyring` | CLK-SYS / RST-SYS | Reg, lane |
 | `sha256_cluster_collect` | Thu theo vòng tròn, FIFO kết quả | `u_collect` | CLK-SYS / RST-SYS | Lane, reg |
 
-Hiện có: `sha256_cluster_pkg` (kiểu, hằng số), `sha256_cluster_reg_pkg`, `sha256_cluster_reg_top` (sinh tự động).
+RTL (P4): `sha256_cluster_pkg`, `sha256_cluster_reg_pkg`, `sha256_cluster_reg_top` (sinh tự động), `sha256_cluster_ingress`, `sha256_cluster_lane`, `sha256_cluster_keyring`, `sha256_cluster_collect`, `sha256_cluster` (top, nối bằng AUTOINST).
 
 ## Giả định tổng hợp
 
@@ -520,23 +564,25 @@ Không latch; reset bất đồng bộ; không dùng primitive riêng của vend
 
 ## Phạm vi và chiến lược
 
-Bench `cluster` (`hw/ip/sha256_cluster/dv/`, viết ở P5) so DUT với mô hình Python (`hashlib`, `hmac`, mô hình leaf/header D32) cho mọi độ dài và mọi cấu hình `NumCores` ∈ {1, 2, 4}. **Chưa hiện thực.**
+Bench `cluster` (`hw/ip/sha256_cluster/dv/test_sha256_cluster.py`) so DUT với mô hình Python (`hashlib`, `hmac`, mô hình leaf/header D32). Hiện có bench thăm dò P4 (7 test, 3 cấu hình `n4`/`n1`/`n2s`); TEST-CL1…CL9 đầy đủ, mutation và số đo chính thức làm ở P5. **Chưa phải kiểm chứng theo hợp đồng.**
 
 | Mã test | Yêu cầu | Kịch bản / kích thích | Kết quả mong đợi | Loại test | Cấu hình |
 |---|---|---|---|---|---|
-| TEST-CL1 | REQ-FUNC-001, REQ-IF-001 | FILE: độ dài 0..200 byte và message lớn, AXIS | Khớp `hashlib` | Biên, ngẫu nhiên | N1, N2, N4 |
-| TEST-CL2 | REQ-FUNC-002, 003, 004 | VIDEO: frame nhiều đoạn, đoạn cuối ngắn, chia hết 4096, rỗng; số đoạn không chia hết cho `NumCores` | Mọi leaf khớp D32 theo đúng thứ tự | Có định hướng | N1, N2, N4 |
-| TEST-CL3 | REQ-FUNC-005, 006 | Nạp key qua keyring, HMAC: RFC 4231 case 1, 2, 6 và CAVP HMAC [L=32] | Khớp RFC 4231, CAVP | Vector chính thức | N1, N4 |
-| TEST-CL4 | REQ-IF-002, REQ-ERR-001, 002, REQ-FUNC-008 | Đường CPU (kết quả giống AXIS), tầng 2 Merkle `SVPN`; mọi mã lỗi và message lỗi có kết quả `err` | Khớp mô hình; cờ đúng; không treo | Có định hướng | N1, N4 |
-| TEST-CL5 | REQ-FUNC-004, REQ-PERF-002 | Khoảng nghỉ `tvalid` và backpressure đọc kết quả ngẫu nhiên, FIFO kết quả đầy | Đúng thứ tự, không mất | Ngẫu nhiên | N1, N2, N4 |
-| TEST-CL6 | REQ-FUNC-006, 007, 008, REQ-CFG-001, REQ-RST-001 | Thanh ghi: reset, `CFG`, pop `RES_META`, hai lần đọc liên tiếp, IRQ w1c, key không đọc ngược được, bộ đệm key xóa sau `load` | Đúng đặc tả | Có định hướng | N4 |
-| TEST-CL7 | REQ-PERF-001, REQ-FUNC-003 | 16 đoạn liên tục, đo cycle `NumCores` = 4 so với 1 | Tỷ số ≥ 3,5 | Hiệu năng | N1, N4 |
-| TEST-CL8 | REQ-FUNC-009 | `soft_rst` giữa chừng, rồi gửi message mới | Sạch, keyring giữ nguyên | Biên | N4 |
-| TEST-CL9 | REQ-FUNC-010 | Bộ đếm `PERF_*` | Khớp số block/cycle | Có định hướng | N4 |
+| TEST-CL1 | REQ-FUNC-001, REQ-IF-001 | `test_file_lengths_axis` (mọi độ dài 0..200 và quanh biên 4096), `test_file_nist_vectors` (NIST CAVP SHA256ShortMsg 65 + LongMsg 16 vector), `test_file_large` (message lớn hơn FIFO vào, 3 × InFifoDepth word) | Khớp `hashlib` / NIST | Biên, vector chính thức | n1, n2, n4, n2s |
+| TEST-CL2 | REQ-FUNC-002, 003, 004 | `test_video_chunking`: frame nhiều đoạn, đoạn cuối ngắn, chia hết 4096, rỗng, 4 byte; số đoạn không chia hết cho `NumCores`; chế độ 720 và 1080 | Mọi leaf khớp D32 theo đúng thứ tự | Có định hướng | n1, n2, n4, n2s |
+| TEST-CL3 | REQ-FUNC-005, 006 | `test_hmac_rfc4231` (7 test case, đọc từ `rfc4231.txt`), `test_hmac_cavp` (225 vector CAVP HMAC [L=32], key > 64 byte băm trước), `test_hmac_pipeline_and_slots`, `test_key_reload_between_messages` | Khớp RFC 4231, CAVP, `hmac` | Vector chính thức | n1, n2, n4, n2s |
+| TEST-CL4 | REQ-IF-002, REQ-ERR-001, 002 | `test_errors_axis` (slot chưa nạp, hmac + VIDEO, mode dự trữ, tkeep sai đầu/giữa/cuối, message rỗng lỗi), `test_keep_error_in_video_chunk`, `test_cpu_path`, `test_cpu_errors` (cpu_full, last_keep > 4, thiếu sof, slot chưa nạp), `test_merkle_tier2_via_cpu` | Khớp mô hình; cờ đúng; mỗi message lỗi có đúng một kết quả `err`, không treo | Có định hướng | n1, n2, n4, n2s |
+| TEST-CL5 | REQ-FUNC-004, REQ-PERF-002 | `test_random_gaps_and_backpressure`: nguồn nghỉ ngẫu nhiên, không đọc kết quả tới khi `STATUS.res_full`, rồi đọc chậm ngẫu nhiên | Đúng thứ tự, không mất, không treo | Ngẫu nhiên | n1, n2, n4, n2s |
+| TEST-CL6 | REQ-FUNC-006, 007, 008, REQ-CFG-001, REQ-RST-001, REQ-IF-001 | `test_reset_and_cfg`, `test_en_gating_and_src_sel`, `test_result_pop_semantics` (hai lần đọc liên tiếp, rỗng giữ snapshot), `test_irq_and_status` (w1c, `irq_o`), `test_key_buffer_and_clear` (che byte ≥ KEY_LEN, bộ đệm xóa sau load, KEY_LEN > 64, clear, KEY_DATA không đọc ngược) | Đúng đặc tả | Có định hướng | n1, n2, n4, n2s |
+| TEST-CL7 | REQ-PERF-001, REQ-FUNC-003 | `test_throughput_video`: 64 đoạn liên tục, n1 sát mô hình 64 × 4225, n4 tỷ lệ ≥ 3,5 so với mô hình n1 | Tỷ số ≥ 0,875 × NumCores | Hiệu năng | n1, n2, n4 (n2s chỉ ghi số) |
+| TEST-CL8 | REQ-FUNC-009 | `test_soft_rst`: hủy giữa frame đang gửi (phần dư bị nuốt), xóa kết quả/cờ/bộ đếm, keyring còn nguyên, nhận message mới đúng; hủy khi đang nạp key | Sạch, keyring giữ nguyên | Biên | n1, n2, n4, n2s |
+| TEST-CL9 | REQ-FUNC-010 | `test_perf_counters`: `PERF_BLOCKS` bằng tổng block theo mô hình (kể cả ipad/opad và bước ngoài HMAC), `PERF_CYCLES` dừng khi nghỉ, xóa bởi `soft_rst` | Khớp số block | Có định hướng | n1, n2, n4, n2s |
+
+Cấu hình: `n4` = `NumCores 4`; `n2` = 2; `n1` = 1; `n2s` = `NumCores 2` với `InFifoDepth 16`, `ResFifoDepth 4`, `CpuFifoDepth 4` (FIFO nhỏ để thử backpressure). Chưa kiểm bằng mô phỏng: từ chối giá trị tham số sai lúc elaborate (REQ-CFG-001, chỉ có `$error`).
 
 ## Mô hình tham chiếu và vector chính thức
 
-`hw/dv/common/sha256_model.py`, `hashlib`, `hmac`; mô hình leaf/node theo D32 (viết ở P5); vector: RFC 4231, NIST CAVP HMAC.rsp (đã có trong `docs/references/test_vectors/`).
+`hashlib`, `hmac`; mô hình leaf/node theo D32, số block và gốc Merkle viết độc lập trong `dv/test_sha256_cluster.py` (`model_results`, `model_root`, `model_blocks`); vector: RFC 4231 (đọc trực tiếp từ `docs/references/standards/rfc4231.txt`), NIST CAVP HMAC.rsp [L=32] (225 vector), SHA256ShortMsg/LongMsg (`docs/references/test_vectors/`).
 
 ## Assertion và coverage
 
@@ -546,15 +592,54 @@ Bench `cluster` (`hw/ip/sha256_cluster/dv/`, viết ở P5) so DUT với mô hì
 
 ## Mutation test
 
-Nguồn (P5): `dv/mutants.yml`; chạy `make mutate IP=sha256_cluster`. Mục tiêu ≥ 10 mutant, 100% bị bắt: sai header `SVPL`, sai thứ tự vòng tròn dispatch/thu, `ipad` ↔ `opad`, không chặn lane khi chạy bước ngoài, không xóa bộ đệm key, sai `chunk_idx`, mất cờ lỗi, đoạn cuối tính sai độ dài. **Chưa hiện thực.**
+Nguồn: `dv/mutants.yml`; chạy `make mutate IP=sha256_cluster`. Kết quả: **28/28 mutant bị bắt** (cả 28 đã bị bắt ngay ở cấu hình n4; `results/sim/sha256_cluster/summary.csv`, dòng `mutation`).
 
-| Mã | Lỗi cài vào | Test bắt được |
+| Mã | Lỗi cài vào | Kết quả |
 |---|---|---|
-| Chưa có (P5) | | |
+| M1 | sai hằng header leaf SVPL (D32) (`sha256_cluster_pkg.sv`) | bị bắt (cấu hình n4) |
+| M2 | chunk_idx không tăng giữa các đoạn (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M3 | ipad và opad đổi chỗ khi xếp job khóa (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M4 | bước ngoài HMAC dùng trạng thái ipad thay vì opad (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M5 | bộ đệm key không xóa sau load (INV-002) (`sha256_cluster_keyring.sv`) | bị bắt (cấu hình n4) |
+| M6 | không che byte ≥ KEY_LEN (rác lọt vào key) (`sha256_cluster_keyring.sv`) | bị bắt (cấu hình n4) |
+| M7 | che key lệch 1 byte (byte thứ KEY_LEN lọt vào key) (`sha256_cluster_keyring.sv`) | bị bắt (cấu hình n4) |
+| M8 | thu kết quả cả khi FIFO kết quả đầy (mất kết quả) (`sha256_cluster_collect.sv`) | bị bắt (cấu hình n4) |
+| M9 | đọc RES_META khi rỗng vẫn chốt snapshot (`sha256_cluster_collect.sv`) | bị bắt (cấu hình n4) |
+| M10 | không báo lỗi hmac với VIDEO (và mode dự trữ chỉ còn mã 3) (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M11 | không kiểm slot đã nạp trước khi HMAC (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M12 | soft_rst không đưa lane_q về 0 (lệch với collect) (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M13 | không báo last_keep > 4 ở đường CPU (`sha256_cluster.sv`) | bị bắt (cấu hình n4) |
+| M14 | PERF_BLOCKS thiếu block bước ngoài HMAC (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M15 | đoạn VIDEO rỗng không kết thúc message (treo) (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M16 | last_chunk luôn 1 (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M17 | đoạn 1023 word thay vì 1024 (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M18 | đổi chỗ cờ lỗi mode và keyslot (`sha256_cluster_ingress.sv`) | bị bắt (cấu hình n4) |
+| M19 | job khóa không dùng chế độ RAW (có padding) (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M20 | header leaf luôn có chunk_idx = 0 (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M21 | PERF_BLOCKS không cộng (`sha256_cluster_collect.sv`) | bị bắt (cấu hình n4) |
+| M22 | IRQ_STATUS.err không bao giờ được đặt (`sha256_cluster.sv`) | bị bắt (cấu hình n4) |
+| M23 | IRQ_STATUS.res_avail không bao giờ được đặt (`sha256_cluster.sv`) | bị bắt (cấu hình n4) |
+| M24 | soft_rst không xóa FIFO kết quả (`sha256_cluster_collect.sv`) | bị bắt (cấu hình n4) |
+| M25 | kết quả ipad ghi nhầm vào opad (`sha256_cluster_keyring.sv`) | bị bắt (cấu hình n4) |
+| M26 | thu kết quả kẹt ở lane cuối (sai thứ tự vòng tròn) (`sha256_cluster_collect.sv`) | bị bắt (cấu hình n4) |
+| M27 | HMAC không cộng 64 byte của block khóa vào độ dài (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+| M28 | len_bytes đếm word cuối luôn 4 byte (`sha256_cluster_lane.sv`) | bị bắt (cấu hình n4) |
+
+**Mutant tương đương (không đưa vào danh sách vì không quan sát được):** bỏ việc hoãn lệnh key (D41, `if (inflight_q == 8'd0)` thành luôn đúng). Collect thu kết quả theo đúng thứ tự chấp nhận nên kết quả hai job khóa luôn đến sau kết quả của mọi message HMAC nhận trước lệnh; ipad/opad mới chỉ được ghi sau khi các message đó đã đọc xong trạng thái cũ. Vì vậy việc hoãn là lớp bảo vệ thừa trong thiết kế hiện tại; hành vi quan sát được (message nhận trước lệnh dùng key cũ, nhận sau dùng key mới) vẫn được kiểm bởi `test_key_reload_between_messages`. Đề xuất cân nhắc bỏ để bớt logic (`open_questions`).
 
 ## Kết quả
 
-Chưa có RTL nên chưa có kết quả mô phỏng. Trạng thái các bước khác: unit test của `reggen` (13/13) và mutation của `reggen` (13/13) đã chạy cho generator, không phải cho IP này.
+Nguồn: `results/sim/sha256_cluster/summary.csv` và `perf.csv` (cây làm việc `80411d8-dirty`, RTL chưa commit lúc chạy; simulator Icarus 13.0 và Verilator 5.054).
+
+| Suite | Simulator | Cấu hình | Kết quả |
+|---|---|---|---|
+| `full` | Icarus | n4, n2, n1, n2s | 22/22 PASS mỗi cấu hình |
+| `full` | Verilator | n4, n2, n1, n2s | 22/22 PASS mỗi cấu hình |
+| mutation | Icarus | n4 (n2s, n1 dự phòng) | 28/28 mutant bị bắt |
+
+Thông lượng (TEST-CL7, 64 đoạn, nguồn 1 word/cycle): n4 71 051 cycle (3,806×), n2 136 923 (1,975×), n1 271 726 (0,995× so mô hình 270 400); Icarus và Verilator cho số cycle giống hệt. Đã kiểm chứng ngoài IP này: `reggen` 15/15 mutant (gồm `hw_clr`), IP `sha256` giữ nguyên (không sửa ở P4–P6).
+
+Chưa có: SVA và coverage chức năng (TBD-005); kiểm chứng bằng formal; số ASIC.
 
 # DFT và khả năng kiểm tra
 
@@ -599,29 +684,29 @@ Chưa có RTL. Dự kiến: `msg_tready_o` là tổ hợp từ trạng thái FIF
 
 # Ma trận truy vết yêu cầu → kiểm chứng
 
-Mọi trạng thái đều "chưa chạy" vì chưa có RTL (v0.1).
+Trạng thái lấy từ `results/sim/sha256_cluster/summary.csv`, `perf.csv` và `results/syn_fpga/cluster_summary.csv` (v0.4).
 
 | Mã yêu cầu | Module / vị trí RTL | Test / property | Phương pháp | Cấu hình | Trạng thái (từ `results/`) |
 |---|---|---|---|---|---|
-| REQ-FUNC-001 | ingress, lane | TEST-CL1 | Mô phỏng | N1, N2, N4 | Chưa chạy |
-| REQ-FUNC-002 | ingress, lane | TEST-CL2 | Mô phỏng | N1, N2, N4 | Chưa chạy |
-| REQ-FUNC-003 | ingress | TEST-CL2, CL7; mutant | Mô phỏng, mutation | N2, N4 | Chưa chạy |
-| REQ-FUNC-004 | collect | TEST-CL2, CL5 | Mô phỏng | N1, N2, N4 | Chưa chạy |
-| REQ-FUNC-005 | lane | TEST-CL3 | Mô phỏng | N1, N4 | Chưa chạy |
-| REQ-FUNC-006 | keyring, ingress, collect | TEST-CL3, CL6; mutant | Mô phỏng, mutation, kiểm tra mã | N4 | Chưa chạy |
-| REQ-FUNC-007 | collect, reg_top | TEST-CL6 | Mô phỏng | N4 | Chưa chạy |
-| REQ-FUNC-008 | top | TEST-CL4, CL6 | Mô phỏng | N4 | Chưa chạy |
-| REQ-FUNC-009 | top | TEST-CL8 | Mô phỏng | N4 | Chưa chạy |
-| REQ-FUNC-010 | top | TEST-CL9 | Mô phỏng | N4 | Chưa chạy |
-| REQ-IF-001 | ingress | TEST-CL1, CL5 | Mô phỏng | N1, N2, N4 | Chưa chạy |
-| REQ-IF-002 | ingress, reg_top | TEST-CL4 | Mô phỏng | N1, N4 | Chưa chạy |
-| REQ-ERR-001 | ingress, keyring | TEST-CL4 | Mô phỏng | N1, N4 | Chưa chạy |
-| REQ-ERR-002 | ingress, collect | TEST-CL4 | Mô phỏng | N1, N4 | Chưa chạy |
-| REQ-PERF-001 | toàn IP | TEST-CL7 | Mô phỏng | N4 | Chưa chạy |
-| REQ-PERF-002 | ingress, lane | TEST-CL5 | Mô phỏng | N1, N2, N4 | Chưa chạy |
-| REQ-CFG-001 | top | TEST-CL6; kiểm tra elaboration | Mô phỏng | Mọi | Chưa chạy |
-| REQ-RST-001 | mọi module | TEST-CL6 | Mô phỏng | N4 | Chưa chạy |
-| REQ-PPA-001 | toàn IP | PPA-001, PPA-002 | Tổng hợp Quartus | N4 | Chưa chạy |
+| REQ-FUNC-001 | ingress, lane | TEST-CL1 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-002 | ingress, lane | TEST-CL2 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-003 | ingress | TEST-CL2, CL7; mutant M26 | Mô phỏng, mutation | n2, n4 | PASS (full, 8 tổ hợp); mutant bị bắt |
+| REQ-FUNC-004 | collect | TEST-CL2, CL5 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-005 | lane | TEST-CL3 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-006 | keyring, ingress, collect | TEST-CL3, CL6; mutant M3–M7, M25 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp); mutant bị bắt (mục (e) hoãn lệnh: mutant tương đương, chỉ kiểm ngữ nghĩa quan sát được) |
+| REQ-FUNC-007 | collect, reg_top | TEST-CL6; mutant M9 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-008 | top | TEST-CL4, CL6; mutant M22, M23 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-009 | top | TEST-CL8; mutant M12, M24 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-FUNC-010 | top, lane | TEST-CL9; mutant M14, M21, M28 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-IF-001 | ingress | TEST-CL1, CL6 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-IF-002 | ingress, top | TEST-CL4; mutant M13 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-ERR-001 | ingress, keyring | TEST-CL4, CL6; mutant M10, M11, M13, M18 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-ERR-002 | ingress, collect | TEST-CL4 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-PERF-001 | toàn IP | TEST-CL7 | Mô phỏng | n1, n2, n4 | PASS: n4 3,806× (≥ 3,5) |
+| REQ-PERF-002 | ingress, lane, collect | TEST-CL5; mutant M8 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-CFG-001 | top | TEST-CL6 (thanh ghi `CFG`); kiểm tra elaboration | Mô phỏng | n1, n2, n4, n2s | Một phần: `CFG` PASS; từ chối tham số sai chưa kiểm |
+| REQ-RST-001 | mọi module | TEST-CL6 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
+| REQ-PPA-001 | toàn IP | PPA-001, PPA-002 | Tổng hợp Quartus | n4 | **KHÔNG ĐẠT** (23,7% LE so với ≤ 15%); Fmax 70,6 MHz đạt |
 
 # Giả định, phụ thuộc và quyết định
 
@@ -640,10 +725,12 @@ Mọi trạng thái đều "chưa chạy" vì chưa có RTL (v0.1).
 | D37 | Quyết định | Hai đường vào (MAC/DMA qua AXIS, CPU) | Cổng AXIS + đường CPU | Đã chốt |
 | D39 | Quyết định | FIFO vào 4 KB, chế độ RAW, kết quả đúng thứ tự | Kiến trúc | Đã chốt |
 | D40 | Quyết định | Chi tiết hợp đồng (cờ lỗi dạng bit, header chèn ở đầu ra FIFO, pop bằng đọc `RES_META`) | Thanh ghi, lane | Đã chốt |
+| D41 | Quyết định | Job đẩy ở đầu message, độ dài in-band (FIFO 36 bit), FIFO CPU mang siêu dữ liệu, PERF_BLOCKS tính trong lane, hoãn lệnh key | Ingress, lane, keyring | Đã chốt |
+| D42 | Quyết định | REQ-PERF-001 đo với frame ≥ 64 đoạn (cận 16 đoạn chỉ 3,45×) | Hiệu năng | Đã chốt |
 | TBD-001 | Chưa quyết | `InFifoDepth` và OpenRAM cho ASIC | PPA ASIC | Cần quyết khi làm ASIC (P2) |
-| TBD-002 | Chưa quyết | FSM chi tiết của ingress, lane, collect | Tài liệu | P4 |
+| TBD-002 | Đã chốt (v0.3) | FSM chi tiết của ingress, lane, collect: xem mục Máy trạng thái | Tài liệu | Đóng |
 | TBD-003 | Chưa quyết | Waveform WaveDrom cho WF-001 | Tài liệu | P4 |
-| TBD-004 | Chưa quyết | Kết thúc message rỗng ở đường CPU | Firmware | Quyết khi viết P4 |
+| TBD-004 | Đã chốt (D41) | Kết thúc message rỗng ở đường CPU: `sof = 1, last = 1, last_keep = 0` + một lần ghi `CPU_DATA` bất kỳ, word bị bỏ | Firmware | Đóng |
 | TBD-005 | Chưa quyết | SVA và coverage chức năng | Kiểm chứng | Trước khi tích hợp SoC |
 | TBD-006 | Chưa quyết | Chiến lược scan | ASIC | P2 |
 | TBD-007 | Chưa quyết | `syn/sha256_cluster.sdc` riêng của IP | Timing | Khi làm ASIC |

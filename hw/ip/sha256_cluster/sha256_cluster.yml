@@ -1,18 +1,33 @@
 name: sha256_cluster
-version: 0.1.0
+version: 0.2.0
 status: draft
 description: >-
   Cụm SHA-256 (D35, D39): nhận message qua AXI4-Stream hoặc CPU, chia frame video thành đoạn 4 KB
   (leaf "SVPL" || chunk_idx, D32) phân cho NumCores engine theo vòng tròn, HMAC với keyring 4 slot
   (ipad/opad tự tính bằng chế độ RAW của engine, bước ngoài tự động, D34), trả kết quả đúng thứ tự
-  qua FIFO kết quả và thanh ghi APB (D33). Hiện chỉ có hợp đồng (P3): package, thanh ghi sinh bởi
-  reggen và SPEC; RTL của dispatcher, lane, keyring, collect, top sha256_cluster làm ở P4.
-top: sha256_cluster_reg_top
-depends: [apb_pkg]
+  qua FIFO kết quả và thanh ghi APB (D33). RTL P4 (D41): ingress, lane, keyring, collect, top; chưa kiểm chứng (P5).
+top: sha256_cluster
+depends: [apb_pkg, sha256, prim_fifo_sync]
 rtl:
   - rtl/sha256_cluster_pkg.sv
   - rtl/sha256_cluster_reg_pkg.sv
   - rtl/sha256_cluster_reg_top.sv
+  - rtl/sha256_cluster_keyring.sv
+  - rtl/sha256_cluster_collect.sv
+  - rtl/sha256_cluster_ingress.sv
+  - rtl/sha256_cluster_lane.sv
+  - rtl/sha256_cluster.sv
+parameters:
+  - {name: NumCores, type: int, default: 4, values: [1, 2, 4, 8],
+     desc: "số lane (engine) song song, 1..8 (D27, D39)"}
+  - {name: InFifoDepth, type: int, default: 1024, values: [16, 1024],
+     desc: "độ sâu FIFO vào của mỗi lane (word 36 bit); 1024 = 1 đoạn 4 KB (4 M9K trên FPGA); ASIC đặt nhỏ hơn (TBD-001)"}
+  - {name: ResFifoDepth, type: int, default: 16, values: [4, 16],
+     desc: "độ sâu FIFO kết quả (phần tử res_entry_t)"}
+  - {name: CpuFifoDepth, type: int, default: 16, values: [4, 16],
+     desc: "độ sâu FIFO đường CPU (word + siêu dữ liệu, D41)"}
+  - {name: DoubleBuf, type: bit, default: 1, values: [0, 1],
+     desc: "chuyển cho sha256_engine (D18)"}
 clocks:
   - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27), dùng chung cho toàn cụm"}
 resets:

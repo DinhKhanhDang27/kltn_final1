@@ -45,16 +45,16 @@ registers:
     offset: 0x014
     desc: "Trạng thái ngắt (w1c); irq_o = |(IRQ_STATUS & IRQ_EN)"
     fields:
-      - {name: res_avail, bits: "0", access: w1c, desc: "có ít nhất một kết quả mới kể từ lần xóa"}
-      - {name: err,       bits: "1", access: w1c, desc: "có cờ lỗi mới trong ERR_FLAGS"}
+      - {name: res_avail, bits: "0", access: w1c, hw_clr: true, desc: "có ít nhất một kết quả mới kể từ lần xóa"}
+      - {name: err,       bits: "1", access: w1c, hw_clr: true, desc: "có cờ lỗi mới trong ERR_FLAGS"}
   - name: ERR_FLAGS
     offset: 0x018
     desc: "Cờ lỗi dính (w1c); message lỗi vẫn tạo một phần tử kết quả có cờ err"
     fields:
-      - {name: proto,    bits: "0", access: w1c, desc: "tkeep sai quy ước ở message AXIS/CPU (proto_err của engine)"}
-      - {name: keyslot,  bits: "1", access: w1c, desc: "HMAC với keyslot chưa LOAD, hoặc KEY_LEN > 64"}
-      - {name: cpu_full, bits: "2", access: w1c, desc: "ghi CPU_DATA khi FIFO đường CPU đầy (word bị bỏ)"}
-      - {name: mode,     bits: "3", access: w1c, desc: "hmac = 1 với chế độ VIDEO (HMAC chỉ áp dụng cho message không chia đoạn)"}
+      - {name: proto,    bits: "0", access: w1c, hw_clr: true, desc: "tkeep sai quy ước ở message AXIS/CPU (proto_err của engine)"}
+      - {name: keyslot,  bits: "1", access: w1c, hw_clr: true, desc: "HMAC với keyslot chưa LOAD, hoặc KEY_LEN > 64"}
+      - {name: cpu_full, bits: "2", access: w1c, hw_clr: true, desc: "ghi CPU_DATA khi FIFO đường CPU đầy (word bị bỏ)"}
+      - {name: mode,     bits: "3", access: w1c, hw_clr: true, desc: "hmac = 1 với chế độ VIDEO (HMAC chỉ áp dụng cho message không chia đoạn)"}
   - name: PERF_CYCLES
     offset: 0x020
     desc: "Số cycle có ít nhất một lane bận (đo hiệu năng)"

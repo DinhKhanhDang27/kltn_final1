@@ -1,5 +1,9 @@
-// Waiver tạm thời của P3 (D39): top hiện là sha256_cluster_reg_top, chưa có RTL cluster nào dùng
-// các hằng của sha256_cluster_pkg (kiểu, số lane, header D32, chỉ số cờ lỗi). Chúng được dùng
-// khi làm P4 (ingress, lane, keyring, collect, top). XÓA file này ở P4 và lint phải sạch không waiver.
+// Waiver của IP sha256_cluster (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
 `verilator_config
-lint_off -rule UNUSEDPARAM -file "*/sha256_cluster_pkg.sv"
+// reg2hw.err_flags_*: bản sao cờ lỗi dính cho phần cứng đọc; cluster chỉ đặt cờ (hw2reg ..._set),
+// không đọc lại. Các bit này chỉ để firmware đọc qua ERR_FLAGS.
+lint_off -rule UNUSEDSIGNAL -file "*/sha256_cluster.sv" -match "*reg2hw*"
+// RES_META lấy từ đầu FIFO kết quả (chỉ các trường siêu dữ liệu), còn RES_FRAME_ID/LEN/CHUNK/DIGEST lấy từ
+// snapshot đã chốt lúc pop (D40): mỗi nhóm bỏ nhóm trường của nhóm kia.
+lint_off -rule UNUSEDSIGNAL -file "*/sha256_cluster.sv" -match "*'head_m'*"
+lint_off -rule UNUSEDSIGNAL -file "*/sha256_cluster.sv" -match "*'snap'*"

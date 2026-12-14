@@ -1,0 +1,9 @@
+time,commit,sim,num_cores,in_fifo_depth,nchunks,cycles,model_n1_cycles,ideal_bound_cycles,ratio_vs_model_n1,cmd
+2026-12-14T17:23:29,80411d8,Icarus Verilog,4,1024,64,71051,270400,68737,3.806,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:26:27,80411d8,Icarus Verilog,2,1024,64,136923,270400,68737,1.975,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:29:57,80411d8,Icarus Verilog,1,1024,64,271726,270400,270400,0.995,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:33:24,80411d8,Icarus Verilog,2,16,64,259628,270400,68737,1.041,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:33:53,80411d8,Verilator,4,1024,64,71051,270400,68737,3.806,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:34:24,80411d8,Verilator,2,1024,64,136923,270400,68737,1.975,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:35:05,80411d8,Verilator,1,1024,64,271726,270400,270400,0.995,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
+2026-12-14T17:35:44,80411d8,Verilator,2,16,64,259628,270400,68737,1.041,make sim IP=sha256_cluster SUITE=full (test_throughput_video)
