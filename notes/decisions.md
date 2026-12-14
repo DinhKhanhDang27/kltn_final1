@@ -422,3 +422,9 @@
 - **Lý do:** tránh hai nhánh thiết kế lệch nhau, mọi bug sửa một lần; GDSII phải là sản phẩm của thiết kế đã chạy trên board.
 - **Đã loại:** làm bản ASIC riêng sau khi FPGA xong (hai thiết kế, phải kiểm chứng lại toàn bộ).
 - **Đề xuất kèm theo (chưa chốt, chờ người dùng):** thêm một cổng kiểm tra "sẵn sàng cho ASIC" rất nhẹ: chạy tổng hợp Yosys với thư viện SKY130 cho từng IP (chỉ báo latch, ô lạ, diện tích ước), không làm floorplan hay P&R. Việc này không làm PD sớm (D44 giữ nguyên) mà chỉ bắt lỗi kiểu FPGA từ sớm.
+
+## [2026-12-14] D77 — Không làm flash NOR trên FPGA; khởi động FPGA bằng ROM + UART (số D77 để tránh trùng D60–D62, D72–D76 của nhánh chưa gộp)
+- **Quyết định (người dùng):** bỏ flash NOR song song của DE2-115 khỏi phạm vi SoC FPGA. Nguồn khởi động FPGA: ROM bootloader trong FPGA (M9K, nạp `.hex` lúc tổng hợp) + nạp chương trình qua UART (`SW[17]`) vào SRAM/SDRAM; thêm JTAG (halt-on-reset rồi nạp bằng SBA) khi debug; thẻ SD (SPI mode) làm sau cùng SD host. Bỏ mục flash của mức C trong D14.
+- **Lý do:** bớt một IP (bộ điều khiển NOR) và một nhánh khởi động chỉ có trên FPGA; ASIC không dùng NOR nên không phục vụ mục tiêu D59. Bitstream vẫn nạp qua USB-Blaster hoặc EPCS64 như thường.
+- **Đã loại:** flash NOR làm nơi lưu firmware (nạp một lần, chạy độc lập sau khi bật nguồn). Đổi lại, mỗi lần bật nguồn phải nạp lại chương trình bằng UART hoặc JTAG; chấp nhận cho giai đoạn phát triển và demo.
+- **Hệ quả:** boot spec chỉ còn hai nguồn FPGA (UART, JTAG) và một nguồn ASIC (SPI flash hoặc UART, để giai đoạn PD); lớp `boot_read` chỉ cần khi làm SPI flash ASIC. Muốn firmware tồn tại sau khi tắt nguồn trên FPGA thì phải khởi tạo vào ROM (tổng hợp lại hoặc cập nhật nội dung M9K), hoặc làm lại phương án flash sau.
