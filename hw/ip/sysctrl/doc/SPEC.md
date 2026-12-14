@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sysctrl"
 subtitle: "Điều khiển hệ thống: nhận dạng SoC, nguyên nhân reset, reset mềm, thanh ghi nháp, bộ điều khiển reset"
 doc_id: "BLK-SYSCTRL-001"
-version: "0.2"
+version: "0.3"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
@@ -23,6 +23,10 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Đổi đường dẫn tham chiếu spec SoC từ docs/spec/soc_spec.md sang docs/spec/soc/SPEC.md (D81); không đổi nội dung kỹ thuật"
+  - version: "0.3"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sysctrl`.
@@ -140,7 +144,7 @@ revisions:
 
 ## Block diagram
 
-![sysctrl: khối thanh ghi, bộ đồng bộ, gộp yêu cầu, bộ điều khiển reset (vẽ cho đồ án; nguồn doc/sysctrl_block.svg)](sysctrl_block.svg){width=80%}
+![sysctrl: khối thanh ghi, bộ đồng bộ, gộp yêu cầu, bộ điều khiển reset (nguồn doc/sysctrl_block.dgm.yml)](sysctrl_block.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -314,7 +318,7 @@ Nguồn duy nhất: `hw/ip/sysctrl/data/sysctrl_regs.yml` (D25), sinh `rtl/sysct
 
 | Offset | Thanh ghi | Mô tả |
 |---|---|---|
-| `0x000` | `ID` | Mã nhận dạng 0x5359_5343 ("SYSC") (đọc tạo xung `_re`) |
+| `0x000` | `ID` | Mã nhận dạng 0x5359_5343 ("SYSC") |
 | `0x004` | `VERSION` | Phiên bản IP (khớp version trong manifest) |
 | `0x008` | `TARGET` | Mục tiêu hiện thực (tham số SocTarget), bit tính năng và ResetCycles |
 | `0x00c` | `CLK_STATUS` | Trạng thái clock |
@@ -364,7 +368,6 @@ Nguồn duy nhất: `hw/ip/sysctrl/data/sysctrl_regs.yml` (D25), sinh `rtl/sysct
 | `CLK_STATUS.pll_locked` | `pll_sync_q[1]` | 2 FF |
 | `BOOT_MODE.boot_sel` | `boot_sync_q[1]` | 2 FF |
 | `ID`, `VERSION`, `TARGET` | hằng và tham số trong `sysctrl.sv` | `VERSION` phải khớp manifest |
-| `ID` (`hw_re`) | xung `reg2hw.id_re`, không nối | Khai báo chỉ để thỏa test chung của reggen (D71); bỏ khi test chung nới lỏng |
 | `SCRATCH0/1.data` | không nối vào đâu | Chỉ firmware dùng |
 
 ## Hành vi truy cập bus

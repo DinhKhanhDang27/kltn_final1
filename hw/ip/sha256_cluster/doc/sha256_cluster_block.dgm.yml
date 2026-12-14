@@ -1,0 +1,64 @@
+diagram:
+  id: sha256_cluster_block
+  title: "IP sha256_cluster: các khối chính và đường dữ liệu"
+  desc: "Message từ AXI4-Stream hoặc từ CPU qua FIFO vào ingress, chia đoạn cho NumCores lane theo vòng tròn, collect thu kết quả đúng thứ tự vào FIFO kết quả; keyring giữ trạng thái ipad/opad cho HMAC; CPU cấu hình và đọc kết quả qua APB."
+  direction: down
+  fit: {page: landscape}
+
+groups:
+  - id: cl
+    label: "sha256_cluster"
+    class: ip
+    pins:
+      - {id: axis, side: north, label: "AXI4-Stream msg_t*"}
+      - {id: apb, side: north, label: "APB4, irq_o"}
+
+nodes:
+  - id: ing
+    label: "u_ingress"
+    sub: ["chia đoạn 4 KB, gán lane"]
+    class: logic
+    group: cl
+    ports:
+      - {id: msg, side: north}
+      - {id: lane, side: south}
+  - id: regs
+    label: "u_reg_top"
+    sub: ["APB4 (reggen), CPU_DATA → u_cpu_fifo"]
+    class: logic
+    group: cl
+    ports:
+      - {id: apb, side: north}
+      - {id: key, side: south}
+  - id: key
+    label: "u_keyring"
+    sub: ["4 slot × (ipad, opad)"]
+    class: logic
+    group: cl
+    ports:
+      - {id: cfg, side: north}
+      - {id: pad, side: south}
+  - id: lane
+    label: "u_lane × NumCores"
+    sub: ["FIFO vào + sha256_engine"]
+    class: accel
+    group: cl
+    ports:
+      - {id: i, side: north}
+      - {id: pad, side: north}
+      - {id: o, side: south}
+  - id: col
+    label: "u_collect"
+    sub: ["thu vòng tròn, FIFO kết quả, snapshot RES_*"]
+    class: memory
+    group: cl
+    ports:
+      - {id: i, side: north}
+
+edges:
+  - {from: cl.axis, to: ing.msg, class: pin}
+  - {from: cl.apb, to: regs.apb, class: pin, dir: both}
+  - {from: regs.key, to: key.cfg, label: "KEY_*", class: ctrl}
+  - {from: ing.lane, to: lane.i, class: data}
+  - {from: key.pad, to: lane.pad, label: "ipad/opad", class: ctrl}
+  - {from: lane.o, to: col.i, class: data}

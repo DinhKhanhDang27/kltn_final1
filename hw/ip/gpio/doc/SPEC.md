@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "gpio"
 subtitle: "GPIO 32 vào / 32 ra: ghi đầu ra nguyên tử, ngắt theo sườn, lọc nảy nút bấm"
 doc_id: "BLK-GPIO-001"
-version: "0.2"
+version: "0.3"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
@@ -23,6 +23,10 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Đổi đường dẫn tham chiếu spec SoC từ docs/spec/soc_spec.md sang docs/spec/soc/SPEC.md (D81); không đổi nội dung kỹ thuật"
+  - version: "0.3"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `gpio`.
@@ -143,7 +147,11 @@ Không có chuẩn chính thức cho GPIO ngoài giao thức APB. Hành vi chứ
 
 ## Block diagram
 
-![IP gpio — vẽ cho đồ án từ RTL hw/ip/gpio/rtl (file nguồn SVG: doc/gpio_block.svg)](gpio_block.svg){width=90%}
+![IP gpio — tổng quan: thanh ghi APB4, đầu ra out_q, đường vào, ngắt (từ RTL hw/ip/gpio/rtl; nguồn doc/gpio_block.dgm.yml)](gpio_block.svg){width=81%}
+
+Đường vào, bộ lọc nảy, phát hiện sườn và ngắt được vẽ chi tiết ở hình sau.
+
+![IP gpio — đường vào và ngắt: u_filter, phát hiện sườn, INTR_STATUS, irq_o (từ RTL hw/ip/gpio/rtl; nguồn doc/gpio_in.dgm.yml)](gpio_in.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 

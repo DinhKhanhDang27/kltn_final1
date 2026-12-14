@@ -1,0 +1,60 @@
+diagram:
+  id: uart_tx
+  title: "Đường phát của IP uart"
+  desc: "Thanh ghi CTRL cấu hình bộ NCO 16 bit, thanh ghi WDATA ghi byte vào u_tx_fifo. Bộ phát u_tx lấy byte từ FIFO, nhịp theo tick_x16 của NCO, và đẩy khung 8N1 ra chân uart_tx_o; tx_line còn đi vào mux của đường thu khi bật loopback."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "uart (top)", class: ip}
+nodes:
+  - id: reg
+    label: "u_reg_top"
+    sub: ["thanh ghi"]
+    class: logic
+    group: ip
+    ports:
+      - {id: nco, side: east, label: "ctrl_nco"}
+      - {id: wdata, side: east, label: "WDATA"}
+  - id: nco
+    label: "NCO 16 bit"
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: west}
+      - {id: tick, side: east, label: "tick_x16"}
+  - id: txf
+    label: "u_tx_fifo"
+    sub: ["16 × 8 bit"]
+    class: memory
+    group: ip
+    ports:
+      - {id: in, side: west}
+      - {id: out, side: east}
+  - id: tx
+    label: "u_tx"
+    sub: ["start, 8 bit, stop"]
+    class: logic
+    group: ip
+    ports:
+      - {id: in, side: west}
+      - {id: tick, side: west}
+      - {id: out, side: east, label: "tx_line"}
+  - id: txpin
+    label: "uart_tx_o"
+    class: ext
+    ports:
+      - {id: in, side: west}
+  - id: rxmux
+    label: "mux u_rx"
+    sub: ["CTRL.loopback"]
+    class: logic
+    group: ip
+    ports:
+      - {id: lb, side: west}
+edges:
+  - {from: reg.nco, to: nco.cfg, class: ctrl}
+  - {from: reg.wdata, to: txf.in, class: data}
+  - {from: txf.out, to: tx.in, class: data}
+  - {from: nco.tick, to: tx.tick, class: ctrl}
+  - {from: tx.out, to: txpin.in, class: pin, net: txline}
+  - {from: tx.out, to: rxmux.lb, label: "loopback", class: ctrl, net: txline}

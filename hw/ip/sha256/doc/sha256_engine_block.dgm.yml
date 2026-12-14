@@ -1,0 +1,41 @@
+diagram:
+  id: sha256_engine_block
+  title: "IP sha256: top sha256_engine"
+  desc: "sha256_engine gồm sha256_padder (AXI4-Stream vào, padding, đếm byte), logic chặn block cuối khi còn kết quả chưa đọc, sha256_core và thanh ghi kết quả có bắt tay valid/ready."
+  direction: down
+  fit: {page: landscape}
+
+groups:
+  - {id: eng, label: "sha256_engine", class: ip, pins: [{id: msg, side: north, label: "msg_t*, msg_init_i, msg_nopad_i"}, {id: out, side: south, label: "res_*, busy_o, proto_err_o"}]}
+
+nodes:
+  - id: pad
+    label: "u_padder"
+    sub: ["sha256_padder, FSM pad", "nbytes_q 61 bit", "asm_q 16×32 (DoubleBuf)"]
+    class: logic
+    group: eng
+    ports:
+      - {id: pin, side: north}
+      - {id: blk, side: south}
+  - id: core
+    label: "u_core"
+    sub: ["sha256_core, 1 round/cycle", "block cuối chờ khi còn pending"]
+    class: accel
+    group: eng
+    ports:
+      - {id: i, side: north}
+      - {id: d, side: south}
+  - id: res
+    label: "Thanh ghi kết quả"
+    sub: ["chốt digest ở block cuối"]
+    class: logic
+    group: eng
+    ports:
+      - {id: i, side: north}
+      - {id: pout, side: south}
+
+edges:
+  - {from: eng.msg, to: pad.pin, class: pin}
+  - {from: pad.blk, to: core.i, label: "blk_*, ld_*", class: data}
+  - {from: core.d, to: res.i, label: "digest_o", class: data}
+  - {from: res.pout, to: eng.out, class: pin}

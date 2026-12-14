@@ -1,0 +1,59 @@
+diagram:
+  id: uart_rx
+  title: "Đường thu của IP uart"
+  desc: "Chân uart_rx_i hoặc tx_line (khi loopback) qua mux vào bộ thu u_rx; u_rx lấy mẫu giữa bit theo tick_x16 của NCO và đẩy byte vào u_rx_fifo; thanh ghi RDATA đọc byte từ FIFO."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "uart (top)", class: ip}
+nodes:
+  - id: rxpin
+    label: "uart_rx_i"
+    class: ext
+    ports:
+      - {id: out, side: east}
+  - id: txline
+    label: "tx_line"
+    sub: ["từ u_tx"]
+    class: logic
+    group: ip
+    ports:
+      - {id: out, side: east}
+  - id: nco
+    label: "NCO 16 bit"
+    sub: ["tick_x16"]
+    class: logic
+    group: ip
+    ports:
+      - {id: tick, side: east}
+  - id: rx
+    label: "u_rx"
+    sub: ["mux loopback, sync 2 FF,", "mẫu giữa bit"]
+    class: logic
+    group: ip
+    ports:
+      - {id: pin, side: west}
+      - {id: lb, side: west}
+      - {id: tick, side: west}
+      - {id: out, side: east}
+  - id: rxf
+    label: "u_rx_fifo"
+    sub: ["16 × 8 bit"]
+    class: memory
+    group: ip
+    ports:
+      - {id: in, side: west}
+      - {id: out, side: east}
+  - id: reg
+    label: "u_reg_top"
+    sub: ["thanh ghi"]
+    class: logic
+    group: ip
+    ports:
+      - {id: rdata, side: west, label: "RDATA"}
+edges:
+  - {from: rxpin.out, to: rx.pin, class: pin}
+  - {from: txline.out, to: rx.lb, label: "loopback", class: ctrl}
+  - {from: nco.tick, to: rx.tick, class: ctrl}
+  - {from: rx.out, to: rxf.in, class: data}
+  - {from: rxf.out, to: reg.rdata, class: data}

@@ -1,0 +1,67 @@
+diagram:
+  id: sha256_core_block
+  title: "Khối sha256_core"
+  desc: "Lõi nén SHA-256: cửa sổ lịch W 16 word, chọn trạng thái đầu, thanh ghi làm việc a..h với hàm một round, thanh ghi chuỗi H; FSM điều khiển."
+  direction: right
+  fit: {page: landscape}
+
+groups:
+  - {id: core, label: "sha256_core (FSM: Idle → Round ×64 → Final)", class: ip}
+
+nodes:
+  - id: ind
+    label: "Vào khối"
+    sub: ["blk_data_i, ld_*"]
+    mono: true
+    class: ext
+    ports:
+      - {id: o, side: east}
+  - id: ins
+    label: "Vào trạng thái"
+    sub: ["blk_init_i, blk_state_i"]
+    mono: true
+    class: ext
+    ports:
+      - {id: o, side: east}
+  - id: win
+    label: "Cửa sổ w_q"
+    sub: ["16 × 32 bit, σ0, σ1"]
+    class: logic
+    group: core
+    ports:
+      - {id: i, side: west}
+      - {id: w, side: east}
+  - id: ini
+    label: "init_state (mux)"
+    sub: ["Iv, Load, Cont"]
+    class: logic
+    group: core
+    ports:
+      - {id: i, side: west}
+      - {id: c, side: south}
+      - {id: o, side: east}
+  - id: rnd
+    label: "wv_q a..h + 1 round"
+    sub: ["T1 = h+Σ1(e)+Ch+K+W", "T2 = Σ0(a)+Maj"]
+    class: accel
+    group: core
+    ports:
+      - {id: w, side: west}
+      - {id: init, side: west}
+      - {id: wv, side: east}
+  - id: chain
+    label: "chain_q = H"
+    sub: ["h_sum = chain_q + wv_q", "digest_o, digest_valid_o"]
+    class: logic
+    group: core
+    ports:
+      - {id: wv, side: west}
+      - {id: fb, side: south}
+
+edges:
+  - {from: ind.o, to: win.i, class: data}
+  - {from: ins.o, to: ini.i, class: data}
+  - {from: win.w, to: rnd.w, class: data}
+  - {from: ini.o, to: rnd.init, class: data}
+  - {from: rnd.wv, to: chain.wv, class: data}
+  - {from: chain.fb, to: ini.c, label: "chain_q", class: data}

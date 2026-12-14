@@ -1,0 +1,63 @@
+diagram:
+  id: timer_block
+  title: "Sơ đồ khối IP timer"
+  desc: "CPU cấu hình timer qua APB4. Bộ chia PRESCALE dùng chung tạo tick cho hai kênh timer u_chan0, u_chan1 và watchdog u_wdt. Các kênh và watchdog đặt cờ INTR_STATE trong u_reg_top; irq_o là OR của INTR_STATE và INTR_ENABLE tới PLIC. Watchdog nhận wdt_pause_i và phát wdt_rst_o ra mạch reset."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "timer (top)", class: ip}
+nodes:
+  - id: cpu
+    label: "CPU"
+    sub: ["master APB4"]
+    class: cpu
+    ports:
+      - {id: apb, side: east, label: "apb"}
+  - id: reg
+    label: "u_reg_top"
+    sub: ["reggen, APB4", "INTR_STATE w1c"]
+    class: logic
+    group: ip
+    ports:
+      - {id: apb, side: west}
+      - {id: pre, side: east, label: "PRESCALE"}
+      - {id: c0, side: east, label: "timer"}
+      - {id: wd, side: east, label: "wdt"}
+      - {id: irq, side: south}
+  - id: pre
+    label: "Bộ chia"
+    sub: ["pre_q >= div → tick"]
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: west}
+      - {id: tick, side: east}
+  - id: c0
+    label: "u_chan0, u_chan1"
+    sub: ["hai timer 32 bit"]
+    class: logic
+    group: ip
+    ports:
+      - {id: tick, side: west}
+      - {id: cfg, side: west}
+  - id: wdt
+    label: "u_wdt"
+    sub: ["bark, bite, pet,", "lock, pause"]
+    class: logic
+    group: ip
+    ports:
+      - {id: tick, side: west}
+      - {id: cfg, side: west}
+  - id: plic
+    label: "PLIC"
+    class: ext
+    ports:
+      - {id: irq, side: north}
+edges:
+  - {from: cpu.apb, to: reg.apb, class: bus}
+  - {from: reg.pre, to: pre.cfg, class: ctrl}
+  - {from: pre.tick, to: c0.tick, class: ctrl, net: tick}
+  - {from: pre.tick, to: wdt.tick, class: ctrl, net: tick}
+  - {from: reg.c0, to: c0.cfg, dir: both, class: ctrl}
+  - {from: reg.wd, to: wdt.cfg, dir: both, class: ctrl}
+  - {from: reg.irq, to: plic.irq, label: "irq_o", class: irq}

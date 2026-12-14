@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sha256"
 subtitle: "Bộ tăng tốc SHA-256: AXI4-Stream vào, padding phần cứng, 1 round/cycle, hỗ trợ HMAC"
 doc_id: "BLK-SHA256-001"
-version: "1.2"
-date: "2026-12-14"
+version: "1.4"
+date: "2026-12-15"
 status: "Đã review"
 author:
   - "Phạm Chí Đạt"
@@ -27,6 +27,14 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "PPA-004: ngưỡng diện tích cluster nới từ 15% lên 25% chip (D45); không đổi RTL"
+  - version: "1.3"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
+  - version: "1.4"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Chuyển hình sang khổ ngang (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sha256`.
@@ -152,9 +160,9 @@ Hành vi quan sát được:
 
 ## Block diagram
 
-![IP sha256 — top sha256_engine (vẽ cho đồ án từ hw/ip/sha256/rtl)](sha256_engine_block.svg){width=88%}
+![IP sha256 — top sha256_engine (từ hw/ip/sha256/rtl; nguồn doc/sha256_engine_block.dgm.yml)](sha256_engine_block.svg){width=43%}
 
-![Khối sha256_core (vẽ cho đồ án từ hw/ip/sha256/rtl/sha256_core.sv)](sha256_core_block.svg){width=80%}
+![Khối sha256_core (từ hw/ip/sha256/rtl/sha256_core.sv; nguồn doc/sha256_core_block.dgm.yml)](sha256_core_block.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 

@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "timer"
 subtitle: "Hai timer 32 bit dùng chung bộ chia, watchdog bark/bite với pet magic, một ngắt gộp"
 doc_id: "BLK-TIMER-001"
-version: "0.1"
-date: "2026-12-14"
+version: "0.2"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo hợp đồng thiết kế theo template BLK, chốt hành vi watchdog (D66-D68), RTL và kiểm chứng TEST-TIMER1..8 đã chạy"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `timer`.
@@ -144,7 +148,11 @@ Không có chuẩn chính thức (ISO/IEEE/NIST) cho timer và watchdog. Hành v
 
 ## Block diagram
 
-![IP timer — bộ chia dùng chung, hai kênh timer, watchdog và ngắt gộp (vẽ cho đồ án; nguồn doc/timer_block.svg)](timer_block.svg){width=85%}
+![IP timer — bộ chia dùng chung, kênh timer, watchdog và ngắt gộp (từ RTL hw/ip/timer/rtl; nguồn doc/timer_block.dgm.yml)](timer_block.svg){width=97%}
+
+Watchdog với chân `wdt_pause_i`, `wdt_rst_o` được vẽ riêng ở hình sau.
+
+![IP timer — watchdog: tick, pause, cấu hình và sự kiện với u_reg_top, wdt_rst_o (từ RTL hw/ip/timer/rtl; nguồn doc/timer_wdt.dgm.yml)](timer_wdt.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -346,7 +354,7 @@ Nguồn duy nhất: `hw/ip/timer/data/timer_regs.yml` (D25), sinh `rtl/timer_reg
 | `0x038` | `WDT_BITE` | Ngưỡng bite |
 | `0x03c` | `WDT_COUNT` | Bộ đếm watchdog |
 | `0x040` | `WDT_PET` | Pet: ghi 0x5045_5421 nạp lại bộ đếm; giá trị khác không làm gì ngoài tăng WDT_BADPET |
-| `0x044` | `WDT_BADPET` | Số lần ghi WDT_PET sai magic (bão hòa 255, chỉ xóa bằng reset) (đọc tạo xung `_re`) |
+| `0x044` | `WDT_BADPET` | Số lần ghi WDT_PET sai magic (bão hòa 255, chỉ xóa bằng reset) |
 
 | Thanh ghi | Field | Bit | Quyền | Reset | Mô tả |
 |---|---|---|---|---|---|

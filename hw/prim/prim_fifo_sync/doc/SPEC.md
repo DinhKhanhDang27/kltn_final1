@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "prim_fifo_sync"
 subtitle: "FIFO đồng bộ một clock, first-word-fall-through, valid/ready, suy ra khối nhớ M9K"
 doc_id: "BLK-FIFOSYNC-001"
-version: "1.0"
-date: "2026-12-14"
+version: "1.1"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo tài liệu theo template BLK (D29) cho primitive prim_fifo_sync (D39)"
+  - version: "1.1"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của primitive `prim_fifo_sync`.
@@ -130,7 +134,7 @@ Hành vi quan sát được:
 
 ## Block diagram
 
-![prim_fifo_sync — vẽ cho đồ án từ hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv](prim_fifo_sync_block.svg){width=88%}
+![prim_fifo_sync — vẽ cho đồ án từ hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv (nguồn doc/prim_fifo_sync_block.dgm.yml)](prim_fifo_sync_block.svg){width=90%}
 
 ## Giao dịch và luồng dữ liệu
 

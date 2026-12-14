@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sha256_cluster"
 subtitle: "Cụm SHA-256: chia đoạn 4 KB, N engine song song, HMAC keyring, kết quả đúng thứ tự"
 doc_id: "BLK-SHA256CL-001"
-version: "0.5"
-date: "2026-12-14"
+version: "0.7"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -35,6 +35,14 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "D45: REQ-PPA-001 nới từ 15% lên 25% LE (n4 = 26 893 LE = 23,5%, đạt), phân tích diện tích theo bảng phân cấp thật; D46: bỏ hoãn lệnh key (REQ-FUNC-006 e, FSM ingress), viết lại test_key_reload_between_messages, thêm mutant M29, mutation 29/29 và không còn mutant tương đương; chạy lại full 22/22 × 8 tổ hợp và tổng hợp Quartus trên RTL mới"
+  - version: "0.6"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82); tách thành hai hình: khối chính và bên trong một lane"
+  - version: "0.7"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Chuyển hình sang khổ ngang (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sha256_cluster`.
@@ -175,7 +183,11 @@ Các khối dưới đây sẽ được hiện thực ở P4. Mỗi module một
 
 ## Block diagram
 
-![IP sha256_cluster — kiến trúc dự kiến (vẽ từ hợp đồng, trước khi cài RTL; chi tiết thực tế ở mục Máy trạng thái)](sha256_cluster_block.svg){width=90%}
+Hình dưới là các khối chính và đường dữ liệu của cụm; bên trong một lane xem hình tiếp theo.
+
+![IP sha256_cluster — các khối chính và đường dữ liệu (từ hw/ip/sha256_cluster/rtl; nguồn doc/sha256_cluster_block.dgm.yml)](sha256_cluster_block.svg){width=53%}
+
+![IP sha256_cluster — bên trong một lane (từ sha256_cluster_lane.sv; nguồn doc/sha256_cluster_lane.dgm.yml)](sha256_cluster_lane.svg){width=53%}
 
 ## Giao dịch và luồng dữ liệu
 

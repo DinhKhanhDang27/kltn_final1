@@ -1,0 +1,61 @@
+diagram:
+  id: sha256_cluster_lane
+  title: "IP sha256_cluster: bên trong một lane"
+  desc: "Một lane gồm FIFO vào, hàng đợi job, FSM lane và sha256_engine; FSM chèn header SVPL, chạy bước trong rồi bước ngoài HMAC tự động và trả đúng một kết quả cho collect."
+  direction: down
+  fit: {page: landscape}
+
+groups:
+  - id: ln
+    label: "sha256_cluster_lane"
+    class: ip
+    pins:
+      - {id: inw, side: north, label: "in_word_i"}
+      - {id: job, side: north, label: "job_i"}
+      - {id: keyr, side: north, label: "ipad/opad"}
+      - {id: res, side: south, label: "res_o, busy_o"}
+
+nodes:
+  - id: inf
+    label: "u_in_fifo"
+    sub: ["prim_fifo_sync 1024 × 36 bit"]
+    class: memory
+    group: ln
+    ports:
+      - {id: i, side: north}
+      - {id: o, side: south}
+  - id: jf
+    label: "u_job_fifo"
+    sub: ["hàng đợi job"]
+    class: memory
+    group: ln
+    ports:
+      - {id: i, side: north}
+      - {id: o, side: south}
+  - id: fsm
+    label: "FSM lane"
+    sub: ["Idle, Hdr0/1, Body, WaitIn", "Outer, WaitOut, Result"]
+    class: logic
+    group: ln
+    ports:
+      - {id: w, side: north}
+      - {id: j, side: north}
+      - {id: pad, side: north}
+      - {id: e, side: south}
+      - {id: r, side: south}
+  - id: eng
+    label: "u_engine"
+    sub: ["sha256_engine"]
+    class: accel
+    group: ln
+    ports:
+      - {id: i, side: north}
+
+edges:
+  - {from: ln.inw, to: inf.i, class: pin}
+  - {from: ln.job, to: jf.i, class: pin}
+  - {from: ln.keyr, to: fsm.pad, class: pin}
+  - {from: inf.o, to: fsm.w, class: data}
+  - {from: jf.o, to: fsm.j, class: ctrl}
+  - {from: fsm.e, to: eng.i, dir: both, label: "SVPL, word ↔ digest", class: data}
+  - {from: fsm.r, to: ln.res, class: pin}

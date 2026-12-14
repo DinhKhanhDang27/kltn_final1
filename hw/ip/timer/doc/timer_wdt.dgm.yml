@@ -1,0 +1,49 @@
+diagram:
+  id: timer_wdt
+  title: "Watchdog của IP timer"
+  desc: "u_wdt nhận tick từ bộ chia dùng chung, wdt_pause_i từ ngoài, và cấu hình en, lock, bark, bite, pet từ u_reg_top; trả về WDT_COUNT, cờ trạng thái và hai sự kiện bark và badpet đặt INTR_STATE. Khi vượt ngưỡng bite, u_wdt giữ mức wdt_rst_o tới mạch reset."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "timer (top)", class: ip}
+nodes:
+  - id: reg
+    label: "u_reg_top"
+    sub: ["WDT_CTRL, BARK, BITE,", "PET, INTR_STATE"]
+    class: logic
+    group: ip
+    ports:
+      - {id: wd, side: east, label: "cfg / trạng thái / sự kiện"}
+  - id: pre
+    label: "Bộ chia"
+    sub: ["tick dùng chung"]
+    class: logic
+    group: ip
+    ports:
+      - {id: tick, side: east}
+  - id: pause
+    label: "wdt_pause_i"
+    class: ext
+    ports:
+      - {id: out, side: east}
+  - id: wdt
+    label: "u_wdt"
+    sub: ["đếm, bark, bite", "pet magic, lock"]
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: west}
+      - {id: tick, side: west}
+      - {id: pause, side: west}
+      - {id: rst, side: east}
+  - id: rst
+    label: "wdt_rst_o"
+    sub: ["mức, tới reset"]
+    class: ext
+    ports:
+      - {id: in, side: west}
+edges:
+  - {from: reg.wd, to: wdt.cfg, dir: both, class: ctrl}
+  - {from: pre.tick, to: wdt.tick, label: "tick", class: ctrl}
+  - {from: pause.out, to: wdt.pause, class: ctrl}
+  - {from: wdt.rst, to: rst.in, class: rst}

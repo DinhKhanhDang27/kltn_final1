@@ -1,0 +1,64 @@
+diagram:
+  id: gpio_block
+  title: "Sơ đồ khối IP gpio"
+  desc: "CPU cấu hình gpio qua APB4. Đường ra: lệnh ghi DATA_OUT, OUT_SET, OUT_CLR, OUT_TGL cập nhật thanh ghi đầu ra out_q nối ra chân gpio_out_o. Đường vào: chân gpio_in_i qua bộ đồng bộ và lọc nảy u_filter rồi phát hiện sườn, đặt INTR_STATUS; ngắt irq_o là OR rút gọn của INTR_STATUS và INTR_EN, tới PLIC."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "gpio (top)", class: ip}
+nodes:
+  - id: cpu
+    label: "CPU"
+    sub: ["master APB4"]
+    class: cpu
+    ports:
+      - {id: apb, side: east, label: "apb"}
+  - id: reg
+    label: "u_reg_top"
+    sub: ["reggen, APB4"]
+    class: logic
+    group: ip
+    ports:
+      - {id: apb, side: west}
+      - {id: wr, side: east, label: "ghi ra"}
+      - {id: irq, side: east, label: "irq_o"}
+      - {id: in, side: east, label: "đường vào"}
+  - id: outp
+    label: "Đầu ra out_q"
+    sub: ["NumOut bit,", "DATA_OUT > SET > CLR > TGL"]
+    class: logic
+    group: ip
+    ports:
+      - {id: wr, side: west}
+      - {id: out, side: east}
+  - id: inp
+    label: "Đường vào"
+    sub: ["u_filter, phát hiện sườn", "đặt INTR_STATUS"]
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: west}
+      - {id: pin, side: west}
+  - id: pout
+    label: "gpio_out_o"
+    class: ext
+    ports:
+      - {id: in, side: west}
+  - id: pin
+    label: "gpio_in_i"
+    class: ext
+    ports:
+      - {id: out, side: east}
+  - id: plic
+    label: "PLIC"
+    sub: ["nguồn gpio"]
+    class: ext
+    ports:
+      - {id: irq, side: west}
+edges:
+  - {from: cpu.apb, to: reg.apb, class: bus}
+  - {from: reg.wr, to: outp.wr, class: data}
+  - {from: reg.in, to: inp.cfg, dir: both, class: data}
+  - {from: reg.irq, to: plic.irq, class: irq}
+  - {from: outp.out, to: pout.in, class: pin}
+  - {from: pin.out, to: inp.pin, class: pin}

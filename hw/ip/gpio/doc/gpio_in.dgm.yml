@@ -1,0 +1,53 @@
+diagram:
+  id: gpio_in
+  title: "Đường vào và ngắt của IP gpio"
+  desc: "Chân gpio_in_i qua u_filter (đồng bộ 2 FF và lọc nảy theo chân, bật bằng FILTER_EN, độ dài FILTER_CYCLES) ra giá trị val, ghi vào DATA_IN. Khối phát hiện sườn so val với val_q, kết hợp INTR_RISE_EN và INTR_FALL_EN để đặt INTR_STATUS. irq_o là OR rút gọn của INTR_STATUS và INTR_EN, tới PLIC."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "gpio (top)", class: ip}
+nodes:
+  - id: reg
+    label: "u_reg_top"
+    sub: ["FILTER_*, INTR_*,", "DATA_IN"]
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: east, label: "FILTER_EN, CYCLES"}
+      - {id: ev, side: east, label: "RISE/FALL_EN, set"}
+      - {id: irq, side: south}
+  - id: pin
+    label: "gpio_in_i"
+    sub: ["NumIn bit"]
+    class: ext
+    ports:
+      - {id: out, side: east}
+  - id: filt
+    label: "u_filter"
+    sub: ["sync 2 FF,", "lọc nảy: acc, cnt 20 bit"]
+    class: logic
+    group: ip
+    ports:
+      - {id: pin, side: west}
+      - {id: cfg, side: west}
+      - {id: val, side: east, label: "val"}
+  - id: edge
+    label: "Phát hiện sườn"
+    sub: ["val_q trễ 1 cycle,", "rise = val & ~val_q"]
+    class: logic
+    group: ip
+    ports:
+      - {id: val, side: west}
+      - {id: ev, side: west}
+  - id: plic
+    label: "PLIC"
+    sub: ["nguồn gpio"]
+    class: ext
+    ports:
+      - {id: irq, side: north}
+edges:
+  - {from: reg.cfg, to: filt.cfg, class: ctrl}
+  - {from: pin.out, to: filt.pin, class: pin}
+  - {from: filt.val, to: edge.val, class: data}
+  - {from: reg.ev, to: edge.ev, dir: both, class: ctrl}
+  - {from: reg.irq, to: plic.irq, label: "irq_o", class: irq}

@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "uart"
 subtitle: "UART0: 8N1 full duplex, baud NCO 16 bit, FIFO TX/RX 16 byte, APB4, năm nguồn ngắt"
 doc_id: "BLK-UART-001"
-version: "0.1"
-date: "2026-12-14"
+version: "0.2"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo tài liệu theo template BLK (D29): yêu cầu, giao tiếp, thanh ghi, lỗi, kiểm chứng; chốt thiết kế D49, D60, D61, D62; RTL, DV (19 test, 7 nhóm) và mutation đã chạy"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `uart`.
@@ -151,7 +155,15 @@ Hành vi quan sát được:
 
 ## Block diagram
 
-![IP uart — vẽ cho đồ án từ RTL (hw/ip/uart/rtl); nguồn SVG: doc/uart_block.svg](uart_block.svg){width=85%}
+![IP uart — tổng quan: thanh ghi APB4, NCO, đường phát, đường thu, khối ngắt (nguồn doc/uart_block.dgm.yml)](uart_block.svg){width=94%}
+
+Đường phát, đường thu và khối trạng thái, ngắt được vẽ chi tiết ở ba hình sau.
+
+![IP uart — đường phát: u_tx_fifo, u_tx, NCO (từ RTL hw/ip/uart/rtl; nguồn doc/uart_tx.dgm.yml)](uart_tx.svg){width=100%}
+
+![IP uart — đường thu: mux loopback, u_rx, u_rx_fifo (từ RTL hw/ip/uart/rtl; nguồn doc/uart_rx.dgm.yml)](uart_rx.svg){width=100%}
+
+![IP uart — trạng thái và ngắt: nguồn sự kiện, INTR_STATE, irq_o (từ RTL hw/ip/uart/rtl; nguồn doc/uart_intr.dgm.yml)](uart_intr.svg){width=85%}
 
 ## Giao dịch và luồng dữ liệu
 

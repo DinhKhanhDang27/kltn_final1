@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sysdbg"
 subtitle: "Debug CPU qua JTAG: DTM của đồ án + Debug Module riscv-dbg, cổng slave và SBA master"
 doc_id: "BLK-SYSDBG-001"
-version: "0.1"
-date: "2026-12-14"
+version: "0.2"
+date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo đặc tả theo template BLK (D47, D53, D54, D72-D76): DTM, top, bộ bọc FPGA, kiểm chứng DTM trong flow (11 test x 2 cấu hình x 2 simulator, mutation 23/23), kiểm chứng DM/SBA và đường vjtag ngoài flow"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sysdbg`.
@@ -143,7 +147,7 @@ SYSDBG cho phép debug chương trình trên Ibex bằng gdb/OpenOCD khi bring-u
 
 ## Block diagram
 
-![SYSDBG — vẽ cho đồ án từ `rtl/sysdbg.sv` và `rtl/sysdbg_dtm.sv` (nguồn: `doc/sysdbg_block.svg`)](sysdbg_block.svg){width=90%}
+![SYSDBG — vẽ cho đồ án từ `rtl/sysdbg.sv` và `rtl/sysdbg_dtm.sv` (nguồn doc/sysdbg_block.dgm.yml)](sysdbg_block.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 

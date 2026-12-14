@@ -1,0 +1,60 @@
+diagram:
+  id: uart_intr
+  title: "Trạng thái và ngắt của IP uart"
+  desc: "Mức u_tx_fifo và u_rx_fifo (so với ngưỡng FIFO_CTRL), tràn u_rx_fifo và lỗi khung của u_rx đặt các bit INTR_STATE; khối trạng thái và ngắt gộp INTR_STATE với INTR_ENABLE thành irq_o mức tới PLIC nguồn 1."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "uart (top)", class: ip}
+nodes:
+  - id: txf
+    label: "u_tx_fifo"
+    sub: ["depth"]
+    class: memory
+    group: ip
+    ports:
+      - {id: lvl, side: east}
+  - id: rxf
+    label: "u_rx_fifo"
+    sub: ["depth, overflow"]
+    class: memory
+    group: ip
+    ports:
+      - {id: lvl, side: east}
+  - id: rx
+    label: "u_rx"
+    sub: ["frame_err"]
+    class: logic
+    group: ip
+    ports:
+      - {id: err, side: east}
+  - id: reg
+    label: "u_reg_top"
+    sub: ["INTR_STATE, INTR_ENABLE,", "FIFO_CTRL, STATUS"]
+    class: logic
+    group: ip
+    ports:
+      - {id: intr, side: west, label: "INTR"}
+  - id: st
+    label: "Trạng thái và ngắt"
+    sub: ["watermark, tx_empty,", "rx_overflow, frame_err"]
+    class: logic
+    group: ip
+    ports:
+      - {id: lvl_tx, side: west}
+      - {id: lvl_rx, side: west}
+      - {id: err, side: west}
+      - {id: intr, side: east, label: "INTR"}
+      - {id: irq, side: east}
+  - id: plic
+    label: "PLIC"
+    sub: ["nguồn 1"]
+    class: ext
+    ports:
+      - {id: irq, side: west}
+edges:
+  - {from: txf.lvl, to: st.lvl_tx, class: ctrl}
+  - {from: rxf.lvl, to: st.lvl_rx, class: ctrl}
+  - {from: rx.err, to: st.err, class: ctrl}
+  - {from: st.intr, to: reg.intr, dir: both, class: ctrl}
+  - {from: st.irq, to: plic.irq, label: "irq_o", class: irq}

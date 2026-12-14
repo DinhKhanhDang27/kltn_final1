@@ -1,0 +1,73 @@
+diagram:
+  id: uart_block
+  title: "Sơ đồ khối IP uart"
+  desc: "CPU truy cập thanh ghi APB4 của uart (u_reg_top). Bộ NCO cấp tick x16 cho đường phát và đường thu. Thanh ghi WDATA đưa byte vào đường phát ra chân uart_tx_o; chân uart_rx_i đi qua đường thu về thanh ghi RDATA. Khối trạng thái và ngắt gom mức FIFO, lỗi khung và tràn thành irq_o tới CPU qua PLIC."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "uart (top)", class: ip}
+nodes:
+  - id: cpu
+    label: "CPU"
+    sub: ["master APB4"]
+    class: cpu
+    ports:
+      - {id: apb, side: east, label: "apb"}
+  - id: reg
+    label: "u_reg_top"
+    sub: ["reggen, APB4"]
+    class: logic
+    group: ip
+    ports:
+      - {id: apb, side: west}
+      - {id: nco, side: east, label: "NCO"}
+      - {id: wdata, side: east, label: "WDATA"}
+      - {id: rdata, side: east, label: "RDATA"}
+      - {id: intr, side: south, label: "INTR"}
+  - id: nco
+    label: "NCO 16 bit"
+    sub: ["tick_x16"]
+    class: logic
+    group: ip
+    ports:
+      - {id: cfg, side: west}
+      - {id: tick, side: east}
+  - id: txp
+    label: "Đường phát"
+    sub: ["u_tx_fifo, u_tx", "→ uart_tx_o"]
+    class: logic
+    group: ip
+    ports:
+      - {id: in, side: west}
+      - {id: tick, side: north}
+  - id: rxp
+    label: "Đường thu"
+    sub: ["uart_rx_i, u_rx,", "u_rx_fifo"]
+    class: logic
+    group: ip
+    ports:
+      - {id: tick, side: north}
+      - {id: out, side: west}
+  - id: st
+    label: "Ngắt"
+    sub: ["watermark, overflow,", "frame_err"]
+    class: logic
+    group: ip
+    ports:
+      - {id: set, side: west}
+      - {id: irq, side: east}
+  - id: plic
+    label: "PLIC"
+    sub: ["nguồn 1"]
+    class: ext
+    ports:
+      - {id: irq, side: west}
+edges:
+  - {from: cpu.apb, to: reg.apb, class: bus}
+  - {from: reg.nco, to: nco.cfg, class: ctrl}
+  - {from: reg.wdata, to: txp.in, class: data}
+  - {from: nco.tick, to: txp.tick, class: ctrl, net: tick}
+  - {from: nco.tick, to: rxp.tick, class: ctrl, net: tick}
+  - {from: rxp.out, to: reg.rdata, class: data}
+  - {from: reg.intr, to: st.set, dir: both, class: ctrl}
+  - {from: st.irq, to: plic.irq, label: "irq_o", class: irq}
