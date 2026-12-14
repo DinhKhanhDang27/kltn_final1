@@ -173,3 +173,9 @@
 - **Quyết định:** IP của đồ án (`hw/ip/<ip>/doc/SPEC.md`, mã `BLK-*`) viết theo `docs/templates/blk/BLK_TEMPLATE.md`: 22 mục; văn phong quy phạm PHẢI/NÊN/CÓ THỂ; mỗi yêu cầu có mã `REQ-*` kèm phương pháp kiểm chứng; ma trận truy vết yêu cầu → test; khổ ngang. Template `spec/` (D21) giữ cho mã tham khảo (`REF-*`) và vendor (`VND-*`).
 - **Lý do:** IP của đồ án cần một hợp đồng thiết kế đầy đủ (kiến trúc → RTL → kiểm chứng → timing → truy vết), không chỉ là bản tóm tắt. Người dùng yêu cầu dựng theo format của một tài liệu đặc tả thiết kế bên ngoài (do người dùng cung cấp, 2026-12-14), nhưng **tên gọi và quy ước phải là của dự án**: không dùng tên tài liệu/tổ chức gốc. Phần quy ước riêng của tài liệu gốc được thay bằng D22 (đặt tên), D24 (manifest), D25 (thanh ghi).
 - **Đã loại:** dùng chung template `spec/` cho cả IP của đồ án (thiếu yêu cầu và truy vết); giữ nguyên tên gọi và quy ước của tài liệu gốc (người dùng không muốn).
+
+## [2026-12-14] D30 — Gộp sha256_core, sha256_padder, sha256_engine thành một IP `sha256`
+- **Quyết định:** một IP `hw/ip/sha256/` gồm một manifest `sha256.yml` (top `sha256_engine` làm wrapper), một `.f`, một `dv/` (hai bench `core` và `engine` trong cùng `tests.yml`, 16 mutant trong một `mutants.yml`) và **một** SPEC (BLK). Vẫn giữ mỗi module một file `.sv` (guide §2, lowRISC).
+- **Lý do (người dùng):** về bản chất SHA-256 là một IP; tách ba thì phải quản lý ba manifest/lint/test/SPEC cho cùng một chức năng. Lint ở top phủ được cả hierarchy, nên waiver riêng cho padder không còn cần.
+- **Đã loại:** ba IP riêng (D23 ban đầu); gộp mọi module vào một file `.sv` (trái guide §2, làm Emacs AUTO, lint theo file và diff kém đi).
+- **Hệ quả:** `simflow` hỗ trợ nhiều bench trong một IP; khi làm cluster/dispatcher (D27), cân nhắc đưa vào cùng IP này (top đổi thành `sha256_cluster`) hay IP riêng.

@@ -2,21 +2,25 @@
 """simflow — chạy mô phỏng cocotb và mutation test cho IP, đọc cấu hình từ dv/tests.yml, dv/mutants.yml.
 
 Danh sách file nguồn luôn lấy từ manifest qua ipgen (D24), không liệt kê lại ở đây.
+Một IP có thể có nhiều bench (testbench cho từng khối con và cho top), ví dụ sha256: core, engine (D30).
 
-  simflow.py sim <ip> [--suite S] [--sim icarus|verilator] [--config C] [--test T ...] [--seed N]
+  simflow.py sim <ip> [--suite S] [--bench B] [--sim icarus|verilator] [--config C] [--test T ...] [--seed N]
   simflow.py regress [--suite S]           chạy suite S cho mọi IP có dv/tests.yml
-  simflow.py mutate <ip> [--id M...]       chạy mutation test; exit 1 nếu có mutant lọt
+  simflow.py mutate <ip> [--id M ...]      chạy mutation test; exit 1 nếu có mutant lọt
 
 dv/tests.yml:
-  toplevel: <module top>          module: <python test module>
-  configs:  {<tên>: {<Tham số>: <giá trị>}, ...}      # tham số HDL, cũng xuất ra env PARAM_<Tham số>
-  suites:   {<tên>: {sims: [...], configs: [...] | all, tests: [...] | all, env: {...}}}
+  benches:
+    <bench>: {toplevel: <module>, module: <python test module>,
+              configs: {<cfg>: {<Tham số HDL>: <giá trị>}}}      # tham số cũng xuất ra env PARAM_<tên>
+  suites:
+    <suite>: [ {bench: <bench>, sims: [...], configs: [...] | all, tests: [...] | all, env: {...}}, ... ]
 dv/mutants.yml:
-  tests: [...]                     # test dùng để bắt mutant (chạy cùng lúc bằng test_filter)
-  configs: [...]                   # cấu hình chạy cho mọi mutant (mutant có thể ghi đè)
-  mutants: [{id, file, from, to, configs?, note?}]   # file tính từ gốc repo, 'from' phải khớp đúng 1 lần
+  sim: icarus
+  benches: {<bench>: {tests: [...], configs: [...]}}   # test + cấu hình dùng để bắt mutant của bench
+  mutants: [{id, bench, file, from, to, configs?, note?}]   # file tính từ gốc repo, 'from' khớp đúng 1 lần
 
-Kết quả: build/sim/<ip>/... (log, results.xml) và một dòng / lần chạy trong results/sim/<ip>/summary.csv.
+Kết quả: build/sim/<ip>/<bench>/... (log, results.xml) và một dòng / lần chạy trong
+results/sim/<ip>/summary.csv (commit, phiên bản simulator, lệnh).
 """
 from __future__ import annotations
 
@@ -56,8 +60,7 @@ def git_rev() -> str:
 def tool_version(sim: str) -> str:
     cmd = {"icarus": ["iverilog", "-V"], "verilator": ["verilator", "--version"]}[sim]
     try:
-        out = subprocess.run(cmd, capture_output=True, text=True).stdout + ""
-        return out.splitlines()[0].strip()[:60]
+        return subprocess.run(cmd, capture_output=True, text=True).stdout.splitlines()[0].strip()[:60]
     except Exception:
         return "unknown"
 
@@ -67,9 +70,17 @@ def load_tests_yml(ip: ipgen.Ip) -> dict:
     if not p.is_file():
         raise SystemExit(f"{ip.name}: thiếu {p.relative_to(REPO)}")
     cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
-    for k in ("toplevel", "module", "configs", "suites"):
+    for k in ("benches", "suites"):
         if k not in cfg:
             raise SystemExit(f"{p.relative_to(REPO)}: thiếu khóa '{k}'")
+    for b, bc in cfg["benches"].items():
+        for k in ("toplevel", "module", "configs"):
+            if k not in bc:
+                raise SystemExit(f"{p.relative_to(REPO)}: bench '{b}' thiếu khóa '{k}'")
+    for s, runs in cfg["suites"].items():
+        for r in runs:
+            if r.get("bench") not in cfg["benches"]:
+                raise SystemExit(f"{p.relative_to(REPO)}: suite '{s}' tham chiếu bench lạ '{r.get('bench')}'")
     return cfg
 
 
@@ -77,13 +88,13 @@ def parse_results(xml: Path) -> tuple[int, int, list[str]]:
     """(số PASS, số FAIL, danh sách test FAIL) từ results.xml của cocotb."""
     if not xml.is_file():
         return 0, 1, ["(không có results.xml — mô phỏng lỗi trước khi chạy test)"]
-    root = ET.parse(xml).getroot()
     ok, bad, failed = 0, 0, []
-    for tc in root.iter("testcase"):
+    for tc in ET.parse(xml).getroot().iter("testcase"):
         if tc.find("skipped") is not None:
             continue
         if tc.find("failure") is not None or tc.find("error") is not None:
-            bad += 1; failed.append(tc.get("name"))
+            bad += 1
+            failed.append(tc.get("name"))
         else:
             ok += 1
     return ok, bad, failed
@@ -101,17 +112,17 @@ def append_summary(ip: str, row: dict) -> None:
 
 
 # ----------------------------------------------------------------------------- một lần mô phỏng
-def run_one(ip_name: str, sim: str, config: str, tests: list[str] | None, *, root: Path = REPO,
-            build_root: Path | None = None, extra_env: dict | None = None, seed: int | None = None,
-            quiet: bool = False) -> tuple[int, int, list[str]]:
+def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | None, *,
+            root: Path = REPO, build_root: Path | None = None, extra_env: dict | None = None,
+            seed: int | None = None, quiet: bool = False) -> tuple[int, int, list[str]]:
     from cocotb_tools.runner import get_runner
 
     ips = ipgen.discover(root)
     ip = ips[ip_name]
-    tcfg = load_tests_yml(ip)
-    params = dict(tcfg["configs"][config] or {})
+    bc = load_tests_yml(ip)["benches"][bench]
+    params = dict(bc["configs"][config] or {})
     files, incs = ipgen.sources(ip_name, ips, root)
-    bdir = (build_root or REPO / "build" / "sim" / ip_name) / f"{sim}_{config}"
+    bdir = (build_root or REPO / "build" / "sim" / ip_name) / bench / f"{sim}_{config}"
     env = {f"PARAM_{k}": str(v) for k, v in params.items()}
     env.update({k: str(v) for k, v in (extra_env or {}).items()})
     os.environ["PYTHONPATH"] = os.pathsep.join([str(ip.dir / "dv"), str(DV_COMMON),
@@ -120,19 +131,18 @@ def run_one(ip_name: str, sim: str, config: str, tests: list[str] | None, *, roo
     runner = get_runner(sim)
     build_args = ["-Wall"] if sim == "verilator" else []
     try:
-        runner.build(sources=files, includes=incs, hdl_toplevel=tcfg["toplevel"], parameters=params,
+        runner.build(sources=files, includes=incs, hdl_toplevel=bc["toplevel"], parameters=params,
                      build_dir=bdir, build_args=build_args, timescale=("1ns", "1ps"), always=True,
                      log_file=bdir / "build.log")
     except Exception:                            # build lỗi = FAIL, không được làm dừng cả regress
-        log = bdir / "build.log"
-        print(f"  BUILD LỖI ({sim}, {config}) — xem {log.relative_to(REPO) if log.is_relative_to(REPO) else log}")
+        print(f"  BUILD LỖI ({bench}, {sim}, {config}) — xem {bdir / 'build.log'}")
         return 0, 1, ["(build lỗi)"]
     xml = bdir / "results.xml"
     xml.unlink(missing_ok=True)
     # cocotb 2 so filter với tên đầy đủ "<module>.<test>" → khớp đúng tên test ở cuối
     filt = None if not tests else r"(^|\.)(" + "|".join(re.escape(t) for t in tests) + ")$"
     try:
-        runner.test(test_module=tcfg["module"], hdl_toplevel=tcfg["toplevel"], build_dir=bdir,
+        runner.test(test_module=bc["module"], hdl_toplevel=bc["toplevel"], build_dir=bdir,
                     test_dir=bdir, results_xml=xml, extra_env=env, seed=seed, test_filter=filt,
                     log_file=bdir / "test.log" if quiet else None)
     except Exception as e:                       # runner ném lỗi khi có test FAIL; kết quả lấy từ xml
@@ -147,29 +157,33 @@ def cmd_sim(a) -> int:
     if a.ip not in ips:
         raise SystemExit(f"không có IP '{a.ip}'")
     tcfg = load_tests_yml(ips[a.ip])
-    suite = tcfg["suites"].get(a.suite)
-    if suite is None:
+    runs = tcfg["suites"].get(a.suite)
+    if runs is None:
         raise SystemExit(f"{a.ip}: không có suite '{a.suite}' (có: {', '.join(tcfg['suites'])})")
-    sims = [a.sim] if a.sim else suite["sims"]
-    cfgs = list(tcfg["configs"]) if suite.get("configs", "all") == "all" else suite["configs"]
-    cfgs = [a.config] if a.config else cfgs
-    tests = a.test or (None if suite.get("tests", "all") == "all" else suite["tests"])
     total_bad = 0
-    for sim in sims:
-        for c in cfgs:
-            t0 = dt.datetime.now()
-            ok, bad, failed = run_one(a.ip, sim, c, tests, extra_env=suite.get("env"), seed=a.seed)
-            total_bad += bad
-            status = "PASS" if bad == 0 and ok > 0 else "FAIL"
-            print(f"[{status}] {a.ip} suite={a.suite} sim={sim} config={c}: {ok} PASS, {bad} FAIL"
-                  + (f" ({', '.join(failed)})" if failed else ""))
-            append_summary(a.ip, {
-                "time": t0.isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
-                "suite": a.suite, "sim": sim, "sim_version": tool_version(sim), "config": c,
-                "params": yaml.safe_dump(tcfg["configs"][c] or {}, default_flow_style=True).strip(),
-                "pass": ok, "fail": bad, "status": status,
-                "seconds": round((dt.datetime.now() - t0).total_seconds(), 1),
-                "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
+    for run in runs:
+        bench = run["bench"]
+        if a.bench and bench != a.bench:
+            continue
+        bconf = tcfg["benches"][bench]["configs"]
+        cfgs = list(bconf) if run.get("configs", "all") == "all" else run["configs"]
+        cfgs = [a.config] if a.config else cfgs
+        tests = a.test or (None if run.get("tests", "all") == "all" else run["tests"])
+        for sim in ([a.sim] if a.sim else run["sims"]):
+            for c in cfgs:
+                t0 = dt.datetime.now()
+                ok, bad, failed = run_one(a.ip, bench, sim, c, tests, extra_env=run.get("env"), seed=a.seed)
+                status = "PASS" if bad == 0 and ok > 0 else "FAIL"   # 0 test chạy cũng là FAIL
+                total_bad += status == "FAIL"
+                print(f"[{status}] {a.ip}/{bench} suite={a.suite} sim={sim} config={c}: {ok} PASS, {bad} FAIL"
+                      + (f" ({', '.join(failed)})" if failed else ""))
+                append_summary(a.ip, {
+                    "time": t0.isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
+                    "bench": bench, "suite": a.suite, "sim": sim, "sim_version": tool_version(sim),
+                    "config": c, "params": yaml.safe_dump(bconf[c] or {}, default_flow_style=True).strip(),
+                    "pass": ok, "fail": bad, "status": status,
+                    "seconds": round((dt.datetime.now() - t0).total_seconds(), 1),
+                    "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
     return 1 if total_bad else 0
 
 
@@ -182,20 +196,20 @@ def cmd_regress(a) -> int:
         if a.suite not in load_tests_yml(ip)["suites"]:
             print(f"[SKIP] {name}: không có suite '{a.suite}'")
             continue
-        rc |= cmd_sim(argparse.Namespace(ip=name, suite=a.suite, sim=None, config=None, test=None, seed=a.seed))
+        rc |= cmd_sim(argparse.Namespace(ip=name, suite=a.suite, bench=None, sim=None, config=None,
+                                         test=None, seed=a.seed))
     return rc
 
 
 def cmd_mutate(a) -> int:
     ips = ipgen.discover()
     ip = ips[a.ip]
-    mpath = ip.dir / "dv" / "mutants.yml"
-    spec = yaml.safe_load(mpath.read_text(encoding="utf-8"))
+    spec = yaml.safe_load((ip.dir / "dv" / "mutants.yml").read_text(encoding="utf-8"))
     mutants = [m for m in spec["mutants"] if not a.id or m["id"] in a.id]
     sim = a.sim or spec.get("sim", "icarus")
     caught = 0
-    rows = []
     for m in mutants:
+        bspec = spec["benches"][m["bench"]]
         with tempfile.TemporaryDirectory(prefix=f"mut_{a.ip}_{m['id']}_") as td:
             troot = Path(td)
             shutil.copytree(REPO / "hw", troot / "hw", ignore=shutil.ignore_patterns("vendor", "__pycache__"))
@@ -203,25 +217,24 @@ def cmd_mutate(a) -> int:
             src = tgt.read_text(encoding="utf-8")
             if src.count(m["from"]) != 1:
                 print(f"[ERR ] {m['id']}: chuỗi 'from' xuất hiện {src.count(m['from'])} lần trong {m['file']}")
-                rows.append((m["id"], "LỖI PATCH")); continue
+                continue
             tgt.write_text(src.replace(m["from"], m["to"]), encoding="utf-8")
             res = []
-            for c in m.get("configs", spec["configs"]):
-                ok, bad, failed = run_one(a.ip, sim, c, spec["tests"], root=troot,
-                                          build_root=troot / "build", quiet=True)
+            for c in m.get("configs", bspec["configs"]):
+                ok, bad, _ = run_one(a.ip, m["bench"], sim, c, bspec["tests"], root=troot,
+                                     build_root=troot / "build", quiet=True)
                 res.append(f"{c}:{ok}P/{bad}F")
                 if bad:
                     break                           # đã bắt được, không cần chạy cấu hình còn lại
             hit = any(not r.endswith("/0F") for r in res)
             caught += hit
             verdict = "BẮT ĐƯỢC" if hit else "LỌT"
-            rows.append((m["id"], verdict))
-            print(f"[{verdict:8s}] {m['id']} ({' '.join(res)}) {m.get('note', '')}")
+            print(f"[{verdict:8s}] {m['id']} [{m['bench']}] ({' '.join(res)}) {m.get('note', '')}")
     n = len(mutants)
     print(f"Tổng: {caught}/{n} mutant bị bắt")
     append_summary(a.ip, {
         "time": dt.datetime.now().isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
-        "suite": "mutation", "sim": sim, "sim_version": tool_version(sim), "config": "-",
+        "bench": "-", "suite": "mutation", "sim": sim, "sim_version": tool_version(sim), "config": "-",
         "params": "-", "pass": caught, "fail": n - caught,
         "status": "PASS" if caught == n else "FAIL", "seconds": "",
         "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
@@ -232,8 +245,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sim"); s.add_argument("ip"); s.add_argument("--suite", default="regress")
-    s.add_argument("--sim"); s.add_argument("--config"); s.add_argument("--test", action="append")
-    s.add_argument("--seed", type=int)
+    s.add_argument("--bench"); s.add_argument("--sim"); s.add_argument("--config")
+    s.add_argument("--test", action="append"); s.add_argument("--seed", type=int)
     r = sub.add_parser("regress"); r.add_argument("--suite", default="regress"); r.add_argument("--seed", type=int)
     m = sub.add_parser("mutate"); m.add_argument("ip"); m.add_argument("--id", action="append")
     m.add_argument("--sim")

@@ -149,11 +149,11 @@ FSM 3 trạng thái. Ở `CTRL_IDLE`, xung `init`/`next` nạp a..h (từ IV ho�
 | secworks, có padding | 3248 | 1616 | 67,44 | chưa đo được | – | – |
 | Đồ án, lõi | 2255 | 1033 | 84,56 | 65 | 666 | 295 |
 
-"Lõi" = `sha256_core`; "có padding" = `sha256_core_with_final_padding`. Mbit/s = 512 / số cycle × Fmax. Nguồn: `results/syn_fpga/summary.csv` (kèm commit), số cycle từ `hw/dv/ref/secworks` (secworks) và `hw/ip/sha256_core/dv` (đồ án). Tái tạo: `make syn-fpga`.
+"Lõi" = `sha256_core`; "có padding" = `sha256_core_with_final_padding`. Mbit/s = 512 / số cycle × Fmax. Nguồn: `results/syn_fpga/summary.csv` (kèm commit), số cycle từ `hw/dv/ref/secworks` (secworks) và `hw/ip/sha256/dv`, bench core (đồ án). Tái tạo: `make syn-fpga`.
 
 # So sánh với thiết kế của đồ án
 
-| Tiêu chí | secworks | Đồ án (`hw/ip/sha256_core`) |
+| Tiêu chí | secworks | Đồ án (`hw/ip/sha256`, khối `sha256_core`) |
 |---|---|---|
 | Cycle/block | 66 | **65**: cycle cộng H gộp với cycle nhận block kế tiếp |
 | Giao tiếp | Xung `init`/`next` + `ready` | valid/ready + chế độ khởi tạo `init_e` |

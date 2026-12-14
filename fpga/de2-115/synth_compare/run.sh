@@ -15,9 +15,9 @@ QV=$(quartus_sh --version | grep -oE "[0-9.]+std[.0-9]* Build [0-9]+" | head -1)
 
 # name | top | sv2v args
 CFGS=(
-  "ours_core|sha256_core|$($IPGEN sha256_core | tr '\n' ' ')"
-  "ours_engine|sha256_engine|$($IPGEN sha256_engine | tr '\n' ' ')"
-  "ours_engine_db0|sha256_engine|$($IPGEN sha256_engine | tr '\n' ' ')"
+  "ours_core|sha256_core|$($IPGEN sha256 | tr '\n' ' ')"
+  "ours_engine|sha256_engine|$($IPGEN sha256 | tr '\n' ' ')"
+  "ours_engine_db0|sha256_engine|$($IPGEN sha256 | tr '\n' ' ')"
   "secworks_core|sha256_core|$SW/sha256_core.v $SW/sha256_w_mem.v $SW/sha256_k_constants.v"
   "secworks_pad|sha256_core_with_final_padding|$SW/sha256_core_with_final_padding.v $SW/sha256_final_padding.v $SW/sha256_core.v $SW/sha256_w_mem.v $SW/sha256_k_constants.v"
   "ot_sha2_mm0|prim_sha2|-DSYNTHESIS -I$OT $OT/prim_sha2_pkg.sv $OT/prim_sha2_pad.sv $OT/prim_sha2.sv"

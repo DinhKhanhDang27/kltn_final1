@@ -1,0 +1,25 @@
+# Cấu hình test của IP sha256 (D30) — chạy: make sim IP=sha256 [SUITE=smoke|regress|full]
+# Hai bench: core (hàm nén đứng riêng) và engine (top: padder + core + thanh ghi kết quả).
+benches:
+  core:
+    toplevel: sha256_core
+    module: test_sha256_core
+    configs:
+      default: {}
+  engine:
+    toplevel: sha256_engine
+    module: test_sha256_engine
+    configs:
+      db1: {DoubleBuf: 1}    # double buffer: 65 cycle/block
+      db0: {DoubleBuf: 0}    # không có bộ đệm ghép: 81 cycle/block
+suites:
+  smoke:
+    - {bench: core,   sims: [icarus], configs: all,   tests: [test_nist_example_abc, test_throughput_back_to_back]}
+    - {bench: engine, sims: [icarus], configs: [db1], tests: [test_all_lengths_0_200]}
+  regress:
+    - {bench: core,   sims: [icarus], configs: all, tests: all}
+    - {bench: engine, sims: [icarus], configs: all, tests: all}
+  # full: thêm Verilator và NIST Monte Carlo cho core (100 checkpoint, ~7 phút)
+  full:
+    - {bench: core,   sims: [verilator], configs: all, tests: all, env: {MONTE: 1}}
+    - {bench: engine, sims: [icarus, verilator], configs: all, tests: all}

@@ -87,7 +87,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 - Mọi hằng số ghi rõ độ rộng (`8'd0`, không viết `0`), trừ `'0`/`'1`. [LR §Signal Widths]
 - Không để sinh latch; `case` phải có `default`; dùng `unique case` khi đầy đủ. [LR §Case Statements]
 - Thụt lề 2 khoảng trắng; `begin` nằm cùng dòng. [LR §Indentation]
-- Mỗi file mở đầu bằng khối comment: chức năng, tài liệu tham chiếu (FIPS..., spec mục...), tóm tắt giao tiếp và timing. [ĐA] (đã áp dụng trong `hw/ip/sha256_*/rtl/*.sv`)
+- Mỗi file mở đầu bằng khối comment: chức năng, tài liệu tham chiếu (FIPS..., spec mục...), tóm tắt giao tiếp và timing. [ĐA] (đã áp dụng trong `hw/ip/sha256/rtl/*.sv`)
 
 ## 7. Wrapper và top: viết bằng Emacs verilog-mode AUTO [ĐA]
 
@@ -124,4 +124,4 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | `rtl/sha/*.sv` (cũ) | Trạng thái `S_IDLE`, `S_ROUND`; enum `INIT_IV` | `StIdle`, `StRound`; `InitIv` |
 | `rtl/sha/*.sv` (cũ) | Tham số `DOUBLE_BUF`, `LOAD_WORDS` | `DoubleBuf`, `LoadWords` |
 | `sha256_core`, `sha256_padder` | FSM gộp trong 1 `always_ff` | 2 process (`_d`/`_q`) |
-| Thư mục | `rtl/sha`, `tb/sha` tách rời | `hw/ip/sha256_{core,padder,engine}/` (D23) |
+| Thư mục | `rtl/sha`, `tb/sha` tách rời | `hw/ip/sha256/` (D23, gộp một IP theo D30) |
