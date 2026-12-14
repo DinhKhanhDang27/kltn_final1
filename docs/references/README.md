@@ -7,6 +7,7 @@
 | `manuals/` | User manual của board và tool (DE0-Nano, Quartus, OpenLane...) |
 | `specs/` | Đặc tả kiến trúc và bus (RISC-V, AMBA, Ibex, SD...) |
 | `papers/` | Bài báo khoa học dùng cho phần related work |
+| `style_guides/` | Style guide viết RTL/DV (cơ sở cho `docs/guidelines/`) |
 
 Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/đăng ký, hoặc tải thủ công) · 🌐 tài liệu online, chỉ lưu link
 
@@ -89,3 +90,8 @@ Xem [`opensource/README.md`](opensource/README.md): secworks/sha256, OpenTitan H
 | 🌐 | secworks/sha256 — lõi SHA-256 mã nguồn mở, dùng làm baseline so sánh | https://github.com/secworks/sha256 |
 
 > Lưu ý: danh sách bài báo trên mới là điểm khởi đầu. Thông tin trích dẫn phải kiểm tra lại trên IEEE Xplore/Springer trước khi đưa vào báo cáo. Có thể chạy một đợt nghiên cứu tài liệu (literature review) riêng để bổ sung các bài mới 2020–2026.
+
+## Style guides (`style_guides/`)
+| | Tài liệu | File / Nguồn |
+|---|---|---|
+| ✅ | lowRISC Verilog Coding Style Guide + DV Coding Style Guide (dùng cho Ibex/OpenTitan). Commit `854db0b` (2026-12-02), tải ngày 2026-12-14, license CC BY 4.0. Là cơ sở của `docs/guidelines/naming_and_coding.md` | `style_guides/lowrisc/VerilogCodingStyle.md`, `DVCodingStyle.md` · https://github.com/lowRISC/style-guides |

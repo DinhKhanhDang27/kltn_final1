@@ -104,3 +104,38 @@
 - **Quyết định:** clone `lowRISC/ibex` (commit `741f02a`, Apache-2.0) vào `vendor/ibex/` nguyên vẹn, không sửa (theo quy tắc 3 của CLAUDE.md, xem `vendor/ibex/SPEC.md`). Baseline phần mềm (D15) đo trên `examples/simple_system` (Verilator) bằng `mcycle`, với mã SHA-256 C tự viết (`sw/sha256_sw/`). Ma trận đo: cấu hình `small` / `maxperf`, có và không có Zbb (RV32BBalanced), các mức `-O2` / `-O3` / `-Os`.
 - **Lý do:** Simple System là nền chính thức của upstream, chạy được ngay, có mcycle → số đo không phụ thuộc vào bus/SoC của đồ án (chưa có). Bộ nhớ của nó là lý tưởng (1 cycle) nên có lợi cho phần mềm → tỷ lệ tăng tốc HW/SW là ước lượng thận trọng. Sẽ đo lại trên SoC thật khi có.
 - **Đã loại:** chờ có SoC rồi mới đo (chặn tiến độ); Spike (không đếm cycle thật); dùng thư viện có sẵn (mbedTLS/OpenSSL) làm baseline chính (khó kiểm soát và giải thích mã sinh ra; có thể thêm sau để đối chiếu).
+
+## [2026-12-14] D21 — Mọi SPEC có cả .md và .pdf theo template chuẩn; PDF sinh từ md bằng Pandoc + Typst
+- **Quyết định:** template trong `docs/templates/spec/` gồm khung `SPEC_TEMPLATE.md` (metadata YAML + 12 mục bắt buộc), `spec_style.typ` và `build_pdf.sh`. Mỗi `SPEC.md` kèm `SPEC.pdf` được sinh tự động. Đã thêm thành rule số 5 trong CLAUDE.md (theo yêu cầu người dùng).
+- **Lý do:** một nguồn duy nhất, nên md và pdf không bao giờ lệch nhau; md vẫn dễ xem diff trong git; Typst nhanh và hỗ trợ tiếng Việt tốt. Pandoc 3.14 và Typst 0.15.1 cài từ conda-forge, không cần sudo.
+- **Đã loại:** viết PDF/docx riêng bằng tay (hai nguồn dễ lệch nhau); LaTeX (máy chưa có, cài nặng); LibreOffice (khó tự động hóa định dạng).
+
+## [2026-12-14] D22 — Đặt tên và viết mã theo lowRISC style guide; sửa sha256 ngay
+- **Quyết định:** áp dụng `docs/guidelines/naming_and_coding.md` (dựa trên lowRISC, commit `854db0b`): cổng `_i/_o`, `clk_i/rst_ni`, `_d/_q`, tham số `UpperCamelCase`, enum `_e`, FSM 2 process với trạng thái `St*`, instance `u_`, generate `g_`. Sửa IP sha256 hiện có (P0.10) và chạy lại toàn bộ kiểm chứng.
+- **Lý do:** Ibex, OpenTitan và pulp dùng cùng kiểu này, nên khi ghép SoC không bị lẫn hai kiểu tên. Hiện mới có 1 IP nên sửa ngay là rẻ nhất.
+- **Đã loại:** chỉ áp dụng cho mã mới (hai kiểu tên song song); tự định nghĩa quy ước riêng.
+
+## [2026-12-14] D23 — Cấu trúc thư mục theo IP: `hw/ip/<ip>/`
+- **Quyết định:** `hw/ip/<ip>/{rtl,dv,lint,syn,doc,data}` + manifest; thêm `hw/top`, `hw/chip`, `hw/prim`, `hw/vendor`, `results/`, `util/`, `tools/`, và `Makefile` ở gốc làm điểm vào duy nhất (`notes/infra_plan.md` §3).
+- **Lý do:** mỗi IP nằm gọn trong một thư mục, giống OpenTitan, dễ trình bày trong báo cáo.
+- **Đã loại:** giữ `rtl/` + `tb/` và chỉ bổ sung file.
+
+## [2026-12-14] D24 — Manifest IP là file `.yml` tự định nghĩa (không dùng FuseSoC `.core`)
+- **Quyết định:** mỗi IP có `hw/ip/<ip>/<ip>.yml` là nguồn duy nhất cho: danh sách file (theo thứ tự biên dịch), dependency giữa các IP, tham số, giao tiếp, clock/reset, phiên bản, trạng thái. Generator tự viết (`util/ipgen/`) sinh ra `<ip>.f` và danh sách nguồn cho Quartus, Yosys, OpenLane, cocotb. Có JSON Schema để kiểm tra manifest; generator có test riêng.
+- **Lý do:** người dùng chọn để làm chủ hoàn toàn định dạng và generator.
+- **Hệ quả:** Ibex và pulp vẫn dùng FuseSoC của upstream. Manifest của đồ án tham chiếu chúng qua một mục `vendor` (generator lấy danh sách file đã resolve, lưu vào file khóa để không phụ thuộc lúc chạy). Tốn thêm khoảng 0,5 ngày so với dùng `.core`.
+- **Đã loại:** FuseSoC `.core` (đề xuất ban đầu); viết `.f` bằng tay.
+
+## [2026-12-14] D25 — Thanh ghi mô tả bằng `.yml`, generator tự viết
+- **Quyết định:** `hw/ip/<ip>/data/<ip>_regs.yml` → generator sinh `<ip>_reg_pkg.sv` + `<ip>_reg_top.sv` (APB), `<ip>_regs.h` (C) và bảng thanh ghi trong `SPEC.md`. Làm ở P1.1.
+- **Lý do:** người dùng chọn tự viết, thống nhất với D24.
+- **Yêu cầu kèm theo:** generator là mã của đồ án → phải có testbench riêng (đọc/ghi mọi thanh ghi, kiểm quyền RO/RW/W1C, giá trị reset, địa chỉ không hợp lệ trả `PSLVERR`) và mutation test, theo rule 6.
+- **Đã loại:** SystemRDL + PeakRDL (đề xuất ban đầu); reggen của OpenTitan (gắn với TL-UL).
+
+## [2026-12-14] D26 — Duyệt template SPEC và guide đặt tên; Ibex dùng cấu hình `small`
+- **Quyết định:**
+  - Template `docs/templates/spec/` được duyệt nguyên trạng → viết lại 3 SPEC hiện có (secworks, opentitan_hmac, ibex) theo template.
+  - `docs/guidelines/naming_and_coding.md` được duyệt → nâng lên v1.0.
+  - Ibex trong SoC dùng cấu hình `small` (RV32IMC, bộ nhân Fast, 2 tầng pipeline, không có Zbb/PMP/icache).
+- **Lý do (Ibex):** ít LE nhất trong các cấu hình có sẵn. Phần tính SHA chạy trên bộ tăng tốc, CPU chỉ cấu hình và điều khiển. Baseline phần mềm vẫn đo cả `small` + Zbb để so sánh (đã có trong `sw/sha256_sw/results.csv`), nhưng SoC không có Zbb.
+- **Đã loại:** `small` + Zbb (tốn LE, chỉ giúp phần mềm nhanh hơn khoảng 20%); `maxperf`.

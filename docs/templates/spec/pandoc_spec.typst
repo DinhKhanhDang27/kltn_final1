@@ -1,0 +1,70 @@
+// Pandoc template (Typst) cho SPEC của đồ án — sinh bởi build_pdf.sh, không sửa file .typ trung gian
+#set terms(hanging-indent: 1.5em)
+#let horizontalRule = line(start: (25%,0%), end: (75%,0%))
+#let divider = if "divider" in std { divider } else { horizontalRule }
+$if(highlighting-definitions)$
+$highlighting-definitions$
+$endif$
+#import "$style$": conf
+#set smartquote(enabled: false)
+
+#show: doc => conf(
+$if(title)$
+  title: [$title$],
+$endif$
+$if(subtitle)$
+  subtitle: [$subtitle$],
+$endif$
+$if(doc_id)$
+  doc-id: [$doc_id$],
+$endif$
+$if(version)$
+  version: [$version$],
+$endif$
+$if(date)$
+  date: [$date$],
+$endif$
+$if(status)$
+  status: [$status$],
+$endif$
+$if(author)$
+  authors: ($for(author)$[$author$],$endfor$),
+$endif$
+$if(project)$
+  project: [$project$],
+$endif$
+$if(doc_type)$
+  doc-type: [$doc_type$],
+$endif$
+$if(ip_name)$
+  ip-name: [$ip_name$],
+$endif$
+$if(source_url)$
+  source-url: [$source_url$],
+$endif$
+$if(commit)$
+  commit: [$commit$],
+$endif$
+$if(clone_date)$
+  clone-date: [$clone_date$],
+$endif$
+$if(upstream_author)$
+  upstream-author: [$upstream_author$],
+$endif$
+$if(license)$
+  license: [$license$],
+$endif$
+$if(diagram_origin)$
+  diagram-origin: [$diagram_origin$],
+$endif$
+$if(revisions)$
+  revisions: (
+$for(revisions)$
+    ([$revisions.version$], [$revisions.date$], [$revisions.author$], [$revisions.change$]),
+$endfor$
+  ),
+$endif$
+  doc,
+)
+
+$body$
