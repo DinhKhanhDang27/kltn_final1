@@ -54,4 +54,6 @@
 - [x] sha256_cluster P4 (D41, D42): RTL ingress/lane/keyring/collect/top, lint sạch, bench thăm dò 7 test PASS (Icarus + Verilator); SPEC BLK-SHA256CL-001 v0.3
 - **Thứ tự làm (D44):** RTL → DV → tổng hợp FPGA chạy được trên DE2-115 → xong hết mới làm physical design (GDSII).
 - [x] sha256_cluster P5–P6 (D42, D43): 22 test × 8 tổ hợp PASS, mutation 28/28, thông lượng n4 3,806×; Quartus n4 = 27 086 LE (23,7%, **không đạt** ≤ 15%), 29 M9K, 70,6 MHz; SPEC BLK-SHA256CL-001 v0.4; spec SoC v0.3
-- [ ] IP kế tiếp theo D44: vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board
+- [x] D45, D46 (phiên 05): REQ-PPA-001 nới ≤ 25% (n4 = 26 893 LE = 23,5%, 29 M9K, 70,82 MHz, đạt); bỏ hoãn lệnh key; full 22/22 × 8 tổ hợp PASS, mutation 29/29; SPEC BLK-SHA256CL-001 v0.5
+- [x] D47: đưa SYSDBG (riscv-dbg + JTAG ảo qua USB-Blaster) vào phạm vi SoC FPGA · D48: mutation dừng ở test FAIL đầu · quy tắc 12 CLAUDE.md (test lỗi chạy lại đúng nhóm)
+- [ ] IP kế tiếp theo D44 (D47 thêm SYSDBG): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board

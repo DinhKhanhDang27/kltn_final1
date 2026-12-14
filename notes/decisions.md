@@ -290,3 +290,26 @@
   - Ưu tiên sau P5–P6 của cluster: DMA (đường B) → SDRAM controller → ghép SoC (Ibex + crossbar + APB + cluster) → UART/GPIO/Timer → MAC + UDP (đường A) → VGA/SD (mức B) → nạp board. Mỗi khối vẫn phải đủ bộ file, DV và mutation (CLAUDE.md) trước khi sang khối kế.
   - Số liệu tổng hợp FPGA (LE, M9K, Fmax) là số chính thức của báo cáo giai đoạn này; số ASIC (µm², công suất) chưa có.
 - **Đã loại:** làm song song FPGA và PD từng khối (RTL còn thay đổi nhiều, PD phải chạy lại nhiều lần); làm PD trước (không có kết quả chạy thật để kiểm chứng).
+
+## [2026-12-14] D45 — Nới REQ-PPA-001: cluster n4 ≤ 25% LE (≤ 28 620 LE)
+- **Quyết định:** ngưỡng diện tích của `sha256_cluster` (`NumCores = 4`, `InFifoDepth = 1024`, FPGA) nới từ ≤ 15% lên ≤ 25% LE của EP4CE115. Không sửa RTL để giảm diện tích ở giai đoạn này; tối ưu để sau khi ghép SoC và biết tổng LE thật. Fmax ≥ 50 MHz và các yêu cầu khác giữ nguyên.
+- **Lý do:** bảng phân cấp Quartus (`fit.rpt`, n4 = 27 086 LE): 4 engine chiếm ≈ 13 800 LE, nên mọi phần còn lại chỉ được ≈ 3 400 LE trong mức 15%. Các tối ưu không làm chậm (ipad/opad của keyring vào M9K, bỏ mux 8:1 × 256 bit mỗi lane, hàng đợi job sâu 2, bỏ hoãn lệnh key) ước tính chỉ xuống ≈ 18%; muốn 15% phải thêm `DoubleBuf = 0` (engine chậm ≈ 20%) và đổi giao diện thanh ghi kết quả. 25% vẫn chừa chỗ cho Ibex, DMA, MAC, SDRAM trên chip 114k LE. Người dùng chọn.
+- **Đã loại:** tối ưu ngay (tốn công khi chưa biết ngân sách SoC); cố đạt 15% bằng `DoubleBuf = 0` (giảm thông lượng, đổi giao diện).
+- **Việc sau:** danh sách hướng tối ưu ở trên ghi trong `open_questions.md`, làm khi tổng LE của SoC vượt ngân sách.
+
+## [2026-12-14] D46 — Bỏ hoãn lệnh key (thay một phần D41)
+- **Quyết định:** `KEY_CMD.load/clear` được ingress thực hiện ngay ở ranh giới message kế tiếp, không chờ message HMAC đang chạy. Bỏ bộ đếm `inflight` trong ingress và cổng `hmac_done` của collect. Lệnh mới khi `KEY_STATUS.busy = 1` vẫn bị bỏ.
+- **Lý do:** job khóa đi sau mọi message đã nhận và collect thu theo đúng thứ tự nhận, nên ipad/opad mới chỉ được ghi vào keyring sau khi mọi message trước đã trả kết quả, tức đã đọc xong key cũ (ipad ở beat đầu, opad ở đầu bước ngoài). Hành vi quan sát được không đổi: message nhận trước lệnh dùng key cũ; message nhận lúc key đang tính báo `ErrKeySlot` (slot bị vô hiệu từ `load_start`); message nhận sau khi xong dùng key mới. Mutation P5 đã chỉ ra việc hoãn là mutant tương đương.
+- **Kiểm chứng:** `test_key_reload_between_messages` viết lại (33 message, thứ tự lớp kết quả key cũ → lỗi → key mới); mutant M29 (load không vô hiệu slot).
+- **Đã loại:** giữ lớp bảo vệ thừa (tốn bộ đếm và logic, không quan sát được).
+
+## [2026-12-14] D47 — Đưa debug CPU qua JTAG (khối SYSDBG) vào phạm vi SoC FPGA
+- **Quyết định:** thêm khối SYSDBG: Debug Module + DTM của `pulp-platform/riscv-dbg` nối vào `debug_req_i` của Ibex, thêm một master AXI (cổng truy cập bus của DM) trên crossbar, đường JTAG qua `sld_virtual_jtag` của Quartus đi bằng cáp USB-Blaster (không tốn chân GPIO), phía PC dùng OpenOCD/gdb. Cấu hình ASIC bỏ khối này.
+- **Lý do (người dùng):** debug chương trình trên Ibex bằng gdb khi bring-up, thay vì chỉ UART/SignalTap.
+- **Việc phát sinh:** vendor riscv-dbg theo quy tắc mã nguồn mở (`docs/references/opensource/riscv_dbg/SPEC.md`, thư mục vendor riêng, quyết định D riêng khi vendor); cập nhật spec SoC (thêm master, bản đồ địa chỉ debug, `DbgTriggerEn`); chốt giao diện virtual JTAG ↔ DTM và bridge OpenOCD ở plan mode (Opus). Thứ tự làm chưa chốt: sau khi có SoC tối thiểu (Ibex + SRAM + UART + crossbar).
+- **Đã loại:** không làm (người dùng chọn có); chỉ chừa chỗ.
+
+## [2026-12-14] D48 — Mutation test dừng ở test FAIL đầu tiên của mỗi mutant
+- **Quyết định:** `simflow.py mutate` đặt `COCOTB_MAX_FAILURES = 1`: mỗi mutant dừng ngay khi có một test FAIL. `--no-fail-fast` (`make mutate NOFF=1`) chạy hết bench. Thêm `make mutate ID="M1 M2"` để chạy riêng một số mutant. Số "F" khi dừng sớm gồm cả test chưa chạy (cocotb tính là FAIL). Test của thay đổi: `util/flow/test_simflow.py`.
+- **Lý do (người dùng):** 29 mutant chạy hết 20 test mỗi mutant mất ≈ 30 phút (lần 2026-12-14); chỉ cần một test FAIL là đủ kết luận mutant bị bắt, chỉ mutant sống sót mới cần chạy hết. Cùng tinh thần quy tắc 12 trong CLAUDE.md. Đo thử: M1 + M29 mất 74 giây (trước đó khoảng 160 giây).
+- **Đã loại:** gắn danh sách test riêng cho từng mutant (tốn công khai báo cho 29 mutant, làm sau nếu cần); chạy song song nhiều mutant (dùng chung build, chưa cần).

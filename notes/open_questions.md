@@ -48,10 +48,13 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] Đo công suất PC bằng RAPL (cần sudo, lệnh đã đưa cho người dùng) để thay cho ước lượng theo TDP.
 - [ ] Đo sớm tốc độ gửi UDP của Python (~40k gói/s) cho chế độ 720p/webcam.
 - [ ] Đề xuất v4 (docx): cập nhật D14–D17, khi người dùng yêu cầu.
-- [ ] **QUYẾT ĐỊNH CỦA NGƯỜI DÙNG: REQ-PPA-001 không đạt** (n4 = 23,7% LE, yêu cầu ≤ 15%). Chọn: (a) tối ưu diện tích cluster (ipad/opad vào RAM, bớt thanh ghi digest của lane, `DoubleBuf = 0`), hoặc (b) nới ngưỡng và ghi D45. Tính trước tổng LE của SoC (Ibex, DMA, MAC, SDRAM) trước khi chọn.
-- [ ] Cân nhắc bỏ hoãn lệnh key (D41): đã chứng minh là thừa vì collect thu theo thứ tự (mutant tương đương, SPEC cluster mục Mutation test).
+- [x] REQ-PPA-001: người dùng chọn nới ngưỡng lên ≤ 25% LE (D45, 2026-12-14); không tối ưu RTL lúc này.
+- [ ] Tối ưu diện tích cluster khi tổng LE của SoC vượt ngân sách (D45): ipad/opad của keyring vào M9K, bỏ mux 8:1 × 256 bit mỗi lane, hàng đợi job sâu 2, che digest lỗi bằng enable, `DoubleBuf = 0` (chậm ≈ 20%). Ước tính xuống ≈ 18% nếu không giảm thông lượng. (Opus — plan mode)
+- [x] Bỏ hoãn lệnh key (D46, 2026-12-14): đã bỏ trong ingress/collect, test và mutant M29 thay thế mutant tương đương.
 - [ ] Thêm `util/vauto.sh --check` vào `make check` (đề xuất trong phiên 04; chờ người dùng xác nhận).
 - [ ] Wrapper cho IP vendor (Ibex, pulp axi) viết bằng AUTOINST khi tích hợp SoC; chốt mức bọc ở plan mode.
 - [ ] REQ-CFG-001: chưa kiểm bằng mô phỏng việc từ chối tham số sai lúc elaborate.
 - [ ] TBD còn lại của sha256_cluster: TBD-001 (OpenRAM), TBD-005 (SVA/coverage), TBD-006/007 (scan, sdc), TBD-008 (xóa bí mật); các mục ASIC hoãn sang PD (D44).
 - [ ] Thứ tự IP tiếp theo (D44): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board.
+- [ ] SYSDBG (D47): vendor `pulp-platform/riscv-dbg`, chốt giao diện virtual JTAG ↔ DTM, bridge OpenOCD, thêm master vào crossbar và memory map debug trong spec SoC. (Opus — plan mode)
+- [ ] Làm song song UART, GPIO, Timer, SYSCTRL (APB slave dùng reggen): plan mode chốt bản đồ thanh ghi, IRQ, địa chỉ, dải số quyết định; sau đó 4 subagent Sonnet trong worktree riêng. (Opus — plan mode, rồi Sonnet)

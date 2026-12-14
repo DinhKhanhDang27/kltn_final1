@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sha256"
 subtitle: "Bộ tăng tốc SHA-256: AXI4-Stream vào, padding phần cứng, 1 round/cycle, hỗ trợ HMAC"
 doc_id: "BLK-SHA256-001"
-version: "1.1"
+version: "1.2"
 date: "2026-12-14"
 status: "Đã review"
 author:
@@ -23,6 +23,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Thêm chế độ RAW (cổng msg_nopad_i, D39): REQ-FUNC-005, REQ-ERR-002, TEST-E8/E9, M17–M20; cập nhật kết quả mô phỏng, mutation 20/20 và tổng hợp Quartus"
+  - version: "1.2"
+    date: "2026-12-14"
+    author: "Phạm Chí Đạt"
+    change: "PPA-004: ngưỡng diện tích cluster nới từ 15% lên 25% chip (D45); không đổi RTL"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sha256`.
@@ -344,7 +348,7 @@ Không áp dụng.
 | PPA-001 | Thông lượng, `DoubleBuf = 1` | 65 cycle/block | Dữ liệu liên tục | cocotb (TEST-E6) | 65 cycle/block | Cứng |
 | PPA-002 | Thông lượng, `DoubleBuf = 0` | 81 cycle/block | Như trên | cocotb (TEST-E6) | 81 cycle/block | Cứng |
 | PPA-003 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | DB1: 86,55 MHz · DB0: 84,56 MHz | Cứng |
-| PPA-004 | Diện tích FPGA | Cluster 4 engine ≤ 15% chip | FPGA | Quartus fit | DB1: 3000 LE / 2138 FF · DB0: 2455 LE / 1626 FF · riêng lõi: 2255 LE / 1033 FF (commit `24ee146-dirty`, sau D39; trước đó 2995 / 2465 LE) | Mục tiêu |
+| PPA-004 | Diện tích FPGA | Cluster 4 engine ≤ 25% chip (D45; ban đầu 15%) | FPGA | Quartus fit | DB1: 3000 LE / 2138 FF · DB0: 2455 LE / 1626 FF · riêng lõi: 2255 LE / 1033 FF (commit `24ee146-dirty`, sau D39; trước đó 2995 / 2465 LE) | Mục tiêu |
 | PPA-005 | Hiệu suất | Không thấp hơn OpenTitan `prim_sha2` cùng điều kiện (160 Mbit/s/kLE) | FPGA | Tính từ PPA-001..004 | DB1: 682 Mbit/s, 227 Mbit/s/kLE · DB0: 535 Mbit/s, 218 Mbit/s/kLE | Mục tiêu |
 | PPA-006 | Diện tích / tần số ASIC | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo (P2.2) | – |
 

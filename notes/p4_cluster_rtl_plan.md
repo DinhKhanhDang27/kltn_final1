@@ -93,3 +93,5 @@ So với bản nháp phiên 03: sửa F1 (job đẩy ở đầu message, độ d
 3. keyring + collect + top + nối reg_top (Sonnet).
 4. P5 kiểm chứng: mô hình Python D32/HMAC, 9 TEST-CL, mutants ≥ 10 (Sonnet; Haiku — flow-runner chạy).
 5. P6: synth_prim/synth_compare thêm cluster (NumCores 1/2/4), SPEC điền kết quả, spec SoC v0.3 (Sonnet).
+
+> **Cập nhật 2026-12-14 (D46):** mục "Hoãn lệnh key" (D41) đã bỏ: lệnh key thực hiện ngay, thứ tự do collect bảo đảm. Các mục trên giữ nguyên làm lịch sử.
