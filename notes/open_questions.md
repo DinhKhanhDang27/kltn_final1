@@ -71,6 +71,8 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] **SYSCTRL cần sửa (TBD-BOOT-001, TBD-SOC-011):** thêm thanh ghi giữ CPU ở reset và đầu ra `rst_cpu_no` cho đường nạp JTAG; viết lại mục 8.2 theo cầu JTAG → AXI (D80) và quyết định cầu có phát yêu cầu reset không (TBD-SOC-010).
 - [ ] Việc còn mở của hai spec: TBD-SOC-001…015 (BLK-SOC-001) và TBD-BOOT-001…010 (BLK-BOOT-001), trong đó cần sớm: tải RISC-V ISA vào `docs/references/` (SOC-001), manifest `top_*.yml` để sinh bản đồ địa chỉ (SOC-002), ngân sách LE/M9K toàn SoC (SOC-003), kiểm khởi tạo M9K bằng `$readmemh` và cập nhật không tổng hợp lại ở Quartus 24.1 (BOOT-009), đo tốc độ gửi UDP của Python (SOC-012).
 - [ ] Mục mới cần hiện thực khi viết firmware: `fw/` (crt0, linker script, bootloader, thư viện), `util/romgen.py`, `sw/pc_app/boot_tool.py`, `boot_proto` sinh từ một nguồn (TBD-BOOT-005).
-- [ ] **util/diagram:** 5/33 mutant chưa bị bắt sau thay đổi layout (`python3 util/diagram/mutate.py` để xem); chạy `make check lint`; kiểm `.drawio` bằng draw.io thật; xem từng trang PDF có hình mới (phiên 05 phần 4). (Sonnet; Haiku — flow-runner)
-- [ ] Chưa commit: toàn bộ công việc phiên 05 phần 4 (hw_re, synth_ip, `util/diagram`, hình và SPEC của 10 tài liệu, notes). Commit theo nhóm khi người dùng cho phép.
+- [x] util/diagram: 33/33 mutant bị bắt, `make check lint` sạch (2026-12-15). Còn: kiểm `.drawio` bằng draw.io thật, xem từng trang PDF mới, thêm mutant riêng cho `DGM-PIN` (trùng đoạn mã với `DGM-LABEL`). (Sonnet)
+- [x] Đã commit phần 4 thành 6 nhóm (2026-12-15).
 - [ ] Dùng phong cách Sapphire cho mọi hình mới: một hình gộp, khối ngoài nằm ngoài khung SoC, thanh bus dài (người dùng yêu cầu 2026-12-15).
+- [ ] D83: `apb_interconnect_wrapper` chỉ gồm cầu AXI→APB và bộ giải mã; spec SoC mục 11 vẫn ghi khối này chứa ngoại vi và gom ngắt, cần tách (ngoại vi và gom ngắt đặt ở `top_*`) khi viết kế hoạch ghép SoC. (Opus — plan mode)
+- [ ] Đường dữ liệu vào cluster cho SoC tối thiểu: adapter AXI→AXIS do CPU đẩy dữ liệu hay làm DMA sớm hơn D44. (Opus — plan mode)
