@@ -483,3 +483,15 @@
 - **Lý do:** trên ASIC không có Quartus, SignalTap hay Memory Editor (là công cụ chỉ chạy trên FPGA); SYSDBG là đường truy cập duy nhất từ chân JTAG vào bên trong chip để bring-up silicon. Hợp D59 (một SoC cho hai đích).
 - **Hệ quả:** adapter TAP thật (bước C của kế hoạch SYSDBG) và bench OpenOCD `remote_bitbang` là bắt buộc, không còn tùy chọn; `top_asic` thêm 5 chân JTAG; diện tích debug ROM/RAM và DM tính vào ngân sách ASIC.
 - **Đã loại:** ASIC không có debug qua JTAG (chỉ UART): chip treo thì không có đường quan sát.
+
+## [2026-12-14] D80 — Debug thay bằng cầu JTAG → AXI master (không dùng Debug Module/gdb); sửa D47, D53, D54, D79 phần DM
+- **Quyết định (người dùng):** thay SYSDBG đầy đủ (DTM + Debug Module RISC-V + gdb) bằng **cầu JTAG → AXI master**: 5 chân JTAG (`TCK`, `TMS`, `TDI`, `TDO`, `TRSTn`) vào chip, qua TAP và thanh ghi quét, rồi một master AXI đọc/ghi một word lên bus. Dùng để đọc/ghi bus, nạp chương trình và quan sát khi bring-up. **Không** có dừng/bước CPU, breakpoint hay gdb. Có ở cả FPGA và ASIC (D59).
+- **Lý do:** mục tiêu thực tế là "đọc/ghi và debug" qua JTAG; nhỏ hơn và đơn giản hơn; tránh phụ thuộc Debug Module vendor (chỉ biên dịch bằng Verilator, hạ tầng `util/` chưa hỗ trợ) và OpenOCD/gdb.
+- **Hướng thiết kế đề xuất (chi tiết còn mở, chốt ở plan mode):**
+  - Tái dùng `sysdbg_dtm` đã gộp (giao diện quét, CDC, DMI; 23/23 mutant) làm lớp truyền, thêm khối `dmi → AXI` nhỏ (FSM: thanh ghi địa chỉ, dữ liệu, lệnh đọc/ghi, trạng thái, lỗi AXI), và đặt master đó là M3 trên crossbar.
+  - Lớp TAP: FPGA dùng `sysdbg_vjtag_altera` (`sld_virtual_jtag`, USB-Blaster, DE2-115 có JTAG); ASIC dùng TAP thật cho 5 chân (adapter nối `dmi_jtag_tap` của upstream hoặc tự viết) — bắt buộc cho ASIC.
+  - Nạp chương trình qua JTAG: SYSCTRL thêm bit giữ CPU ở reset; ghi chương trình vào SRAM qua cầu rồi thả reset.
+  - Phía PC: công cụ Python (qua OpenOCD `remote_bitbang`/`ftdi` hoặc driver trực tiếp); không cần gdb.
+  - Vùng debug ROM `0x1A11_0000`, `debug_req`, `DbgTriggerEn` và Debug Module vendor không dùng trong cấu hình mặc định; mã đã vendor (`hw/vendor/riscv_dbg`) và bench DM giữ trong repo làm tùy chọn, chưa xóa.
+- **Đã loại:** giữ Debug Module + gdb (cần OpenOCD, Verilator-only, hạ tầng thiếu); bỏ debug qua JTAG (chip treo thì không quan sát được).
+- **Hệ quả:** D78 mục "Ibex lấy lệnh ở vùng debug" không còn cần; hai mạng bus AXI và APB giữ nguyên.

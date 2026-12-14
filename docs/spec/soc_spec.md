@@ -421,7 +421,8 @@ Khác v0.2: lỗi là cờ bit dính `ERR_FLAGS` (không phải mã số); messa
 | `pll_locked_i` | PLL | SYSCTRL | trạng thái clock |
 | `irq_o` | UART, GPIO, TIMER | PLIC nguồn 1, 2, 3 | ngắt mức |
 
-### 8.2 SYSDBG — debug CPU qua JTAG (D47, D53, D54)
+### 8.2 SYSDBG — truy cập bus qua JTAG (D47, D53, D54, D79; **D80 thay Debug Module bằng cầu JTAG → AXI master**)
+- **Cập nhật D80:** đọc kỹ D80 trong `notes/decisions.md` trước khi dùng mục này. SYSDBG là cầu JTAG → AXI master (DTM + khối `dmi → AXI`, master M3), không còn Debug Module/gdb; vùng `0x1A11_0000`, `debug_req` và `DbgTriggerEn` dưới đây không dùng trong cấu hình mặc định. Mục này sẽ được viết lại khi chuyển spec sang template.
 - Thành phần: Debug Module (`pulp-platform/riscv-dbg`, vendor), DTM của đồ án (`sysdbg_dtm`, theo RISC-V Debug Specification 0.13.2 mục 6) và bộ bọc FPGA `sld_virtual_jtag` của Quartus (đi qua cáp USB-Blaster, không tốn chân GPIO).
 - Hai cổng bus của Debug Module: **slave** (debug ROM/RAM) tại `0x1A11_0000`, 4 KB, trùng `DmBaseAddr` mặc định của Ibex (`DmHaltAddr = 0x1A11_0800`, `DmExceptionAddr = 0x1A11_0808`); **master SBA** (M3) để debugger đọc/ghi bộ nhớ khi CPU chạy. Cả hai ở giao diện req/gnt/rvalid, nối vào crossbar bằng adapter của pulp axi khi ghép SoC.
 - Ibex: nối `debug_req_i`; bật `DbgTriggerEn` để có breakpoint phần cứng (quyết định khi ghép SoC).
