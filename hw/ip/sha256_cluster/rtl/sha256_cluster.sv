@@ -69,7 +69,6 @@ module sha256_cluster
   logic [NumErrFlags-1:0] err_set;  // From u_ingress of sha256_cluster_ingress.v
   res_entry_t head;  // From u_collect of sha256_cluster_collect.v
   logic head_valid;  // From u_collect of sha256_cluster_collect.v
-  logic hmac_done;  // From u_collect of sha256_cluster_collect.v
   logic key_busy;  // From u_keyring of sha256_cluster_keyring.v
   logic key_clear_exec;  // From u_ingress of sha256_cluster_ingress.v
   logic key_cmd_is_load;  // From u_keyring of sha256_cluster_keyring.v
@@ -222,8 +221,7 @@ module sha256_cluster
       .key_cmd_pend_i(key_cmd_pend),  // Templated
       .key_cmd_is_load_i(key_cmd_is_load),  // Templated
       .key_cmd_slot_i(key_cmd_slot[1:0]),  // Templated
-      .key_rd_word_i(key_rd_word[31:0]),  // Templated
-      .hmac_done_i(hmac_done)
+      .key_rd_word_i(key_rd_word[31:0])
   );  // Templated
 
   // ---------------------------------------------------------------------------
@@ -310,7 +308,6 @@ module sha256_cluster
       .key_res_slot_o(key_res_slot[1:0]),  // Templated
       .key_res_digest_o(key_res_digest[255:0]),  // Templated
       .blocks_add_o(blocks_add[31:0]),  // Templated
-      .hmac_done_o(hmac_done),  // Templated
       .res_empty_o(res_empty),  // Templated
       .res_full_o(res_full),  // Templated
       .res_avail_o(res_avail),  // Templated

@@ -1,6 +1,6 @@
 # Mutation test cho IP sha256_cluster (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sha256_cluster
 # Mỗi mutant phải làm ít nhất một test FAIL (chạy cấu hình n4 trước, rồi n1/n2/n2s nếu chưa bắt được).
-# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục 'Mutant tương đương' của SPEC.
+# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
 sim: icarus
 benches:
   cluster:
@@ -180,3 +180,9 @@ mutants:
     file: hw/ip/sha256_cluster/rtl/sha256_cluster_lane.sv
     from: "bytes_d = bytes_q + 32'(f_bytes);"
     to:   "bytes_d = bytes_q + 32'd4;"
+  - id: M29
+    bench: cluster
+    note: load key không vô hiệu slot khi bắt đầu tính (message nhận lúc đang tính vẫn dùng key cũ thay vì báo lỗi, D46)
+    file: hw/ip/sha256_cluster/rtl/sha256_cluster_keyring.sv
+    from: "        computing_q     <= 1'b1;\n        got_ipad_q      <= 1'b0;\n        got_opad_q      <= 1'b0;\n        valid_q[slot_q] <= 1'b0;"
+    to:   "        computing_q     <= 1'b1;\n        got_ipad_q      <= 1'b0;\n        got_opad_q      <= 1'b0;"

@@ -17,8 +17,9 @@
 //   StKey   — phát 2 job khóa: 16 word (key xor 0x36..) tới lane_q rồi 16 word (key xor 0x5c..)
 //             tới lane_q+1 (chế độ RAW của engine, D39); key không ra khỏi phần cứng
 //
-// Hoãn lệnh key (D41): khi keyring có lệnh chờ, ingress ngừng nhận message mới tới khi không còn
-// message HMAC đang xử lý (hmac_inflight_q = 0), rồi mới thực hiện lệnh.
+// Lệnh key (D46): khi keyring có lệnh chờ, ingress thực hiện ngay ở ranh giới message kế tiếp, không
+// chờ message HMAC đang chạy. Job khóa đi sau mọi message đã nhận và collect thu theo thứ tự nhận,
+// nên ipad/opad mới chỉ được ghi sau khi các message trước đã đọc xong trạng thái cũ.
 // =============================================================================
 module sha256_cluster_ingress
   import sha256_cluster_pkg::*;
@@ -64,9 +65,6 @@ module sha256_cluster_ingress
     output logic [            3:0] key_rd_idx_o,
     input  logic [           31:0] key_rd_word_i,
 
-    // Số message HMAC đang xử lý: collect báo khi lấy kết quả của message HMAC
-    input logic hmac_done_i,
-
     // Cờ lỗi (xung, thứ tự theo chỉ số ErrProto, ErrKeySlot, ErrCpuFull, ErrMode)
     output logic [NumErrFlags-1:0] err_set_o
 );
@@ -101,8 +99,6 @@ module sha256_cluster_ingress
   logic [3:0] kcnt_q;
   logic [1:0] kslot_d;
   logic [1:0] kslot_q;
-  logic [7:0] inflight_d;
-  logic [7:0] inflight_q;  // số job HMAC đã nhận mà collect chưa lấy kết quả
 
   // ---------------------------------------------------------------------------
   // Chọn nguồn và chuẩn hóa beat
@@ -238,17 +234,16 @@ module sha256_cluster_ingress
       // -----------------------------------------------------------------------
       StIdle: begin
         if (key_cmd_pend_i) begin
-          // Hoãn lệnh key tới khi không còn HMAC đang chạy (D41)
-          if (inflight_q == 8'd0) begin
-            if (key_cmd_is_load_i) begin
-              st_d             = StKey;
-              phase_d          = 1'b0;
-              kcnt_d           = 4'd0;
-              kslot_d          = key_cmd_slot_i;
-              key_load_start_o = 1'b1;
-            end else begin
-              key_clear_exec_o = 1'b1;
-            end
+          // Lệnh key thực hiện ngay (D46): job khóa vào lane sau mọi message đã nhận và collect thu
+          // theo thứ tự nên ipad/opad mới chỉ được ghi sau khi các message trước đã đọc xong key cũ.
+          if (key_cmd_is_load_i) begin
+            st_d             = StKey;
+            phase_d          = 1'b0;
+            kcnt_d           = 4'd0;
+            kslot_d          = key_cmd_slot_i;
+            key_load_start_o = 1'b1;
+          end else begin
+            key_clear_exec_o = 1'b1;
           end
         end else begin
           b_ready = en_i && room_in && room_job;
@@ -390,16 +385,6 @@ module sha256_cluster_ingress
   assign msg_tready_o = b_ready && !sel_cpu;
   assign cpu_ready_o  = b_ready && sel_cpu;
 
-  // Bộ đếm job HMAC đang chạy
-  logic inflight_inc;
-  assign inflight_inc = push_job && job.user.hmac && (job.kind == JobMsg || job.kind == JobErr);
-  always_comb begin
-    inflight_d = inflight_q;
-    if (inflight_inc && !hmac_done_i) inflight_d = inflight_q + 8'd1;
-    else if (!inflight_inc && hmac_done_i) inflight_d = inflight_q - 8'd1;
-    if (soft_rst_i) inflight_d = 8'd0;
-  end
-
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
       st_q          <= StIdle;
@@ -412,7 +397,6 @@ module sha256_cluster_ingress
       phase_q       <= 1'b0;
       kcnt_q        <= 4'd0;
       kslot_q       <= 2'd0;
-      inflight_q    <= 8'd0;
     end else begin
       st_q          <= st_d;
       src_q         <= src_d;
@@ -424,7 +408,6 @@ module sha256_cluster_ingress
       phase_q       <= phase_d;
       kcnt_q        <= kcnt_d;
       kslot_q       <= kslot_d;
-      inflight_q    <= inflight_d;
     end
   end
 

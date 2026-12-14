@@ -35,7 +35,6 @@ module sha256_cluster_collect
 
     // Thống kê và điều khiển ingress
     output logic [31:0] blocks_add_o,  // số block của job vừa thu (0 nếu không thu)
-    output logic        hmac_done_o,   // xung: kết quả của message HMAC vừa được thu
 
     // Phía thanh ghi
     input  logic       res_pop_i,     // = RES_META đọc (xung trễ 1 cycle)
@@ -84,7 +83,6 @@ module sha256_cluster_collect
   assign key_res_slot_o   = sel.slot;
   assign key_res_digest_o = sel.entry.digest;
   assign blocks_add_o     = take ? sel.blocks : 32'd0;
-  assign hmac_done_o      = take && !is_key && sel.entry.hmac;
 
   // ---------------------------------------------------------------------------
   // FIFO kết quả

@@ -583,25 +583,55 @@ async def test_hmac_pipeline_and_slots(dut):
 
 @cocotb.test()
 async def test_key_reload_between_messages(dut):
-    """D41: message nhận trước lệnh nạp key dùng key cũ, nhận sau (khi KEY_STATUS.busy = 0) dùng key mới;
-    lệnh được ghi nhận trong lúc message HMAC đang chạy."""
+    """D46: lệnh nạp key thực hiện ngay ở ranh giới message, không chờ HMAC đang chạy. Mọi message nhận
+    trước lệnh phải ra HMAC của key cũ dù còn nằm trong FIFO/hàng đợi của nhiều lane; message nhận lúc key
+    đang tính báo lỗi keyslot; message nhận sau khi xong ra HMAC của key mới. Thứ tự kết quả: A* E* B*."""
     tb = await start(dut)
     key_a, key_b = b"key A " * 5, bytes(range(40))
     await tb.load_key(0, key_a)
     rng = random.Random(9)
-    m1, m2 = rand_bytes(rng, 3000), rand_bytes(rng, 123)
-    tb.expect(m1, 1, 1, FILE, hmac_key=key_a)
-    s = cocotb.start_soon(tb.send_axis(m1, frame_id=1, stream_id=1, mode=FILE, hmac_on=1, keyslot=0))
-    await ClockCycles(dut.clk_i, 200)            # message 1 đang chạy
+    n_before = 6                                 # message đã nhận hết trước lệnh, còn nằm trong lane
+    lens = [200] * n_before + [rng.randrange(1, 60) for _ in range(30)]
+    msgs = [rand_bytes(rng, n) for n in lens]
+
+    async def send(i):
+        await tb.send_axis(msgs[i], frame_id=i + 1, stream_id=1, mode=FILE, hmac_on=1, keyslot=0)
+
+    async def sender():
+        for i in range(n_before, len(msgs)):
+            await send(i)
+
+    # Thu kết quả chạy song song: FIFO kết quả và hàng đợi job nhỏ, gửi hết rồi mới đọc sẽ treo
+    col = cocotb.start_soon(tb.collect(len(msgs)))
+    for i in range(n_before):
+        await send(i)                            # AXIS nhanh hơn engine: các message này còn đang băm
     await tb.write_key(0, key_b)
+    s = cocotb.start_soon(sender())              # message sau lệnh: lỗi keyslot rồi key mới
     await tb.apb_write(KEY_CMD, 1)               # load lúc HMAC đang chạy
-    assert (await tb.apb_read(KEY_STATUS)) & 0x100, "busy phải lên ngay sau lệnh load"
     await s
-    tb.check(await tb.collect(1))
+    got = await col
     await tb.wait_key_idle()
     assert (await tb.apb_read(KEY_STATUS)) & 1
-    tb.expect(m2, 2, 1, FILE, hmac_key=key_b)
-    await tb.send_axis(m2, frame_id=2, stream_id=1, mode=FILE, hmac_on=1, keyslot=0)
+    cls = []
+    for i, (m, g) in enumerate(zip(msgs, got)):
+        assert g["frame_id"] == i + 1, f"kết quả #{i} sai thứ tự (frame {g['frame_id']})"
+        if g["err"]:
+            assert g["digest"] == bytes(32)
+            cls.append(1)
+        elif g["digest"] == model_results(m, FILE, key_a)[0][3]:
+            cls.append(0)
+        elif g["digest"] == model_results(m, FILE, key_b)[0][3]:
+            cls.append(2)
+        else:
+            raise AssertionError(f"kết quả #{i}: digest không khớp key cũ, key mới hay lỗi")
+    assert cls == sorted(cls), f"thứ tự lớp kết quả sai (0 = key cũ, 1 = lỗi, 2 = key mới): {cls}"
+    assert cls[:n_before] == [0] * n_before, f"message nhận trước lệnh phải dùng key cũ: {cls}"
+    assert 1 in cls, f"message nhận lúc key đang tính phải báo lỗi keyslot: {cls}"
+    assert (await tb.err_flags()) & ERR_KEYSLOT
+    await tb.apb_write(ERR_FLAGS, ERR_KEYSLOT)
+    m2 = rand_bytes(rng, 123)
+    tb.expect(m2, 99, 1, FILE, hmac_key=key_b)
+    await tb.send_axis(m2, frame_id=99, stream_id=1, mode=FILE, hmac_on=1, keyslot=0)
     tb.check(await tb.collect(1))
 
 

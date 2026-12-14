@@ -1,11 +1,11 @@
 name: sha256_cluster
-version: 0.2.0
+version: 0.3.0
 status: draft
 description: >-
   Cụm SHA-256 (D35, D39): nhận message qua AXI4-Stream hoặc CPU, chia frame video thành đoạn 4 KB
   (leaf "SVPL" || chunk_idx, D32) phân cho NumCores engine theo vòng tròn, HMAC với keyring 4 slot
   (ipad/opad tự tính bằng chế độ RAW của engine, bước ngoài tự động, D34), trả kết quả đúng thứ tự
-  qua FIFO kết quả và thanh ghi APB (D33). RTL P4 (D41): ingress, lane, keyring, collect, top; chưa kiểm chứng (P5).
+  qua FIFO kết quả và thanh ghi APB (D33). RTL P4 (D41): ingress, lane, keyring, collect, top; lệnh key thực hiện ngay, không hoãn (D46); đã kiểm chứng (P5).
 top: sha256_cluster
 depends: [apb_pkg, sha256, prim_fifo_sync]
 rtl:

@@ -5,9 +5,9 @@
 //
 // Luồng nạp key (KEY_CMD.load):
 //   1. Firmware ghi 16 word vào KEY_DATA (bộ đệm, con trỏ quay vòng), KEY_LEN, KEY_SEL rồi KEY_CMD.load.
-//   2. Lệnh được ghi nhận thành "chờ" (busy = 1). Ingress hoãn nó tới khi không còn message HMAC đang
-//      chạy (D41), rồi báo load_start_i: slot bị vô hiệu, ingress phát 2 job khóa (K xor ipad, K xor opad)
-//      cho 2 lane liên tiếp, engine tính ở chế độ RAW.
+//   2. Lệnh được ghi nhận thành "chờ" (busy = 1). Ingress thực hiện ở ranh giới message kế tiếp (D46) và
+//      báo load_start_i: slot bị vô hiệu, ingress phát 2 job khóa (K xor ipad, K xor opad) cho 2 lane
+//      liên tiếp, engine tính ở chế độ RAW.
 //   3. Kết quả (trạng thái chuỗi) về từ collect; khi đủ ipad và opad: slot hợp lệ, busy = 0 và bộ đệm
 //      key được xóa về 0 (INV-002).
 // KEY_CMD.clear: sau khi ingress báo clear_exec_i, slot bị vô hiệu và bộ đệm xóa.
