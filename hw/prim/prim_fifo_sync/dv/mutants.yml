@@ -1,0 +1,78 @@
+# Mutation test cho prim_fifo_sync — chạy: make mutate IP=prim_fifo_sync
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  fifo: {tests: [test_reset_state, test_fill_drain_full, test_random_vs_model, test_clear, test_full_rate], configs: [w32d16, w8d2]}
+mutants:
+  - id: P1
+    bench: fifo
+    note: wready_o không xét đầy (ghi đè phần tử chưa đọc)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign wready_o = (depth_o != (PtrWidth + 1)'(Depth));"
+    to:   "  assign wready_o = 1'b1;"
+  - id: P2
+    bench: fifo
+    note: ngưỡng đầy lệch 1 (đầy ở Depth-1)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign wready_o = (depth_o != (PtrWidth + 1)'(Depth));"
+    to:   "  assign wready_o = (depth_o != (PtrWidth + 1)'(Depth - 1));"
+  - id: P3
+    bench: fifo
+    note: rvalid_o dùng wptr_q thay vì wptr_vis_q (đọc cùng cạnh với ghi, sai độ trễ)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign rvalid_o = (rptr_q != wptr_vis_q);"
+    to:   "  assign rvalid_o = (rptr_q != wptr_q);"
+  - id: P4
+    bench: fifo
+    note: rvalid_o không xét rỗng (luôn 1)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign rvalid_o = (rptr_q != wptr_vis_q);"
+    to:   "  assign rvalid_o = 1'b1;"
+  - id: P5
+    bench: fifo
+    note: đọc bộ nhớ bằng rptr_q thay vì rptr_d (đầu ra trễ 1 phần tử sau khi đọc)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "    rdata_q <= mem_q[rptr_d[PtrWidth-1:0]];"
+    to:   "    rdata_q <= mem_q[rptr_q[PtrWidth-1:0]];"
+  - id: P6
+    bench: fifo
+    note: depth_o tính ngược (rptr - wptr)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign depth_o = wptr_q - rptr_q;"
+    to:   "  assign depth_o = rptr_q - wptr_q;"
+  - id: P7
+    bench: fifo
+    note: ghi vào địa chỉ của con trỏ đọc
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "    if (wr_en) mem_q[wptr_q[PtrWidth-1:0]] <= wdata_i;"
+    to:   "    if (wr_en) mem_q[rptr_q[PtrWidth-1:0]] <= wdata_i;"
+  - id: P8
+    bench: fifo
+    note: clr không xóa con trỏ ghi
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "      wptr_d = '0;"
+    to:   "      wptr_d = wptr_q;"
+  - id: P9
+    bench: fifo
+    note: clr không xóa wptr_vis_q (rvalid giả sau khi xóa)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "      wptr_vis_q <= clr_i ? '0 : wptr_q;"
+    to:   "      wptr_vis_q <= wptr_q;"
+  - id: P10
+    bench: fifo
+    note: đọc cả khi rỗng (rd_en không xét rvalid_o)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "  assign rd_en = rvalid_o && rready_i;"
+    to:   "  assign rd_en = rready_i;"
+  - id: P11
+    bench: fifo
+    note: con trỏ ghi tăng 2 mỗi lần ghi
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "      if (wr_en) wptr_d = wptr_q + (PtrWidth + 1)'(1);"
+    to:   "      if (wr_en) wptr_d = wptr_q + (PtrWidth + 1)'(2);"
+  - id: P12
+    bench: fifo
+    note: clr không ưu tiên hơn đọc (rptr vẫn tăng khi clr)
+    file: hw/prim/prim_fifo_sync/rtl/prim_fifo_sync.sv
+    from: "      rptr_d = '0;"
+    to:   "      rptr_d = rptr_q + (PtrWidth + 1)'(rd_en);"

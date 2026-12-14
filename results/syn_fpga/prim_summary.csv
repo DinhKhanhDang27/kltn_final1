@@ -1,0 +1,9 @@
+time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,memory_bits,m9k,fmax_slow85c_mhz,cmd
+2026-12-14T15:00:21+07:00,24ee146-dirty,fifo_w32d16,prim_fifo_sync,"Width=32,Depth=16",EP4CE115F29C7,24.1std.0 Build 1077,100,107,89,512,1,171.12,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:00:57+07:00,24ee146-dirty,fifo_w32d256,prim_fifo_sync,"Width=32,Depth=256",EP4CE115F29C7,24.1std.0 Build 1077,100,135,109,8192,1,139.76,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:01:34+07:00,24ee146-dirty,fifo_w32d1024,prim_fifo_sync,"Width=32,Depth=1024",EP4CE115F29C7,24.1std.0 Build 1077,100,151,119,32768,4,137.42,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:02:29+07:00,24ee146-dirty,fifo_w256d4,prim_fifo_sync,"Width=256,Depth=4",EP4CE115F29C7,24.1std.0 Build 1077,100,1049,1033,0,0,167.79,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:04:41+07:00,24ee146-dirty,fifo_w32d16,prim_fifo_sync,"Width=32,Depth=16",EP4CE115F29C7,24.1std.0 Build 1077,100,34,15,512,1,215.98,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:05:16+07:00,24ee146-dirty,fifo_w32d256,prim_fifo_sync,"Width=32,Depth=256",EP4CE115F29C7,24.1std.0 Build 1077,100,57,27,8192,1,172.15,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:05:54+07:00,24ee146-dirty,fifo_w32d1024,prim_fifo_sync,"Width=32,Depth=1024",EP4CE115F29C7,24.1std.0 Build 1077,100,73,33,32768,4,155.57,fpga/de2-115/synth_prim/run.sh
+2026-12-14T15:06:35+07:00,24ee146-dirty,fifo_w256d4,prim_fifo_sync,"Width=256,Depth=4",EP4CE115F29C7,24.1std.0 Build 1077,100,1304,1289,0,0,139.76,fpga/de2-115/synth_prim/run.sh

@@ -1,0 +1,22 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T14:58:42,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w8d2,"{Depth: 2, Width: 8}",5,0,PASS,2.6,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T14:58:44,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d16,"{Depth: 16, Width: 32}",5,0,PASS,2.5,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T14:58:47,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,2.7,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T14:59:09,24ee146-dirty,prim_fifo_sync,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,12,0,PASS,,util/flow/simflow.py mutate prim_fifo_sync
+2026-12-14T15:03:30,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w8d2,"{Depth: 2, Width: 8}",5,0,PASS,2.5,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T15:03:33,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d16,"{Depth: 16, Width: 32}",5,0,PASS,2.4,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T15:03:35,24ee146-dirty,prim_fifo_sync,fifo,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,2.8,util/flow/simflow.py sim prim_fifo_sync --suite regress
+2026-12-14T15:03:44,24ee146-dirty,prim_fifo_sync,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,12,0,PASS,,util/flow/simflow.py mutate prim_fifo_sync
+2026-12-14T15:03:50,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w8d2,"{Depth: 2, Width: 8}",5,0,PASS,2.6,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:03:52,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d16,"{Depth: 16, Width: 32}",5,0,PASS,2.5,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:03:55,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,3.0,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:03:58,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w8d2,"{Depth: 2, Width: 8}",5,0,PASS,13.9,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:04:12,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d16,"{Depth: 16, Width: 32}",5,0,PASS,13.0,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:04:25,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,12.0,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:06:36,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w8d2,"{Depth: 2, Width: 8}",5,0,PASS,2.5,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:06:39,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d16,"{Depth: 16, Width: 32}",5,0,PASS,2.5,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:06:41,24ee146-dirty,prim_fifo_sync,fifo,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,2.8,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:06:44,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w8d2,"{Depth: 2, Width: 8}",5,0,PASS,10.5,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:06:55,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d16,"{Depth: 16, Width: 32}",5,0,PASS,10.4,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:07:05,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,10.8,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-14T15:07:22,24ee146-dirty,prim_fifo_sync,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,12,0,PASS,,util/flow/simflow.py mutate prim_fifo_sync

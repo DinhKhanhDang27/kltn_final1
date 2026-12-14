@@ -1,0 +1,16 @@
+# Cấu hình test của prim_fifo_sync — chạy: make sim IP=prim_fifo_sync [SUITE=smoke|regress|full]
+benches:
+  fifo:
+    toplevel: prim_fifo_sync
+    module: test_prim_fifo_sync
+    configs:
+      w8d2:     {Width: 8,  Depth: 2}      # độ sâu nhỏ nhất: đầy/rỗng và vòng con trỏ liên tục
+      w32d16:   {Width: 32, Depth: 16}
+      w32d1024: {Width: 32, Depth: 1024}   # FIFO vào 4 KB của lane sha256_cluster (D39)
+suites:
+  smoke:
+    - {bench: fifo, sims: [icarus], configs: [w32d16], tests: [test_fill_drain_full, test_clear]}
+  regress:
+    - {bench: fifo, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: fifo, sims: [icarus, verilator], configs: all, tests: all}
