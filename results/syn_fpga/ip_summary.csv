@@ -1,0 +1,7 @@
+time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,memory_bits,m9k,fmax_slow85c_mhz,cmd
+2026-12-15T04:44:11+07:00,e252d3c-dirty,uart,uart,"",EP4CE115F29C7,24.1std.0 Build 1077,50,273,129,256,2,139.24,fpga/de2-115/synth_ip/run.sh
+2026-12-15T04:45:03+07:00,e252d3c-dirty,gpio,gpio,"",EP4CE115F29C7,24.1std.0 Build 1077,50,2652,1112,0,0,126.31,fpga/de2-115/synth_ip/run.sh
+2026-12-15T04:45:41+07:00,e252d3c-dirty,timer,timer,"",EP4CE115F29C7,24.1std.0 Build 1077,50,875,317,0,0,104.52,fpga/de2-115/synth_ip/run.sh
+2026-12-15T04:46:22+07:00,e252d3c-dirty,sysctrl,sysctrl,"",EP4CE115F29C7,24.1std.0 Build 1077,50,143,88,0,0,273.97,fpga/de2-115/synth_ip/run.sh
+2026-12-15T04:46:59+07:00,e252d3c-dirty,sysdbg_dtm,sysdbg_dtm,"",EP4CE115F29C7,24.1std.0 Build 1077,50,250,207,0,0,198.41,fpga/de2-115/synth_ip/run.sh
+2026-12-15T04:47:59+07:00,e252d3c-dirty,sysdbg_vjtag,sysdbg_vjtag_altera,"",EP4CE115F29C7,24.1std.0 Build 1077,50,148,82,0,0,133.65,fpga/de2-115/synth_ip/run.sh

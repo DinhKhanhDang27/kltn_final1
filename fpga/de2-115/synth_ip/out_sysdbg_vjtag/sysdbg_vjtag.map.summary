@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Tue Dec 15 04:47:31 2026
+Quartus Prime Version : 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+Revision Name : sysdbg_vjtag
+Top-level Entity Name : sysdbg_vjtag_altera
+Family : Cyclone IV E
+Total logic elements : 149
+    Total combinational functions : 126
+    Dedicated logic registers : 82
+Total registers : 82
+Total pins : 0
+Total virtual pins : 13
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

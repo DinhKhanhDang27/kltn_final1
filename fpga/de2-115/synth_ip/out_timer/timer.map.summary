@@ -1,0 +1,14 @@
+Analysis & Synthesis Status : Successful - Tue Dec 15 04:45:15 2026
+Quartus Prime Version : 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+Revision Name : timer
+Top-level Entity Name : timer
+Family : Cyclone IV E
+Total logic elements : 901
+    Total combinational functions : 842
+    Dedicated logic registers : 317
+Total registers : 317
+Total pins : 0
+Total virtual pins : 113
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 0

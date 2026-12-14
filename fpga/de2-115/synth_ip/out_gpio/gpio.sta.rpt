@@ -1,0 +1,1492 @@
+Timing Analyzer report for gpio
+Tue Dec 15 04:45:02 2026
+Quartus Prime Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Timing Analyzer Summary
+  3. Parallel Compilation
+  4. SDC File List
+  5. Clocks
+  6. Slow 1200mV 85C Model Fmax Summary
+  7. Timing Closure Recommendations
+  8. Slow 1200mV 85C Model Setup Summary
+  9. Slow 1200mV 85C Model Hold Summary
+ 10. Slow 1200mV 85C Model Recovery Summary
+ 11. Slow 1200mV 85C Model Removal Summary
+ 12. Slow 1200mV 85C Model Minimum Pulse Width Summary
+ 13. Slow 1200mV 85C Model Setup: 'clk'
+ 14. Slow 1200mV 85C Model Hold: 'clk'
+ 15. Slow 1200mV 85C Model Metastability Summary
+ 16. Slow 1200mV 0C Model Fmax Summary
+ 17. Slow 1200mV 0C Model Setup Summary
+ 18. Slow 1200mV 0C Model Hold Summary
+ 19. Slow 1200mV 0C Model Recovery Summary
+ 20. Slow 1200mV 0C Model Removal Summary
+ 21. Slow 1200mV 0C Model Minimum Pulse Width Summary
+ 22. Slow 1200mV 0C Model Setup: 'clk'
+ 23. Slow 1200mV 0C Model Hold: 'clk'
+ 24. Slow 1200mV 0C Model Metastability Summary
+ 25. Fast 1200mV 0C Model Setup Summary
+ 26. Fast 1200mV 0C Model Hold Summary
+ 27. Fast 1200mV 0C Model Recovery Summary
+ 28. Fast 1200mV 0C Model Removal Summary
+ 29. Fast 1200mV 0C Model Minimum Pulse Width Summary
+ 30. Fast 1200mV 0C Model Setup: 'clk'
+ 31. Fast 1200mV 0C Model Hold: 'clk'
+ 32. Fast 1200mV 0C Model Metastability Summary
+ 33. Multicorner Timing Analysis Summary
+ 34. Board Trace Model Assignments
+ 35. Input Transition Times
+ 36. Signal Integrity Metrics (Slow 1200mv 0c Model)
+ 37. Signal Integrity Metrics (Slow 1200mv 85c Model)
+ 38. Signal Integrity Metrics (Fast 1200mv 0c Model)
+ 39. Setup Transfers
+ 40. Hold Transfers
+ 41. Report TCCS
+ 42. Report RSKM
+ 43. Unconstrained Paths Summary
+ 44. Clock Status Summary
+ 45. Unconstrained Input Ports
+ 46. Unconstrained Output Ports
+ 47. Unconstrained Input Ports
+ 48. Unconstrained Output Ports
+ 49. Timing Analyzer Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2025  Altera Corporation. All rights reserved.
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, the Altera Quartus Prime License Agreement,
+the Altera IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Altera and sold by Altera or its authorized distributors.  Please
+refer to the Altera Software License Subscription Agreements 
+on the Quartus Prime software download page.
+
+
+
++---------------------------------------------------------------------------------+
+; Timing Analyzer Summary                                                         ;
++-----------------------+---------------------------------------------------------+
+; Quartus Prime Version ; Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition ;
+; Timing Analyzer       ; Legacy Timing Analyzer                                  ;
+; Revision Name         ; gpio                                                    ;
+; Device Family         ; Cyclone IV E                                            ;
+; Device Name           ; EP4CE115F29C7                                           ;
+; Timing Models         ; Final                                                   ;
+; Delay Model           ; Combined                                                ;
+; Rise/Fall Delays      ; Enabled                                                 ;
++-----------------------+---------------------------------------------------------+
+
+
++------------------------------------------+
+; Parallel Compilation                     ;
++----------------------------+-------------+
+; Processors                 ; Number      ;
++----------------------------+-------------+
+; Number detected on machine ; 4           ;
+; Maximum allowed            ; 4           ;
+;                            ;             ;
+; Average used               ; 1.24        ;
+; Maximum used               ; 4           ;
+;                            ;             ;
+; Usage by Processor         ; % Time Used ;
+;     Processor 1            ; 100.0%      ;
+;     Processor 2            ;   9.7%      ;
+;     Processor 3            ;   8.9%      ;
+;     Processor 4            ;   5.8%      ;
++----------------------------+-------------+
+
+
++---------------------------------------------------+
+; SDC File List                                     ;
++---------------+--------+--------------------------+
+; SDC File Path ; Status ; Read at                  ;
++---------------+--------+--------------------------+
+; gpio.sdc      ; OK     ; Tue Dec 15 04:45:01 2026 ;
++---------------+--------+--------------------------+
+
+
++-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Clocks                                                                                                                                                                            ;
++------------+------+--------+-----------+-------+--------+------------+-----------+-------------+-------+--------+-----------+------------+----------+--------+--------+-----------+
+; Clock Name ; Type ; Period ; Frequency ; Rise  ; Fall   ; Duty Cycle ; Divide by ; Multiply by ; Phase ; Offset ; Edge List ; Edge Shift ; Inverted ; Master ; Source ; Targets   ;
++------------+------+--------+-----------+-------+--------+------------+-----------+-------------+-------+--------+-----------+------------+----------+--------+--------+-----------+
+; clk        ; Base ; 20.000 ; 50.0 MHz  ; 0.000 ; 10.000 ;            ;           ;             ;       ;        ;           ;            ;          ;        ;        ; { clk_i } ;
++------------+------+--------+-----------+-------+--------+------------+-----------+-------------+-------+--------+-----------+------------+----------+--------+--------+-----------+
+
+
++--------------------------------------------------+
+; Slow 1200mV 85C Model Fmax Summary               ;
++------------+-----------------+------------+------+
+; Fmax       ; Restricted Fmax ; Clock Name ; Note ;
++------------+-----------------+------------+------+
+; 126.31 MHz ; 126.31 MHz      ; clk        ;      ;
++------------+-----------------+------------+------+
+This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
+
+
+----------------------------------
+; Timing Closure Recommendations ;
+----------------------------------
+HTML report is unavailable in plain text report export.
+
+
++-------------------------------------+
+; Slow 1200mV 85C Model Setup Summary ;
++-------+--------+--------------------+
+; Clock ; Slack  ; End Point TNS      ;
++-------+--------+--------------------+
+; clk   ; 12.083 ; 0.000              ;
++-------+--------+--------------------+
+
+
++------------------------------------+
+; Slow 1200mV 85C Model Hold Summary ;
++-------+-------+--------------------+
+; Clock ; Slack ; End Point TNS      ;
++-------+-------+--------------------+
+; clk   ; 0.401 ; 0.000              ;
++-------+-------+--------------------+
+
+
+------------------------------------------
+; Slow 1200mV 85C Model Recovery Summary ;
+------------------------------------------
+No paths to report.
+
+
+-----------------------------------------
+; Slow 1200mV 85C Model Removal Summary ;
+-----------------------------------------
+No paths to report.
+
+
++---------------------------------------------------+
+; Slow 1200mV 85C Model Minimum Pulse Width Summary ;
++-------+-------+-----------------------------------+
+; Clock ; Slack ; End Point TNS                     ;
++-------+-------+-----------------------------------+
+; clk   ; 9.702 ; 0.000                             ;
++-------+-------+-----------------------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Slow 1200mV 85C Model Setup: 'clk'                                                                                                                                         ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack  ; From Node                                        ; To Node                                  ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 12.083 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.816      ;
+; 12.083 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.816      ;
+; 12.083 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.816      ;
+; 12.083 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.816      ;
+; 12.315 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.107     ; 7.576      ;
+; 12.316 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.107     ; 7.575      ;
+; 12.329 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.587      ;
+; 12.329 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.587      ;
+; 12.329 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.587      ;
+; 12.329 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.587      ;
+; 12.332 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.585      ;
+; 12.332 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.585      ;
+; 12.332 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.585      ;
+; 12.344 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.573      ;
+; 12.345 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.572      ;
+; 12.346 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.571      ;
+; 12.347 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.570      ;
+; 12.349 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.105     ; 7.544      ;
+; 12.350 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.567      ;
+; 12.350 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.567      ;
+; 12.351 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.566      ;
+; 12.356 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.561      ;
+; 12.357 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.560      ;
+; 12.358 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.559      ;
+; 12.358 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.559      ;
+; 12.365 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.534      ;
+; 12.394 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.098     ; 7.506      ;
+; 12.428 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.472      ;
+; 12.428 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.472      ;
+; 12.428 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.472      ;
+; 12.428 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.472      ;
+; 12.477 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.440      ;
+; 12.477 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.440      ;
+; 12.477 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.440      ;
+; 12.498 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.419      ;
+; 12.498 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.419      ;
+; 12.498 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.419      ;
+; 12.597 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.320      ;
+; 12.598 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.319      ;
+; 12.598 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.319      ;
+; 12.606 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.080     ; 7.312      ;
+; 12.606 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.080     ; 7.312      ;
+; 12.611 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.305      ;
+; 12.617 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[11]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.300      ;
+; 12.633 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.281      ;
+; 12.634 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[6]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.280      ;
+; 12.634 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.280      ;
+; 12.634 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.119     ; 7.245      ;
+; 12.634 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.119     ; 7.245      ;
+; 12.634 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.119     ; 7.245      ;
+; 12.635 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.279      ;
+; 12.635 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.279      ;
+; 12.636 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[1]   ; clk          ; clk         ; 20.000       ; -0.084     ; 7.278      ;
+; 12.640 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.107     ; 7.251      ;
+; 12.640 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.107     ; 7.251      ;
+; 12.640 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.081     ; 7.277      ;
+; 12.642 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.097     ; 7.259      ;
+; 12.642 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[17] ; clk          ; clk         ; 20.000       ; -0.097     ; 7.259      ;
+; 12.642 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.080     ; 7.276      ;
+; 12.642 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.081     ; 7.275      ;
+; 12.642 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.081     ; 7.275      ;
+; 12.643 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.080     ; 7.275      ;
+; 12.643 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.080     ; 7.275      ;
+; 12.655 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.108     ; 7.235      ;
+; 12.657 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.108     ; 7.233      ;
+; 12.667 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[11]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.250      ;
+; 12.667 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[19] ; clk          ; clk         ; 20.000       ; -0.097     ; 7.234      ;
+; 12.674 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.243      ;
+; 12.674 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.243      ;
+; 12.674 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.243      ;
+; 12.674 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.243      ;
+; 12.686 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.214      ;
+; 12.686 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.098     ; 7.214      ;
+; 12.687 ; gpio_filter:u_filter|g_bit[31].cnt_q[0]          ; gpio_filter:u_filter|g_bit[31].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.230      ;
+; 12.688 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[16] ; clk          ; clk         ; 20.000       ; -0.107     ; 7.203      ;
+; 12.688 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|acc_q[24]           ; clk          ; clk         ; 20.000       ; -0.107     ; 7.203      ;
+; 12.688 ; gpio_filter:u_filter|g_bit[31].cnt_q[0]          ; gpio_filter:u_filter|g_bit[31].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.229      ;
+; 12.688 ; gpio_filter:u_filter|g_bit[31].cnt_q[0]          ; gpio_filter:u_filter|g_bit[31].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.229      ;
+; 12.689 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.107     ; 7.202      ;
+; 12.692 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.105     ; 7.201      ;
+; 12.693 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.105     ; 7.200      ;
+; 12.693 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.105     ; 7.200      ;
+; 12.700 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.199      ;
+; 12.700 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.199      ;
+; 12.700 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.199      ;
+; 12.700 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.099     ; 7.199      ;
+; 12.703 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.213      ;
+; 12.703 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.213      ;
+; 12.703 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.082     ; 7.213      ;
+; 12.710 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.207      ;
+; 12.711 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.206      ;
+; 12.712 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.205      ;
+; 12.713 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.081     ; 7.204      ;
+; 12.715 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.079     ; 7.204      ;
+; 12.716 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.201      ;
+; 12.716 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.201      ;
+; 12.717 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[16] ; clk          ; clk         ; 20.000       ; -0.079     ; 7.202      ;
+; 12.717 ; gpio_filter:u_filter|g_bit[7].cnt_q[6]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.081     ; 7.200      ;
+; 12.719 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[19] ; clk          ; clk         ; 20.000       ; -0.079     ; 7.200      ;
+; 12.720 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.079     ; 7.199      ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Slow 1200mV 85C Model Hold: 'clk'                                                                                                                                               ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack ; From Node                                       ; To Node                                         ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_filter:u_filter|acc_q[28]                  ; gpio_filter:u_filter|acc_q[28]                  ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_filter:u_filter|acc_q[25]                  ; gpio_filter:u_filter|acc_q[25]                  ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.401 ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; clk          ; clk         ; 0.000        ; 0.082      ; 0.669      ;
+; 0.402 ; out_q[31]                                       ; out_q[31]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[29]                                       ; out_q[29]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[28]                                       ; out_q[28]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[26]                                       ; out_q[26]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[25]                                       ; out_q[25]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[24]                                       ; out_q[24]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[23]                                       ; out_q[23]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[22]                                       ; out_q[22]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[19]                                       ; out_q[19]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[18]                                       ; out_q[18]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[17]                                       ; out_q[17]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[16]                                       ; out_q[16]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[15]                                       ; out_q[15]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[13]                                       ; out_q[13]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[12]                                       ; out_q[12]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[11]                                       ; out_q[11]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[10]                                       ; out_q[10]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[30]                  ; gpio_filter:u_filter|acc_q[30]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[20]                  ; gpio_filter:u_filter|acc_q[20]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[16]                  ; gpio_filter:u_filter|acc_q[16]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[13]                  ; gpio_filter:u_filter|acc_q[13]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[10]                  ; gpio_filter:u_filter|acc_q[10]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[27]                  ; gpio_filter:u_filter|acc_q[27]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[24]                  ; gpio_filter:u_filter|acc_q[24]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[23]                  ; gpio_filter:u_filter|acc_q[23]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[4]                   ; gpio_filter:u_filter|acc_q[4]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[3]                   ; gpio_filter:u_filter|acc_q[3]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[0]                   ; gpio_filter:u_filter|acc_q[0]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[31]                  ; gpio_filter:u_filter|acc_q[31]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[26]                  ; gpio_filter:u_filter|acc_q[26]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[19]                  ; gpio_filter:u_filter|acc_q[19]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[18]                  ; gpio_filter:u_filter|acc_q[18]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[14]                  ; gpio_filter:u_filter|acc_q[14]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[7]                   ; gpio_filter:u_filter|acc_q[7]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[5]                   ; gpio_filter:u_filter|acc_q[5]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[30]                                       ; out_q[30]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[27]                                       ; out_q[27]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[21]                                       ; out_q[21]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[14]                                       ; out_q[14]                                       ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[9]                                        ; out_q[9]                                        ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[8]                                        ; out_q[8]                                        ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[7]                                        ; out_q[7]                                        ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; out_q[5]                                        ; out_q[5]                                        ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[22]                  ; gpio_filter:u_filter|acc_q[22]                  ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.402 ; gpio_filter:u_filter|acc_q[2]                   ; gpio_filter:u_filter|acc_q[2]                   ; clk          ; clk         ; 0.000        ; 0.081      ; 0.669      ;
+; 0.403 ; gpio_filter:u_filter|acc_q[11]                  ; gpio_filter:u_filter|acc_q[11]                  ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[20]                                       ; out_q[20]                                       ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[6]                                        ; out_q[6]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[4]                                        ; out_q[4]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[3]                                        ; out_q[3]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[2]                                        ; out_q[2]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[1]                                        ; out_q[1]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; out_q[0]                                        ; out_q[0]                                        ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_filter:u_filter|acc_q[21]                  ; gpio_filter:u_filter|acc_q[21]                  ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_filter:u_filter|acc_q[17]                  ; gpio_filter:u_filter|acc_q[17]                  ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_filter:u_filter|acc_q[6]                   ; gpio_filter:u_filter|acc_q[6]                   ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.403 ; gpio_filter:u_filter|acc_q[1]                   ; gpio_filter:u_filter|acc_q[1]                   ; clk          ; clk         ; 0.000        ; 0.080      ; 0.669      ;
+; 0.428 ; gpio_filter:u_filter|sync1_q[22]                ; gpio_filter:u_filter|sync2_q[22]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.695      ;
+; 0.428 ; gpio_filter:u_filter|sync1_q[26]                ; gpio_filter:u_filter|sync2_q[26]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.695      ;
+; 0.429 ; gpio_filter:u_filter|sync1_q[25]                ; gpio_filter:u_filter|sync2_q[25]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.696      ;
+; 0.429 ; gpio_filter:u_filter|sync1_q[30]                ; gpio_filter:u_filter|sync2_q[30]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.696      ;
+; 0.429 ; gpio_filter:u_filter|sync1_q[21]                ; gpio_filter:u_filter|sync2_q[21]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.696      ;
+; 0.430 ; gpio_filter:u_filter|sync1_q[20]                ; gpio_filter:u_filter|sync2_q[20]                ; clk          ; clk         ; 0.000        ; 0.080      ; 0.696      ;
+; 0.430 ; gpio_filter:u_filter|sync1_q[27]                ; gpio_filter:u_filter|sync2_q[27]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.697      ;
+; 0.430 ; gpio_filter:u_filter|sync1_q[24]                ; gpio_filter:u_filter|sync2_q[24]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.697      ;
+; 0.431 ; gpio_filter:u_filter|sync1_q[23]                ; gpio_filter:u_filter|sync2_q[23]                ; clk          ; clk         ; 0.000        ; 0.081      ; 0.698      ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
+-----------------------------------------------
+; Slow 1200mV 85C Model Metastability Summary ;
+-----------------------------------------------
+The design MTBF is not calculated because there are no specified synchronizers in the design.
+Number of Synchronizer Chains Found: 32
+Shortest Synchronizer Chain: 2 Registers
+Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+Worst Case Available Settling Time: 32.156 ns
+
+
+
+
++-------------------------------------------------+
+; Slow 1200mV 0C Model Fmax Summary               ;
++-----------+-----------------+------------+------+
+; Fmax      ; Restricted Fmax ; Clock Name ; Note ;
++-----------+-----------------+------------+------+
+; 137.7 MHz ; 137.7 MHz       ; clk        ;      ;
++-----------+-----------------+------------+------+
+This panel reports FMAX for every clock in the design, regardless of the user-specified clock periods.  FMAX is only computed for paths where the source and destination registers or ports are driven by the same clock.  Paths of different clocks, including generated clocks, are ignored.  For paths between a clock and its inversion, FMAX is computed as if the rising and falling edges are scaled along with FMAX, such that the duty cycle (in terms of a percentage) is maintained. Altera recommends that you always use clock constraints and other slack reports for sign-off analysis.
+
+
++------------------------------------+
+; Slow 1200mV 0C Model Setup Summary ;
++-------+--------+-------------------+
+; Clock ; Slack  ; End Point TNS     ;
++-------+--------+-------------------+
+; clk   ; 12.738 ; 0.000             ;
++-------+--------+-------------------+
+
+
++-----------------------------------+
+; Slow 1200mV 0C Model Hold Summary ;
++-------+-------+-------------------+
+; Clock ; Slack ; End Point TNS     ;
++-------+-------+-------------------+
+; clk   ; 0.353 ; 0.000             ;
++-------+-------+-------------------+
+
+
+-----------------------------------------
+; Slow 1200mV 0C Model Recovery Summary ;
+-----------------------------------------
+No paths to report.
+
+
+----------------------------------------
+; Slow 1200mV 0C Model Removal Summary ;
+----------------------------------------
+No paths to report.
+
+
++--------------------------------------------------+
+; Slow 1200mV 0C Model Minimum Pulse Width Summary ;
++-------+-------+----------------------------------+
+; Clock ; Slack ; End Point TNS                    ;
++-------+-------+----------------------------------+
+; clk   ; 9.685 ; 0.000                            ;
++-------+-------+----------------------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Slow 1200mV 0C Model Setup: 'clk'                                                                                                                                          ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack  ; From Node                                        ; To Node                                  ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 12.738 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.087     ; 7.174      ;
+; 12.738 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.087     ; 7.174      ;
+; 12.738 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.087     ; 7.174      ;
+; 12.738 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.087     ; 7.174      ;
+; 12.956 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.947      ;
+; 12.956 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.947      ;
+; 12.970 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.094     ; 6.935      ;
+; 12.991 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.087     ; 6.921      ;
+; 13.015 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.086     ; 6.898      ;
+; 13.048 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.864      ;
+; 13.048 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.864      ;
+; 13.048 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.864      ;
+; 13.048 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.864      ;
+; 13.072 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.857      ;
+; 13.072 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.857      ;
+; 13.072 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.857      ;
+; 13.082 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.074     ; 6.843      ;
+; 13.082 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.074     ; 6.843      ;
+; 13.082 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.074     ; 6.843      ;
+; 13.082 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.074     ; 6.843      ;
+; 13.090 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.838      ;
+; 13.091 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.837      ;
+; 13.091 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.837      ;
+; 13.092 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.836      ;
+; 13.094 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.835      ;
+; 13.094 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.835      ;
+; 13.094 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.835      ;
+; 13.101 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.827      ;
+; 13.102 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.826      ;
+; 13.103 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.825      ;
+; 13.103 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.825      ;
+; 13.198 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.731      ;
+; 13.198 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.731      ;
+; 13.199 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.730      ;
+; 13.220 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.709      ;
+; 13.220 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.709      ;
+; 13.221 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.070     ; 6.708      ;
+; 13.260 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.086     ; 6.653      ;
+; 13.260 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[17] ; clk          ; clk         ; 20.000       ; -0.086     ; 6.653      ;
+; 13.273 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.630      ;
+; 13.273 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.630      ;
+; 13.274 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.648      ;
+; 13.275 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[6]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.647      ;
+; 13.275 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.647      ;
+; 13.276 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.646      ;
+; 13.276 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.646      ;
+; 13.277 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[1]   ; clk          ; clk         ; 20.000       ; -0.077     ; 6.645      ;
+; 13.278 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[19] ; clk          ; clk         ; 20.000       ; -0.086     ; 6.635      ;
+; 13.282 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.621      ;
+; 13.284 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.619      ;
+; 13.287 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.625      ;
+; 13.287 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.087     ; 6.625      ;
+; 13.295 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.094     ; 6.610      ;
+; 13.295 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.094     ; 6.610      ;
+; 13.296 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.094     ; 6.609      ;
+; 13.301 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[16] ; clk          ; clk         ; 20.000       ; -0.096     ; 6.602      ;
+; 13.302 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.096     ; 6.601      ;
+; 13.302 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|acc_q[24]           ; clk          ; clk         ; 20.000       ; -0.096     ; 6.601      ;
+; 13.302 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.073     ; 6.624      ;
+; 13.302 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.073     ; 6.624      ;
+; 13.308 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.087     ; 6.604      ;
+; 13.308 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.087     ; 6.604      ;
+; 13.308 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.087     ; 6.604      ;
+; 13.308 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.087     ; 6.604      ;
+; 13.322 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[11]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.606      ;
+; 13.327 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.073     ; 6.599      ;
+; 13.327 ; gpio_filter:u_filter|g_bit[11].cnt_q[1]          ; gpio_filter:u_filter|g_bit[11].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.073     ; 6.599      ;
+; 13.335 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.074     ; 6.590      ;
+; 13.339 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.073     ; 6.587      ;
+; 13.340 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.073     ; 6.586      ;
+; 13.340 ; gpio_filter:u_filter|g_bit[31].cnt_q[1]          ; gpio_filter:u_filter|g_bit[31].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.073     ; 6.586      ;
+; 13.344 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[11]  ; clk          ; clk         ; 20.000       ; -0.071     ; 6.584      ;
+; 13.350 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[23].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.085     ; 6.564      ;
+; 13.351 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[23].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.085     ; 6.563      ;
+; 13.359 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.073     ; 6.567      ;
+; 13.364 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.072     ; 6.563      ;
+; 13.365 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.072     ; 6.562      ;
+; 13.365 ; gpio_filter:u_filter|g_bit[31].cnt_q[2]          ; gpio_filter:u_filter|g_bit[31].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.072     ; 6.562      ;
+; 13.369 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[23].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.085     ; 6.545      ;
+; 13.369 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[23].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.085     ; 6.545      ;
+; 13.370 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[0]   ; clk          ; clk         ; 20.000       ; -0.089     ; 6.540      ;
+; 13.370 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[8]   ; clk          ; clk         ; 20.000       ; -0.089     ; 6.540      ;
+; 13.371 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.089     ; 6.539      ;
+; 13.371 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.089     ; 6.539      ;
+; 13.372 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[18]  ; clk          ; clk         ; 20.000       ; -0.089     ; 6.538      ;
+; 13.381 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.107     ; 6.511      ;
+; 13.381 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.107     ; 6.511      ;
+; 13.381 ; gpio_filter:u_filter|g_bit[15].cnt_q[1]          ; gpio_filter:u_filter|g_bit[15].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.107     ; 6.511      ;
+; 13.392 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.074     ; 6.533      ;
+; 13.392 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.074     ; 6.533      ;
+; 13.392 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.074     ; 6.533      ;
+; 13.392 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.074     ; 6.533      ;
+; 13.400 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.503      ;
+; 13.401 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.502      ;
+; 13.401 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.072     ; 6.526      ;
+; 13.402 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.501      ;
+; 13.403 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.096     ; 6.500      ;
+; 13.403 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[16] ; clk          ; clk         ; 20.000       ; -0.072     ; 6.524      ;
+; 13.404 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[19] ; clk          ; clk         ; 20.000       ; -0.072     ; 6.523      ;
+; 13.406 ; gpio_filter:u_filter|g_bit[11].cnt_q[2]          ; gpio_filter:u_filter|g_bit[11].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.072     ; 6.521      ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Slow 1200mV 0C Model Hold: 'clk'                                                                                                                                                ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack ; From Node                                       ; To Node                                         ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[6]                                        ; out_q[6]                                        ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[4]                                        ; out_q[4]                                        ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[22]                  ; gpio_filter:u_filter|acc_q[22]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[2]                   ; gpio_filter:u_filter|acc_q[2]                   ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[31]                  ; gpio_filter:u_filter|acc_q[31]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[26]                  ; gpio_filter:u_filter|acc_q[26]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[18]                  ; gpio_filter:u_filter|acc_q[18]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[14]                  ; gpio_filter:u_filter|acc_q[14]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[5]                   ; gpio_filter:u_filter|acc_q[5]                   ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[29]                                       ; out_q[29]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[26]                                       ; out_q[26]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[25]                                       ; out_q[25]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[24]                                       ; out_q[24]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[23]                                       ; out_q[23]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; out_q[22]                                       ; out_q[22]                                       ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[16]                  ; gpio_filter:u_filter|acc_q[16]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[28]                  ; gpio_filter:u_filter|acc_q[28]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[27]                  ; gpio_filter:u_filter|acc_q[27]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[25]                  ; gpio_filter:u_filter|acc_q[25]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[24]                  ; gpio_filter:u_filter|acc_q[24]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[23]                  ; gpio_filter:u_filter|acc_q[23]                  ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[4]                   ; gpio_filter:u_filter|acc_q[4]                   ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[3]                   ; gpio_filter:u_filter|acc_q[3]                   ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.353 ; gpio_filter:u_filter|acc_q[0]                   ; gpio_filter:u_filter|acc_q[0]                   ; clk          ; clk         ; 0.000        ; 0.073      ; 0.597      ;
+; 0.354 ; out_q[30]                                       ; out_q[30]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[27]                                       ; out_q[27]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[21]                                       ; out_q[21]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[20]                                       ; out_q[20]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[14]                                       ; out_q[14]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[9]                                        ; out_q[9]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[8]                                        ; out_q[8]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[7]                                        ; out_q[7]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[5]                                        ; out_q[5]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[3]                                        ; out_q[3]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[2]                                        ; out_q[2]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[1]                                        ; out_q[1]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[0]                                        ; out_q[0]                                        ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[21]                  ; gpio_filter:u_filter|acc_q[21]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[17]                  ; gpio_filter:u_filter|acc_q[17]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[6]                   ; gpio_filter:u_filter|acc_q[6]                   ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[1]                   ; gpio_filter:u_filter|acc_q[1]                   ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[19]                  ; gpio_filter:u_filter|acc_q[19]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[11]                  ; gpio_filter:u_filter|acc_q[11]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[7]                   ; gpio_filter:u_filter|acc_q[7]                   ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[31]                                       ; out_q[31]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[28]                                       ; out_q[28]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[19]                                       ; out_q[19]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[18]                                       ; out_q[18]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[17]                                       ; out_q[17]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[16]                                       ; out_q[16]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[15]                                       ; out_q[15]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[13]                                       ; out_q[13]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[12]                                       ; out_q[12]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[11]                                       ; out_q[11]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; out_q[10]                                       ; out_q[10]                                       ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[30]                  ; gpio_filter:u_filter|acc_q[30]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[20]                  ; gpio_filter:u_filter|acc_q[20]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[13]                  ; gpio_filter:u_filter|acc_q[13]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.354 ; gpio_filter:u_filter|acc_q[10]                  ; gpio_filter:u_filter|acc_q[10]                  ; clk          ; clk         ; 0.000        ; 0.072      ; 0.597      ;
+; 0.394 ; gpio_filter:u_filter|sync1_q[26]                ; gpio_filter:u_filter|sync2_q[26]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.638      ;
+; 0.395 ; gpio_filter:u_filter|sync1_q[30]                ; gpio_filter:u_filter|sync2_q[30]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.639      ;
+; 0.395 ; gpio_filter:u_filter|sync1_q[21]                ; gpio_filter:u_filter|sync2_q[21]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.639      ;
+; 0.395 ; gpio_filter:u_filter|sync1_q[22]                ; gpio_filter:u_filter|sync2_q[22]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.639      ;
+; 0.395 ; gpio_filter:u_filter|sync1_q[25]                ; gpio_filter:u_filter|sync2_q[25]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.639      ;
+; 0.396 ; gpio_filter:u_filter|sync1_q[27]                ; gpio_filter:u_filter|sync2_q[27]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.640      ;
+; 0.396 ; gpio_filter:u_filter|sync1_q[20]                ; gpio_filter:u_filter|sync2_q[20]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.640      ;
+; 0.397 ; gpio_filter:u_filter|sync1_q[24]                ; gpio_filter:u_filter|sync2_q[24]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.641      ;
+; 0.397 ; gpio_filter:u_filter|sync1_q[23]                ; gpio_filter:u_filter|sync2_q[23]                ; clk          ; clk         ; 0.000        ; 0.073      ; 0.641      ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
+----------------------------------------------
+; Slow 1200mV 0C Model Metastability Summary ;
+----------------------------------------------
+The design MTBF is not calculated because there are no specified synchronizers in the design.
+Number of Synchronizer Chains Found: 32
+Shortest Synchronizer Chain: 2 Registers
+Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+Worst Case Available Settling Time: 32.695 ns
+
+
+
+
++------------------------------------+
+; Fast 1200mV 0C Model Setup Summary ;
++-------+--------+-------------------+
+; Clock ; Slack  ; End Point TNS     ;
++-------+--------+-------------------+
+; clk   ; 15.938 ; 0.000             ;
++-------+--------+-------------------+
+
+
++-----------------------------------+
+; Fast 1200mV 0C Model Hold Summary ;
++-------+-------+-------------------+
+; Clock ; Slack ; End Point TNS     ;
++-------+-------+-------------------+
+; clk   ; 0.180 ; 0.000             ;
++-------+-------+-------------------+
+
+
+-----------------------------------------
+; Fast 1200mV 0C Model Recovery Summary ;
+-----------------------------------------
+No paths to report.
+
+
+----------------------------------------
+; Fast 1200mV 0C Model Removal Summary ;
+----------------------------------------
+No paths to report.
+
+
++--------------------------------------------------+
+; Fast 1200mV 0C Model Minimum Pulse Width Summary ;
++-------+-------+----------------------------------+
+; Clock ; Slack ; End Point TNS                    ;
++-------+-------+----------------------------------+
+; clk   ; 9.794 ; 0.000                            ;
++-------+-------+----------------------------------+
+
+
++----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Fast 1200mV 0C Model Setup: 'clk'                                                                                                                                          ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack  ; From Node                                        ; To Node                                  ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 15.938 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.997      ;
+; 15.938 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.997      ;
+; 15.938 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.997      ;
+; 15.938 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.997      ;
+; 16.080 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.859      ;
+; 16.080 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.859      ;
+; 16.081 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.848      ;
+; 16.081 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.848      ;
+; 16.081 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[6]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.858      ;
+; 16.082 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.857      ;
+; 16.082 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.857      ;
+; 16.083 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[1]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.856      ;
+; 16.092 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.843      ;
+; 16.117 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.818      ;
+; 16.126 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.809      ;
+; 16.126 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.809      ;
+; 16.126 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.809      ;
+; 16.126 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.809      ;
+; 16.133 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.797      ;
+; 16.145 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.784      ;
+; 16.145 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.784      ;
+; 16.154 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[0]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.776      ;
+; 16.155 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.775      ;
+; 16.155 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[8]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.775      ;
+; 16.156 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.774      ;
+; 16.156 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[4].cnt_q[18]  ; clk          ; clk         ; 20.000       ; -0.057     ; 3.774      ;
+; 16.185 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[24].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.744      ;
+; 16.185 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[24].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.058     ; 3.744      ;
+; 16.206 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.741      ;
+; 16.207 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.740      ;
+; 16.207 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.740      ;
+; 16.210 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.737      ;
+; 16.211 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.736      ;
+; 16.211 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.736      ;
+; 16.214 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.714      ;
+; 16.214 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.733      ;
+; 16.215 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.732      ;
+; 16.216 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.712      ;
+; 16.216 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.731      ;
+; 16.216 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.731      ;
+; 16.218 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.729      ;
+; 16.219 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.051     ; 3.717      ;
+; 16.219 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[15]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.728      ;
+; 16.220 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[17] ; clk          ; clk         ; 20.000       ; -0.051     ; 3.716      ;
+; 16.220 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[16]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.727      ;
+; 16.220 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[17]  ; clk          ; clk         ; 20.000       ; -0.040     ; 3.727      ;
+; 16.225 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.055     ; 3.707      ;
+; 16.226 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[12] ; clk          ; clk         ; 20.000       ; -0.055     ; 3.706      ;
+; 16.227 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.707      ;
+; 16.227 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[4]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.707      ;
+; 16.227 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.707      ;
+; 16.227 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.707      ;
+; 16.227 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.707      ;
+; 16.228 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.706      ;
+; 16.241 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[19] ; clk          ; clk         ; 20.000       ; -0.051     ; 3.695      ;
+; 16.250 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.684      ;
+; 16.250 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.684      ;
+; 16.250 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[8]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.684      ;
+; 16.250 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[9]  ; clk          ; clk         ; 20.000       ; -0.053     ; 3.684      ;
+; 16.250 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.043     ; 3.694      ;
+; 16.250 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.043     ; 3.694      ;
+; 16.250 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.043     ; 3.694      ;
+; 16.250 ; gpio_filter:u_filter|g_bit[12].cnt_q[1]          ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.043     ; 3.694      ;
+; 16.265 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.670      ;
+; 16.265 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[12].cnt_q[7]  ; clk          ; clk         ; 20.000       ; -0.052     ; 3.670      ;
+; 16.268 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[16] ; clk          ; clk         ; 20.000       ; -0.058     ; 3.661      ;
+; 16.268 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[14] ; clk          ; clk         ; 20.000       ; -0.058     ; 3.661      ;
+; 16.269 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|acc_q[24]           ; clk          ; clk         ; 20.000       ; -0.058     ; 3.660      ;
+; 16.272 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.667      ;
+; 16.272 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.667      ;
+; 16.273 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[6]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.666      ;
+; 16.274 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[5]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.665      ;
+; 16.274 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.665      ;
+; 16.275 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.655      ;
+; 16.275 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[8] ; gpio_filter:u_filter|g_bit[4].cnt_q[1]   ; clk          ; clk         ; 20.000       ; -0.048     ; 3.664      ;
+; 16.276 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[9]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.654      ;
+; 16.276 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[8].cnt_q[14]  ; clk          ; clk         ; 20.000       ; -0.057     ; 3.654      ;
+; 16.277 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.658      ;
+; 16.277 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.658      ;
+; 16.277 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.658      ;
+; 16.277 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[2] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.658      ;
+; 16.278 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[5]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.650      ;
+; 16.279 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[12].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.656      ;
+; 16.279 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[12].cnt_q[11] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.656      ;
+; 16.279 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[12].cnt_q[13] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.656      ;
+; 16.279 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[12].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.052     ; 3.656      ;
+; 16.280 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[3] ; gpio_filter:u_filter|g_bit[24].cnt_q[1]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.648      ;
+; 16.286 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.661      ;
+; 16.286 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.661      ;
+; 16.286 ; gpio_filter:u_filter|g_bit[7].cnt_q[1]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.661      ;
+; 16.290 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[2]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.657      ;
+; 16.290 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[3]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.657      ;
+; 16.290 ; gpio_filter:u_filter|g_bit[7].cnt_q[0]           ; gpio_filter:u_filter|g_bit[7].cnt_q[4]   ; clk          ; clk         ; 20.000       ; -0.040     ; 3.657      ;
+; 16.297 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[6]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.631      ;
+; 16.299 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[3]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.629      ;
+; 16.300 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[2]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.628      ;
+; 16.301 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[0] ; gpio_filter:u_filter|g_bit[24].cnt_q[0]  ; clk          ; clk         ; 20.000       ; -0.059     ; 3.627      ;
+; 16.307 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[8].cnt_q[7]   ; clk          ; clk         ; 20.000       ; -0.057     ; 3.623      ;
+; 16.308 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[15] ; clk          ; clk         ; 20.000       ; -0.055     ; 3.624      ;
+; 16.309 ; gpio_reg_top:u_reg_top|filter_cycles_cycles_q[5] ; gpio_filter:u_filter|g_bit[28].cnt_q[10] ; clk          ; clk         ; 20.000       ; -0.055     ; 3.623      ;
++--------+--------------------------------------------------+------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Fast 1200mV 0C Model Hold: 'clk'                                                                                                                                                ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; Slack ; From Node                                       ; To Node                                         ; Launch Clock ; Latch Clock ; Relationship ; Clock Skew ; Data Delay ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; gpio_reg_top:u_reg_top|intr_status_events_q[18] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_filter:u_filter|acc_q[18]                  ; gpio_filter:u_filter|acc_q[18]                  ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; gpio_reg_top:u_reg_top|intr_status_events_q[29] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; gpio_reg_top:u_reg_top|intr_status_events_q[28] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; gpio_reg_top:u_reg_top|intr_status_events_q[27] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; gpio_reg_top:u_reg_top|intr_status_events_q[25] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; gpio_reg_top:u_reg_top|intr_status_events_q[20] ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_filter:u_filter|acc_q[28]                  ; gpio_filter:u_filter|acc_q[28]                  ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_filter:u_filter|acc_q[27]                  ; gpio_filter:u_filter|acc_q[27]                  ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.180 ; gpio_filter:u_filter|acc_q[25]                  ; gpio_filter:u_filter|acc_q[25]                  ; clk          ; clk         ; 0.000        ; 0.043      ; 0.307      ;
+; 0.181 ; out_q[30]                                       ; out_q[30]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[27]                                       ; out_q[27]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[21]                                       ; out_q[21]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[20]                                       ; out_q[20]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; gpio_reg_top:u_reg_top|intr_status_events_q[16] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[14]                                       ; out_q[14]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; gpio_reg_top:u_reg_top|intr_status_events_q[14] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[9]                                        ; out_q[9]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; gpio_reg_top:u_reg_top|intr_status_events_q[9]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[8]                                        ; out_q[8]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[7]                                        ; out_q[7]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; gpio_reg_top:u_reg_top|intr_status_events_q[6]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[5]                                        ; out_q[5]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[3]                                        ; out_q[3]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[2]                                        ; out_q[2]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; gpio_reg_top:u_reg_top|intr_status_events_q[2]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[1]                                        ; out_q[1]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; gpio_reg_top:u_reg_top|intr_status_events_q[1]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[0]                                        ; out_q[0]                                        ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[21]                  ; gpio_filter:u_filter|acc_q[21]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[17]                  ; gpio_filter:u_filter|acc_q[17]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[6]                   ; gpio_filter:u_filter|acc_q[6]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[2]                   ; gpio_filter:u_filter|acc_q[2]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[31]                                       ; out_q[31]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; gpio_reg_top:u_reg_top|intr_status_events_q[30] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[29]                                       ; out_q[29]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[28]                                       ; out_q[28]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[26]                                       ; out_q[26]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[25]                                       ; out_q[25]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[24]                                       ; out_q[24]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[23]                                       ; out_q[23]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[22]                                       ; out_q[22]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[19]                                       ; out_q[19]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[18]                                       ; out_q[18]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[17]                                       ; out_q[17]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[16]                                       ; out_q[16]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[15]                                       ; out_q[15]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[13]                                       ; out_q[13]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[12]                                       ; out_q[12]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[11]                                       ; out_q[11]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; gpio_reg_top:u_reg_top|intr_status_events_q[11] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; out_q[10]                                       ; out_q[10]                                       ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; gpio_reg_top:u_reg_top|intr_status_events_q[8]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[30]                  ; gpio_filter:u_filter|acc_q[30]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[20]                  ; gpio_filter:u_filter|acc_q[20]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[16]                  ; gpio_filter:u_filter|acc_q[16]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[13]                  ; gpio_filter:u_filter|acc_q[13]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[10]                  ; gpio_filter:u_filter|acc_q[10]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; gpio_reg_top:u_reg_top|intr_status_events_q[31] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; gpio_reg_top:u_reg_top|intr_status_events_q[26] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; gpio_reg_top:u_reg_top|intr_status_events_q[24] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; gpio_reg_top:u_reg_top|intr_status_events_q[23] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; gpio_reg_top:u_reg_top|intr_status_events_q[19] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; gpio_reg_top:u_reg_top|intr_status_events_q[17] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; gpio_reg_top:u_reg_top|intr_status_events_q[12] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; gpio_reg_top:u_reg_top|intr_status_events_q[7]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[31]                  ; gpio_filter:u_filter|acc_q[31]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[26]                  ; gpio_filter:u_filter|acc_q[26]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[19]                  ; gpio_filter:u_filter|acc_q[19]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[14]                  ; gpio_filter:u_filter|acc_q[14]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[11]                  ; gpio_filter:u_filter|acc_q[11]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[7]                   ; gpio_filter:u_filter|acc_q[7]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[5]                   ; gpio_filter:u_filter|acc_q[5]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; gpio_reg_top:u_reg_top|intr_status_events_q[15] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; gpio_reg_top:u_reg_top|intr_status_events_q[13] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; gpio_reg_top:u_reg_top|intr_status_events_q[10] ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; gpio_reg_top:u_reg_top|intr_status_events_q[5]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; gpio_reg_top:u_reg_top|intr_status_events_q[4]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; gpio_reg_top:u_reg_top|intr_status_events_q[3]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; gpio_reg_top:u_reg_top|intr_status_events_q[0]  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[24]                  ; gpio_filter:u_filter|acc_q[24]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[23]                  ; gpio_filter:u_filter|acc_q[23]                  ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[4]                   ; gpio_filter:u_filter|acc_q[4]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[3]                   ; gpio_filter:u_filter|acc_q[3]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.181 ; gpio_filter:u_filter|acc_q[0]                   ; gpio_filter:u_filter|acc_q[0]                   ; clk          ; clk         ; 0.000        ; 0.042      ; 0.307      ;
+; 0.182 ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; gpio_reg_top:u_reg_top|intr_status_events_q[22] ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.182 ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; gpio_reg_top:u_reg_top|intr_status_events_q[21] ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.182 ; out_q[6]                                        ; out_q[6]                                        ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.182 ; out_q[4]                                        ; out_q[4]                                        ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.182 ; gpio_filter:u_filter|acc_q[22]                  ; gpio_filter:u_filter|acc_q[22]                  ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.182 ; gpio_filter:u_filter|acc_q[1]                   ; gpio_filter:u_filter|acc_q[1]                   ; clk          ; clk         ; 0.000        ; 0.041      ; 0.307      ;
+; 0.186 ; gpio_filter:u_filter|sync1_q[26]                ; gpio_filter:u_filter|sync2_q[26]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.313      ;
+; 0.187 ; gpio_filter:u_filter|sync1_q[22]                ; gpio_filter:u_filter|sync2_q[22]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.314      ;
+; 0.187 ; gpio_filter:u_filter|sync1_q[21]                ; gpio_filter:u_filter|sync2_q[21]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.314      ;
+; 0.188 ; gpio_filter:u_filter|sync1_q[20]                ; gpio_filter:u_filter|sync2_q[20]                ; clk          ; clk         ; 0.000        ; 0.042      ; 0.314      ;
+; 0.188 ; gpio_filter:u_filter|sync1_q[30]                ; gpio_filter:u_filter|sync2_q[30]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.315      ;
+; 0.188 ; gpio_filter:u_filter|sync1_q[27]                ; gpio_filter:u_filter|sync2_q[27]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.315      ;
+; 0.188 ; gpio_filter:u_filter|sync1_q[25]                ; gpio_filter:u_filter|sync2_q[25]                ; clk          ; clk         ; 0.000        ; 0.042      ; 0.314      ;
+; 0.189 ; gpio_filter:u_filter|sync1_q[24]                ; gpio_filter:u_filter|sync2_q[24]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.316      ;
+; 0.189 ; gpio_filter:u_filter|sync1_q[23]                ; gpio_filter:u_filter|sync2_q[23]                ; clk          ; clk         ; 0.000        ; 0.043      ; 0.316      ;
++-------+-------------------------------------------------+-------------------------------------------------+--------------+-------------+--------------+------------+------------+
+
+
+----------------------------------------------
+; Fast 1200mV 0C Model Metastability Summary ;
+----------------------------------------------
+The design MTBF is not calculated because there are no specified synchronizers in the design.
+Number of Synchronizer Chains Found: 32
+Shortest Synchronizer Chain: 2 Registers
+Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+Worst Case Available Settling Time: 35.865 ns
+
+
+
+
++------------------------------------------------------------------------------+
+; Multicorner Timing Analysis Summary                                          ;
++------------------+--------+-------+----------+---------+---------------------+
+; Clock            ; Setup  ; Hold  ; Recovery ; Removal ; Minimum Pulse Width ;
++------------------+--------+-------+----------+---------+---------------------+
+; Worst-case Slack ; 12.083 ; 0.180 ; N/A      ; N/A     ; 9.685               ;
+;  clk             ; 12.083 ; 0.180 ; N/A      ; N/A     ; 9.685               ;
+; Design-wide TNS  ; 0.0    ; 0.0   ; 0.0      ; 0.0     ; 0.0                 ;
+;  clk             ; 0.000  ; 0.000 ; N/A      ; N/A     ; 0.000               ;
++------------------+--------+-------+----------+---------+---------------------+
+
+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Board Trace Model Assignments                                                                                                                                                                                                                                                                                                                                                                                    ;
++---------------+--------------+-------------------+-------------------------+-------------------------+---------------+---------------------+----------------+------------------+--------+------------------+------------------------+------------------------+--------------+---------------+-----------------+-------+---------------------+--------------------+---------------+-----------------+-------------+
+; Pin           ; I/O Standard ; Near Tline Length ; Near Tline L per Length ; Near Tline C per Length ; Near Series R ; Near Differential R ; Near Pull-up R ; Near Pull-down R ; Near C ; Far Tline Length ; Far Tline L per Length ; Far Tline C per Length ; Far Series R ; Far Pull-up R ; Far Pull-down R ; Far C ; Termination Voltage ; Far Differential R ; EBD File Name ; EBD Signal Name ; EBD Far-end ;
++---------------+--------------+-------------------+-------------------------+-------------------------+---------------+---------------------+----------------+------------------+--------+------------------+------------------------+------------------------+--------------+---------------+-----------------+-------+---------------------+--------------------+---------------+-----------------+-------------+
+; ~ALTERA_DCLK~ ; 2.5 V        ; 0 in              ; 0 H/in                  ; 0 F/in                  ; short         ; -                   ; open           ; open             ; open   ; 0 in             ; 0 H/in                 ; 0 F/in                 ; short        ; open          ; open            ; open  ; 0 V                 ; -                  ; n/a           ; n/a             ; n/a         ;
+; ~ALTERA_nCEO~ ; 2.5 V        ; 0 in              ; 0 H/in                  ; 0 F/in                  ; short         ; -                   ; open           ; open             ; open   ; 0 in             ; 0 H/in                 ; 0 F/in                 ; short        ; open          ; open            ; open  ; 0 V                 ; -                  ; n/a           ; n/a             ; n/a         ;
++---------------+--------------+-------------------+-------------------------+-------------------------+---------------+---------------------+----------------+------------------+--------+------------------+------------------------+------------------------+--------------+---------------+-----------------+-------+---------------------+--------------------+---------------+-----------------+-------------+
+
+
++----------------------------------------------------------------------------+
+; Input Transition Times                                                     ;
++-------------------------+--------------+-----------------+-----------------+
+; Pin                     ; I/O Standard ; 10-90 Rise Time ; 90-10 Fall Time ;
++-------------------------+--------------+-----------------+-----------------+
+; ~ALTERA_ASDO_DATA1~     ; 2.5 V        ; 2000 ps         ; 2000 ps         ;
+; ~ALTERA_FLASH_nCE_nCSO~ ; 2.5 V        ; 2000 ps         ; 2000 ps         ;
+; ~ALTERA_DATA0~          ; 2.5 V        ; 2000 ps         ; 2000 ps         ;
++-------------------------+--------------+-----------------+-----------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Signal Integrity Metrics (Slow 1200mv 0c Model)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; Pin           ; I/O Standard ; Board Delay on Rise ; Board Delay on Fall ; Steady State Voh at FPGA Pin ; Steady State Vol at FPGA Pin ; Voh Max at FPGA Pin ; Vol Min at FPGA Pin ; Ringback Voltage on Rise at FPGA Pin ; Ringback Voltage on Fall at FPGA Pin ; 10-90 Rise Time at FPGA Pin ; 90-10 Fall Time at FPGA Pin ; Monotonic Rise at FPGA Pin ; Monotonic Fall at FPGA Pin ; Steady State Voh at Far-end ; Steady State Vol at Far-end ; Voh Max at Far-end ; Vol Min at Far-end ; Ringback Voltage on Rise at Far-end ; Ringback Voltage on Fall at Far-end ; 10-90 Rise Time at Far-end ; 90-10 Fall Time at Far-end ; Monotonic Rise at Far-end ; Monotonic Fall at Far-end ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; ~ALTERA_DCLK~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.32 V                       ; 2.67e-09 V                   ; 2.38 V              ; -0.0485 V           ; 0.167 V                              ; 0.096 V                              ; 2.95e-10 s                  ; 2.73e-10 s                  ; Yes                        ; Yes                        ; 2.32 V                      ; 2.67e-09 V                  ; 2.38 V             ; -0.0485 V          ; 0.167 V                             ; 0.096 V                             ; 2.95e-10 s                 ; 2.73e-10 s                 ; Yes                       ; Yes                       ;
+; ~ALTERA_nCEO~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.32 V                       ; 4.18e-09 V                   ; 2.38 V              ; -0.00483 V          ; 0.152 V                              ; 0.012 V                              ; 4.81e-10 s                  ; 6.29e-10 s                  ; Yes                        ; Yes                        ; 2.32 V                      ; 4.18e-09 V                  ; 2.38 V             ; -0.00483 V         ; 0.152 V                             ; 0.012 V                             ; 4.81e-10 s                 ; 6.29e-10 s                 ; Yes                       ; Yes                       ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Signal Integrity Metrics (Slow 1200mv 85c Model)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; Pin           ; I/O Standard ; Board Delay on Rise ; Board Delay on Fall ; Steady State Voh at FPGA Pin ; Steady State Vol at FPGA Pin ; Voh Max at FPGA Pin ; Vol Min at FPGA Pin ; Ringback Voltage on Rise at FPGA Pin ; Ringback Voltage on Fall at FPGA Pin ; 10-90 Rise Time at FPGA Pin ; 90-10 Fall Time at FPGA Pin ; Monotonic Rise at FPGA Pin ; Monotonic Fall at FPGA Pin ; Steady State Voh at Far-end ; Steady State Vol at Far-end ; Voh Max at Far-end ; Vol Min at Far-end ; Ringback Voltage on Rise at Far-end ; Ringback Voltage on Fall at Far-end ; 10-90 Rise Time at Far-end ; 90-10 Fall Time at Far-end ; Monotonic Rise at Far-end ; Monotonic Fall at Far-end ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; ~ALTERA_DCLK~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.32 V                       ; 3.75e-07 V                   ; 2.35 V              ; -0.0109 V           ; 0.084 V                              ; 0.027 V                              ; 4.31e-10 s                  ; 3.61e-10 s                  ; Yes                        ; Yes                        ; 2.32 V                      ; 3.75e-07 V                  ; 2.35 V             ; -0.0109 V          ; 0.084 V                             ; 0.027 V                             ; 4.31e-10 s                 ; 3.61e-10 s                 ; Yes                       ; Yes                       ;
+; ~ALTERA_nCEO~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.32 V                       ; 6.15e-07 V                   ; 2.35 V              ; -0.00712 V          ; 0.093 V                              ; 0.02 V                               ; 6.21e-10 s                  ; 7.9e-10 s                   ; Yes                        ; Yes                        ; 2.32 V                      ; 6.15e-07 V                  ; 2.35 V             ; -0.00712 V         ; 0.093 V                             ; 0.02 V                              ; 6.21e-10 s                 ; 7.9e-10 s                  ; Yes                       ; Yes                       ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+; Signal Integrity Metrics (Fast 1200mv 0c Model)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; Pin           ; I/O Standard ; Board Delay on Rise ; Board Delay on Fall ; Steady State Voh at FPGA Pin ; Steady State Vol at FPGA Pin ; Voh Max at FPGA Pin ; Vol Min at FPGA Pin ; Ringback Voltage on Rise at FPGA Pin ; Ringback Voltage on Fall at FPGA Pin ; 10-90 Rise Time at FPGA Pin ; 90-10 Fall Time at FPGA Pin ; Monotonic Rise at FPGA Pin ; Monotonic Fall at FPGA Pin ; Steady State Voh at Far-end ; Steady State Vol at Far-end ; Voh Max at Far-end ; Vol Min at Far-end ; Ringback Voltage on Rise at Far-end ; Ringback Voltage on Fall at Far-end ; 10-90 Rise Time at Far-end ; 90-10 Fall Time at Far-end ; Monotonic Rise at Far-end ; Monotonic Fall at Far-end ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+; ~ALTERA_DCLK~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.62 V                       ; 2.22e-08 V                   ; 2.74 V              ; -0.06 V             ; 0.158 V                              ; 0.08 V                               ; 2.68e-10 s                  ; 2.19e-10 s                  ; Yes                        ; Yes                        ; 2.62 V                      ; 2.22e-08 V                  ; 2.74 V             ; -0.06 V            ; 0.158 V                             ; 0.08 V                              ; 2.68e-10 s                 ; 2.19e-10 s                 ; Yes                       ; Yes                       ;
+; ~ALTERA_nCEO~ ; 2.5 V        ; 0 s                 ; 0 s                 ; 2.62 V                       ; 3.54e-08 V                   ; 2.7 V               ; -0.00943 V          ; 0.276 V                              ; 0.035 V                              ; 3.19e-10 s                  ; 4.99e-10 s                  ; No                         ; Yes                        ; 2.62 V                      ; 3.54e-08 V                  ; 2.7 V              ; -0.00943 V         ; 0.276 V                             ; 0.035 V                             ; 3.19e-10 s                 ; 4.99e-10 s                 ; No                        ; Yes                       ;
++---------------+--------------+---------------------+---------------------+------------------------------+------------------------------+---------------------+---------------------+--------------------------------------+--------------------------------------+-----------------------------+-----------------------------+----------------------------+----------------------------+-----------------------------+-----------------------------+--------------------+--------------------+-------------------------------------+-------------------------------------+----------------------------+----------------------------+---------------------------+---------------------------+
+
+
++-------------------------------------------------------------------+
+; Setup Transfers                                                   ;
++------------+----------+----------+----------+----------+----------+
+; From Clock ; To Clock ; RR Paths ; FR Paths ; RF Paths ; FF Paths ;
++------------+----------+----------+----------+----------+----------+
+; clk        ; clk      ; 177765   ; 0        ; 0        ; 0        ;
++------------+----------+----------+----------+----------+----------+
+Entries labeled "false path" only account for clock-to-clock false paths and not path-based false paths. As a result, actual path counts may be lower than reported.
+
+
++-------------------------------------------------------------------+
+; Hold Transfers                                                    ;
++------------+----------+----------+----------+----------+----------+
+; From Clock ; To Clock ; RR Paths ; FR Paths ; RF Paths ; FF Paths ;
++------------+----------+----------+----------+----------+----------+
+; clk        ; clk      ; 177765   ; 0        ; 0        ; 0        ;
++------------+----------+----------+----------+----------+----------+
+Entries labeled "false path" only account for clock-to-clock false paths and not path-based false paths. As a result, actual path counts may be lower than reported.
+
+
+---------------
+; Report TCCS ;
+---------------
+No dedicated SERDES Transmitter circuitry present in device or used in design
+
+
+---------------
+; Report RSKM ;
+---------------
+No non-DPA dedicated SERDES Receiver circuitry present in device or used in design
+
+
++------------------------------------------------+
+; Unconstrained Paths Summary                    ;
++---------------------------------+-------+------+
+; Property                        ; Setup ; Hold ;
++---------------------------------+-------+------+
+; Illegal Clocks                  ; 0     ; 0    ;
+; Unconstrained Clocks            ; 0     ; 0    ;
+; Unconstrained Input Ports       ; 78    ; 78   ;
+; Unconstrained Input Port Paths  ; 5937  ; 5937 ;
+; Unconstrained Output Ports      ; 66    ; 66   ;
+; Unconstrained Output Port Paths ; 801   ; 801  ;
++---------------------------------+-------+------+
+
+
++-------------------------------------+
+; Clock Status Summary                ;
++--------+-------+------+-------------+
+; Target ; Clock ; Type ; Status      ;
++--------+-------+------+-------------+
+; clk_i  ; clk   ; Base ; Constrained ;
++--------+-------+------+-------------+
+
+
++------------------------------------------------------------------------------------------------------+
+; Unconstrained Input Ports                                                                            ;
++---------------+--------------------------------------------------------------------------------------+
+; Input Port    ; Comment                                                                              ;
++---------------+--------------------------------------------------------------------------------------+
+; apb_req_i[3]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[4]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[5]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[6]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[7]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[8]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[9]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[10] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[11] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[12] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[13] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[14] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[15] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[16] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[17] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[18] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[19] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[20] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[21] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[22] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[23] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[24] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[25] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[26] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[27] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[28] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[29] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[30] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[31] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[32] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[33] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[34] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[35] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[36] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[37] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[38] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[39] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[40] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[41] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[42] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[43] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[44] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[71] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[72] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[73] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[0]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[1]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[2]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[3]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[4]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[5]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[6]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[7]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[8]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[9]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[10] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[11] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[12] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[13] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[14] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[15] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[16] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[17] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[18] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[19] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[20] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[21] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[22] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[23] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[24] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[25] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[26] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[27] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[28] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[29] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[30] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[31] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; rst_ni        ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
++---------------+--------------------------------------------------------------------------------------+
+
+
++--------------------------------------------------------------------------------------------------------+
+; Unconstrained Output Ports                                                                             ;
++----------------+---------------------------------------------------------------------------------------+
+; Output Port    ; Comment                                                                               ;
++----------------+---------------------------------------------------------------------------------------+
+; apb_rsp_o[0]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[1]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[2]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[3]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[4]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[5]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[6]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[7]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[8]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[9]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[10]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[11]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[12]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[13]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[14]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[15]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[16]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[17]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[18]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[19]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[20]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[21]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[22]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[23]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[24]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[25]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[26]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[27]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[28]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[29]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[30]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[31]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[32]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[0]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[1]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[2]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[3]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[4]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[5]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[6]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[7]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[8]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[9]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[10] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[11] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[12] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[13] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[14] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[15] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[16] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[17] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[18] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[19] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[20] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[21] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[22] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[23] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[24] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[25] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[26] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[27] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[28] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[29] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[30] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[31] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; irq_o          ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
++----------------+---------------------------------------------------------------------------------------+
+
+
++------------------------------------------------------------------------------------------------------+
+; Unconstrained Input Ports                                                                            ;
++---------------+--------------------------------------------------------------------------------------+
+; Input Port    ; Comment                                                                              ;
++---------------+--------------------------------------------------------------------------------------+
+; apb_req_i[3]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[4]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[5]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[6]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[7]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[8]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[9]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[10] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[11] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[12] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[13] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[14] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[15] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[16] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[17] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[18] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[19] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[20] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[21] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[22] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[23] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[24] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[25] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[26] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[27] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[28] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[29] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[30] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[31] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[32] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[33] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[34] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[35] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[36] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[37] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[38] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[39] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[40] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[41] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[42] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[43] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[44] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[71] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[72] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_req_i[73] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[0]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[1]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[2]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[3]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[4]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[5]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[6]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[7]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[8]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[9]  ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[10] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[11] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[12] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[13] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[14] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[15] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[16] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[17] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[18] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[19] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[20] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[21] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[22] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[23] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[24] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[25] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[26] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[27] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[28] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[29] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[30] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_in_i[31] ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; rst_ni        ; No input delay, min/max delays, false-path exceptions, or max skew assignments found ;
++---------------+--------------------------------------------------------------------------------------+
+
+
++--------------------------------------------------------------------------------------------------------+
+; Unconstrained Output Ports                                                                             ;
++----------------+---------------------------------------------------------------------------------------+
+; Output Port    ; Comment                                                                               ;
++----------------+---------------------------------------------------------------------------------------+
+; apb_rsp_o[0]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[1]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[2]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[3]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[4]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[5]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[6]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[7]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[8]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[9]   ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[10]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[11]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[12]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[13]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[14]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[15]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[16]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[17]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[18]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[19]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[20]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[21]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[22]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[23]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[24]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[25]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[26]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[27]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[28]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[29]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[30]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[31]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; apb_rsp_o[32]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[0]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[1]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[2]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[3]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[4]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[5]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[6]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[7]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[8]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[9]  ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[10] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[11] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[12] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[13] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[14] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[15] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[16] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[17] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[18] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[19] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[20] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[21] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[22] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[23] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[24] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[25] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[26] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[27] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[28] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[29] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[30] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; gpio_out_o[31] ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
+; irq_o          ; No output delay, min/max delays, false-path exceptions, or max skew assignments found ;
++----------------+---------------------------------------------------------------------------------------+
+
+
++--------------------------+
+; Timing Analyzer Messages ;
++--------------------------+
+Info: *******************************************************************
+Info: Running Quartus Prime Timing Analyzer
+    Info: Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
+    Info: Processing started: Tue Dec 15 04:44:59 2026
+Info: Command: quartus_sta gpio -c gpio
+Info: qsta_default_script.tcl version: #1
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
+Info (21076): High junction temperature operating condition is not set. Assuming a default value of '85'.
+Info (21076): Low junction temperature operating condition is not set. Assuming a default value of '0'.
+Info (332104): Reading SDC File: 'gpio.sdc'
+Info (332151): Clock uncertainty is not calculated until you update the timing netlist.
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info: Found TIMING_ANALYZER_REPORT_SCRIPT_INCLUDE_DEFAULT_ANALYSIS = ON
+Info: Analyzing Slow 1200mV 85C Model
+Info (332146): Worst-case setup slack is 12.083
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):    12.083               0.000 clk 
+Info (332146): Worst-case hold slack is 0.401
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.401               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 9.702
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     9.702               0.000 clk 
+Info (332114): Report Metastability: Found 32 synchronizer chains.
+    Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
+    Info (332114): Number of Synchronizer Chains Found: 32
+    Info (332114): Shortest Synchronizer Chain: 2 Registers
+    Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+    Info (332114): Worst Case Available Settling Time: 32.156 ns
+    Info (332114): 
+Info: Analyzing Slow 1200mV 0C Model
+Info (334003): Started post-fitting delay annotation
+Info (334004): Delay annotation completed successfully
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info (332146): Worst-case setup slack is 12.738
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):    12.738               0.000 clk 
+Info (332146): Worst-case hold slack is 0.353
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.353               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 9.685
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     9.685               0.000 clk 
+Info (332114): Report Metastability: Found 32 synchronizer chains.
+    Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
+    Info (332114): Number of Synchronizer Chains Found: 32
+    Info (332114): Shortest Synchronizer Chain: 2 Registers
+    Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+    Info (332114): Worst Case Available Settling Time: 32.695 ns
+    Info (332114): 
+Info: Analyzing Fast 1200mV 0C Model
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info (332146): Worst-case setup slack is 15.938
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):    15.938               0.000 clk 
+Info (332146): Worst-case hold slack is 0.180
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.180               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 9.794
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     9.794               0.000 clk 
+Info (332114): Report Metastability: Found 32 synchronizer chains.
+    Info (332114): The design MTBF is not calculated because there are no specified synchronizers in the design.
+    Info (332114): Number of Synchronizer Chains Found: 32
+    Info (332114): Shortest Synchronizer Chain: 2 Registers
+    Info (332114): Fraction of Chains for which MTBFs Could Not be Calculated: 1.000
+    Info (332114): Worst Case Available Settling Time: 35.865 ns
+    Info (332114): 
+Info (332102): Design is not fully constrained for setup requirements
+Info (332102): Design is not fully constrained for hold requirements
+Info: Quartus Prime Timing Analyzer was successful. 0 errors, 1 warning
+    Info: Peak virtual memory: 577 megabytes
+    Info: Processing ended: Tue Dec 15 04:45:02 2026
+    Info: Elapsed time: 00:00:03
+    Info: Total CPU time (on all processors): 00:00:03
+
+
