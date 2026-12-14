@@ -7,6 +7,8 @@ Kiểm chứng theo:
   - HMAC qua INIT_LOAD + s_len_off=64 (trạng thái ipad/opad do mô hình tính, vai trò keyring):
     RFC 4231 và NIST CAVP HMAC [L=32]
   - proto_err khi tkeep sai quy ước
+  - Chế độ RAW (msg_nopad_i, D39): nén đúng 1 block 64 byte không padding → trạng thái chuỗi;
+    keyring tự tính ipad/opad, rồi dùng qua InitLoad cho HMAC (RFC 4231)
   - Thông lượng: cycle/block khi dữ liệu liên tục (đo giống cách đo secworks/OpenTitan)
 """
 import hashlib
@@ -36,7 +38,7 @@ class EngineTb:
 
     async def reset(self):
         d = self.dut
-        for s in ("msg_tvalid_i", "msg_tdata_i", "msg_tkeep_i", "msg_tlast_i", "msg_init_i", "msg_state_i", "msg_len_off_i"):
+        for s in ("msg_tvalid_i", "msg_tdata_i", "msg_tkeep_i", "msg_tlast_i", "msg_init_i", "msg_nopad_i", "msg_state_i", "msg_len_off_i"):
             getattr(d, s).value = 0
         d.res_ready_i.value = 1
         d.rst_ni.value = 0
@@ -80,6 +82,7 @@ class EngineTb:
             d.msg_tkeep_i.value = keep
             d.msg_tlast_i.value = int(last)
             d.msg_init_i.value = init
+            d.msg_nopad_i.value = 0
             d.msg_state_i.value = state
             d.msg_len_off_i.value = len_off
             for _ in range(20000):           # chặn treo vô hạn nếu engine deadlock
@@ -92,6 +95,34 @@ class EngineTb:
                 raise TimeoutError("s_tready không lên trong 20000 cycle (deadlock?)")
         d.msg_tvalid_i.value = 0
         d.msg_tlast_i.value = 0
+
+    async def send_raw(self, block: bytes, init=INIT_IV, state=0, tlast_at=15):
+        """Message RAW: đúng 16 word, không padding. tlast_at = chỉ số word mang tlast (None = không có)."""
+        assert len(block) == 64
+        d = self.dut
+        for i in range(16):
+            while self.gap_prob and random.random() < self.gap_prob:
+                d.msg_tvalid_i.value = 0
+                await RisingEdge(d.clk_i)
+            d.msg_tvalid_i.value = 1
+            d.msg_tdata_i.value = int.from_bytes(block[4 * i:4 * i + 4], "big")
+            d.msg_tkeep_i.value = 0xF
+            d.msg_tlast_i.value = int(i == tlast_at)
+            d.msg_init_i.value = init
+            d.msg_nopad_i.value = 1
+            d.msg_state_i.value = state
+            d.msg_len_off_i.value = 0
+            for _ in range(20000):
+                await ReadOnly()
+                rdy = d.msg_tready_o.value == 1
+                await RisingEdge(d.clk_i)
+                if rdy:
+                    break
+            else:
+                raise TimeoutError("msg_tready không lên trong 20000 cycle (deadlock?)")
+        d.msg_tvalid_i.value = 0
+        d.msg_tlast_i.value = 0
+        d.msg_nopad_i.value = 0
 
     async def wait_results(self, n, timeout=20000):
         for _ in range(timeout):
@@ -244,3 +275,73 @@ async def test_result_stall(dut):
     got = await send
     for m, g in zip(msgs, got):
         assert g == hashlib.sha256(m).digest(), f"len={len(m)}"
+
+
+@cocotb.test()
+async def test_raw_block(dut):
+    """Chế độ RAW: digest = trạng thái chuỗi sau khi nén đúng 1 block (không padding)."""
+    random.seed(int(os.environ.get("SEED", "11")))
+    tb = EngineTb(dut, gap_prob=0.2, ready_prob=0.7)
+    await tb.reset()
+    # 1) init = IV: kết quả = nén 1 block từ IV (đúng thứ tự ipad/opad của keyring)
+    for _ in range(8):
+        blk = os.urandom(64)
+        base = len(tb.results)
+        await tb.send_raw(blk)
+        await tb.wait_results(base + 1)
+        assert tb.results[-1] == M.state_to_bytes(M.compress(M.IV, blk))
+    # 2) init = LOAD với trạng thái bất kỳ
+    st = tuple(random.getrandbits(32) for _ in range(8))
+    blk = os.urandom(64)
+    base = len(tb.results)
+    await tb.send_raw(blk, init=INIT_LOAD, state=M.state_to_int(st))
+    await tb.wait_results(base + 1)
+    assert tb.results[-1] == M.state_to_bytes(M.compress(st, blk))
+    # 3) xen kẽ RAW và message thường liên tiếp: cờ RAW không được dính sang message sau
+    base = len(tb.results)
+    blk = os.urandom(64)
+    seq = [("raw", blk), ("msg", b"abc"), ("raw", blk[::-1]), ("msg", os.urandom(130)), ("msg", b"")]
+    want = []
+    for kind, m in seq:
+        if kind == "raw":
+            await tb.send_raw(m)
+            want.append(M.state_to_bytes(M.compress(M.IV, m)))
+        else:
+            await tb.send_msg(m)
+            want.append(hashlib.sha256(m).digest())
+    await tb.wait_results(base + len(seq))
+    assert tb.results[base:] == want
+    assert tb.proto_errs == 0
+    # 4) keyring thật: ipad/opad tính bằng chính engine rồi dùng cho HMAC (RFC 4231 case 2, 6)
+    for key, msg in [(b"Jefe", b"what do ya want for nothing?"),
+                     (b"\xaa" * 131, b"Test Using Larger Than Block-Size Key - Hash Key First")]:
+        k0 = (hashlib.sha256(key).digest() if len(key) > 64 else key).ljust(64, b"\x00")
+        base = len(tb.results)
+        await tb.send_raw(bytes(b ^ 0x36 for b in k0))
+        await tb.send_raw(bytes(b ^ 0x5C for b in k0))
+        await tb.wait_results(base + 2)
+        si, so = (int.from_bytes(r, "big") for r in tb.results[base:base + 2])
+        await tb.send_msg(msg, init=INIT_LOAD, state=si, len_off=64)
+        await tb.wait_results(base + 3)
+        await tb.send_msg(tb.results[-1], init=INIT_LOAD, state=so, len_off=64)
+        await tb.wait_results(base + 4)
+        assert tb.results[-1] == hmac.new(key, msg, hashlib.sha256).digest()
+    assert tb.proto_errs == 0
+
+
+@cocotb.test()
+async def test_raw_proto_err(dut):
+    """RAW: tlast sai vị trí → proto_err, nhưng message vẫn đúng 16 word và kết quả vẫn đúng."""
+    tb = EngineTb(dut)
+    await tb.reset()
+    blk = os.urandom(64)
+    await tb.send_raw(blk, tlast_at=8)            # tlast sớm (word 8) và thiếu tlast ở word 15 → 2 lỗi
+    await tb.wait_results(1)
+    await ClockCycles(dut.clk_i, 3)
+    assert tb.results[0] == M.state_to_bytes(M.compress(M.IV, blk))
+    assert tb.proto_errs == 2, tb.proto_errs
+    # sau lỗi, message thường kế tiếp vẫn đúng (không kẹt ở chế độ RAW)
+    got = (await tb.hash_msgs([b"abc"]))[0]
+    assert got == hashlib.sha256(b"abc").digest()
+    assert tb.proto_errs == 2
+

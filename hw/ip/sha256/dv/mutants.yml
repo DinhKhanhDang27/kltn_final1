@@ -3,7 +3,7 @@
 sim: icarus
 benches:
   core:   {tests: [test_nist_example_abc, test_nist_cavp_shortmsg, test_init_load_matches_model, test_throughput_back_to_back], configs: [default]}
-  engine: {tests: [test_all_lengths_0_200, test_hmac_rfc4231_and_cavp, test_random_gaps_backpressure, test_result_stall], configs: [db1, db0]}
+  engine: {tests: [test_all_lengths_0_200, test_hmac_rfc4231_and_cavp, test_random_gaps_backpressure, test_result_stall, test_raw_block, test_raw_proto_err], configs: [db1, db0]}
 mutants:
   - id: M1
     bench: core
@@ -103,3 +103,27 @@ mutants:
     file: hw/ip/sha256/rtl/sha256_engine.sv
     from: "      if (pop && cur_last_q) begin"
     to:   "      if (pop) begin"
+  - id: M17
+    bench: engine
+    note: RAW không đánh dấu block cuối (kết quả không bao giờ ra)
+    file: hw/ip/sha256/rtl/sha256_padder.sv
+    from: "            if (cnt_q == 5'd15) blk_last_d = 1'b1;"
+    to:   "            blk_last_d = blk_last_q;"
+  - id: M18
+    bench: engine
+    note: cờ RAW dính sang message sau (không xóa khi message mới bắt đầu)
+    file: hw/ip/sha256/rtl/sha256_padder.sv
+    from: "            nopad_d    = msg_nopad_i;"
+    to:   "            nopad_d    = nopad_q | msg_nopad_i;"
+  - id: M19
+    bench: engine
+    note: RAW không báo proto_err
+    file: hw/ip/sha256/rtl/sha256_padder.sv
+    from: "            proto_err_d  = (msg_tkeep_i != 4'b1111) || (msg_tlast_i != (cnt_q == 5'd15));"
+    to:   "            proto_err_d  = 1'b0;"
+  - id: M20
+    bench: engine
+    note: RAW kết thúc sớm một word (15 word thay vì 16)
+    file: hw/ip/sha256/rtl/sha256_padder.sv
+    from: "            first_beat_d = (cnt_q == 5'd15);"
+    to:   "            first_beat_d = (cnt_q == 5'd14);"

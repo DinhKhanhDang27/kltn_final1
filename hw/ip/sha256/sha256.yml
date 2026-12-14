@@ -1,10 +1,10 @@
 name: sha256
-version: 0.3.0
+version: 0.4.0
 status: verified
 description: >-
   Bộ tăng tốc SHA-256 (FIPS 180-4): nhận message qua AXI4-Stream 32 bit, padding bằng phần cứng,
   nén 1 round/cycle (65 cycle/block khi DoubleBuf=1), trả digest qua valid/ready; hỗ trợ HMAC bằng
-  nạp trạng thái ipad/opad tính sẵn (InitLoad + len_off = 64). Gồm các khối sha256_pkg, sha256_core
+  nạp trạng thái ipad/opad tính sẵn (InitLoad + len_off = 64); chế độ RAW (msg_nopad_i, D39) nén đúng 1 block không padding để tính trạng thái ipad/opad. Gồm các khối sha256_pkg, sha256_core
   (hàm nén), sha256_padder (padding + bộ đệm ghép) và top sha256_engine (wrapper, D30).
 top: sha256_engine
 rtl:

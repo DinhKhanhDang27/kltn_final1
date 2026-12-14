@@ -4,13 +4,13 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sha256"
 subtitle: "Bộ tăng tốc SHA-256: AXI4-Stream vào, padding phần cứng, 1 round/cycle, hỗ trợ HMAC"
 doc_id: "BLK-SHA256-001"
-version: "1.0"
+version: "1.1"
 date: "2026-12-14"
 status: "Đã review"
 author:
   - "Phạm Chí Đạt"
 ip_name: "sha256_engine (top) — sha256_padder, sha256_core, sha256_pkg"
-ip_version: "0.3.0"
+ip_version: "0.4.0"
 ip_status: "verified"
 manifest: "hw/ip/sha256/sha256.yml"
 landscape: true
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-14"
     author: "Phạm Chí Đạt"
     change: "Tạo tài liệu theo template BLK (D29) cho IP gộp sha256 (D30)"
+  - version: "1.1"
+    date: "2026-12-14"
+    author: "Phạm Chí Đạt"
+    change: "Thêm chế độ RAW (cổng msg_nopad_i, D39): REQ-FUNC-005, REQ-ERR-002, TEST-E8/E9, M17–M20; cập nhật kết quả mô phỏng, mutation 20/20 và tổng hợp Quartus"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sha256`.
@@ -75,7 +79,7 @@ Hành vi quan sát được:
 | FEAT-001, 002 | Băm đoạn 4 KB của frame video 720p/1080p (Merkle tầng 1) | Digest đúng chuẩn, theo kịp luồng | 4 KB/đoạn; 49 MB/s mỗi engine ở 50 MHz | PC tính ra digest khác → báo TAMPERED sai | REQ-FUNC-001, 002 | D10, D27 |
 | FEAT-001 | Chế độ FILE: so với `sha256sum` | SHA-256 chuẩn của cả file | File bất kỳ | Không kiểm chứng được với công cụ chuẩn | REQ-FUNC-001 | D10 |
 | FEAT-003 | Ký frame bằng HMAC-SHA-256 với khóa trong keyring | Không nén lại khối khóa cho mỗi message | Tiết kiệm 2 lần nén/message | Thông lượng HMAC giảm với message ngắn | REQ-FUNC-003 | FIPS 198-1; D15 |
-| FEAT-004, 005 | Đánh đổi diện tích ↔ thông lượng (ablation trong báo cáo) | Chọn cấu hình theo ngân sách LE | 2995 so với 2465 LE | Không có số liệu ablation | REQ-PERF-001, 002 | D18 |
+| FEAT-004, 005 | Đánh đổi diện tích ↔ thông lượng (ablation trong báo cáo) | Chọn cấu hình theo ngân sách LE | 3000 so với 2455 LE | Không có số liệu ablation | REQ-PERF-001, 002 | D18 |
 
 # Tài liệu chuẩn và thứ tự ưu tiên
 
@@ -114,9 +118,11 @@ Hành vi quan sát được:
 | REQ-FUNC-002 | Padder **PHẢI** chèn byte 0x80, các byte 0 và độ dài 64 bit (big-endian, tính bằng bit, cộng `msg_len_off_i`) đúng REF-001 §5.1.1, kể cả khi độ dài phải sang block mới. | REF-001 §5.1.1 | Mọi cấu hình | Mô phỏng: TEST-E2 (mọi độ dài 0..200 byte); mutant M8, M9, M12 |
 | REQ-FUNC-003 | Với `msg_init_i = InitLoad`, IP **PHẢI** bắt đầu từ `msg_state_i` và tính độ dài cộng thêm `msg_len_off_i` byte, để cho ra HMAC đúng khi được nạp trạng thái ipad/opad. | REF-002; D15 | Mọi cấu hình | Mô phỏng: TEST-E4, TEST-C6, TEST-C7, TEST-C8; mutant M10 |
 | REQ-FUNC-004 | Lõi **PHẢI** hiện thực hàm nén REF-001 §6.2.2 (64 round, hằng K, IV, Σ/σ/Ch/Maj). | REF-001 §6.2.2 | Mọi cấu hình | Mô phỏng: TEST-C1…TEST-C5 (gồm Monte Carlo); mutant M1–M6 |
+| REQ-FUNC-005 | Với `msg_nopad_i = 1` ở beat đầu, IP **PHẢI** nén đúng một block gồm 16 word nhận được, không thêm byte 0x80 và độ dài, và trả trạng thái chuỗi sau block đó (cùng định dạng digest) so với IV (`InitIv`) hoặc `msg_state_i` (`InitLoad`). Cờ RAW **PHẢI** chỉ áp dụng cho message đó, không dính sang message sau. | REF-001 §6.2.2; D39 | Mọi cấu hình | Mô phỏng: TEST-E8; mutant M17, M18, M20 |
 | REQ-IF-001 | Một beat **PHẢI** được nhận khi và chỉ khi `msg_tvalid_i = 1` và `msg_tready_o = 1`; byte đầu của beat nằm ở `msg_tdata_i[31:24]`. | REF-003 | Mọi cấu hình | Mô phỏng: TEST-E3 (tvalid nghỉ ngẫu nhiên) |
 | REQ-IF-002 | Kết quả **PHẢI** giữ nguyên ở `res_valid_o`/`res_digest_o` cho tới khi `res_ready_i = 1`; IP **PHẢI** không làm mất hay ghi đè kết quả chưa đọc. | D18 | Mọi cấu hình | Mô phỏng: TEST-E3, TEST-E7; mutant M11, M16 |
 | REQ-ERR-001 | Beat không phải cuối có `msg_tkeep_i != 4'b1111`, hoặc beat cuối có `tkeep` không dồn trái, **PHẢI** tạo xung `proto_err_o` đúng 1 cycle. | Spec §3.4 | Mọi cấu hình | Mô phỏng: TEST-E5 |
+| REQ-ERR-002 | Message RAW có beat với `tkeep != 4'b1111`, hoặc `tlast` không nằm đúng ở word thứ 16 (sớm hoặc thiếu), **PHẢI** tạo xung `proto_err_o` cho mỗi beat sai; message RAW luôn dài đúng 16 word và kết quả vẫn được trả. | D39 | Mọi cấu hình | Mô phỏng: TEST-E9; mutant M19 |
 | REQ-PERF-001 | Với `DoubleBuf = 1`, khi dữ liệu liên tục và bên nhận sẵn sàng, IP **PHẢI** xử lý 1 block mỗi 65 cycle. | D18 | CFG-DB1 | Mô phỏng: TEST-E6, TEST-C9; mutant M7 |
 | REQ-PERF-002 | Với `DoubleBuf = 0`, IP **PHẢI** xử lý 1 block mỗi 81 cycle. | D18 | CFG-DB0 | Mô phỏng: TEST-E6 |
 | REQ-CFG-001 | Hai cấu hình `DoubleBuf` **PHẢI** cho cùng digest với cùng message. | D18 | CFG-DB1, CFG-DB0 | Mô phỏng: toàn bộ TEST-E* ở cả hai cấu hình; mutant M13, M14 |
@@ -186,6 +192,7 @@ Khớp manifest và `hw/ip/sha256/rtl/sha256_engine.sv`.
 | `msg_tkeep_i` | vào | 4 | Byte hợp lệ (dồn trái) | CLK-SYS | Dữ liệu | – | Khi nhận beat | Mọi |
 | `msg_tlast_i` | vào | 1 | Beat cuối của message | CLK-SYS | Dữ liệu | – | Khi nhận beat | Mọi |
 | `msg_init_i` | vào | 2 (`init_e`) | `InitIv` / `InitLoad` (`InitCont` dành cho lõi) | CLK-SYS | Kênh phụ | – | Beat đầu | Mọi |
+| `msg_nopad_i` | vào | 1 | 1 = chế độ RAW: message đúng 16 word, không padding (D39) | CLK-SYS | Kênh phụ | – | Beat đầu | Mọi |
 | `msg_state_i` | vào | 256 | Trạng thái nạp khi `InitLoad` (H0 ở [255:224]) | CLK-SYS | Kênh phụ, bí mật | – | Beat đầu | Mọi |
 | `msg_len_off_i` | vào | 8 | Số byte đã nén trước (0, hoặc 64 với HMAC) | CLK-SYS | Kênh phụ | – | Beat đầu | Mọi |
 | `res_valid_o` | ra | 1 | Có kết quả | CLK-SYS | Điều khiển | 0 | Thanh ghi | Mọi |
@@ -220,7 +227,7 @@ Không áp dụng: IP không có ngắt. `res_valid_o` và `proto_err_o` đượ
 
 | Miền | Cổng clock | Cạnh | Dải tần số | Nguồn | Quan hệ với miền khác | Chính sách gating |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Lên | 50 MHz (D27); Fmax đo được 84,59 MHz trên EP4CE115 C7 (§13) | PLL0 của SoC | Một miền duy nhất | Không gating |
+| CLK-SYS | `clk_i` | Lên | 50 MHz (D27); Fmax đo được 84,56–86,55 MHz trên EP4CE115 C7 (§13) | PLL0 của SoC | Một miền duy nhất | Không gating |
 
 ## Tín hiệu đi qua miền clock (CDC)
 
@@ -336,9 +343,9 @@ Không áp dụng.
 |---|---|---|---|---|---|---|
 | PPA-001 | Thông lượng, `DoubleBuf = 1` | 65 cycle/block | Dữ liệu liên tục | cocotb (TEST-E6) | 65 cycle/block | Cứng |
 | PPA-002 | Thông lượng, `DoubleBuf = 0` | 81 cycle/block | Như trên | cocotb (TEST-E6) | 81 cycle/block | Cứng |
-| PPA-003 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | DB1: 84,59 MHz · DB0: 87,77 MHz | Cứng |
-| PPA-004 | Diện tích FPGA | Cluster 4 engine ≤ 15% chip | FPGA | Quartus fit | DB1: 2995 LE / 2137 FF · DB0: 2465 LE / 1625 FF · riêng lõi: 2255 LE / 1033 FF | Mục tiêu |
-| PPA-005 | Hiệu suất | Không thấp hơn OpenTitan `prim_sha2` cùng điều kiện (160 Mbit/s/kLE) | FPGA | Tính từ PPA-001..004 | DB1: 666 Mbit/s, 222 Mbit/s/kLE · DB0: 555 Mbit/s, 225 Mbit/s/kLE | Mục tiêu |
+| PPA-003 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | DB1: 86,55 MHz · DB0: 84,56 MHz | Cứng |
+| PPA-004 | Diện tích FPGA | Cluster 4 engine ≤ 15% chip | FPGA | Quartus fit | DB1: 3000 LE / 2138 FF · DB0: 2455 LE / 1626 FF · riêng lõi: 2255 LE / 1033 FF (commit `24ee146-dirty`, sau D39; trước đó 2995 / 2465 LE) | Mục tiêu |
+| PPA-005 | Hiệu suất | Không thấp hơn OpenTitan `prim_sha2` cùng điều kiện (160 Mbit/s/kLE) | FPGA | Tính từ PPA-001..004 | DB1: 682 Mbit/s, 227 Mbit/s/kLE · DB0: 535 Mbit/s, 218 Mbit/s/kLE | Mục tiêu |
 | PPA-006 | Diện tích / tần số ASIC | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo (P2.2) | – |
 
 So sánh với mã tham khảo cùng điều kiện: `docs/references/opensource/*/SPEC.pdf` (REF-SECWORKS-001, REF-OTHMAC-001).
@@ -385,6 +392,8 @@ Chạy: `make sim IP=sha256 SUITE=regress|full`. Bench `core` chạy `sha256_cor
 | TEST-E4 | REQ-FUNC-003 | `test_hmac_rfc4231_and_cavp`: RFC 4231 + 75 vector CAVP [L=32] | Khớp | Vector chính thức | DB1, DB0 |
 | TEST-E5 | REQ-ERR-001 | `test_proto_err`: beat giữa có tkeep sai | Đúng 1 xung `proto_err_o` | Lỗi | DB1, DB0 |
 | TEST-E6 | REQ-PERF-001, 002 | `test_throughput`: (T(20 block) − T(4 block)) / 16 | 65 (DB1) / 81 (DB0) | Hiệu năng | DB1, DB0 |
+| TEST-E8 | REQ-FUNC-005 | `test_raw_block`: 8 block ngẫu nhiên từ IV, 1 block từ `InitLoad`, xen kẽ RAW/message thường, và ipad/opad do chính engine tính rồi dùng cho HMAC (RFC 4231 case 2, 6); có tvalid nghỉ và res_ready ngẫu nhiên | Khớp mô hình nén 1 block, `hashlib`, `hmac` | Ngẫu nhiên, vector chính thức | DB1, DB0 |
+| TEST-E9 | REQ-ERR-002 | `test_raw_proto_err`: `tlast` ở word 8 và thiếu ở word 15 | Đúng 2 xung `proto_err_o`, kết quả đúng, message thường sau đó đúng | Lỗi | DB1, DB0 |
 | TEST-E7 | REQ-IF-002 | `test_result_stall`: `res_ready_i = 0` trong 500 cycle | Không nhận kết quả khi chưa đọc; đủ và đúng sau đó | Biên | DB1, DB0 |
 
 ## Mô hình tham chiếu và vector chính thức
@@ -409,21 +418,22 @@ Nguồn: `hw/ip/sha256/dv/mutants.yml`; chạy `make mutate IP=sha256`.
 | M12 | Độ dài đặt ở W13 thay vì W14 | engine |
 | M13–M14 | Dịch bộ đệm ghép ngược (DB1); nạp `w` ngược (DB0) | engine |
 | M15–M16 | Không đánh dấu block đầu message; ghi kết quả ở mọi block | engine |
+| M17–M18 | RAW không đánh dấu block cuối; cờ RAW dính sang message sau | engine |
+| M19–M20 | RAW không báo `proto_err_o`; RAW kết thúc sớm 1 word (15 thay vì 16) | engine |
 
 ## Kết quả
 
-Chạy ngày 2026-12-14 trên commit `93ed274` (lúc chạy chỉ có thay đổi chưa commit ở `doc/` và git hook, RTL/testbench/flow trùng khớp commit; các dòng được ghi là `93ed274-dirty`). Nguồn: `results/sim/sha256/summary.csv`.
+Chạy ngày 2026-12-14. Các dòng `regress` và `mutation` sau khi thêm chế độ RAW (D39) chạy trên cây làm việc chưa commit dựa trên `24ee146` (ghi là `24ee146-dirty`; RTL RAW và test mới chưa nằm trong commit). Các dòng `full` là kết quả cũ trên `93ed274`, **chưa chạy lại** sau D39. Nguồn: `results/sim/sha256/summary.csv`.
 
 | Suite | Bench | Simulator | Cấu hình | PASS | FAIL |
 |---|---|---|---|---|---|
 | regress | core | Icarus 13.0 | default | 8 | 0 |
-| regress | engine | Icarus 13.0 | DB1 / DB0 | 7 / 7 | 0 / 0 |
-| full | core (có Monte Carlo) | Verilator 5.054 | default | 9 | 0 |
-| full | engine | Icarus 13.0 | DB1 / DB0 | 7 / 7 | 0 / 0 |
-| full | engine | Verilator 5.054 | DB1 / DB0 | 7 / 7 | 0 / 0 |
-| mutation | core + engine | Icarus 13.0 | – | 16/16 mutant bị bắt | 0 lọt |
+| regress | engine | Icarus 13.0 | DB1 / DB0 | 9 / 9 | 0 / 0 |
+| full (cũ, `93ed274`, trước D39) | core (có Monte Carlo) | Verilator 5.054 | default | 9 | 0 |
+| full (cũ, `93ed274`, trước D39) | engine (7 test) | Icarus 13.0 / Verilator 5.054 | DB1 / DB0 | 7 / 7 | 0 / 0 |
+| mutation | core + engine | Icarus 13.0 | – | 20/20 mutant bị bắt | 0 lọt |
 
-Lint (`make lint IP=sha256`): sạch ở cả 4 bước. Thông lượng đo được khớp REQ-PERF-001/002 (65 và 81 cycle/block).
+Lint (`make lint IP=sha256`, sau D39): sạch ở cả 4 bước. Thông lượng đo được khớp REQ-PERF-001/002 (65 và 81 cycle/block).
 
 # DFT và khả năng kiểm tra
 
@@ -442,7 +452,7 @@ Lint (`make lint IP=sha256`): sạch ở cả 4 bước. Thông lượng đo đ�
 
 ## Ngân sách timing giao tiếp
 
-`res_*`, `proto_err_o` là đầu ra thanh ghi. `msg_tready_o` và `busy_o` là tổ hợp từ trạng thái bên trong (không phụ thuộc tổ hợp vào đầu vào cùng cycle). Đường dài nhất (Quartus STA, Slow 1200 mV 85°C, ràng buộc 10 ns): `u_core.round_q` → giải mã hằng `K[t]` → bộ cộng T1 → thanh ghi `e` (`wv_q[127:96]`), slack −1,822 ns (Fmax 84,59 MHz). Đây là chỗ biến thể lõi "tính trước W+K" (D28 mục 7) nhắm tới.
+`res_*`, `proto_err_o` là đầu ra thanh ghi. `msg_tready_o` và `busy_o` là tổ hợp từ trạng thái bên trong (không phụ thuộc tổ hợp vào đầu vào cùng cycle). Đường dài nhất (Quartus STA, Slow 1200 mV 85°C, ràng buộc 10 ns): `u_core.round_q` → giải mã hằng `K[t]` → bộ cộng T1 → thanh ghi `e` (`wv_q[127:96]`), slack −1,822 ns (Fmax 84,59 MHz; đo trước D39, chưa đo lại đường dài nhất sau khi thêm chế độ RAW; Fmax mới 84,56–86,55 MHz, dao động do place & route). Đây là chỗ biến thể lõi "tính trước W+K" (D28 mục 7) nhắm tới.
 
 ## Danh mục timing exception
 
@@ -452,7 +462,7 @@ Không có.
 
 | Chủ đề | Yêu cầu / giả định |
 |---|---|
-| FPGA | Đạt 50 MHz với dư > 60% (84,59 MHz đo riêng IP); 4 instance (D27) cần kiểm lại khi ghép cluster |
+| FPGA | Đạt 50 MHz với dư > 60% (84,56–86,55 MHz đo riêng IP); 4 instance (D27) cần kiểm lại khi ghép cluster |
 | ASIC | SKY130, OpenLane2; chưa chạy (PPA-006) |
 
 # Bảo mật, an toàn và độ tin cậy
@@ -474,6 +484,8 @@ Không có.
 | REQ-IF-001 | `sha256_padder` | TEST-E3 | Mô phỏng | DB1, DB0 | PASS (`93ed274`) |
 | REQ-IF-002 | `sha256_engine` | TEST-E3, E7; M11, M16 | Mô phỏng, mutation | DB1, DB0 | PASS (`93ed274`) |
 | REQ-ERR-001 | `sha256_padder` | TEST-E5 | Mô phỏng | DB1, DB0 | PASS (`93ed274`) |
+| REQ-FUNC-005 | `sha256_padder` (`raw_now`, `nopad_q`) | TEST-E8; M17, M18, M20 | Mô phỏng, mutation | DB1, DB0 | PASS (`24ee146-dirty`) |
+| REQ-ERR-002 | `sha256_padder` | TEST-E9; M19 | Mô phỏng, mutation | DB1, DB0 | PASS (`24ee146-dirty`) |
 | REQ-PERF-001 | core + padder (`asm_q`) | TEST-E6, C9; M7 | Mô phỏng, mutation | core, DB1 | PASS (`93ed274`) |
 | REQ-PERF-002 | core (`LoadWords`) + padder | TEST-E6 | Mô phỏng | DB0 | PASS (`93ed274`) |
 | REQ-CFG-001 | toàn IP | Mọi TEST-E*; M13, M14 | Mô phỏng, mutation | DB1, DB0 | PASS (`93ed274`) |
@@ -485,12 +497,13 @@ Không có.
 |---|---|---|---|---|
 | ASM-001 | Giả định | Nguồn AXIS tuân thủ quy ước `tkeep` (§6.3) | Vi phạm → digest sai, có `proto_err_o` | Mở |
 | ASM-002 | Giả định | Bên nhận đọc kết quả trong vòng vài chục cycle | Nếu chậm, message sau bị chặn ở block cuối | Mở |
-| DEP-001 | Phụ thuộc | Keyring cung cấp trạng thái ipad/opad | Cần cho HMAC | Chưa làm (P1) |
+| DEP-001 | Phụ thuộc | Keyring cung cấp trạng thái ipad/opad; tự tính bằng chế độ RAW của IP này (D39) | Cần cho HMAC | Đang làm (sha256_cluster) |
 | D15 | Quyết định | Chỉ SHA-256 | Không có SHA-224/384/512 | Đã chốt |
 | D18 | Quyết định | Bỏ thanh ghi trùng; tham số `DoubleBuf` | Hai cấu hình | Đã chốt |
 | D22 | Quyết định | Đặt tên theo lowRISC | Tên cổng/tín hiệu | Đã chốt |
 | D27 | Quyết định | Băm theo đoạn 4 KB, cluster `NumCores` | IP là một engine của cluster | Đã chốt |
 | D30 | Quyết định | Gộp core, padder, engine thành một IP | Một manifest, một SPEC | Đã chốt |
+| D39 | Quyết định | Thêm chế độ RAW (`msg_nopad_i`) để keyring tự tính ipad/opad | REQ-FUNC-005, REQ-ERR-002 | Đã chốt |
 | TBD-001 | Chưa quyết | Phát hiện `msg_init_i` không hợp lệ (2'd3) | ERR-003 | Cần quyết khi ghép cluster |
 | TBD-002 | Chưa quyết | Xóa bí mật sau mỗi message HMAC | Bảo mật | Cần quyết khi làm keyring |
 | TBD-003 | Chưa quyết | Waveform WaveDrom cho WF-001…003 | Tài liệu | P2.3 |

@@ -12,6 +12,11 @@
 //   - Kênh phụ msg_init_i / msg_state_i / msg_len_off_i được lấy mẫu ở beat ĐẦU của message
 //     (giống tuser): InitIv cho SHA-256 thường; InitLoad + trạng thái ipad/opad
 //     + len_off = 64 cho HMAC (độ dài tính cả block K⊕ipad đã nén trước).
+//   - msg_nopad_i (lấy ở beat đầu, D39): chế độ RAW — message đúng 16 word (64 byte), KHÔNG padding,
+//     block duy nhất được đánh dấu là block cuối nên digest = trạng thái chuỗi sau khi nén block đó.
+//     Dùng để keyring tính trạng thái ipad/opad (K⊕ipad / K⊕opad, init = InitIv) mà key không ra
+//     khỏi phần cứng. Độ dài message RAW cố định 16 word; tlast chỉ được kiểm: phải ở word thứ 16,
+//     mọi tkeep phải 1111, sai thì proto_err_o (block vẫn đóng sau 16 word).
 //   - Vi phạm quy ước → proto_err_o (xung 1 cycle), byte vẫn được xử lý như tkeep dồn trái.
 //
 // Padder sinh một dòng word 32 bit: dữ liệu → 0x80 → 0…0 → độ dài 64 bit (2 word),
@@ -41,6 +46,7 @@ module sha256_padder
     input logic [3:0] msg_tkeep_i,
     input logic msg_tlast_i,
     input init_e msg_init_i,  // lấy mẫu ở beat đầu message
+    input logic msg_nopad_i,  // 1 = RAW (64 byte, không padding), lấy ở beat đầu
     input logic [255:0] msg_state_i,
     input  logic [7:0]   msg_len_off_i,  // số byte đã được nén trước (0 hoặc 64), lấy ở beat đầu
 
@@ -75,6 +81,7 @@ module sha256_padder
   logic first_beat_d, first_beat_q;  // beat kế tiếp là beat đầu của message mới
   logic [60:0] nbytes_d, nbytes_q;  // số byte của message (tính cả len_off)
   init_e init_d, init_q;
+  logic nopad_d, nopad_q;  // message hiện tại là RAW
   logic [255:0]
       ld_state_d, ld_state_q;  // trạng thái LOAD; 1 bản là đủ vì lõi chốt nó
                                // vào chain lúc nhận block đầu
@@ -128,6 +135,10 @@ module sha256_padder
     endcase
   end
 
+  // RAW của message hiện tại (beat đầu thì lấy từ cổng, các beat sau lấy từ thanh ghi)
+  logic raw_now;
+  assign raw_now = first_beat_q ? msg_nopad_i : nopad_q;
+
   logic [60:0] nbytes_base;  // số byte trước beat này (beat đầu thì bắt đầu từ len_off)
   assign nbytes_base = first_beat_q ? 61'(msg_len_off_i) : nbytes_q;
 
@@ -145,7 +156,7 @@ module sha256_padder
     unique case (state_q)
       StData: begin
         wr      = beat;
-        wr_word = msg_tlast_i ? last_word : msg_tdata_i;
+        wr_word = (msg_tlast_i && !raw_now) ? last_word : msg_tdata_i;
       end
       StPad80: begin
         wr      = can_write;
@@ -196,6 +207,7 @@ module sha256_padder
     first_beat_d = first_beat_q;
     nbytes_d     = nbytes_q;
     init_d       = init_q;
+    nopad_d      = nopad_q;
     ld_state_d   = ld_state_q;
     proto_err_d  = 1'b0;
 
@@ -213,18 +225,26 @@ module sha256_padder
         if (beat) begin
           if (first_beat_q) begin
             init_d     = msg_init_i;
+            nopad_d    = msg_nopad_i;
             ld_state_d = msg_state_i;
           end
-          first_beat_d = msg_tlast_i;
-          proto_err_d  = keep_bad || (!msg_tlast_i && msg_tkeep_i != 4'b1111);
-          if (!msg_tlast_i) begin
-            nbytes_d = nbytes_base + 61'd4;
+          if (raw_now) begin
+            // RAW: đúng 16 word, tlast chỉ để kiểm; word thứ 16 đóng block cuối (nbytes không dùng)
+            first_beat_d = (cnt_q == 5'd15);
+            proto_err_d  = (msg_tkeep_i != 4'b1111) || (msg_tlast_i != (cnt_q == 5'd15));
+            if (cnt_q == 5'd15) blk_last_d = 1'b1;
           end else begin
-            nbytes_d = nbytes_base + 61'(nb);
-            if (nb == 3'd4) state_d = StPad80;  // đủ 4 byte → 0x80 ở word sau
-            else if (cnt_q == 5'd13)
-              state_d = StLenHi;  // 0x80 nằm ở W13 → độ dài ngay sau
-            else state_d = StPadZero;
+            first_beat_d = msg_tlast_i;
+            proto_err_d  = keep_bad || (!msg_tlast_i && msg_tkeep_i != 4'b1111);
+            if (!msg_tlast_i) begin
+              nbytes_d = nbytes_base + 61'd4;
+            end else begin
+              nbytes_d = nbytes_base + 61'(nb);
+              if (nb == 3'd4) state_d = StPad80;  // đủ 4 byte → 0x80 ở word sau
+              else if (cnt_q == 5'd13)
+                state_d = StLenHi;  // 0x80 nằm ở W13 → độ dài ngay sau
+              else state_d = StPadZero;
+            end
           end
         end
       end
@@ -266,6 +286,7 @@ module sha256_padder
       first_beat_q <= 1'b1;
       nbytes_q     <= '0;
       init_q       <= InitIv;
+      nopad_q      <= 1'b0;
       ld_state_q   <= '0;
       proto_err_q  <= 1'b0;
     end else begin
@@ -276,6 +297,7 @@ module sha256_padder
       first_beat_q <= first_beat_d;
       nbytes_q     <= nbytes_d;
       init_q       <= init_d;
+      nopad_q      <= nopad_d;
       ld_state_q   <= ld_state_d;
       proto_err_q  <= proto_err_d;
     end

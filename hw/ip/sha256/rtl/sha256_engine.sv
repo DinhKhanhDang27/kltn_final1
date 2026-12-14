@@ -30,6 +30,7 @@ module sha256_engine
     input  logic  [  3:0] msg_tkeep_i,
     input  logic          msg_tlast_i,
     input  init_e         msg_init_i,
+    input  logic          msg_nopad_i,
     input  logic  [255:0] msg_state_i,
     input  logic  [  7:0] msg_len_off_i,
 
@@ -90,6 +91,7 @@ module sha256_engine
       .msg_tkeep_i(msg_tkeep_i[3:0]),
       .msg_tlast_i(msg_tlast_i),
       .msg_init_i(msg_init_i),
+      .msg_nopad_i(msg_nopad_i),
       .msg_state_i(msg_state_i[255:0]),
       .msg_len_off_i(msg_len_off_i[7:0]),
       .blk_ready_i(blk_ready),  // Templated
