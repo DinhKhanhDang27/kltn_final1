@@ -348,3 +348,9 @@
 - **Quyết định:** bước 0 trong phiên chính (bộ lái APB dùng chung `hw/dv/common/apb_master.py`, spec SoC v0.4, ghi D49–D55, commit); rồi 5 subagent Sonnet (UART, GPIO, TIMER, SYSCTRL, SYSDBG), mỗi cái một worktree, chỉ sửa `hw/ip/<ip>/**` và tài liệu tham khảo của chính nó; cấm sửa `Makefile`, `util/**`, `docs/spec/**`, `fpga/**`, `CLAUDE.md`, README tham khảo, `open_questions.md`, `00_overview.md`. Phiên chính gộp theo thứ tự UART → GPIO → TIMER → SYSCTRL → SYSDBG, chạy `make gen check lint` sau mỗi lần gộp, rồi tổng hợp Quartus một lượt.
 - **Lý do:** bốn khối APB độc lập nhau; dải file tách bạch nên tránh xung đột gộp; các file dùng chung chỉ phiên chính sửa.
 - **Đã loại:** làm tuần tự (chậm); cho agent sửa file dùng chung (xung đột).
+
+## [2026-12-14] D56 — Hậu tố `_wrapper` cho file dùng Emacs AUTO; kiểm bằng `make check`
+- **Quyết định:** file RTL dùng Emacs verilog-mode AUTO phải có tên `*_wrapper` (dạng `<ip>_wrapper`, hoặc `<ip>_<giao-tiếp>_wrapper` khi một IP có nhiều wrapper), **trừ module `top:` của manifest IP** giữ tên IP (`sha256_cluster`, `uart`, `sysdbg`...). Ngược lại file tên `*_wrapper` bắt buộc có vùng AUTO. `ipgen validate` (trong `make check`) kiểm cả hai chiều; `<ip>_reg_top` (reggen sinh) và `top_*`/`chip_*` không đổi. Guide `naming_and_coding.md` v1.1 thay `_wrap` bằng `_wrapper`.
+- **Lý do (người dùng):** nhìn tên file biết file do Emacs sinh. Chọn chữ đủ `wrapper` theo cách lowRISC đặt trong mã vendor (`prim_pad_wrapper`), `_wrap` chưa file nào dùng nên đổi không tốn gì.
+- **Đã loại:** đổi cả top của IP thành `*_wrapper` (phải đổi manifest `top:`, SPEC, bench, tổng hợp và tên IP không còn trùng tên module); giữ `_wrap`.
+- **Hệ quả:** mọi wrapper sắp tới (Ibex + cầu OBI→AXI, adapter debug AXI↔mem, ghép SoC) đặt tên `*_wrapper`. Test: `util/ipgen/test_ipgen.py` (5 test mới, kiểm bằng cách tắt quy tắc thì 2 test fail).

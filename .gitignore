@@ -69,3 +69,4 @@ fpga/de2-115/synth_cluster/*.qsf
 fpga/de2-115/synth_cluster/*.sdc
 fpga/de2-115/synth_cluster/*.qpf
 fpga/de2-115/synth_cluster/*.log
+.claude/worktrees/

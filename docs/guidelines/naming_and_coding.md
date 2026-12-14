@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 (duyệt 2026-12-14, D26) |
+| Phiên bản | 1.1 (D56: hậu tố `_wrapper`; 1.0 duyệt 2026-12-14, D26) |
 | Ngày | 2026-12-14 |
 | Cơ sở | lowRISC Verilog Coding Style Guide, commit `854db0b` (`docs/references/style_guides/lowrisc/VerilogCodingStyle.md`). Ibex và OpenTitan cũng dùng guide này. |
 | Phạm vi | Mọi mã RTL, testbench, script, file cấu hình và tài liệu **của đồ án**. Mã trong `vendor/` giữ nguyên kiểu của upstream. |
@@ -18,7 +18,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | Tên IP | `lower_snake_case`, theo dạng `<chức năng>[_<biến thể>]`, duy nhất trong dự án. **Không** thêm tiền tố dự án vào tên module. | `sha256_core`, `sha256_engine`, `sha256_cluster`, `hmac_keyring`, `axi_dma`, `eth_mac_rgmii`, `udp_rx`, `sdram_ctrl`, `uart`, `gpio`, `rv_timer`, `rv_plic`, `sysctrl` | [LR §Naming] + [ĐA] |
 | Top SoC | `top_<cấu hình>` | `top_fpga`, `top_asic` | [ĐA] giống OpenTitan (`top_earlgrey`) |
 | Top theo board (có pad, PLL) | `chip_<board>` | `chip_de2115` | [ĐA] |
-| Wrapper | `<ip>_wrap` (bọc thêm logic) hoặc `<ip>_<bus>` (thêm giao tiếp bus) | `sha256_engine_axis`, `sha256_cluster_apb` | [ĐA] |
+| Wrapper | `<ip>_wrapper` (bọc thêm logic, ghép khối, bọc vendor); khi một IP có nhiều wrapper thì `<ip>_<giao-tiếp>_wrapper`. Mọi file dùng Emacs AUTO đều tên `*_wrapper`, trừ module `top:` của manifest IP (giữ tên IP) | `ibex_wrapper`, `sha256_engine_axis_wrapper` | [ĐA] D56; chữ đủ `wrapper` theo cách đặt của lowRISC (`prim_pad_wrapper`) |
 | Package | `<ip>_pkg`; package thanh ghi (sinh tự động) `<ip>_reg_pkg` | `sha256_pkg`, `top_fpga_pkg` | [LR §Package Dependencies] |
 | Khối thanh ghi (sinh tự động) | `<ip>_reg_top` | `sha256_cluster_reg_top` | [ĐA] giống OpenTitan |
 | Interface SV | `<tên>_if` (chỉ dùng trong DV, RTL tổng hợp không dùng interface) | `axis_if` | [ĐA] verilog-mode, sv2v và Quartus Lite đều xử lý interface kém |
@@ -91,10 +91,11 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 
 ## 7. Wrapper và top: viết bằng Emacs verilog-mode AUTO [ĐA]
 
-- Mọi wrapper và top (`*_wrap`, `*_axis`, `top_*`, `chip_*`) dùng `/*AUTOINST*/`, `/*AUTOINSTPARAM*/`, `/*AUTOLOGIC*/`, `/*AUTOINPUT*/`, `/*AUTOOUTPUT*/`, kèm `AUTO_TEMPLATE` khi cần đổi tên tín hiệu.
+- Mọi wrapper và top (`*_wrapper`, `top_*`, `chip_*`, và module `top:` của manifest IP) dùng `/*AUTOINST*/`, `/*AUTOINSTPARAM*/`, `/*AUTOLOGIC*/`, `/*AUTOINPUT*/`, `/*AUTOOUTPUT*/`, kèm `AUTO_TEMPLATE` khi cần đổi tên tín hiệu.
 - Cấu hình dùng chung đặt ở `.dir-locals.el` tại gốc repo: thư mục thư viện, `verilog-typedef-regexp "_[et]\\'"`, không dùng tab. **Không** đặt các biến này trong "Local Variables" ở cuối file: đã thử và regexp bị escape sai, làm cổng kiểu enum bị nhận nhầm thành interface.
 - Mở rộng AUTO bằng script batch `util/vauto.sh`: chạy `emacs --batch ... -f verilog-batch-auto`, sau đó `verible-verilog-format`. Đã kiểm trên `sha256_engine`: chạy hai lần cho kết quả giống hệt, và cổng enum được khai báo đúng.
 - Không sửa tay nội dung nằm giữa `// Beginning of automatic...` và `// End of automatics`.
+- **Tên file phản ánh việc dùng AUTO (D56).** `make check` (`ipgen validate`) báo lỗi khi: (1) một file `rtl` của IP chứa `AUTOINST`/`AUTOLOGIC`/`AUTO_TEMPLATE`/vùng `Beginning of automatic` mà tên không kết thúc `_wrapper` và không phải module `top:` của manifest; (2) file tên `*_wrapper` mà không có vùng AUTO. `<ip>_reg_top` do reggen sinh (không dùng AUTO) nên không thuộc quy tắc này.
 
 ## 8. Testbench và kiểm chứng [ĐA]
 

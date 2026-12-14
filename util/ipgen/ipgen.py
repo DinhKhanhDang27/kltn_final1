@@ -109,8 +109,29 @@ def validate_ip(ip: Ip, ips: dict[str, Ip]) -> list[str]:
                 for item in d.get(kind, []):
                     if not re.search(rf"\b{re.escape(item['name'])}\b", body):
                         errs.append(f"{kind}: '{item['name']}' không có trong module {d['top']}")
+    errs.extend(_wrapper_naming_errors(ip))
     if d.get("doc") and not (ip.dir / d["doc"]).is_file():
         errs.append(f"doc: không có file {d['doc']}")
+    return errs
+
+
+# Dấu hiệu file dùng Emacs verilog-mode AUTO (nằm trong comment nên đọc file nguyên bản, D56)
+AUTO_RE = re.compile(r"/\*\s*AUTO[A-Z_]+|AUTO_TEMPLATE|Beginning of automatic")
+
+
+def _wrapper_naming_errors(ip: Ip) -> list[str]:
+    """D56: file dùng AUTO phải tên `*_wrapper`, trừ module `top` của manifest; file `*_wrapper` phải dùng AUTO."""
+    errs = []
+    for f in ip.data["rtl"]:
+        p = ip.dir / f
+        if not p.is_file():
+            continue
+        stem = p.stem
+        uses_auto = bool(AUTO_RE.search(p.read_text(encoding="utf-8")))
+        if uses_auto and not stem.endswith("_wrapper") and stem != ip.data["top"]:
+            errs.append(f"rtl: {f} dùng Emacs AUTO nên phải đặt tên '*_wrapper' (hoặc là module top của IP)")
+        if stem.endswith("_wrapper") and not uses_auto:
+            errs.append(f"rtl: {f} tên '*_wrapper' nhưng không có vùng AUTO của verilog-mode")
     return errs
 
 

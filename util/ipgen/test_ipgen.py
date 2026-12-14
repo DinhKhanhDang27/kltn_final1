@@ -134,6 +134,41 @@ def test_package_as_top(tmp_path):
     assert errors(tmp_path, "pkgx") == []
 
 
+# ------------------------------------------------------------------ đặt tên wrapper (D56)
+def mk_ip_with_sub(root: Path, sub_name: str, sub_body: str) -> None:
+    """IP `x` có thêm file rtl/<sub_name>.sv chứa module cùng tên."""
+    d = mk_ip(root, "x", rtl=["rtl/x.sv", f"rtl/{sub_name}.sv"])
+    (d / "rtl" / f"{sub_name}.sv").write_text(f"module {sub_name};\n{sub_body}\nendmodule\n")
+
+
+AUTO_BODY = "  /*AUTOINST*/\n  // Beginning of automatic\n  // End of automatics"
+
+
+def test_auto_file_must_be_named_wrapper(tmp_path):
+    mk_ip_with_sub(tmp_path, "x_glue", AUTO_BODY)
+    assert any("x_glue.sv" in e and "_wrapper" in e for e in errors(tmp_path, "x"))
+
+
+def test_auto_file_named_wrapper_is_ok(tmp_path):
+    mk_ip_with_sub(tmp_path, "x_bus_wrapper", AUTO_BODY)
+    assert errors(tmp_path, "x") == []
+
+
+def test_wrapper_name_without_auto_is_rejected(tmp_path):
+    mk_ip_with_sub(tmp_path, "x_bus_wrapper", "  // không có AUTO")
+    assert any("x_bus_wrapper.sv" in e and "AUTO" in e for e in errors(tmp_path, "x"))
+
+
+def test_manifest_top_may_use_auto_without_wrapper_suffix(tmp_path):
+    mk_ip(tmp_path, "x", rtl_body="module x;\n  /*AUTOINST*/\nendmodule\n")
+    assert errors(tmp_path, "x") == []
+
+
+def test_plain_file_without_auto_is_ok(tmp_path):
+    mk_ip_with_sub(tmp_path, "x_core", "  // thường")
+    assert errors(tmp_path, "x") == []
+
+
 # ------------------------------------------------------------------ tích hợp reggen (D25, D33)
 DEMO_REGS = Path(__file__).resolve().parents[1] / "reggen" / "tests" / "demo_regs.yml"
 
