@@ -15,6 +15,16 @@ Ngôn ngữ trao đổi: tiếng Việt.
 - Ngoại lệ duy nhất: tên file cấu hình `CLAUDE.md` (công cụ bắt buộc tên này), không phải ghi công.
 - Trong `notes/`, viết theo ngôi trung tính ("đã đề xuất", "đã cài") hoặc theo người dùng, không viết "Claude đề xuất".
 
+## Phân việc theo model (áp dụng từ 2026-12-14)
+Cấu hình: `.claude/settings.local.json` (`opusplan`: plan mode dùng Opus, ngoài plan mode dùng Sonnet) và subagent Haiku trong `.claude/agents/`.
+- **Mọi đề xuất, phương án, bước tiếp theo, danh sách việc đều kèm nhãn model trong ngoặc ở cuối**, để người dùng tự chỉnh:
+  - **(Opus — plan mode)**: thiết kế kiến trúc, chốt quyết định và đánh đổi, phân tích số liệu, debug khó, review RTL quan trọng.
+  - **(Sonnet)**: làm theo kế hoạch đã chốt: viết/sửa RTL, testbench, script, SPEC, notes.
+  - **(Haiku — repo-lookup)**: tra cứu file, quyết định, spec.
+  - **(Haiku — flow-runner)**: chạy `make check/lint/sim/regress/mutate/syn-fpga`, pytest, tóm tắt kết quả.
+- Đề xuất nhiều bước thì gắn nhãn từng bước.
+- Nhãn chỉ là khuyến nghị; người dùng tự đổi model. Không tự đổi model giữa phiên (mất prompt cache).
+
 ## Quy tắc tài liệu tham khảo và mã nguồn mở
 1. **Mỗi khối thiết kế đều phải có dẫn chứng.** Khi viết một khối (SHA, HMAC, AXI, MAC, SD...), tải chuẩn hoặc đặc tả gốc và test vector chính thức của khối đó vào `docs/references/`. Cập nhật `docs/references/README.md` (trạng thái, nguồn, ngày tải).
 2. **Mã nguồn mở được kéo về để tham khảo** vào `docs/references/opensource/<tên>/`. Mỗi nguồn bắt buộc có `SPEC.md` gồm:

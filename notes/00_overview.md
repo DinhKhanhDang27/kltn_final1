@@ -46,4 +46,5 @@
 - [x] P0 hạ tầng (D22–D25): hw/ip/<ip>/, manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
 - [x] SPEC theo template + PDF: secworks, OpenTitan, Ibex; template BLK cho IP của đồ án (D29)
 - [x] IP sha256 gộp (D30) + SPEC BLK-SHA256-001 (PDF), 16/16 mutant; spec AMBA đúng bản (D31)
-- [ ] HMAC keyring, dispatcher theo đoạn 4 KB, cluster NumCores (D27)
+- [~] Generator thanh ghi (D33): reggen + apb_pkg viết xong, lint sạch; unit test 13/13, test RTL PASS; đã nối ipgen, mutation 13/13 (D38)
+- [ ] sha256_cluster (D35): dispatcher đoạn 4 KB + header (D32), keyring, HMAC outer tự động (D34), FIFO kết quả, thanh ghi APB; hai đường vào MAC/DMA (D37)

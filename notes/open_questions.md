@@ -9,6 +9,15 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 10. **Hạn nộp và template báo cáo** — người dùng sẽ trả lời sau.
 
 ## Việc cần làm (không phải câu hỏi)
+- [x] Test RTL của reggen đã sửa (2026-12-14, phiên 03): lỗi testbench (ghi tín hiệu trong pha ReadOnly), `apb()` nay gọi `NextTimeStep()` trước. `make check` PASS, pytest 36/36.
+- [x] reggen nối vào `ipgen gen/check` + mutation 13/13 (D38, phiên 03).
+- [x] P1 sha256_cluster: chế độ raw cho engine (D39), SPEC v1.1.
+- [ ] Chạy lại `make regress SUITE=full` cho sha256 (Verilator) và STA đường dài nhất sau D39.
+- [x] P2 `prim_fifo_sync` (BLK-FIFOSYNC-001).
+- [ ] TBD của prim_fifo_sync: TBD-001 bộ nhớ ASIC (FF hay OpenRAM), TBD-002 WaveDrom, TBD-003 SVA/coverage, TBD-004 scan, TBD-005 sdc, TBD-006 xóa nội dung bộ nhớ.
+- [ ] Tải PDF gốc UG-20175 (hoặc bản Quartus 24.1) từ intel.com thay cho bản sao Hamburg 18.1.
+- [ ] **Ưu tiên tiếp:** P3–P6 cluster (kế hoạch `/home/chidat/.claude/plans/keen-swinging-hinton.md`); commit khi người dùng cho phép.
+- [ ] Spec v0.3: memory map (thanh ghi cluster sau cầu AXI→APB, D33), dispatcher theo đoạn (D27/D32), hai đường vào (D37).
 - [ ] Spec v0.3: cập nhật theo D26–D28 (Merkle 4 KB, NumCores, msg_tuser, cổng lệnh Ibex nối thẳng SRAM, OpenRAM, UDP checksum = 0).
 - [x] Viết lại 3 SPEC (secworks, opentitan_hmac, vendor/ibex) theo template + sinh PDF.
 - [x] P0 hạ tầng P0.2–P0.10 (2026-12-14).

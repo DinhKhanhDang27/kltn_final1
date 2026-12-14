@@ -185,3 +185,57 @@
 - **Lý do:** khi kiểm chứng, phát hiện Issue J và L (đã có trong repo) **không còn mô tả AXI3/AXI4/AXI4-Lite** (ARM ghi: "superseded by the AXI5 interface"), nên D12 viện dẫn "AXI4 theo Issue L" là không khớp. Issue H.c là bản cuối còn mô tả AXI4/AXI4-Lite. Repo cũng chưa có spec AXIS dù SPEC của sha256 đã trích dẫn nó (vi phạm rule 1).
 - **Đã kiểm trong H.c:** AXI4-Lite (§B1.1): burst luôn 1, dùng hết độ rộng bus 32 hoặc 64 bit, không có exclusive access. AXI4: burst INCR 1–256, các kiểu burst khác 1–16.
 - **Đã loại:** chuyển sang gọi tên AXI5/AXI5-Lite theo Issue L (không đem lại lợi ích; `pulp-platform/axi` hiện thực theo AXI4).
+
+## [2026-12-14] D32 — Merkle 2 tầng có header tách miền và gắn chỉ số
+- **Quyết định:** với frame video (D27):
+  - `leaf_i = SHA256("SVPL" ‖ chunk_idx_i ‖ đoạn_i)` (đoạn 4 KB, đoạn cuối có thể ngắn hơn);
+  - `root = SHA256("SVPN" ‖ frame_id ‖ n_chunks ‖ leaf_0 ‖ … ‖ leaf_{n−1})`;
+  - `chunk_idx`, `frame_id`, `n_chunks` là số 32 bit big-endian; "SVPL"/"SVPN" là 4 byte ASCII.
+  - Chế độ FILE vẫn là SHA-256 chuẩn của cả file (khớp `sha256sum`).
+- **Lý do:** tách miền leaf/node theo thực hành chuẩn (kiểu RFC 6962); gắn chỉ số đoạn và frame_id vào digest để không hoán đổi được. Header 8 byte vẫn vừa 65 block cho đoạn 4 KB (4096 + 8 + 9 ≤ 4160), không tốn thêm thông lượng. Header thẳng hàng word 32 bit, phần cứng không phải dịch byte.
+- **Đã loại:** không header (D27 gốc): không tách miền leaf/node.
+
+## [2026-12-14] D33 — Làm generator thanh ghi (P1.1, D25) ngay; thanh ghi cluster dùng APB
+- **Quyết định:** viết generator `data/<ip>_regs.yml` → `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv` (APB4 Completer), `<ip>_regs.h`, bảng Markdown cho SPEC; có testbench và mutation riêng. Thanh ghi của cluster nằm sau cầu AXI→APB (cập nhật memory map ở spec v0.3).
+- **Lý do:** đúng rule 2 (một nguồn duy nhất); cluster là IP đầu tiên có thanh ghi.
+- **Đã loại:** viết tay tạm thời (vi phạm rule 2, phải làm lại).
+
+## [2026-12-14] D34 — Bước băm ngoài của HMAC do phần cứng tự động thực hiện
+- **Quyết định:** khi một job HMAC xong bước trong, cluster tự đưa digest trong (32 byte) cùng trạng thái opad của slot vào lại chính engine đó; firmware chỉ nhận HMAC cuối, không thấy digest trong (như spec v0.2 §5.1).
+- **Lý do:** nhanh hơn (không qua firmware), digest trong không lộ ra phần mềm.
+- **Đã loại:** firmware điều khiển bước ngoài.
+
+## [2026-12-14] D35 — Cluster là IP riêng `sha256_cluster`, phụ thuộc IP `sha256`
+- **Quyết định:** `hw/ip/sha256_cluster/` chứa dispatcher, keyring, tuần tự HMAC, thu kết quả + FIFO, khối thanh ghi; manifest khai báo `depends: [sha256]`. IP `sha256` (engine) giữ nguyên, có SPEC riêng (BLK-SHA256-001).
+- **Lý do:** cluster là tầng hệ thống dùng engine như linh kiện (giống OpenTitan tách `prim_sha2` khỏi `hmac`); engine đã kiểm chứng đủ không phải chạy lại khi sửa cluster; dùng lại được engine riêng (lõi tối ưu, ASIC).
+- **Đã loại:** gộp vào IP `sha256` (SPEC và test phình to, trộn hai tầng).
+
+## [2026-12-14] D36 — ~~Cluster nhận dữ liệu từ DMA ("lưu rồi băm"), sửa D8~~ → ĐÃ THAY THẾ bởi D37
+- **Quyết định:** dữ liệu vào cluster qua DMA `MEM2STREAM` từ SDRAM; MAC (khi làm) ghi payload vào SDRAM bằng DMA `STREAM2MEM`. Cluster có một cổng AXIS vào, không phụ thuộc nguồn; nối MAC trực tiếp (băm ngay khi nhận, D8 cũ) để dành làm tùy chọn sau bằng bộ chọn nguồn phía trước.
+- **Lý do (người dùng chọn):** tách cluster khỏi MAC → đơn giản, dễ kiểm chứng, băm lại được; MAC có thể làm sau; dữ liệu nằm sẵn trong SDRAM cho VGA.
+- **Hệ quả / rủi ro:** SDRAM phải đọc thêm một lần. 720p: 55 + 55 + 110 (VGA) ≈ 220/260 MB/s, ổn. **1080p: 93 + 93 + 110 ≈ 296 MB/s, vượt ngân sách** nếu VGA vẫn đọc 720p60 → phải giảm tải VGA (preview 30 fps / độ phân giải thấp hơn) hoặc giới hạn 1080p (TBD, ghi trong open_questions).
+- **Đã loại:** MAC → cluster trực tiếp làm đường chính (D8): phải theo kịp mạng, không băm lại được khi lỗi.
+
+## [2026-12-14] D37 — Hai đường vào một cluster: MAC trực tiếp (thời gian thực) + DMA từ SDRAM (thay D36)
+- **Quyết định:** cluster có một cổng AXIS; phía trước có bộ chọn nguồn (chỉ đổi ở ranh giới message):
+  - **Đường A (thời gian thực):** MAC + UDP → cluster trực tiếp (băm ngay khi nhận, như D8); đồng thời DMA `STREAM2MEM` ghi một bản payload vào SDRAM để VGA hiển thị.
+  - **Đường B:** SDRAM → DMA `MEM2STREAM` → cluster: chế độ FILE, băm lại khi mất gói, dữ liệu từ thẻ SD, chạy thử cluster trước khi có MAC.
+  - **Đường C:** CPU ghi trực tiếp vào cluster (`CPU_DATA`): tầng 2 Merkle, hash chain, HMAC của tag.
+  - Thứ tự làm: cluster → DMA (đường B) → demo từ SDRAM → MAC (đường A).
+- **Lý do:** người dùng muốn có cả MAC lẫn DMA, và cách bảo đảm mục tiêu dự án. Đường A giữ thời gian thực, đủ băng thông 1080p (SDRAM chỉ ghi 93 + VGA 110 ≈ 203/260 MB/s, không đọc lại để băm). Đường B giữ khả năng kiểm chứng và cho phép làm theo giai đoạn. Rủi ro băng thông 1080p của D36 không còn.
+- **Đã loại:** chỉ đường B (D36: 1080p vượt băng thông SDRAM); chỉ đường A (không băm lại được, phụ thuộc MAC xong mới demo được).
+
+## [2026-12-14] D38 — Nối reggen vào ipgen; mutation cho generator; bỏ kiểm "aligned" thừa
+- **Quyết định:** `ipgen gen/check` tự sinh/kiểm `rtl/<ip>_reg_{pkg,top}.sv`, `sw/<ip>_regs.h`, bảng SPEC cho mọi IP có `data/<ip>_regs.yml` (rule 2, 11). Mutation của generator: `util/reggen/mutants.yml` + `mutate.py` (`make mutate-reggen`), 13/13 bị bắt. Bỏ biểu thức `aligned` khỏi `reg_top` sinh ra.
+- **Lý do:** `addr_hit` so sánh cả 32 bit địa chỉ với OFFSET nên địa chỉ lệch word luôn không trúng, `aligned` là logic thừa (mutant R7 tương đương, test không thể phân biệt). Mutation còn lộ lỗ hổng testbench: chưa kiểm PRDATA = 0 khi giao dịch ghi lỗi → đã bổ sung.
+- **Đã loại:** giữ `aligned` và ghi waiver cho mutant tương đương (giữ logic thừa trong mọi IP).
+
+## [2026-12-14] D39 — Thiết kế sha256_cluster: FIFO vào 4 KB/engine, chế độ raw cho engine, kết quả đúng thứ tự
+- **Quyết định:**
+  - Mỗi lane có FIFO vào `InFifoDepth` = 1024 word (4 KB) để dispatcher đẩy hết một đoạn rồi chuyển lane ngay (4 engine chạy song song thật). ASIC đặt nhỏ hơn.
+  - Thêm cổng `msg_nopad_i` cho `sha256_padder`/`sha256_engine`: message đúng 64 byte, không padding, kết quả là trạng thái chuỗi. Keyring dùng chế độ này để tự tính trạng thái ipad/opad, key không ra phần mềm.
+  - Chia đoạn và thu kết quả cùng theo vòng tròn lane 0→N−1 nên FIFO kết quả luôn đúng thứ tự.
+  - AXIS tuser (lấy ở beat đầu): `{frame_id, stream_id, mode, hmac, keyslot}`. Lỗi: 1 proto_err, 2 slot chưa LOAD (message trả kết quả có cờ lỗi, không treo), 3 ghi CPU_DATA khi FIFO đầy.
+- **Lý do:** luồng vào tuần tự 0,6–1 word/cycle còn mỗi engine chỉ nhận ≈ 0,25 word/cycle; engine hiện tại chỉ trả digest đã padding nên không tự tính được ipad/opad; thứ tự cố định giúp firmware ghép Merkle tầng 2 không cần bộ đệm sắp xếp.
+- **Đã loại:** FIFO nhỏ (mất song song, không đạt 720p/1080p); bộ đệm chung + DMA xen kẽ (không dùng được cho đường MAC); firmware tính ipad/opad (key đi qua phần mềm); kết quả xong trước ra trước (firmware phải sắp lại).
+- Kế hoạch: `/home/chidat/.claude/plans/keen-swinging-hinton.md` (P1–P6).
