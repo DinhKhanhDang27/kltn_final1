@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "svp/dgm",
+  "title": "Mô tả một sơ đồ khối (D82): doc/<tên>.dgm.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["diagram", "nodes"],
+  "properties": {
+    "diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "desc"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Trùng tên file (không kể .dgm.yml)"},
+        "title": {"type": "string", "minLength": 3, "description": "Tên hình (vào <title> của SVG)"},
+        "desc": {"type": "string", "minLength": 10, "description": "Mô tả cho người dùng đọc màn hình (vào <desc>)"},
+        "kind": {"enum": ["block"], "default": "block"},
+        "direction": {"enum": ["right", "down"], "default": "right"},
+        "fit": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"page": {"enum": ["portrait", "landscape"], "default": "landscape"}}
+        },
+        "max_crossings": {"type": "integer", "minimum": 0, "description": "Nâng ngưỡng giao cắt; phải giải thích trong desc"},
+        "legend": {"type": "boolean", "default": true}
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "label": {"type": "string", "minLength": 1},
+          "class": {"$ref": "#/$defs/nodeclass"},
+          "group": {"$ref": "#/$defs/id", "description": "Nhóm cha"}
+        }
+      }
+    },
+    "nodes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "label": {"type": "string", "minLength": 1},
+          "sub": {"type": "array", "items": {"type": "string"}},
+          "class": {"$ref": "#/$defs/nodeclass"},
+          "group": {"$ref": "#/$defs/id"},
+          "mono": {"type": "boolean", "description": "Dòng phụ dùng font đơn cách (tên tín hiệu)"},
+          "width": {"type": "number", "minimum": 20},
+          "height": {"type": "number", "minimum": 20},
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "side"],
+              "properties": {
+                "id": {"$ref": "#/$defs/id"},
+                "side": {"enum": ["west", "east", "north", "south"]},
+                "label": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$"},
+          "to": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$"},
+          "label": {"type": "string"},
+          "class": {"enum": ["data", "bus", "ctrl", "irq", "clk", "rst", "pin"], "default": "data"},
+          "dir": {"enum": ["forward", "both"], "default": "forward"},
+          "net": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Các cạnh cùng net được phép chia thân chung"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "nodeclass": {"enum": ["cpu", "memory", "bus", "periph", "logic", "accel", "ext", "ip", "clock"], "default": "logic"}
+  }
+}

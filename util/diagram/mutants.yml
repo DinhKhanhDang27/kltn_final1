@@ -1,0 +1,70 @@
+# Mutation test cho bộ vẽ sơ đồ (CLAUDE.md quy tắc 6, 11) — chạy: make mutate-diagram
+# Mỗi mutant tắt hoặc làm sai một kiểm tra/phép đo; bộ test (test_diagram.py) phải FAIL.
+mutants:
+  - {id: D1,  file: validate.py, note: "DGM-ORTHO không phát hiện đoạn chéo",
+     from: "            if not (_is_h(a, b) or _is_v(a, b)):", to: "            if False:"}
+  - {id: D2,  file: validate.py, note: "DGM-ARROW không so hướng đoạn cuối với cạnh cổng đích",
+     from: "            if _dir_of(a, b) != want:", to: "            if False:"}
+  - {id: D3,  file: validate.py, note: "DGM-ARROW không kiểm đoạn cuối tối thiểu",
+     from: "            if tail < st[\"min_tail\"] - EPS:", to: "            if False:"}
+  - {id: D4,  file: validate.py, note: "DGM-ARROW không kiểm mũi tên kết thúc đúng tại cổng đích",
+     from: "        if abs(b[0] - dst.x) > EPS or abs(b[1] - dst.y) > EPS:", to: "        if False:"}
+  - {id: D5,  file: validate.py, note: "DGM-CROSS-NODE bỏ qua nút khác",
+     from: "                if _seg_hits_rect(a, b, n.rect):", to: "                if False:"}
+  - {id: D6,  file: validate.py, note: "DGM-CROSS-NODE bỏ qua nhóm không liên quan",
+     from: "                if _seg_hits_rect(a, b, g.rect):", to: "                if False:"}
+  - {id: D7,  file: validate.py, note: "DGM-OVERLAP bỏ qua đoạn ngang",
+     from: "                        if abs(a[1] - c[1]) < sep - 0.01 and", to: "                        if False and"}
+  - {id: D8,  file: validate.py, note: "DGM-OVERLAP bỏ qua đoạn dọc",
+     from: "                        if abs(a[0] - c[0]) < sep - 0.01 and", to: "                        if False and"}
+  - {id: D9,  file: validate.py, note: "DGM-OVERLAP không cho phép cùng net (luôn báo hoặc luôn bỏ): bỏ điều kiện net",
+     from: "            if ei.net and ei.net == ej.net:\n                continue\n            for a, b in _segments(ei):\n                for c, d in _segments(ej):\n                    if _is_h(a, b) and _is_h(c, d):",
+     to: "            for a, b in _segments(ei):\n                for c, d in _segments(ej):\n                    if _is_h(a, b) and _is_h(c, d):"}
+  - {id: D10, file: validate.py, note: "DGM-CROSS không đếm giao cắt",
+     from: "                        n += 1\n    return n", to: "                        n += 0\n    return n"}
+  - {id: D11, file: validate.py, note: "DGM-CROSS nâng ngưỡng vô hạn",
+     from: "    if n > limit:", to: "    if n > limit + 10 ** 6:"}
+  - {id: D12, file: validate.py, note: "DGM-JOG không phát hiện bậc thang",
+     from: "            if 0.01 < ln < 10:", to: "            if 0.01 < ln < 0.5:"}
+  - {id: D13, file: validate.py, note: "DGM-PORT không kiểm khoảng cách cổng",
+     from: "                if d < need - EPS:", to: "                if False:"}
+  - {id: D14, file: validate.py, note: "DGM-PORT không kiểm cổng nằm trên cạnh nút",
+     from: "                if on_edge > EPS:", to: "                if False:"}
+  - {id: D15, file: validate.py, note: "DGM-PORT cho phép cổng nằm trên vùng chữ",
+     from: "                if side in (\"west\", \"east\") and not p.auto and coord < n.rect.y + n.header_h - EPS:", to: "                if False:"}
+  - {id: D16, file: validate.py, note: "DGM-FIT không kiểm bề rộng chữ",
+     from: "        if n.rect.w + 0.01 < need_w:", to: "        if False:"}
+  - {id: D17, file: validate.py, note: "DGM-FIT không kiểm chiều cao chữ",
+     from: "        if n.rect.h + 0.01 < n.header_h + n.bottom_extra:", to: "        if False:"}
+  - {id: D18, file: validate.py, note: "DGM-SPACE không kiểm khoảng cách nút",
+     from: "            if ns[i].rect.inflate(sp[\"min_node_gap\"] / 2 - 0.01).overlaps(ns[j].rect.inflate(sp[\"min_node_gap\"] / 2 - 0.01)):", to: "            if False:"}
+  - {id: D19, file: validate.py, note: "DGM-SPACE không kiểm lề trong nhóm",
+     from: "        if n.group is None:\n            continue\n        g = spec.groups[n.group]", to: "        continue\n        g = spec.groups[n.group]"}
+  - {id: D20, file: validate.py, note: "DGM-LABEL không kiểm nhãn đè nút",
+     from: "            if r.overlaps(n.rect):", to: "            if False:"}
+  - {id: D21, file: validate.py, note: "DGM-LABEL không kiểm nhãn đè cạnh khác",
+     from: "                if _seg_hits_rect(a, b, r, shrink=0.0):", to: "                if False:"}
+  - {id: D22, file: validate.py, note: "DGM-LABEL không kiểm khoảng cách nhãn tới cạnh",
+     from: "        if near > 16:", to: "        if near > 10 ** 6:"}
+  - {id: D23, file: validate.py, note: "DGM-FONT không kiểm cỡ chữ hiệu dụng",
+     from: "    if eff < st[\"min_effective_pt\"] - 0.01:", to: "    if False:"}
+  - {id: D24, file: validate.py, note: "DGM-CANVAS không kiểm chiều cao",
+     from: "    if geo.height * scale > fit[\"max_height_pt\"]:", to: "    if False:"}
+  - {id: D25, file: style.yml, note: "hệ số an toàn của phép đo chữ về 0,5 (đo thiếu)",
+     from: "  safety: 1.03 ", to: "  safety: 0.50 "}
+  - {id: D26, file: metrics.py, note: "xuống dòng không bao giờ cắt",
+     from: "            if cur and text_width(trial, size, kind) > max_w:", to: "            if False:"}
+  - {id: D27, file: metrics.py, note: "kích thước nút không tính nhãn cổng hai bên",
+     from: "    width = max(node.text_w + 2 * sp[\"pad\"], ww + we + port_gap + 2 * sp[\"pad\"])", to: "    width = node.text_w + 2 * sp[\"pad\"]"}
+  - {id: D28, file: layout.py, note: "không bỏ điểm trùng/thẳng hàng sau định tuyến",
+     from: "    changed = True\n    while changed and len(out) > 2:", to: "    changed = False\n    while changed and len(out) > 2:"}
+  - {id: D29, file: render_svg.py, note: "mũi tên vẽ ở đầu nguồn thay vì đầu đích",
+     from: "        poly, base = _arrow(pts[-1], pts[-2], sp[\"arrow_len\"], sp[\"arrow_half\"])", to: "        poly, base = _arrow(pts[0], pts[1], sp[\"arrow_len\"], sp[\"arrow_half\"])"}
+  - {id: D30, file: render_drawio.py, note: "drawio bỏ điểm gấp khúc của cạnh",
+     from: "        pts = \"\".join(f'<mxPoint x=\"{f(x)}\" y=\"{f(y)}\"/>' for x, y in e.points[1:-1])", to: "        pts = \"\""}
+  - {id: D31, file: model.py, note: "cổng tự động của đầu nguồn đặt sai phía",
+     from: "    out_side, in_side = (\"east\", \"west\") if direction == \"right\" else (\"south\", \"north\")", to: "    out_side, in_side = (\"west\", \"east\") if direction == \"right\" else (\"north\", \"south\")"}
+  - {id: D32, file: dgm.py, note: "check không so file với nội dung sinh lại",
+     from: "            if not path.is_file() or path.read_bytes() != want:", to: "            if not path.is_file():"}
+  - {id: D33, file: dgm.py, note: "check bỏ qua lỗi ràng buộc",
+     from: "        if errors(r.issues):\n            print(f\"{rel(p)}: còn lỗi ràng buộc\")", to: "        if False:\n            print(f\"{rel(p)}: còn lỗi ràng buộc\")"}

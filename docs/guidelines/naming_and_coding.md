@@ -33,6 +33,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | UTF-8 cho comment tiếng Việt, xuống dòng kiểu POSIX, không có tab, không có khoảng trắng cuối dòng, tối đa **100 ký tự/dòng**. | [LR §General File Appearance] |
 | Script: `lower_snake_case.{sh,py}`; manifest `<ip>.yml`; file danh sách nguồn (sinh tự động) `<ip>.f`; mô tả thanh ghi `data/<ip>_regs.yml`; khóa trong YAML viết `lower_snake_case`. | [ĐA] D24, D25 |
 | Testbench cocotb: `dv/<ip>/test_<ip>.py`, top HDL (nếu cần) `tb_<ip>.sv`; mô hình tham chiếu `<thuật toán>_model.py`. | [ĐA] |
+| Sơ đồ: nguồn `<tên>.dgm.yml` (chữ thường, gạch dưới, `diagram.id` trùng tên file) đặt cạnh tài liệu dùng nó, ví dụ `hw/ip/<ip>/doc/<ip>_block.dgm.yml`; file sinh `<tên>.svg`, `.drawio`, `.png` cùng thư mục, không sửa tay. | [ĐA] D82 |
 | Ràng buộc: `<top>.sdc` (timing, dùng chung Quartus/OpenROAD), `<top>.qsf` (pin, Quartus), `config.yaml` (OpenLane). | [ĐA] |
 
 ## 3. Cổng và tín hiệu

@@ -14,3 +14,6 @@ export PDK=sky130A
 # oss-cad-suite (yosys/sby/eqy) — đặt CUỐI PATH để không đè iverilog/verilator của env soc
 export PATH=$PATH:$HOME/tools/oss-cad-suite/bin
 export PATH=$PATH:$HOME/tools/sv2v/sv2v-Linux
+# Node.js (bộ vẽ sơ đồ util/diagram dùng elkjs; cài bằng nvm) — lấy bản mới nhất có sẵn
+NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+[ -n "$NODE_BIN" ] && export PATH=$PATH:$NODE_BIN

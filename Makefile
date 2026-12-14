@@ -10,7 +10,7 @@ CONFIG ?=
 FIX    ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help ips gen check lint sim regress mutate test-util mutate-reggen tools syn-fpga docs hooks clean
+.PHONY: help ips gen check lint sim regress mutate test-util mutate-reggen mutate-diagram diagrams tools syn-fpga docs hooks clean
 
 help:  ## In danh sách lệnh
 	@echo "Dùng: make <lệnh> [IP=<ip>] [SUITE=smoke|regress|full] [SIM=icarus|verilator] [CONFIG=<cfg>]"
@@ -22,8 +22,9 @@ ips:  ## Liệt kê IP (tên, phiên bản, trạng thái)
 gen:  ## Sinh lại mọi file từ manifest (.f, .dir-locals.el)
 	@$(ENV) $(PY) util/ipgen/ipgen.py gen
 
-check:  ## Kiểm manifest + mọi file sinh ra còn khớp nguồn + phiên bản tool + test của util
+check:  ## Kiểm manifest + mọi file sinh ra còn khớp nguồn + hình sơ đồ + phiên bản tool + test của util
 	@$(ENV) $(PY) util/ipgen/ipgen.py validate && $(PY) util/ipgen/ipgen.py check && \
+	  $(PY) util/diagram/dgm.py check --all && \
 	  bash util/check_tools.sh && $(PY) -m pytest -q -p no:cacheprovider util
 
 lint:  ## Lint RTL (Verilator -Wall + Verible lowRISC + format). FIX=1 để tự định dạng
@@ -42,6 +43,12 @@ mutate:  ## Mutation test: make mutate IP=sha256_engine [ID="M1 M2"] [NOFF=1: ch
 
 mutate-reggen:  ## Mutation test cho generator thanh ghi (util/reggen/mutants.yml)
 	@$(ENV) $(PY) util/reggen/mutate.py
+
+diagrams:  ## Sinh lại mọi hình sơ đồ (.svg, .drawio, .png) từ *.dgm.yml (D82). Một hình: make diagrams F=đường/dẫn.dgm.yml
+	@$(ENV) $(PY) util/diagram/dgm.py gen $(if $(F),$(F),--all)
+
+mutate-diagram:  ## Mutation test cho bộ vẽ sơ đồ (util/diagram/mutants.yml)
+	@$(ENV) $(PY) util/diagram/mutate.py
 
 tools:  ## Kiểm phiên bản tool so với tools/versions.yml
 	@bash util/check_tools.sh

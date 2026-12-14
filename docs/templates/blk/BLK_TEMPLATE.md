@@ -108,6 +108,8 @@ revisions:
 
 ## Block diagram
 
+*Hình sinh từ `doc/<tên>.dgm.yml` bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
+
 ![*Tên hình — nguồn (vẽ cho đồ án; file nguồn SVG trong doc/)*](../spec/diagram_placeholder.svg){width=75%}
 
 ## Giao dịch và luồng dữ liệu

@@ -81,6 +81,10 @@ revisions:
 
 ## Block diagram
 
+*Hình sinh từ `doc/<tên>.dgm.yml` bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
+
+*Hình của upstream: dùng hình gốc và ghi nguồn. Hình vẽ lại: sinh bằng công cụ trên và ghi "vẽ lại".*
+
 ![*Chú thích hình: tên + nguồn (của upstream: đường dẫn file / vẽ lại từ mã nguồn)*](diagram_placeholder.svg){width=90%}
 
 ## Các khối con

@@ -1,0 +1,10 @@
+{
+  "name": "dgm-elk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Phụ thuộc Node của util/diagram (D82): chỉ elkjs, phiên bản ghim trong tools/versions.yml",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "elkjs": "0.12.2"
+  }
+}

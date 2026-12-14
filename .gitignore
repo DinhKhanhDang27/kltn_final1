@@ -70,3 +70,5 @@ fpga/de2-115/synth_cluster/*.sdc
 fpga/de2-115/synth_cluster/*.qpf
 fpga/de2-115/synth_cluster/*.log
 .claude/worktrees/
+# Bộ vẽ sơ đồ: phụ thuộc Node cài bằng util/diagram/setup.sh
+util/diagram/node/node_modules/

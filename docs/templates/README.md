@@ -6,6 +6,7 @@ Mọi tài liệu mới thuộc loại có template ở đây đều phải tạ
 |---|---|---|
 | `spec/` | Đặc tả **mã nguồn tham khảo** (`docs/references/opensource/*/SPEC.md`, mã `REF-*`) và **mã vendor** (`hw/vendor/*/SPEC.md`, mã `VND-*`): tóm tắt, nguồn gốc, đo lại, so sánh | `SPEC.md` + `SPEC.pdf` (khổ dọc) |
 | `blk/` | **Đặc tả thiết kế khối** cho IP của đồ án (`hw/ip/<ip>/doc/SPEC.md`, mã `BLK-*`): hợp đồng thiết kế 22 mục, yêu cầu PHẢI/NÊN/CÓ THỂ có mã `REQ-*`, truy vết yêu cầu → test | `SPEC.md` + `SPEC.pdf` (khổ ngang) |
+| `diagram/` | **Sơ đồ và mọi hình** của đồ án (D82): sơ đồ khối, FSM, luồng. Nguồn YAML `<tên>.dgm.yml`, công cụ `util/diagram` tự bố trí, định tuyến, đo chữ, kiểm ràng buộc rồi sinh `.svg`, `.drawio`, `.png` | `<tên>.svg` (nhúng PDF), `.drawio`, `.png` |
 
 ## spec/
 
@@ -39,3 +40,13 @@ Dùng chung `spec/build_pdf.sh` và `spec/spec_style.typ` (thêm `landscape: tru
 - Bảng cổng, tham số, clock, reset phải khớp manifest `<ip>.yml` (D24); thanh ghi chỉ khai báo trong `data/<ip>_regs.yml` (D25).
 - Quyết định dùng mã `Dxx` của `notes/decisions.md`, không lập hệ mã quyết định riêng.
 - Kết quả (§13, §15.5, §19) chỉ lấy từ `results/`, kèm commit.
+
+## diagram/
+
+| File | Vai trò |
+|---|---|
+| `diagram_template.dgm.yml` | Khung sơ đồ khối có chú thích từng khóa. Chép thành `<tên>.dgm.yml` cạnh tài liệu dùng nó |
+| `STYLE.md` | Chuẩn hình ảnh: quy trình, ràng buộc `DGM-*` kèm cách sửa, lớp nút và loại cạnh, cách nhúng, giới hạn đã biết |
+| `diagram_template.{svg,drawio,png}` | Bản sinh của khung (kiểm bằng `make check`) |
+
+**Quy tắc:** mọi hình phải sinh từ `.dgm.yml` bằng `make diagrams`; không vẽ tay (CLAUDE.md quy tắc 13). Cài một lần: `source env.sh && bash util/diagram/setup.sh`.

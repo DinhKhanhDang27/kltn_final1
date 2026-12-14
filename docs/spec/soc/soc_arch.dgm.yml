@@ -1,0 +1,34 @@
+diagram:
+  id: soc_arch
+  title: "Kiến trúc SoC: crossbar AXI4 và cầu sang mạng APB"
+  desc: "Bốn master (Ibex lệnh, Ibex dữ liệu, DMA, cầu JTAG) đi vào crossbar AXI4 ở trên; crossbar nối sáu slave ở dưới: BootROM, SRAM, SDRAM, cầu AXI sang APB, thanh ghi DMA và thanh ghi MAC. Cầu AXI sang APB dẫn tới các ngoại vi."
+  direction: down
+  fit: {page: landscape}
+nodes:
+  - {id: ibex, label: "Ibex RV32IMC", sub: ["cấu hình small"], class: cpu,
+     ports: [{id: i, side: south, label: "M0"}, {id: d, side: south, label: "M1"}]}
+  - {id: dma, label: "DMA", sub: ["scatter-gather"], class: periph, ports: [{id: m, side: south, label: "M2"}]}
+  - {id: jtag, label: "Cầu JTAG → AXI", sub: ["5 chân JTAG hoặc", "USB-Blaster"], class: periph,
+     ports: [{id: m, side: south, label: "M3"}]}
+  - {id: xbar, label: "AXI4 crossbar", sub: ["32 bit dữ liệu, ID 4 bit"], class: bus,
+     ports: [{id: m0, side: north, label: "M0"}, {id: m1, side: north, label: "M1"}, {id: m2, side: north, label: "M2"},
+             {id: m3, side: north, label: "M3"},
+             {id: s0, side: south, label: "S0"}, {id: s1, side: south, label: "S1"}, {id: s2, side: south, label: "S2"},
+             {id: s3, side: south, label: "S3"}, {id: s4, side: south, label: "S4"}, {id: s5, side: south, label: "S5"}]}
+  - {id: rom, label: "BootROM", sub: ["0x0000_0000"], class: memory, ports: [{id: s, side: north}]}
+  - {id: sram, label: "SRAM", sub: ["0x1000_0000"], class: memory, ports: [{id: s, side: north}]}
+  - {id: sdram, label: "SDRAM ctrl", sub: ["0x8000_0000", "chỉ FPGA"], class: memory, ports: [{id: s, side: north}]}
+  - {id: apb, label: "AXI → APB", sub: ["0x4000_0000", "UART, GPIO, TIMER,", "SYSCTRL, SHA cluster,", "CLINT, PLIC, SPI, SD, VGA"], class: bus, ports: [{id: s, side: north}]}
+  - {id: dmacsr, label: "DMA CSR", sub: ["0x5001_0000"], class: periph, ports: [{id: s, side: north}]}
+  - {id: maccsr, label: "MAC CSR", sub: ["0x5002_0000", "chỉ FPGA"], class: periph, ports: [{id: s, side: north}]}
+edges:
+  - {from: ibex.i, to: xbar.m0, class: bus}
+  - {from: ibex.d, to: xbar.m1, class: bus}
+  - {from: dma.m, to: xbar.m2, class: bus}
+  - {from: jtag.m, to: xbar.m3, class: bus}
+  - {from: xbar.s0, to: rom.s, class: bus}
+  - {from: xbar.s1, to: sram.s, class: bus}
+  - {from: xbar.s2, to: sdram.s, class: bus}
+  - {from: xbar.s3, to: apb.s, class: bus}
+  - {from: xbar.s4, to: dmacsr.s, class: bus}
+  - {from: xbar.s5, to: maccsr.s, class: bus}

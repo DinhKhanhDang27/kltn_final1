@@ -22,3 +22,10 @@ tools:
   pdk_sky130:    {expect: "0fe599b2afb6708d281543108caf8310912f54af", cmd: "cat $PDK_ROOT/sky130A/SOURCES", src: "ciel"}
   pandoc:        {expect: "pandoc 3.14",              cmd: "pandoc --version",                 src: "conda-forge (env soc)"}
   typst:         {expect: "typst 0.15.1",             cmd: "typst --version",                  src: "conda-forge (env soc)"}
+  node:          {expect: "v22.",                     cmd: "node --version",                   src: "nvm (~/.nvm), dùng cho util/diagram (D82)"}
+  elkjs:         {expect: "0.12.2",                   cmd: "node -e \"console.log(require('./util/diagram/node/node_modules/elkjs/package.json').version)\"", src: "npm (util/diagram/node/package-lock.json), EPL-2.0 hoặc GPL-3.0+"}
+  pillow:        {expect: "12.1.1",                   cmd: "python3 -c 'import PIL;print(PIL.__version__)'",       src: "pip (env soc), đo chữ cho util/diagram"}
+  rsvg_convert:  {expect: "rsvg-convert version 2.",  cmd: "rsvg-convert --version",           src: "hệ thống (apt librsvg2-bin), sinh PNG từ SVG"}
+  font_noto_sans: {expect: "NotoSans",                cmd: "fc-match -f '%{file}' 'Noto Sans'", src: "hệ thống (fonts-noto-core); font của hình và PDF"}
+  font_dejavu_mono: {expect: "DejaVuSansMono",        cmd: "fc-match -f '%{file}' 'DejaVu Sans Mono'", src: "hệ thống (fonts-dejavu-core)"}
+

@@ -1,0 +1,72 @@
+# ====================================================================
+# KHUNG SƠ ĐỒ KHỐI (D82). Chép thành <tên>.dgm.yml cạnh tài liệu dùng nó, sửa nội dung, rồi:
+#     make diagrams F=<đường/dẫn/tên>.dgm.yml
+# Công cụ tự bố trí, định tuyến mũi tên trực giao, đo chữ bằng font thật, kiểm ràng buộc, rồi sinh
+# <tên>.svg (nhúng vào PDF), <tên>.drawio (mở trong draw.io) và <tên>.png. KHÔNG sửa các file sinh ra.
+# Ràng buộc và lý do: docs/templates/diagram/STYLE.md. Không đặt tọa độ, màu hay cỡ chữ ở đây.
+# ====================================================================
+diagram:
+  id: diagram_template            # PHẢI trùng tên file (không kể .dgm.yml); chữ thường, số, gạch dưới
+  title: "Mẫu sơ đồ khối của một IP"                     # tên hình, vào <title> của SVG
+  desc: "Một IP APB có thanh ghi, lõi xử lý và FIFO; CPU cấu hình qua APB, lõi báo ngắt về CPU, clock nối vào cả hai khối."  # mô tả cho người dùng đọc màn hình
+  direction: right                # right = luồng trái sang phải; down = trên xuống dưới (nên dùng cho bus nhiều slave)
+  fit: {page: landscape}          # trang PDF sẽ nhúng: landscape (bề rộng 251 mm) hoặc portrait (164 mm)
+  # legend: false                 # tắt chú giải (mặc định bật)
+  # max_crossings: 6              # ngưỡng giao cắt cạnh; nâng phải giải thích trong desc
+
+groups:                           # khung gom nút (IP, subsystem); có thể lồng nhau bằng khóa group
+  - {id: ip, label: "ip_demo (top)", class: ip}
+
+nodes:
+  # class: cpu | memory | bus | periph | logic | accel | ext | ip | clock   (màu theo style.yml)
+  # sub: các dòng phụ nhỏ hơn; mono: true để dòng phụ dùng font đơn cách (tên tín hiệu)
+  # ports: side = west | east | north | south; thứ tự khai báo = thứ tự trên cạnh (trên xuống, hoặc trái sang phải)
+  - id: cpu
+    label: "CPU"
+    sub: ["master APB"]
+    class: cpu
+    ports:
+      - {id: apb, side: east, label: "APB"}
+      - {id: irq, side: west, label: "irq"}
+  - id: clk
+    label: "Clock / reset"
+    class: clock
+    ports:
+      - {id: clk, side: south, label: "clk"}
+  - id: regs
+    label: "u_reg_top"
+    sub: ["APB4, sinh bởi reggen"]
+    class: logic
+    group: ip
+    ports:
+      - {id: apb, side: west, label: "apb"}
+      - {id: cfg, side: east, label: "reg2hw"}
+      - {id: clk, side: north}
+  - id: core
+    label: "u_core"
+    sub: ["FSM và datapath"]
+    class: accel
+    group: ip
+    ports:
+      - {id: cfg, side: west, label: "reg2hw"}
+      - {id: out, side: east, label: "data"}
+      - {id: irq, side: east, label: "irq"}
+      - {id: clk, side: north}
+  - id: fifo
+    label: "FIFO"
+    sub: ["prim_fifo_sync", "16 × 8 bit"]
+    mono: true
+    class: memory
+    group: ip
+    ports:
+      - {id: in, side: west}
+
+edges:
+  # class: data | bus | ctrl | irq | clk | rst | pin ; dir: forward (mặc định) | both ; net: các cạnh cùng net được chia thân
+  # Đầu mũi tên luôn ở đích. Điểm cuối ghi "nút.cổng"; ghi "nút" trơn thì công cụ tạo cổng tự động.
+  - {from: cpu.apb, to: regs.apb, label: "APB4", class: bus}
+  - {from: regs.cfg, to: core.cfg, class: ctrl}
+  - {from: core.out, to: fifo.in, label: "dữ liệu", class: data}
+  - {from: core.irq, to: cpu.irq, class: irq}
+  - {from: clk.clk, to: regs.clk, class: clk, net: clock}
+  - {from: clk.clk, to: core.clk, class: clk, net: clock}

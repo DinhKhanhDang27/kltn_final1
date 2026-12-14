@@ -1,0 +1,21 @@
+diagram: {id: good_small, title: "Mẫu nhỏ hợp lệ", desc: "Sơ đồ thử nghiệm của bộ vẽ", direction: right, fit: {page: landscape}}
+groups:
+  - {id: soc, label: "SoC", class: ip}
+nodes:
+  - id: cpu
+    label: "Ibex"
+    sub: ["RV32IMC"]
+    class: cpu
+    group: soc
+    ports: [{id: m0, side: east, label: "M0"}, {id: m1, side: east, label: "M1"}]
+  - {id: xbar, label: "AXI4 crossbar", class: bus, group: soc,
+     ports: [{id: s0, side: west, label: "S0"}, {id: s1, side: west, label: "S1"}, {id: m0, side: east, label: "M0"}, {id: m1, side: east, label: "M1"}]}
+  - {id: rom, label: "BootROM", class: memory, group: soc, ports: [{id: s, side: west, label: "axi"}]}
+  - {id: apb, label: "AXI to APB", class: bus, group: soc, ports: [{id: s, side: west, label: "axi"}]}
+  - {id: pc, label: "PC", class: ext}
+edges:
+  - {from: cpu.m0, to: xbar.s0, label: "AXI4 32b", class: bus}
+  - {from: cpu.m1, to: xbar.s1, class: bus}
+  - {from: xbar.m0, to: rom.s, class: bus}
+  - {from: xbar.m1, to: apb.s, class: bus}
+  - {from: pc, to: cpu, label: "JTAG", class: pin}
