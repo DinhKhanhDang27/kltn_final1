@@ -1,0 +1,178 @@
+# Mutation test cho IP timer (CLAUDE.md quy tắc 6) — chạy: make mutate IP=timer
+# Mỗi mutant phải làm ít nhất một test FAIL. Mutant tương đương không đưa vào danh sách.
+sim: icarus
+benches:
+  timer:
+    tests:
+    - test_reset_and_regs
+    - test_oneshot
+    - test_periodic
+    - test_irq
+    - test_wdt_bark_bite
+    - test_wdt_cfg
+    - test_wdt_pet
+    - test_wdt_race
+    - test_wdt_lock
+    - test_wdt_pause
+    - test_random
+    - test_cmp_corner
+    - test_prescale
+    configs:
+    - default
+mutants:
+- id: M1
+  bench: timer
+  note: 'bộ chia: so sánh >= thành == (hạ PRESCALE khi đang đếm không còn có hiệu lực)'
+  file: hw/ip/timer/rtl/timer.sv
+  from: assign tick = (pre_q >= reg2hw.prescale_div);
+  to: assign tick = (pre_q == reg2hw.prescale_div);
+- id: M2
+  bench: timer
+  note: 'bộ chia: không xóa bộ đếm khi tick'
+  file: hw/ip/timer/rtl/timer.sv
+  from: else if (tick) pre_q <= '0;
+  to: else if (1'b0) pre_q <= '0;
+- id: M3
+  bench: timer
+  note: 'bộ chia: bước đếm 2 thay vì 1'
+  file: hw/ip/timer/rtl/timer.sv
+  from: else pre_q <= pre_q + 16'd1;
+  to: else pre_q <= pre_q + 16'd2;
+- id: M4
+  bench: timer
+  note: kênh 0 lấy CMP của timer 1
+  file: hw/ip/timer/rtl/timer.sv
+  from: (reg2hw.timer0_cmp_cmp),
+  to: (reg2hw.timer1_cmp_cmp),
+- id: M5
+  bench: timer
+  note: cờ ngắt timer 1 bị set bởi hit của timer 0
+  file: hw/ip/timer/rtl/timer.sv
+  from: assign hw2reg.intr_state_timer1_set = hit1;
+  to: assign hw2reg.intr_state_timer1_set = hit0;
+- id: M6
+  bench: timer
+  note: ngắt pet sai không nằm trong irq_o
+  file: hw/ip/timer/rtl/timer.sv
+  from: '| (reg2hw.intr_state_wdt_badpet & reg2hw.intr_enable_wdt_badpet);'
+  to: ;
+- id: M7
+  bench: timer
+  note: so sánh >= thành == (CMP = 0 và hạ CMP dưới COUNT không bắn)
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: assign reached = (nxt >= cmp_i);
+  to: assign reached = (nxt == cmp_i);
+- id: M8
+  bench: timer
+  note: bỏ chế độ periodic
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: if (reached && periodic_i) begin
+  to: if (reached && 1'b0) begin
+- id: M9
+  bench: timer
+  note: one-shot không đặt done (tiếp tục đếm và bắn)
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: if (reached) done_d = 1'b1;
+  to: if (reached) done_d = 1'b0;
+- id: M10
+  bench: timer
+  note: en = 0 không xóa COUNT
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: "if (!en_i) begin\n      count_d = '0;"
+  to: "if (!en_i) begin\n      count_d = count_q;"
+- id: M11
+  bench: timer
+  note: hit_o bắn lại sau khi one-shot done
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: assign hit_o = en_i & tick_i & ~done_q & reached;
+  to: assign hit_o = en_i & tick_i & reached;
+- id: M12
+  bench: timer
+  note: COUNT rộng 16 bit (nxt bị cắt)
+  file: hw/ip/timer/rtl/timer_chan.sv
+  from: assign nxt = count_q + 32'd1;
+  to: assign nxt = {16'd0, count_q[15:0] + 16'd1};
+- id: M13
+  bench: timer
+  note: pet nhận mọi giá trị
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign pet_good     = pet_qe_i && (pet_val_i == PetMagic);
+  to: assign pet_good     = pet_qe_i;
+- id: M14
+  bench: timer
+  note: so sánh magic chỉ 16 bit thấp
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign pet_good     = pet_qe_i && (pet_val_i == PetMagic);
+  to: assign pet_good     = pet_qe_i && (pet_val_i[15:0] == PetMagic[15:0]);
+- id: M15
+  bench: timer
+  note: BARK < BITE thành BARK <= BITE
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: (bark_i < bite_i);
+  to: (bark_i <= bite_i);
+- id: M16
+  bench: timer
+  note: BARK = 0 được coi là hợp lệ
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign cfg_ok       = (bark_i != 32'd0) && (bark_i < bite_i);
+  to: assign cfg_ok       = (bark_i < bite_i);
+- id: M17
+  bench: timer
+  note: wdt_pause_i bị bỏ qua
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign run          = tick_i && cfg_ok && !pause_i && !rst_q;
+  to: assign run          = tick_i && cfg_ok && !rst_q;
+- id: M18
+  bench: timer
+  note: lock chốt cả khi chưa active
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: lock_q      <= lock_q | (lock_i & active_o);
+  to: lock_q      <= lock_q | lock_i;
+- id: M19
+  bench: timer
+  note: lock không giữ en (active theo en_i)
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: 'assign active_o     = lock_q ? en_lat_q : en_i;'
+  to: assign active_o     = en_i;
+- id: M20
+  bench: timer
+  note: bite trễ một tick (> thay vì >=)
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: if (nxt >= bite_i) rst_d = 1'b1;
+  to: if (nxt > bite_i) rst_d = 1'b1;
+- id: M21
+  bench: timer
+  note: pet vẫn nạp lại sau bite
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: end else if (pet_good && !rst_q) begin
+  to: end else if (pet_good) begin
+- id: M22
+  bench: timer
+  note: bộ đếm pet sai không bão hòa (quay vòng)
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: if (badpet_evt_o && badpet_q != 8'hFF) badpet_q
+  to: if (badpet_evt_o) badpet_q
+- id: M23
+  bench: timer
+  note: bark bắn khi pet cùng cycle
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign bark_evt_o   = active_o && !pet_good && run
+  to: assign bark_evt_o   = active_o && run
+- id: M24
+  bench: timer
+  note: bark bắn lại sau khi xóa cờ (bỏ bark_seen)
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: '&& run && !bark_seen_q && (nxt >= bark_i);'
+  to: '&& run && (nxt >= bark_i);'
+- id: M25
+  bench: timer
+  note: bộ đếm vẫn chạy sau bite
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: assign run          = tick_i && cfg_ok && !pause_i && !rst_q;
+  to: assign run          = tick_i && cfg_ok && !pause_i;
+- id: M26
+  bench: timer
+  note: pet đúng không xóa bark_seen (bark không bắn lại)
+  file: hw/ip/timer/rtl/timer_wdt.sv
+  from: "end else if (pet_good && !rst_q) begin\n      count_d     = '0;\n      bark_seen_d = 1'b0;"
+  to: "end else if (pet_good && !rst_q) begin\n      count_d     = '0;"

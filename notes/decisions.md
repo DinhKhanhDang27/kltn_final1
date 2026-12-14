@@ -348,3 +348,18 @@
 - **Quyết định:** bước 0 trong phiên chính (bộ lái APB dùng chung `hw/dv/common/apb_master.py`, spec SoC v0.4, ghi D49–D55, commit); rồi 5 subagent Sonnet (UART, GPIO, TIMER, SYSCTRL, SYSDBG), mỗi cái một worktree, chỉ sửa `hw/ip/<ip>/**` và tài liệu tham khảo của chính nó; cấm sửa `Makefile`, `util/**`, `docs/spec/**`, `fpga/**`, `CLAUDE.md`, README tham khảo, `open_questions.md`, `00_overview.md`. Phiên chính gộp theo thứ tự UART → GPIO → TIMER → SYSCTRL → SYSDBG, chạy `make gen check lint` sau mỗi lần gộp, rồi tổng hợp Quartus một lượt.
 - **Lý do:** bốn khối APB độc lập nhau; dải file tách bạch nên tránh xung đột gộp; các file dùng chung chỉ phiên chính sửa.
 - **Đã loại:** làm tuần tự (chậm); cho agent sửa file dùng chung (xung đột).
+
+## [2026-12-14] D66 — TIMER: `wdt_rst_o` là mức giữ tới reset; `lock` chốt trạng thái bật; bộ đếm đứng sau bite
+- **Quyết định:** khi `WDT_COUNT` đạt `BITE`, flop `rst_q` lên 1 và `wdt_rst_o` giữ 1 cho tới khi `rst_ni` (reset hệ thống do SYSCTRL tạo) xóa; tắt watchdog, pet hay xóa cờ không hạ được. Sau bite bộ đếm đứng, pet bị bỏ qua. `WDT_CTRL.lock` chốt trạng thái bật chỉ khi ghi 1 lúc watchdog đang bật (ghi lúc chưa bật bị bỏ qua); sau khóa, ghi `en` = 0 không tắt được; đọc `active`/`locked` để biết trạng thái thật. Bên tích hợp phải reset chính `timer` bằng `rst_ni` trong reset do `wdt_rst_o` gây ra.
+- **Lý do:** SYSCTRL chỉ cần chốt nguyên nhân từ một mức (không mất sự kiện nếu reset trễ); khóa khi chưa bật sẽ tắt watchdog vĩnh viễn (bẫy cho firmware). `active`/`locked` đọc được vì `en` chỉ là giá trị ghi, reggen không cho phần cứng ghi đè trường `rw`.
+- **Đã loại:** xung 1 cycle (SYSCTRL phải bắt đúng cạnh); bắn lại mỗi tick như OpenTitan (phức tạp cho SYSCTRL, không thêm giá trị); khóa luôn cả `BARK`/`BITE` (reggen chưa có khóa ghi theo cờ, ghi vào TBD-001 của SPEC timer).
+
+## [2026-12-14] D67 — TIMER: cấu hình watchdog hợp lệ là 1 <= BARK < BITE; sai thì không chạy; bật lại đếm từ 0
+- **Quyết định:** `cfg_ok` = (`BARK` != 0) và (`BARK` < `BITE`). Không hợp lệ: bộ đếm đứng (giữ giá trị), `WDT_CTRL.cfg_err` = 1, không bark, không bite (fail-open, firmware phải đọc `cfg_err`). Giá trị reset `BARK` = `0x7FFF_FFFF`, `BITE` = `0xFFFF_FFFF` (hợp lệ, bật mà chưa cấu hình không reset ngay). `en` 0 sang 1: đếm từ 0, cho phép bark mới, cờ `INTR_STATE` cũ vẫn dính tới w1c; `en` = 0 xóa COUNT và `bark_seen` nhưng không xóa `rst_q`. Bark một lần mỗi chu kỳ pet (cờ `bark_seen`).
+- **Lý do:** mặc định 0 của OpenTitan làm bite ngay khi bật; cấu hình ghi dở (BARK ghi trước BITE) không được gây reset nhầm.
+- **Đã loại:** fail-safe (reset ngay khi cấu hình sai: reset nhầm trong lúc firmware đang cấu hình); chặn ghi `en` khi cấu hình sai (reggen không hỗ trợ).
+
+## [2026-12-14] D68 — TIMER: pet bằng magic `0x5045_5421`; pet sai đếm và báo; pet thắng tick; chạm CMP dùng `>=`
+- **Quyết định:** `WDT_PET` ghi đúng `0x5045_5421` nạp lại bộ đếm (tác dụng ở cạnh thứ hai sau pha access, thắng tick cùng cycle). Ghi giá trị khác: không đổi bộ đếm, tăng `WDT_BADPET` (8 bit, bão hòa 255, chỉ reset xóa) và đặt cờ `INTR_STATE.wdt_badpet`. Timer thường: chạm khi `COUNT + 1 >= CMP` (CMP = 0 như 1), chu kỳ `CMP` tick; one-shot dừng và `done` = 1, chạy lại bằng `en` 0 rồi 1. `PRESCALE`: tick khi `pre >= div`, đổi `div` có hiệu lực ngay.
+- **Lý do:** magic chống pet nhầm do con trỏ lạc; `>=` thay `==` để hạ `CMP` dưới COUNT không phải chờ 2^32 tick; kiểm bằng mô hình Python theo cycle vì không có chuẩn chính thức.
+- **Đã loại:** pet bằng ghi 0 như OpenTitan (con trỏ lạc dễ pet nhầm); so sánh `==` (bỏ lỡ khi CMP đổi lúc chạy).
