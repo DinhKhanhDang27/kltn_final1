@@ -1,0 +1,97 @@
+# Thanh ghi của timer (D25, D51, D66-D68). Base 0x4000_2000 (spec §4), PLIC nguồn 3.
+# Nguồn duy nhất: sinh rtl/timer_reg_{pkg,top}.sv, sw/timer_regs.h và bảng trong doc/SPEC.md.
+name: timer
+bus: apb4
+addr_width: 7
+desc: "Hai timer 32 bit dùng chung bộ chia PRESCALE và watchdog bark/bite với WDT_PET magic"
+registers:
+  - name: PRESCALE
+    offset: 0x00
+    desc: "Bộ chia tick chung: một tick mỗi div+1 clock (div = 0: mỗi clock)"
+    fields:
+      - {name: div, bits: "15:0", access: rw, reset: 0, desc: "chu kỳ tick - 1; có hiệu lực ngay"}
+  - name: INTR_STATE
+    offset: 0x04
+    desc: "Cờ ngắt (w1c); irq_o = OR của (INTR_STATE & INTR_ENABLE)"
+    fields:
+      - {name: timer0,     bits: "0", access: w1c, desc: "timer 0 chạm CMP"}
+      - {name: timer1,     bits: "1", access: w1c, desc: "timer 1 chạm CMP"}
+      - {name: wdt_bark,   bits: "2", access: w1c, desc: "watchdog đếm tới BARK"}
+      - {name: wdt_badpet, bits: "3", access: w1c, desc: "ghi WDT_PET sai magic"}
+  - name: INTR_ENABLE
+    offset: 0x08
+    desc: "Mặt nạ ngắt"
+    fields:
+      - {name: timer0,     bits: "0", access: rw, reset: 0, desc: "cho phép ngắt timer 0"}
+      - {name: timer1,     bits: "1", access: rw, reset: 0, desc: "cho phép ngắt timer 1"}
+      - {name: wdt_bark,   bits: "2", access: rw, reset: 0, desc: "cho phép ngắt bark"}
+      - {name: wdt_badpet, bits: "3", access: rw, reset: 0, desc: "cho phép ngắt pet sai"}
+  - name: TIMER0_CTRL
+    offset: 0x10
+    desc: "Điều khiển timer 0"
+    fields:
+      - {name: en,       bits: "0", access: rw, reset: 0, desc: "1 = đếm; 0 = dừng, COUNT về 0 và xóa done"}
+      - {name: periodic, bits: "1", access: rw, reset: 0, desc: "1 = chu kỳ (COUNT về 0 khi chạm CMP); 0 = một lần (dừng, done = 1)"}
+      - {name: done,     bits: "8", access: ro, desc: "one-shot đã chạm CMP (xóa bằng en = 0)"}
+  - name: TIMER0_CMP
+    offset: 0x14
+    desc: "Giá trị so sánh timer 0 (CMP = 0 hành xử như CMP = 1)"
+    fields:
+      - {name: cmp, bits: "31:0", access: rw, reset: 0xFFFFFFFF, desc: "ngắt khi COUNT sau tick đạt hoặc vượt CMP"}
+  - name: TIMER0_COUNT
+    offset: 0x18
+    desc: "Bộ đếm timer 0"
+    fields:
+      - {name: count, bits: "31:0", access: ro, desc: "số tick từ lúc en (hoặc từ lần chạm CMP gần nhất khi periodic)"}
+  - name: TIMER1_CTRL
+    offset: 0x20
+    desc: "Điều khiển timer 1"
+    fields:
+      - {name: en,       bits: "0", access: rw, reset: 0, desc: "1 = đếm; 0 = dừng, COUNT về 0 và xóa done"}
+      - {name: periodic, bits: "1", access: rw, reset: 0, desc: "1 = chu kỳ; 0 = một lần"}
+      - {name: done,     bits: "8", access: ro, desc: "one-shot đã chạm CMP (xóa bằng en = 0)"}
+  - name: TIMER1_CMP
+    offset: 0x24
+    desc: "Giá trị so sánh timer 1"
+    fields:
+      - {name: cmp, bits: "31:0", access: rw, reset: 0xFFFFFFFF, desc: "ngắt khi COUNT sau tick đạt hoặc vượt CMP"}
+  - name: TIMER1_COUNT
+    offset: 0x28
+    desc: "Bộ đếm timer 1"
+    fields:
+      - {name: count, bits: "31:0", access: ro, desc: "số tick"}
+  - name: WDT_CTRL
+    offset: 0x30
+    desc: "Điều khiển watchdog (D66)"
+    fields:
+      - {name: en,      bits: "0",  access: rw, reset: 0, desc: "1 = bật watchdog; 0 = tắt, WDT_COUNT về 0 (không có tác dụng khi locked = 1)"}
+      - {name: lock,    bits: "1",  access: rw, reset: 0, desc: "ghi 1 khi active = 1: khóa trạng thái bật tới reset (ghi 1 khi active = 0 bị bỏ qua)"}
+      - {name: active,  bits: "8",  access: ro, desc: "watchdog đang bật thật (en hiệu lực)"}
+      - {name: locked,  bits: "9",  access: ro, desc: "đã khóa: en không tắt được tới reset"}
+      - {name: cfg_err, bits: "10", access: ro, desc: "cấu hình không hợp lệ (BARK = 0 hoặc BARK >= BITE): bộ đếm không chạy"}
+  - name: WDT_BARK
+    offset: 0x34
+    desc: "Ngưỡng bark (tick kể từ lần pet/bật)"
+    fields:
+      - {name: bark, bits: "31:0", access: rw, reset: 0x7FFFFFFF, desc: "hợp lệ khi 1 <= BARK < BITE"}
+  - name: WDT_BITE
+    offset: 0x38
+    desc: "Ngưỡng bite"
+    fields:
+      - {name: bite, bits: "31:0", access: rw, reset: 0xFFFFFFFF, desc: "đếm tới BITE: wdt_rst_o lên mức 1 tới reset"}
+  - name: WDT_COUNT
+    offset: 0x3C
+    desc: "Bộ đếm watchdog"
+    fields:
+      - {name: count, bits: "31:0", access: ro, desc: "số tick từ lần pet hoặc lần bật gần nhất"}
+  - name: WDT_PET
+    offset: 0x40
+    desc: "Pet: ghi 0x5045_5421 nạp lại bộ đếm; giá trị khác không làm gì ngoài tăng WDT_BADPET"
+    fields:
+      - {name: magic, bits: "31:0", access: wo, desc: "giá trị magic"}
+  - name: WDT_BADPET
+    offset: 0x44
+    desc: "Số lần ghi WDT_PET sai magic (bão hòa 255, chỉ xóa bằng reset)"
+    hw_re: true   # xung đọc reg2hw.wdt_badpet_re: không dùng trong RTL; bắt buộc vì bộ test chung của reggen đòi mọi regs.yml có một thanh ghi hw_re
+    fields:
+      - {name: count, bits: "7:0", access: ro, desc: "bộ đếm bão hòa"}

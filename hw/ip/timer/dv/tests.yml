@@ -1,0 +1,20 @@
+# Cấu hình test của timer — chạy: make sim IP=timer [SUITE=smoke|regress|full]
+# Bench `timer`: nhóm TEST-TIMER1…TIMER9 (SPEC BLK-TIMER-001 mục Đặc tả kiểm chứng).
+#   TIMER1 test_reset_and_regs           TIMER2 test_prescale
+#   TIMER3 test_oneshot, test_periodic, test_cmp_corner
+#   TIMER4 test_irq                      TIMER5 test_wdt_bark_bite, test_wdt_cfg
+#   TIMER6 test_wdt_pet, test_wdt_race   TIMER7 test_wdt_lock, test_wdt_pause
+#   TIMER8 test_random
+benches:
+  timer:
+    toplevel: timer
+    module: test_timer
+    configs:
+      default: {}
+suites:
+  smoke:
+    - {bench: timer, sims: [icarus], configs: [default], tests: [test_reset_and_regs, test_oneshot, test_wdt_bark_bite]}
+  regress:
+    - {bench: timer, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: timer, sims: [icarus, verilator], configs: all, tests: all}

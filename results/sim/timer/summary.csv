@@ -1,0 +1,9 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T19:33:01,379960a-dirty,timer,timer,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},3,0,PASS,1.1,util/flow/simflow.py sim timer --suite smoke
+2026-12-14T19:33:05,379960a-dirty,timer,timer,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},12,1,FAIL,38.6,util/flow/simflow.py sim timer --suite regress
+2026-12-14T19:33:55,379960a-dirty,timer,timer,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},1,0,PASS,1.6,util/flow/simflow.py sim timer --suite regress --test test_wdt_race
+2026-12-14T19:35:10,379960a-dirty,timer,timer,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},13,0,PASS,39.0,util/flow/simflow.py sim timer --suite regress
+2026-12-14T19:51:13,379960a-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,26,0,PASS,,util/flow/simflow.py mutate timer
+2026-12-14T19:54:57,379960a-dirty,timer,timer,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},13,0,PASS,40.5,util/flow/simflow.py sim timer --suite full
+2026-12-14T19:55:37,379960a-dirty,timer,timer,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},13,0,PASS,38.5,util/flow/simflow.py sim timer --suite full
+2026-12-14T20:09:59,379960a-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,26,0,PASS,,util/flow/simflow.py mutate timer
