@@ -1,0 +1,189 @@
+# Thanh ghi của sha256_cluster (D25, D33, D39). Base 0x5000_0000 (spec §4), sau cầu AXI→APB.
+# Nguồn duy nhất: sinh rtl/sha256_cluster_reg_{pkg,top}.sv, sw/sha256_cluster_regs.h và bảng trong doc/SPEC.md.
+name: sha256_cluster
+bus: apb4
+addr_width: 9
+desc: "Điều khiển, trạng thái, đường CPU, keyring HMAC và FIFO kết quả của cụm SHA-256"
+registers:
+  # ---- Nhận dạng, cấu hình, điều khiển
+  - name: ID
+    offset: 0x000
+    desc: "Mã nhận dạng 0x5348_4132 (\"SHA2\")"
+    fields:
+      - {name: id, bits: "31:0", access: ro, desc: "hằng số do phần cứng cấp"}
+  - name: CFG
+    offset: 0x004
+    desc: "Cấu hình đã elaborate (NumCores, độ sâu FIFO)"
+    fields:
+      - {name: num_cores,    bits: "7:0",   access: ro, desc: "NumCores (1..8)"}
+      - {name: res_log2,     bits: "15:8",  access: ro, desc: "log2 độ sâu FIFO kết quả"}
+      - {name: has_hmac,     bits: "16",    access: ro, desc: "có HMAC và keyring (luôn 1)"}
+      - {name: has_chunking, bits: "17",    access: ro, desc: "có chế độ VIDEO chia đoạn 4 KB (luôn 1)"}
+      - {name: in_log2,      bits: "27:24", access: ro, desc: "log2 độ sâu FIFO vào của mỗi lane (word)"}
+  - name: CTRL
+    offset: 0x008
+    desc: "Điều khiển chung"
+    fields:
+      - {name: en,       bits: "0", access: rw,  reset: 0, desc: "1 = nhận message mới; 0 = msg_tready_o = 0 và đường CPU bị chặn"}
+      - {name: src_sel,  bits: "1", access: rw,  reset: 0, desc: "nguồn message: 0 = AXIS, 1 = CPU (đổi ở ranh giới message)"}
+      - {name: soft_rst, bits: "2", access: w1p, desc: "ghi 1: hủy mọi message đang xử lý, xóa FIFO vào, FIFO kết quả và cờ lỗi (giữ keyring)"}
+  - name: STATUS
+    offset: 0x00c
+    desc: "Trạng thái"
+    fields:
+      - {name: busy,      bits: "7:0", access: ro, desc: "bit i = 1: lane i đang xử lý hoặc còn dữ liệu"}
+      - {name: res_empty, bits: "16",  access: ro, desc: "FIFO kết quả rỗng"}
+      - {name: res_full,  bits: "17",  access: ro, desc: "FIFO kết quả đầy (lane chờ, message sau bị chặn)"}
+      - {name: key_busy,  bits: "18",  access: ro, desc: "đang tính trạng thái ipad/opad (sau KEY_CMD.load)"}
+  - name: IRQ_EN
+    offset: 0x010
+    desc: "Cho phép ngắt"
+    fields:
+      - {name: res_avail, bits: "0", access: rw, reset: 0, desc: "ngắt khi có kết quả"}
+      - {name: err,       bits: "1", access: rw, reset: 0, desc: "ngắt khi có lỗi"}
+  - name: IRQ_STATUS
+    offset: 0x014
+    desc: "Trạng thái ngắt (w1c); irq_o = |(IRQ_STATUS & IRQ_EN)"
+    fields:
+      - {name: res_avail, bits: "0", access: w1c, desc: "có ít nhất một kết quả mới kể từ lần xóa"}
+      - {name: err,       bits: "1", access: w1c, desc: "có cờ lỗi mới trong ERR_FLAGS"}
+  - name: ERR_FLAGS
+    offset: 0x018
+    desc: "Cờ lỗi dính (w1c); message lỗi vẫn tạo một phần tử kết quả có cờ err"
+    fields:
+      - {name: proto,    bits: "0", access: w1c, desc: "tkeep sai quy ước ở message AXIS/CPU (proto_err của engine)"}
+      - {name: keyslot,  bits: "1", access: w1c, desc: "HMAC với keyslot chưa LOAD, hoặc KEY_LEN > 64"}
+      - {name: cpu_full, bits: "2", access: w1c, desc: "ghi CPU_DATA khi FIFO đường CPU đầy (word bị bỏ)"}
+      - {name: mode,     bits: "3", access: w1c, desc: "hmac = 1 với chế độ VIDEO (HMAC chỉ áp dụng cho message không chia đoạn)"}
+  - name: PERF_CYCLES
+    offset: 0x020
+    desc: "Số cycle có ít nhất một lane bận (đo hiệu năng)"
+    fields:
+      - {name: cycles, bits: "31:0", access: ro, desc: "bộ đếm; xóa khi soft_rst hoặc reset"}
+  - name: PERF_BLOCKS
+    offset: 0x024
+    desc: "Tổng số block đã nén"
+    fields:
+      - {name: blocks, bits: "31:0", access: ro, desc: "bộ đếm; xóa khi soft_rst hoặc reset"}
+  # ---- Đường CPU (src_sel = 1)
+  - name: CPU_MSG_CTRL
+    offset: 0x040
+    desc: "Siêu dữ liệu của message do CPU nạp (đường CPU)"
+    fields:
+      - {name: sof,       bits: "0",     access: rw, reset: 0, desc: "word kế tiếp ghi vào CPU_DATA là word đầu của message mới"}
+      - {name: last,      bits: "1",     access: rw, reset: 0, desc: "word kế tiếp là word cuối của message"}
+      - {name: hmac,      bits: "2",     access: rw, reset: 0, desc: "message dùng HMAC (key trong keyslot)"}
+      - {name: keyslot,   bits: "5:4",   access: rw, reset: 0, desc: "chọn keyslot 0..3"}
+      - {name: mode,      bits: "7:6",   access: rw, reset: 0, desc: "0 = FILE, 1 = VIDEO_720P, 2 = VIDEO_1080P"}
+      - {name: last_keep, bits: "15:8",  access: rw, reset: 4, desc: "số byte hợp lệ (1..4) của word cuối; 0 = message rỗng"}
+      - {name: stream_id, bits: "31:16", access: rw, reset: 0, desc: "stream_id đưa vào kết quả"}
+  - name: CPU_MSG_ID
+    offset: 0x044
+    desc: "frame_id của message do CPU nạp"
+    fields:
+      - {name: frame_id, bits: "31:0", access: rw, reset: 0, desc: "frame_id"}
+  - name: CPU_DATA
+    offset: 0x048
+    desc: "Ghi một word dữ liệu vào FIFO đường CPU (byte đầu ở bit 31:24)"
+    fields:
+      - {name: word, bits: "31:0", access: wo, desc: "word dữ liệu; mỗi lần ghi là một lần đẩy"}
+  - name: CPU_FIFO_LVL
+    offset: 0x04c
+    desc: "Chỗ trống trong FIFO đường CPU"
+    fields:
+      - {name: free, bits: "7:0", access: ro, desc: "số word còn ghi được"}
+  # ---- Keyring HMAC
+  - name: KEY_SEL
+    offset: 0x080
+    desc: "Chọn keyslot cho KEY_CMD"
+    fields:
+      - {name: slot, bits: "1:0", access: rw, reset: 0, desc: "keyslot 0..3"}
+  - name: KEY_LEN
+    offset: 0x084
+    desc: "Độ dài key (byte)"
+    fields:
+      - {name: len, bits: "6:0", access: rw, reset: 0, desc: "độ dài key tính theo byte, 0..64 (key dài hơn phải được firmware băm trước)"}
+  - name: KEY_DATA
+    offset: 0x088
+    desc: "Ghi key tuần tự 16 word vào bộ đệm key; không đọc ngược được"
+    fields:
+      - {name: word, bits: "31:0", access: wo, desc: "word key; word thứ 16 là word cuối, ghi thêm sẽ quay vòng"}
+  - name: KEY_CMD
+    offset: 0x08c
+    desc: "Lệnh keyring"
+    fields:
+      - {name: load,  bits: "0", access: w1p, desc: "tính trạng thái ipad/opad của key trong bộ đệm cho keyslot KEY_SEL, rồi xóa bộ đệm"}
+      - {name: clear, bits: "1", access: w1p, desc: "xóa bộ đệm key và vô hiệu keyslot KEY_SEL"}
+  - name: KEY_STATUS
+    offset: 0x090
+    desc: "Trạng thái keyring"
+    fields:
+      - {name: valid, bits: "3:0", access: ro, desc: "bit i = 1: keyslot i đã LOAD"}
+      - {name: busy,  bits: "8",   access: ro, desc: "đang tính ipad/opad"}
+  # ---- FIFO kết quả
+  - name: RES_META
+    offset: 0x100
+    desc: "Phần tử đầu FIFO kết quả. Đọc thanh ghi này lấy phần tử đầu ra khỏi FIFO và chốt nó vào RES_FRAME_ID, RES_LEN, RES_CHUNK, RES_DIGEST*"
+    hw_re: true
+    fields:
+      - {name: stream_id, bits: "15:0",  access: ro, desc: "stream_id của message"}
+      - {name: mode,      bits: "17:16", access: ro, desc: "chế độ của message"}
+      - {name: hmac,      bits: "18",    access: ro, desc: "kết quả là HMAC"}
+      - {name: err,       bits: "19",    access: ro, desc: "message lỗi (xem ERR_FLAGS); digest = 0"}
+      - {name: valid,     bits: "31",    access: ro, desc: "1 = có phần tử (đã được lấy ra); 0 = FIFO rỗng và các RES_* không đổi"}
+  - name: RES_FRAME_ID
+    offset: 0x104
+    desc: "frame_id của phần tử vừa lấy"
+    fields:
+      - {name: frame_id, bits: "31:0", access: ro, desc: "frame_id"}
+  - name: RES_LEN
+    offset: 0x108
+    desc: "Độ dài dữ liệu của phần tử vừa lấy"
+    fields:
+      - {name: len, bits: "31:0", access: ro, desc: "số byte dữ liệu (không tính header SVPL của đoạn)"}
+  - name: RES_CHUNK
+    offset: 0x10c
+    desc: "Số thứ tự đoạn của phần tử vừa lấy (chế độ VIDEO)"
+    fields:
+      - {name: chunk_idx,  bits: "15:0", access: ro, desc: "chỉ số đoạn trong frame (0 với FILE)"}
+      - {name: last_chunk, bits: "16",    access: ro, desc: "đoạn cuối của frame (luôn 1 với FILE)"}
+  - name: RES_DIGEST0
+    offset: 0x120
+    desc: "Digest word 0 (H0)"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[255:224]"}
+  - name: RES_DIGEST1
+    offset: 0x124
+    desc: "Digest word 1"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[223:192]"}
+  - name: RES_DIGEST2
+    offset: 0x128
+    desc: "Digest word 2"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[191:160]"}
+  - name: RES_DIGEST3
+    offset: 0x12c
+    desc: "Digest word 3"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[159:128]"}
+  - name: RES_DIGEST4
+    offset: 0x130
+    desc: "Digest word 4"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[127:96]"}
+  - name: RES_DIGEST5
+    offset: 0x134
+    desc: "Digest word 5"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[95:64]"}
+  - name: RES_DIGEST6
+    offset: 0x138
+    desc: "Digest word 6"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[63:32]"}
+  - name: RES_DIGEST7
+    offset: 0x13c
+    desc: "Digest word 7"
+    fields:
+      - {name: word, bits: "31:0", access: ro, desc: "digest[31:0]"}

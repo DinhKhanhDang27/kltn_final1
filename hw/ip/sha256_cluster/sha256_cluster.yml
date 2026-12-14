@@ -1,0 +1,37 @@
+name: sha256_cluster
+version: 0.1.0
+status: draft
+description: >-
+  Cụm SHA-256 (D35, D39): nhận message qua AXI4-Stream hoặc CPU, chia frame video thành đoạn 4 KB
+  (leaf "SVPL" || chunk_idx, D32) phân cho NumCores engine theo vòng tròn, HMAC với keyring 4 slot
+  (ipad/opad tự tính bằng chế độ RAW của engine, bước ngoài tự động, D34), trả kết quả đúng thứ tự
+  qua FIFO kết quả và thanh ghi APB (D33). Hiện chỉ có hợp đồng (P3): package, thanh ghi sinh bởi
+  reggen và SPEC; RTL của dispatcher, lane, keyring, collect, top sha256_cluster làm ở P4.
+top: sha256_cluster_reg_top
+depends: [apb_pkg]
+rtl:
+  - rtl/sha256_cluster_pkg.sv
+  - rtl/sha256_cluster_reg_pkg.sv
+  - rtl/sha256_cluster_reg_top.sv
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27), dùng chung cho toàn cụm"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: msg, protocol: axis, role: sink, width: 32, prefix: msg_,
+     desc: "message AXI4-Stream 32 bit + msg_tuser_i (frame_id, stream_id, mode, hmac, keyslot) lấy ở beat đầu"}
+  - {name: apb, protocol: apb, role: subordinate, width: 32, prefix: apb_,
+     desc: "thanh ghi APB4 (apb_pkg::apb_req_t/apb_rsp_t), sinh bởi reggen"}
+  - {name: irq, protocol: irq, role: source, prefix: irq_, desc: "ngắt mức: có kết quả hoặc có lỗi"}
+references:
+  - docs/references/standards/NIST.FIPS.180-4.pdf
+  - docs/references/standards/NIST.FIPS.198-1.pdf
+  - docs/references/standards/rfc4231.txt
+  - docs/references/specs/IHI0051B_amba_axi_stream_protocol_spec.pdf
+  - docs/references/specs/IHI0024E_amba_apb_architecture_spec.pdf
+doc: doc/SPEC.md
+notes: >-
+  Tạm thời (P3) top là khối thanh ghi sinh tự động sha256_cluster_reg_top vì chưa có top sha256_cluster.
+  Khi làm P4: đổi top thành sha256_cluster; khai báo lại parameters (NumCores 4, InFifoDepth 1024,
+  ResFifoDepth 16, CpuFifoDepth 16, DoubleBuf 1; xem SPEC mục Tham số); depends thêm sha256 và
+  prim_fifo_sync khi chúng được instance; thêm các file rtl của ingress, lane, keyring, collect.

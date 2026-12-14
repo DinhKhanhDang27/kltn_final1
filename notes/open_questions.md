@@ -16,7 +16,9 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] P2 `prim_fifo_sync` (BLK-FIFOSYNC-001).
 - [ ] TBD của prim_fifo_sync: TBD-001 bộ nhớ ASIC (FF hay OpenRAM), TBD-002 WaveDrom, TBD-003 SVA/coverage, TBD-004 scan, TBD-005 sdc, TBD-006 xóa nội dung bộ nhớ.
 - [ ] Tải PDF gốc UG-20175 (hoặc bản Quartus 24.1) từ intel.com thay cho bản sao Hamburg 18.1.
-- [ ] **Ưu tiên tiếp:** P3–P6 cluster (kế hoạch `/home/chidat/.claude/plans/keen-swinging-hinton.md`); commit khi người dùng cho phép.
+- [x] P3 hợp đồng sha256_cluster (D40).
+- [ ] P4 (RTL cluster): đổi top → `sha256_cluster`, khai báo parameters trong manifest, depends thêm sha256 + prim_fifo_sync, xóa `lint/sha256_cluster.vlt`; TBD-002 (FSM), TBD-004 (message rỗng đường CPU), TBD-008 (xóa bí mật trong lane).
+- [ ] **Ưu tiên tiếp:** P4–P6 cluster (kế hoạch `/home/chidat/.claude/plans/keen-swinging-hinton.md`); commit khi người dùng cho phép.
 - [ ] Spec v0.3: memory map (thanh ghi cluster sau cầu AXI→APB, D33), dispatcher theo đoạn (D27/D32), hai đường vào (D37).
 - [ ] Spec v0.3: cập nhật theo D26–D28 (Merkle 4 KB, NumCores, msg_tuser, cổng lệnh Ibex nối thẳng SRAM, OpenRAM, UDP checksum = 0).
 - [x] Viết lại 3 SPEC (secworks, opentitan_hmac, vendor/ibex) theo template + sinh PDF.

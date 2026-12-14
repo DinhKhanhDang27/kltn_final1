@@ -239,3 +239,15 @@
 - **Lý do:** luồng vào tuần tự 0,6–1 word/cycle còn mỗi engine chỉ nhận ≈ 0,25 word/cycle; engine hiện tại chỉ trả digest đã padding nên không tự tính được ipad/opad; thứ tự cố định giúp firmware ghép Merkle tầng 2 không cần bộ đệm sắp xếp.
 - **Đã loại:** FIFO nhỏ (mất song song, không đạt 720p/1080p); bộ đệm chung + DMA xen kẽ (không dùng được cho đường MAC); firmware tính ipad/opad (key đi qua phần mềm); kết quả xong trước ra trước (firmware phải sắp lại).
 - Kế hoạch: `/home/chidat/.claude/plans/keen-swinging-hinton.md` (P1–P6).
+
+## [2026-12-14] D40 — Chi tiết hợp đồng sha256_cluster (P3)
+- **Quyết định:**
+  - Lỗi là **cờ bit dính w1c** `ERR_FLAGS` (proto, keyslot, cpu_full, mode), không phải mã số; message lỗi vẫn tạo một phần tử kết quả `err = 1` (digest 0) đúng vị trí để không treo luồng và không lệch thứ tự. Thêm cờ `mode` cho "hmac với VIDEO" (HMAC chỉ áp dụng cho message không chia đoạn) và mode 3 dự trữ.
+  - Header leaf `SVPL ‖ chunk_idx` do **lane chèn ở đầu ra FIFO vào**, không nằm trong FIFO: FIFO vào chứa đúng 1024 word dữ liệu của một đoạn (header 2 word sẽ làm đoạn thành 1026 word, buộc FIFO 2048 word = 8 M9K). `RES_LEN` là số byte dữ liệu, không tính header.
+  - Lấy kết quả: đọc `RES_META` **là pop** (xung `hw_re` trễ 1 cycle chốt snapshot cho `RES_FRAME_ID/LEN/CHUNK/DIGEST*`); `valid = 0` khi rỗng; APB truy cập ≥ 2 cycle nên hai lần đọc liên tiếp luôn ra hai phần tử khác nhau.
+  - `soft_rst` hủy message, xóa FIFO, cờ lỗi, `PERF_*`, con trỏ vòng tròn; **giữ keyring** và cấu hình `CTRL`/`IRQ_EN`.
+  - Đường CPU hỗ trợ cùng chế độ FILE/VIDEO như AXIS (cùng ingress); message rỗng ở đường CPU: TBD-004.
+  - Manifest tạm thời (P3): top = `sha256_cluster_reg_top`, `depends: [apb_pkg]`, chưa khai báo tham số; P4 đổi top, khai báo `NumCores/InFifoDepth/ResFifoDepth/CpuFifoDepth/DoubleBuf`, thêm `sha256`, `prim_fifo_sync` và xóa waiver `lint/sha256_cluster.vlt`.
+- **Lý do:** các chi tiết này nảy sinh khi viết `sha256_cluster_regs.yml` và SPEC; chọn theo hướng đơn giản nhất cho firmware và cho thông lượng đã đo (FIFO 32×1024 = 4 M9K).
+- **Đã loại:** mã lỗi dạng số (chỉ giữ được một lỗi, mất lỗi trước); header nằm trong FIFO (FIFO gấp đôi); thanh ghi "pop" riêng thay cho đọc `RES_META` (thêm một lần ghi APB cho mỗi phần tử).
+- **Phát hiện kèm theo (reggen):** biểu thức `addr_hit` của khối thanh ghi 30 thanh ghi thành một dòng 495 ký tự, vi phạm giới hạn 100 cột của lint → sửa generator (xuống dòng), thêm test `test_many_registers_keep_lines_within_100_columns` và mutant R15; `test_generated_rtl` nay chạy cả trên mọi `data/*_regs.yml` thật (sha256_cluster: 8/8 test cocotb trên Icarus và Verilator).
