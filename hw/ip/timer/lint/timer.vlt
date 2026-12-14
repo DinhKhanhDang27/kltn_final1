@@ -2,5 +2,3 @@
 `verilator_config
 // rd_ok do reggen sinh cho mọi khối; chỉ khối có thanh ghi hw_re mới dùng. Trong timer_reg_top nó không dùng.
 lint_off -rule UNUSEDSIGNAL -file "*/timer_reg_top.sv" -match "*rd_ok*"
-// reg2hw.wdt_badpet_re (xung đọc WDT_BADPET): không dùng trong RTL, nhưng bộ test chung của reggen đòi mọi regs.yml có một thanh ghi hw_re.
-lint_off -rule UNUSEDSIGNAL -file "*/timer.sv" -match "*reg2hw*"

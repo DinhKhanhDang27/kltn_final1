@@ -254,14 +254,6 @@ module timer_reg_top
   // ---- WDT_BADPET (0x044): Số lần ghi WDT_PET sai magic (bão hòa 255, chỉ xóa bằng reset)
   logic hit_wdt_badpet;
   assign hit_wdt_badpet = (addr == TIMER_WDT_BADPET_OFFSET);
-  logic re_wdt_badpet;
-  assign re_wdt_badpet = rd_ok & hit_wdt_badpet;
-  logic wdt_badpet_re_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) wdt_badpet_re_q <= 1'b0;
-    else wdt_badpet_re_q <= re_wdt_badpet;
-  end
-  assign reg2hw_o.wdt_badpet_re = wdt_badpet_re_q;
 
   assign addr_hit = hit_prescale |
       hit_intr_state |

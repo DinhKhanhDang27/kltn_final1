@@ -21,3 +21,10 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-14T19:43:29,379960a-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{ResetCycles: 2, SocTarget: 1}",13,0,PASS,13.2,util/flow/simflow.py sim sysctrl --suite full
 2026-12-14T19:43:42,379960a-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n255,"{ResetCycles: 255, SocTarget: 0}",13,0,PASS,15.0,util/flow/simflow.py sim sysctrl --suite full
 2026-12-14T19:44:21,379960a-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,25,0,PASS,,util/flow/simflow.py mutate sysctrl
+2026-12-15T04:57:36,e252d3c-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,"{ResetCycles: 16, SocTarget: 0}",13,0,PASS,1.4,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:57:37,e252d3c-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n2,"{ResetCycles: 2, SocTarget: 1}",13,0,PASS,0.9,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:57:38,e252d3c-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n255,"{ResetCycles: 255, SocTarget: 0}",13,0,PASS,3.1,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:57:41,e252d3c-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n16,"{ResetCycles: 16, SocTarget: 0}",13,0,PASS,9.8,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:57:51,e252d3c-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{ResetCycles: 2, SocTarget: 1}",13,0,PASS,9.6,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:58:00,e252d3c-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n255,"{ResetCycles: 255, SocTarget: 0}",13,0,PASS,10.9,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T04:58:26,e252d3c-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,25,0,PASS,,util/flow/simflow.py mutate sysctrl

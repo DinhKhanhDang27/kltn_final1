@@ -4,3 +4,5 @@
 // không đọc lại. reg2hw.scratch0/1_data: thanh ghi nháp chỉ để firmware đọc/ghi, không nối vào phần cứng.
 // Chỉ soft_reset_key và soft_reset_key_qe được dùng (kích reset mềm).
 lint_off -rule UNUSEDSIGNAL -file "*/sysctrl.sv" -match "*reg2hw*"
+// rd_ok do reggen sinh cho mọi khối; chỉ khối có thanh ghi hw_re mới dùng. Trong sysctrl_reg_top nó không dùng.
+lint_off -rule UNUSEDSIGNAL -file "*/sysctrl_reg_top.sv" -match "*rd_ok*"

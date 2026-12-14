@@ -44,7 +44,6 @@ package timer_reg_pkg;
     logic [31:0] wdt_bite_bite;  // WDT_BITE.bite (rw)
     logic [31:0] wdt_pet_magic;  // WDT_PET.magic (wo, giá trị vừa ghi)
     logic wdt_pet_magic_qe;  // WDT_PET.magic: xung khi được ghi
-    logic wdt_badpet_re;  // WDT_BADPET: xung 1 cycle sau lần đọc
   } timer_reg2hw_t;
 
   // Phần cứng → phần mềm

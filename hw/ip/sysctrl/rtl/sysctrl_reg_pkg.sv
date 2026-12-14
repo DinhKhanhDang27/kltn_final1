@@ -17,7 +17,6 @@ package sysctrl_reg_pkg;
 
   // Phần mềm → phần cứng
   typedef struct packed {
-    logic id_re;  // ID: xung 1 cycle sau lần đọc
     logic reset_cause_por;  // RESET_CAUSE.por (w1c)
     logic reset_cause_wdt;  // RESET_CAUSE.wdt (w1c)
     logic reset_cause_sw;  // RESET_CAUSE.sw (w1c)

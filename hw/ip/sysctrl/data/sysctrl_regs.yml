@@ -9,9 +9,6 @@ registers:
   - name: ID
     offset: 0x00
     desc: "Mã nhận dạng 0x5359_5343 (\"SYSC\")"
-    # hw_re không dùng trong thiết kế (xung id_re bỏ trống): test chung util/reggen/test_reggen.py bắt buộc mỗi
-    # file *_regs.yml thật có ít nhất một thanh ghi hw_re (D71). Bỏ khi test chung được nới lỏng.
-    hw_re: true
     fields:
       - {name: id, bits: "31:0", access: ro, desc: "hằng số do phần cứng cấp"}
   - name: VERSION

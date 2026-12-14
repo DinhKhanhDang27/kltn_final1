@@ -92,6 +92,5 @@ registers:
   - name: WDT_BADPET
     offset: 0x44
     desc: "Số lần ghi WDT_PET sai magic (bão hòa 255, chỉ xóa bằng reset)"
-    hw_re: true   # xung đọc reg2hw.wdt_badpet_re: không dùng trong RTL; bắt buộc vì bộ test chung của reggen đòi mọi regs.yml có một thanh ghi hw_re
     fields:
       - {name: count, bits: "7:0", access: ro, desc: "bộ đếm bão hòa"}

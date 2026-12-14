@@ -33,14 +33,6 @@ module sysctrl_reg_top
   // ---- ID (0x000): Mã nhận dạng 0x5359_5343 ("SYSC")
   logic hit_id;
   assign hit_id = (addr == SYSCTRL_ID_OFFSET);
-  logic re_id;
-  assign re_id = rd_ok & hit_id;
-  logic id_re_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) id_re_q <= 1'b0;
-    else id_re_q <= re_id;
-  end
-  assign reg2hw_o.id_re = id_re_q;
 
   // ---- VERSION (0x004): Phiên bản IP (khớp version trong manifest)
   logic hit_version;
