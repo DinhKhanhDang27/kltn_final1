@@ -182,7 +182,7 @@ async def test_random_vs_hashlib(dut):
 
 @cocotb.test()
 async def test_init_load_matches_model(dut):
-    """INIT_LOAD: trạng thái khởi tạo tùy ý, so từng block với mô hình (cả trạng thái trung gian)."""
+    """InitLoad: trạng thái khởi tạo tùy ý, so từng block với mô hình (cả trạng thái trung gian)."""
     tb = Sha256Tb(dut)
     await tb.reset()
     for _ in range(20):
@@ -255,7 +255,7 @@ async def test_hmac_nist_cavp(dut):
 
 @cocotb.test()
 async def test_throughput_back_to_back(dut):
-    """Khi in_valid luôn bật, khoảng cách giữa 2 lần nhận block phải đúng 65 cycle."""
+    """Khi blk_valid_i luôn bật, khoảng cách giữa 2 lần nhận block phải đúng 65 cycle."""
     tb = Sha256Tb(dut)
     await tb.reset()
     msgs = [os.urandom(64 * 8)]          # 8 block dữ liệu + 1 block padding

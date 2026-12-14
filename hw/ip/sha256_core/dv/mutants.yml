@@ -1,0 +1,41 @@
+# Mutation test cho sha256_core — chạy: make mutate IP=sha256_core
+# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6).
+sim: icarus
+tests: [test_nist_example_abc, test_nist_cavp_shortmsg, test_init_load_matches_model, test_throughput_back_to_back]
+configs: [default]
+mutants:
+  - id: M1
+    note: sai một hằng K[37] (FIPS 180-4 §4.2.2)
+    file: hw/ip/sha256_core/rtl/sha256_pkg.sv
+    from: "6'd37: k_const = 32'h766a0abb;"
+    to:   "6'd37: k_const = 32'h766a0abc;"
+  - id: M2
+    note: sai số bit xoay trong Σ1
+    file: hw/ip/sha256_core/rtl/sha256_pkg.sv
+    from: "    bsig1 = rotr(x, 6) ^ rotr(x, 11) ^ rotr(x, 25);"
+    to:   "    bsig1 = rotr(x, 6) ^ rotr(x, 12) ^ rotr(x, 25);"
+  - id: M3
+    note: σ0 dùng xoay thay cho dịch (x >> 3)
+    file: hw/ip/sha256_core/rtl/sha256_pkg.sv
+    from: "    ssig0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >> 3);"
+    to:   "    ssig0 = rotr(x, 7) ^ rotr(x, 18) ^ rotr(x, 3);"
+  - id: M4
+    note: thiếu round cuối (63 round thay vì 64)
+    file: hw/ip/sha256_core/rtl/sha256_core.sv
+    from: "          if (round_q == 6'd63) state_d = StFinal;"
+    to:   "          if (round_q == 6'd62) state_d = StFinal;"
+  - id: M5
+    note: không cộng chaining value (H(i) = a..h thay vì H(i-1) + a..h)
+    file: hw/ip/sha256_core/rtl/sha256_core.sv
+    from: "      h_sum[i] = chain_q[i] + wv_q[i];"
+    to:   "      h_sum[i] = wv_q[i];"
+  - id: M6
+    note: chain không lấy theo trạng thái khởi tạo ở block đầu (IV/LOAD)
+    file: hw/ip/sha256_core/rtl/sha256_core.sv
+    from: "      if (blk_init_i != InitCont) chain_d = init_state;"
+    to:   "      if (1'b0) chain_d = init_state;"
+  - id: M7
+    note: không nhận block ở StFinal (mất back-to-back → 66 cycle/block)
+    file: hw/ip/sha256_core/rtl/sha256_core.sv
+    from: "  assign blk_ready_o    = (state_q != StRound);"
+    to:   "  assign blk_ready_o    = (state_q == StIdle);"
