@@ -61,3 +61,11 @@ fpga/de2-115/synth_prim/incremental_db/
 fpga/de2-115/synth_prim/*.qsf
 fpga/de2-115/synth_prim/*.sdc
 fpga/de2-115/synth_prim/*.qpf
+fpga/de2-115/synth_cluster/out_*
+fpga/de2-115/synth_cluster/conv/
+fpga/de2-115/synth_cluster/db/
+fpga/de2-115/synth_cluster/incremental_db/
+fpga/de2-115/synth_cluster/*.qsf
+fpga/de2-115/synth_cluster/*.sdc
+fpga/de2-115/synth_cluster/*.qpf
+fpga/de2-115/synth_cluster/*.log
