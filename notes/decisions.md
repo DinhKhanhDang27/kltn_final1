@@ -495,3 +495,14 @@
   - Vùng debug ROM `0x1A11_0000`, `debug_req`, `DbgTriggerEn` và Debug Module vendor không dùng trong cấu hình mặc định; mã đã vendor (`hw/vendor/riscv_dbg`) và bench DM giữ trong repo làm tùy chọn, chưa xóa.
 - **Đã loại:** giữ Debug Module + gdb (cần OpenOCD, Verilator-only, hạ tầng thiếu); bỏ debug qua JTAG (chip treo thì không quan sát được).
 - **Hệ quả:** D78 mục "Ibex lấy lệnh ở vùng debug" không còn cần; hai mạng bus AXI và APB giữ nguyên.
+
+## [2026-12-15] D81 — Spec SoC và boot theo khung BLK; ROM + ứng dụng nhúng tùy chọn; khung nạp UART header 24 byte + CRC32
+- **Quyết định:**
+  1. Spec cả dự án và spec khởi động dùng khung `BLK_TEMPLATE`, đặt ở `docs/spec/soc/SPEC.md` (`BLK-SOC-001`, chuyển từ `docs/spec/soc_spec.md`) và `docs/spec/boot/SPEC.md` (`BLK-BOOT-001`), có `SPEC.pdf` sinh bằng `build_pdf.sh`. Chúng là hợp đồng thiết kế (chưa có RTL SoC), mọi mục kết quả ghi "Chưa có".
+  2. **ROM = bootloader + ứng dụng nhúng tùy chọn** (người dùng chọn): `SW[17]` chọn nạp UART hay chạy ứng dụng nhúng; không có ứng dụng hợp lệ thì vào bộ nạp; kích thước ROM là tham số.
+  3. **Khung nạp UART riêng** (người dùng chọn): header **24 byte** (`magic`, `load_addr`, `entry`, `length`, `image_crc32`, `header_crc32`), khối có `seq`, `len`, CRC32, ACK/NAK từng khối, CRC32 toàn ảnh; CRC32 là CRC-32/ISO-HDLC (trùng `zlib.crc32`). Số 24 byte thay cho "16 byte" trong kế hoạch vì 5 trường 32 bit đã là 20 byte và header cần CRC riêng.
+  4. **Bàn giao JTAG:** debugger giữ CPU ở reset, ghi ảnh vào SRAM qua cầu JTAG → AXI, ghi `SCRATCH1 = entry`, `SCRATCH0 = JTAG_HANDOFF`, thả CPU; bootloader kiểm `entry` rồi nhảy. `SCRATCH0` luôn bị xóa sau khi đọc. Yêu cầu mới cho SYSCTRL: thanh ghi giữ CPU ở reset và đầu ra `rst_cpu_no` (TBD-BOOT-001).
+  5. Bản đồ địa chỉ và bảng ngắt vẫn viết tay trong spec SoC cho tới khi có `top_*.yml` (ngoại lệ tạm của CLAUDE.md quy tắc 2, TBD-SOC-002).
+- **Lý do:** quy tắc 5 CLAUDE.md (mọi spec có md + pdf theo template; `make docs` chỉ nhận file tên `SPEC.md`); chốt kiến trúc khởi động trước khi ghép SoC; tách rõ phần nào thuộc SoC, phần nào thuộc boot.
+- **Đã loại:** ROM chỉ bootloader; XMODEM-CRC (không có CRC toàn ảnh, vẫn cần header riêng); giữ `soc_spec.md` ngoài khung template.
+- **Việc sửa kèm theo:** bỏ chi tiết SHA và bảng thanh ghi cluster khỏi spec SoC (đã có ở SPEC IP); sửa viện dẫn AXI sang Issue H.c (D31) và mô tả khóa HMAC theo D46 (đã bỏ chữ "hoãn lệnh key").

@@ -58,7 +58,7 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] Thứ tự IP tiếp theo (D44): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board.
 - [ ] SYSDBG (D47): vendor `pulp-platform/riscv-dbg`, chốt giao diện virtual JTAG ↔ DTM, bridge OpenOCD, thêm master vào crossbar và memory map debug trong spec SoC. (Opus — plan mode)
 - [ ] Làm song song UART, GPIO, Timer, SYSCTRL (APB slave dùng reggen): plan mode chốt bản đồ thanh ghi, IRQ, địa chỉ, dải số quyết định; sau đó 4 subagent Sonnet trong worktree riêng. (Opus — plan mode, rồi Sonnet)
-- [ ] **Hai spec:** chuyển `docs/spec/soc_spec.md` sang khung BLK + PDF; viết `docs/spec/boot_spec.md` + PDF (nội dung ở nhật ký phiên 05). (Opus — plan mode)
+- [x] **Hai spec** (2026-12-15, D81): `docs/spec/soc/SPEC.md` (BLK-SOC-001 v0.5, 40 trang) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001 v0.1, 29 trang), có PDF. Chưa có RTL SoC nên mọi mục kết quả ghi "Chưa có".
 - [ ] Gỡ `hw_re` giả của TIMER (`WDT_BADPET`) và SYSCTRL (`ID`) + waiver lint; chạy lại regress (quy tắc 6).
 - [ ] Sau gộp chưa chạy: `make sim SUITE=full`, `make mutate` cho UART/GPIO/TIMER/SYSCTRL/SYSDBG; tổng hợp Quartus (LE/Fmax) cho 5 IP; chốt `status` trong manifest (TIMER ghi `verified`, SYSDBG `draft`).
 - [ ] SYSDBG theo D80: thiết kế `dmi → AXI`, TAP thật cho ASIC, giữ CPU ở reset để nạp qua JTAG, công cụ Python phía PC, thử qua `sld_virtual_jtag` trên board; quyết định số phận mã vendor riscv-dbg và bench DM (hiện giữ làm tùy chọn); hạ tầng `util/ipgen`, `lint`, `simflow` cho file vendor và file chỉ-FPGA nếu còn dùng.
@@ -68,3 +68,6 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] TBD của UART/GPIO/TIMER/SYSCTRL/SYSDBG: số LE/Fmax, SVA/coverage, waveform WaveDrom, driver C (UART), khóa ghi theo cờ cho TIMER `lock` (reggen chưa hỗ trợ), GPIO `DATA_OUT` gộp một thanh ghi (TBD-006 của GPIO, cần reggen).
 - [ ] Cập nhật README tham khảo: thêm `opentitan_uart`, `opentitan_gpio`, `opentitan_aon_timer`, `opentitan_rstmgr`, `riscv_dbg` vào `docs/references/opensource/README.md`; thêm RISC-V Debug Spec 0.13.2 vào `docs/references/README.md` (dòng đề xuất nằm trong báo cáo từng agent; mỗi IP có `SPEC.md` trong thư mục của nó).
 - [ ] Khác: Q10 hạn nộp/template báo cáo; cáp USB–RS232 cho UART; udev USB-Blaster; đo tốc độ gửi UDP của Python.
+- [ ] **SYSCTRL cần sửa (TBD-BOOT-001, TBD-SOC-011):** thêm thanh ghi giữ CPU ở reset và đầu ra `rst_cpu_no` cho đường nạp JTAG; viết lại mục 8.2 theo cầu JTAG → AXI (D80) và quyết định cầu có phát yêu cầu reset không (TBD-SOC-010).
+- [ ] Việc còn mở của hai spec: TBD-SOC-001…015 (BLK-SOC-001) và TBD-BOOT-001…010 (BLK-BOOT-001), trong đó cần sớm: tải RISC-V ISA vào `docs/references/` (SOC-001), manifest `top_*.yml` để sinh bản đồ địa chỉ (SOC-002), ngân sách LE/M9K toàn SoC (SOC-003), kiểm khởi tạo M9K bằng `$readmemh` và cập nhật không tổng hợp lại ở Quartus 24.1 (BOOT-009), đo tốc độ gửi UDP của Python (SOC-012).
+- [ ] Mục mới cần hiện thực khi viết firmware: `fw/` (crt0, linker script, bootloader, thư viện), `util/romgen.py`, `sw/pc_app/boot_tool.py`, `boot_proto` sinh từ một nguồn (TBD-BOOT-005).

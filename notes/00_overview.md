@@ -22,7 +22,7 @@
 - **Hai cấu hình:** FPGA (đầy đủ) và ASIC (Ibex + bus + SHA cluster + DMA + SRAM + UART/SPI/QSPI).
 - **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike, sv2v 0.0.13 (~/tools/sv2v).
 - **FPGA pin map:** `fpga/de2-115/DE2_115_pins.qsf` (+ `.csv`), 518 tín hiệu trích từ manual v2.3; blink test compile OK.
-- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/spec/soc_spec.md` v0.2.
+- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/spec/soc/SPEC.md` (BLK-SOC-001 v0.5) và `docs/spec/boot/SPEC.md`.
 
 ## Trạng thái hiện tại
 - [x] Brainstorm (session 01)
@@ -58,5 +58,6 @@
 - [x] D47: đưa SYSDBG (riscv-dbg + JTAG ảo qua USB-Blaster) vào phạm vi SoC FPGA · D48: mutation dừng ở test FAIL đầu · quy tắc 12 CLAUDE.md (test lỗi chạy lại đúng nhóm)
 - [x] 5 ngoại vi gộp vào `main` (phiên 05): UART, GPIO, TIMER, SYSCTRL (mutation 100%) và SYSDBG draft; chưa tổng hợp Quartus, chưa chạy lại `full` sau gộp
 - [x] D56–D59, D77–D80: tên `*_wrapper`, vendor hay tự viết, một SoC cho FPGA và ASIC, bỏ flash NOR, hai mạng bus AXI + APB, debug bằng cầu JTAG → AXI master
-- [ ] **Việc tiếp theo:** viết spec SoC (khung BLK) + boot spec → gỡ `hw_re` giả → `full` + mutation + Quartus cho 5 IP → kế hoạch ghép SoC tối thiểu chạy board (xem `notes/sessions/2026-12-14_session05.md`)
+- [x] Hai spec (D81, 2026-12-15): `docs/spec/soc/SPEC.md` (BLK-SOC-001) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001), có PDF; chưa có RTL SoC nên chưa có kết quả mức SoC
+- [ ] **Việc tiếp theo:** gỡ `hw_re` giả của TIMER và SYSCTRL → `full` + mutation + Quartus cho 5 IP → kế hoạch ghép SoC tối thiểu chạy board (xem `notes/sessions/2026-12-14_session05.md`, mục "Phần 3")
 - [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD
