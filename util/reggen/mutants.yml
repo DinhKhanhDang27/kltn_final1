@@ -54,3 +54,7 @@ mutants:
     note: offset trong C header sai (đổi sang thập phân sai chữ số)
     from: 'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset:03x}u"'
     to:   'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset + 4:03x}u"'
+  - id: R15
+    note: addr_hit nối bằng một dòng dài (không xuống dòng) → dòng sinh ra vượt 100 cột
+    from: 'any_hit = " |\n      ".join('
+    to:   'any_hit = " | ".join('

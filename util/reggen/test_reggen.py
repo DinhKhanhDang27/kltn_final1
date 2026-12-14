@@ -80,25 +80,42 @@ def test_layout_positions_cover_struct():
             cur += w
 
 
+# Mẫu + mọi file thanh ghi thật của các IP trong repo (đầu ra sinh tự động của IP thật cũng phải được kiểm)
+REAL_YMLS = sorted((HERE.parents[1] / "hw").glob("*/*/data/*_regs.yml"))
+
+
+@pytest.mark.parametrize("yml", [DEMO] + REAL_YMLS, ids=lambda p: p.stem)
 @pytest.mark.parametrize("sim", ["icarus", "verilator"])
-def test_generated_rtl(tmp_path, sim):
+def test_generated_rtl(tmp_path, sim, yml):
     from cocotb_tools.runner import get_runner
+    name = reggen.load(yml).name
     out = tmp_path / "gen"
-    assert reggen.main(["tbw", str(DEMO), "--outdir", str(out)]) == 0
-    srcs = [APB_PKG, out / "demo_reg_pkg.sv", out / "demo_reg_top.sv", out / "demo_reg_top_tbw.sv"]
+    assert reggen.main(["tbw", str(yml), "--outdir", str(out)]) == 0
+    srcs = [APB_PKG, out / f"{name}_reg_pkg.sv", out / f"{name}_reg_top.sv", out / f"{name}_reg_top_tbw.sv"]
     r = get_runner(sim)
-    r.build(sources=srcs, hdl_toplevel="demo_reg_top_tbw", build_dir=tmp_path / "b", timescale=("1ns", "1ps"),
+    r.build(sources=srcs, hdl_toplevel=f"{name}_reg_top_tbw", build_dir=tmp_path / "b", timescale=("1ns", "1ps"),
             build_args=["-Wall", "-Wno-UNUSEDSIGNAL"] if sim == "verilator" else [], always=True)
     xml = tmp_path / "b" / "results.xml"
     os.environ["PYTHONPATH"] = os.pathsep.join([str(HERE / "tb"), os.environ.get("PYTHONPATH", "")])
     sys.path.insert(0, str(HERE / "tb"))
     try:
-        r.test(test_module="test_reg_top", hdl_toplevel="demo_reg_top_tbw", build_dir=tmp_path / "b",
+        r.test(test_module="test_reg_top", hdl_toplevel=f"{name}_reg_top_tbw", build_dir=tmp_path / "b",
                test_dir=tmp_path / "b", results_xml=xml,
-               extra_env={"REGGEN_LAYOUT": str(out / "demo_layout.json")})
+               extra_env={"REGGEN_LAYOUT": str(out / f"{name}_layout.json")})
     except Exception:
         pass
     import xml.etree.ElementTree as ET
     cases = list(ET.parse(xml).getroot().iter("testcase"))
     failed = [c.get("name") for c in cases if c.find("failure") is not None or c.find("error") is not None]
-    assert len(cases) == 8 and not failed, f"{sim}: test FAIL {failed}"
+    assert len(cases) == 8 and not failed, f"{sim}/{name}: test FAIL {failed}"
+
+
+def test_many_registers_keep_lines_within_100_columns(tmp_path):
+    """Nhiều thanh ghi: biểu thức addr_hit từng thành một dòng 495 ký tự (vi phạm giới hạn 100 cột)."""
+    regs = [reg(f"R{i}", offset=4 * i) for i in range(40)]
+    out = reggen.outputs(write_yml(tmp_path, regs), tmp_path)
+    for path, text in out.items():
+        if path.suffix == ".sv":
+            long = [ln for ln in text.splitlines() if len(ln) > 100]
+            assert not long, f"{path.name}: dòng dài {len(long[0])} ký tự: {long[0][:60]}..."
+

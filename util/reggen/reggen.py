@@ -284,7 +284,7 @@ def gen_top(m: Model) -> str:
         else:
             rd.append(f"      hit_{rl}: rdata = '0;  // chỉ có field ghi")
     rd += ["      default: rdata = '0;", "    endcase", "  end"]
-    any_hit = " | ".join(f"hit_{r.name.lower()}" for r in m.regs)
+    any_hit = " |\n      ".join(f"hit_{r.name.lower()}" for r in m.regs)  # xuống dòng để không vượt 100 cột
     tie_set = ""
     if not hw2reg_members(m):
         tie_set = "  // hw2reg không có thành viên thật\n  logic unused_hw2reg;\n  assign unused_hw2reg = ^hw2reg_i;\n"
