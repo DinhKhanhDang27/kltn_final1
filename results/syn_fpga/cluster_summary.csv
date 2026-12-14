@@ -1,5 +1,9 @@
 time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,memory_bits,m9k,fmax_slow85c_mhz,cmd
-2026-12-14T16:27:12+07:00,80411d8-dirty,cluster_n1,sha256_cluster,"NumCores=1",EP4CE115F29C7,24.1std.0 Build 1077,100,8647,6173,44032,17,86.36,fpga/de2-115/synth_cluster/run.sh
-2026-12-14T16:31:01+07:00,80411d8-dirty,cluster_n2,sha256_cluster,"NumCores=2",EP4CE115F29C7,24.1std.0 Build 1077,100,13510,9081,80896,21,84.03,fpga/de2-115/synth_cluster/run.sh
-2026-12-14T16:38:38+07:00,80411d8-dirty,cluster_n4,sha256_cluster,"NumCores=4",EP4CE115F29C7,24.1std.0 Build 1077,100,27086,14895,154624,29,70.6,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T16:27:12+07:00,80411d8-dirty,cluster_n1,sha256_cluster,NumCores=1,EP4CE115F29C7,24.1std.0 Build 1077,100,8647,6173,44032,17,86.36,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T16:31:01+07:00,80411d8-dirty,cluster_n2,sha256_cluster,NumCores=2,EP4CE115F29C7,24.1std.0 Build 1077,100,13510,9081,80896,21,84.03,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T16:38:38+07:00,80411d8-dirty,cluster_n4,sha256_cluster,NumCores=4,EP4CE115F29C7,24.1std.0 Build 1077,100,27086,14895,154624,29,70.6,fpga/de2-115/synth_cluster/run.sh
 2026-12-14T16:42:46+07:00,80411d8-dirty,cluster_n2_in16,sha256_cluster,"NumCores=2,InFifoDepth=16,ResFifoDepth=4,CpuFifoDepth=4",EP4CE115F29C7,24.1std.0 Build 1077,100,15671,11273,1152,2,83.83,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T17:52:13+07:00,b456f41-dirty,cluster_n1,sha256_cluster,NumCores=1,EP4CE115F29C7,24.1std.0 Build 1077,100,8637,6165,44032,17,86.35,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T17:56:52+07:00,b456f41-dirty,cluster_n2,sha256_cluster,NumCores=2,EP4CE115F29C7,24.1std.0 Build 1077,100,13462,9073,80896,21,82.83,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T18:10:10+07:00,b456f41-dirty,cluster_n2_in16,sha256_cluster,"NumCores=2,InFifoDepth=16,ResFifoDepth=4,CpuFifoDepth=4",EP4CE115F29C7,24.1std.0 Build 1077,100,15652,11265,1152,2,81.86,fpga/de2-115/synth_cluster/run.sh
+2026-12-14T18:25:18+07:00,b456f41-dirty,cluster_n4,sha256_cluster,NumCores=4,EP4CE115F29C7,24.1std.0 Build 1077,100,26893,14887,154624,29,70.82,fpga/de2-115/synth_cluster/run.sh
