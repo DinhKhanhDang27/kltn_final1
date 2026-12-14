@@ -20,8 +20,9 @@ import subprocess
 from pathlib import Path
 
 import cocotb
+from apb_master import ApbMaster
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, Lock, ReadOnly, RisingEdge
+from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
 
 from nist_vectors import VEC_DIR, parse_rsp
 
@@ -99,17 +100,12 @@ def rfc4231_vectors():
     return out
 
 
-def apb_pack(psel, penable, pwrite, addr, data):
-    """apb_req_t: psel, penable, pwrite, paddr[31:0], pwdata[31:0], pstrb[3:0], pprot[2:0]."""
-    return (psel << 73) | (penable << 72) | (pwrite << 71) | (addr << 39) | (data << 7) | (0xF << 3)
-
-
 class ClusterTb:
     def __init__(self, dut, gap_prob=0.0):
         self.dut = dut
         self.gap_prob = gap_prob
         self.expected = []          # kết quả mong đợi theo thứ tự chấp nhận message (dict từng phần)
-        self.apb_lock = Lock()      # nhiều coroutine dùng chung bus APB (gửi CPU + đọc kết quả)
+        self.apb = ApbMaster(dut)   # bộ lái APB dùng chung (hw/dv/common/apb_master.py), có khóa bus
         cocotb.start_soon(Clock(dut.clk_i, 20, unit="ns").start())
 
     async def reset(self):
@@ -119,7 +115,7 @@ class ClusterTb:
         d.msg_tkeep_i.value = 0
         d.msg_tlast_i.value = 0
         d.msg_tuser_i.value = 0
-        d.apb_req_i.value = 0
+        self.apb.idle()
         d.rst_ni.value = 0
         await ClockCycles(d.clk_i, 3)
         d.rst_ni.value = 1
@@ -127,28 +123,10 @@ class ClusterTb:
 
     # ---------------------------------------------------------------- APB
     async def apb_write(self, addr, data):
-        d = self.dut
-        async with self.apb_lock:
-            d.apb_req_i.value = apb_pack(1, 0, 1, addr, data)
-            await RisingEdge(d.clk_i)
-            d.apb_req_i.value = apb_pack(1, 1, 1, addr, data)
-            await RisingEdge(d.clk_i)
-            d.apb_req_i.value = 0
-            await RisingEdge(d.clk_i)
+        await self.apb.write(addr, data)
 
     async def apb_read(self, addr):
-        d = self.dut
-        async with self.apb_lock:
-            d.apb_req_i.value = apb_pack(1, 0, 0, addr, 0)
-            await RisingEdge(d.clk_i)
-            d.apb_req_i.value = apb_pack(1, 1, 0, addr, 0)
-            await ReadOnly()
-            rsp = int(d.apb_rsp_o.value)
-            await RisingEdge(d.clk_i)
-            d.apb_req_i.value = 0
-            await RisingEdge(d.clk_i)
-        assert rsp & 1 == 0, f"PSLVERR khi đọc {addr:#x}"
-        return (rsp >> 1) & 0xFFFFFFFF
+        return await self.apb.read(addr)
 
     async def enable(self, src_sel=0, en=1):
         await self.apb_write(CTRL, en | (src_sel << 1))

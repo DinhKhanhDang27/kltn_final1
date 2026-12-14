@@ -2,9 +2,10 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | **v0.3 (draft)**, 2026-12-14 |
+| Phiên bản | **v0.4 (draft)**, 2026-12-14 |
 | Trạng thái | Bản nháp. Các mục đánh dấu **[TBD]** sẽ chốt trong lúc thiết kế; cụm SHA-256 đã có RTL (P4) và bộ kiểm chứng (P5), xem `hw/ip/sha256_cluster/doc/SPEC.md` |
-| Căn cứ | Quyết định D1–D43 trong `notes/decisions.md`, đề xuất v3 |
+| Căn cứ | Quyết định D1–D55 trong `notes/decisions.md`, đề xuất v3 |
+| Thay đổi so với v0.3 | Thêm khối SYSDBG (debug qua JTAG, D47, D53, D54): vùng debug `0x1A11_0000`, master SBA, tín hiệu `debug_req`/`ndmreset`; SYSCTRL kèm bộ điều khiển reset và `RESET_CAUSE` (D52); watchdog bark/bite qua SYSCTRL (D51); UART kiểu OpenTitan rút gọn (D49); mục 8.1–8.3 tín hiệu liên khối và hợp đồng ngoại vi APB; cấu trúc thư mục theo từng IP (D55) |
 | Thay đổi so với v0.2 | Cụm SHA-256 theo thiết kế đã cài: băm theo đoạn 4 KB, hai đường vào (AXIS, CPU), keyring tự tính ipad/opad, kết quả đúng thứ tự (D27, D32, D34–D42); thanh ghi cluster chuyển sang APB (D33, D43); `tuser` mới (D39); chốt các TBD của §13 theo D26–D28 (mục 13) |
 | Thay đổi so với v0.1 | Chỉ SHA-256 (D15); phân loại ngoại vi A/B/C/D, VGA và SD xuống mức B (D14); giao diện lõi `sha256_core` chi tiết (mục 5.2); menu CLI + nguồn webcam (D16, D17, mục 9.4); phương pháp đánh giá hiệu năng (mục 11.2) |
 | Quy ước | Thanh ghi 32-bit, little-endian (theo RISC-V). Dữ liệu mạng big-endian. `RW` đọc/ghi, `RO` chỉ đọc, `WO` chỉ ghi, `W1C` ghi 1 để xóa, `W1S` ghi 1 để kích hoạt (tự xóa) |
@@ -87,7 +88,7 @@ Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar
 
 ### 2.3 Reset
 - `rst_n` vào bất đồng bộ, nhả đồng bộ (bộ đồng bộ reset riêng cho từng miền clock).
-- Nguồn reset trên FPGA: `KEY[0]` và cờ PLL locked.
+- Nguồn reset trên FPGA: `KEY[0]` và cờ PLL locked, đưa vào `rst_por_ni` của SYSCTRL. SYSCTRL gộp `rst_por_ni`, `wdt_rst` (watchdog bite, TIMER), `ndmreset` (SYSDBG) và reset mềm (`SOFT_RESET` với khóa 0xA5), chốt nguyên nhân vào `RESET_CAUSE`, kéo dài xung rồi nhả đồng bộ thành `rst_sys_no` cho toàn SoC (mục 8.1). `RESET_CAUSE` và `SCRATCH` thuộc miền `rst_por_ni` nên sống qua reset hệ thống.
 - Ibex bắt đầu chạy tại `boot_addr_i + 0x80` với `boot_addr_i = 0x0000_0000`.
 
 ---
@@ -103,8 +104,9 @@ Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar
 | M0 | Ibex instruction (OBI→AXI) | Chỉ đọc |
 | M1 | Ibex data (OBI→AXI) | Đọc và ghi |
 | M2 | DMA | Burst |
+| M3 | SYSDBG — System Bus Access của Debug Module | Chỉ FPGA, đọc/ghi từng word (mục 8.2) |
 
-- **Slave:** S0–S6 theo memory map (mục 4). Địa chỉ không thuộc slave nào → DECERR.
+- **Slave:** S0–S7 theo memory map (mục 4). Địa chỉ không thuộc slave nào → DECERR.
 - Phân xử: round-robin trên mỗi slave. Không hỗ trợ truyền xen kẽ (interleave) giữa các ID khác nhau ở v1.
 - Kiểm chứng: dùng SBY formal để chứng minh tuân thủ giao thức (VALID giữ ổn định cho đến READY, không mất beat, đếm burst đúng).
 
@@ -146,6 +148,7 @@ Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar
 |---|---|---|---|---|---|
 | `0x0000_0000` | 16 KB | S0 | BootROM | ✅ | 2 KB |
 | `0x1000_0000` | 64 KB | S1 | SRAM on-chip | ✅ | 8 KB |
+| `0x1A11_0000` | 4 KB | S7 | Debug ROM/RAM của SYSDBG (`DmBaseAddr` mặc định của Ibex; Ibex nhảy vào đây khi vào debug mode) | ✅ | ❌ |
 | `0x4000_0000` | 1 MB | S3 | Vùng APB (mục 4.1) | ✅ | ✅ |
 | `0x5001_0000` | 64 KB | S4 | Thanh ghi DMA | ✅ | ✅ |
 | `0x5002_0000` | 64 KB | S5 | Thanh ghi GbE MAC/UDP | ✅ | ❌ |
@@ -401,6 +404,34 @@ Khác v0.2: lỗi là cờ bit dính `ERR_FLAGS` (không phải mã số); messa
 
 ---
 
+### 8.1 Hợp đồng chung của ngoại vi APB và tín hiệu liên khối (D55)
+- UART, GPIO, TIMER, SYSCTRL là APB slave (`apb_pkg`), thanh ghi sinh bằng reggen, một cửa sổ 4 KB, một clock `clk_sys`; cổng chuẩn `clk_i`, `rst_ni`, `apb_req_i`, `apb_rsp_o`, `irq_o` (mức, nếu có ngắt). Chi tiết thanh ghi nằm ở `hw/ip/<ip>/doc/SPEC.md` của từng khối, không lặp lại ở đây.
+
+| Tín hiệu | Từ | Tới | Ý nghĩa |
+|---|---|---|---|
+| `uart_rx_i`, `uart_tx_o` | chân board | UART0 | UART 8N1, mặc định 115200 |
+| `gpio_in_i[31:0]`, `gpio_out_o[31:0]` | chân board | GPIO | SW/KEY vào, LEDR/LEDG/HEX ra |
+| `wdt_rst_o` → `wdt_rst_i` | TIMER | SYSCTRL | watchdog bite: yêu cầu reset toàn SoC |
+| `wdt_pause_i` | debug mode của Ibex | TIMER | dừng watchdog khi CPU dừng ở debug |
+| `ndmreset_o` → `ndmreset_i` | SYSDBG | SYSCTRL | debugger yêu cầu reset toàn SoC (trừ miền debug) |
+| `debug_req_o` → `debug_req_i` | SYSDBG | Ibex | yêu cầu CPU vào debug mode |
+| `rst_sys_no` | SYSCTRL | mọi khối | reset hệ thống, nhả đồng bộ |
+| `rst_por_ni` | nút/PLL locked | SYSCTRL, SYSDBG | reset nguồn |
+| `boot_sel_i` | chân `SW[17]` | SYSCTRL | chọn UART bootloader (mục 10) |
+| `pll_locked_i` | PLL | SYSCTRL | trạng thái clock |
+| `irq_o` | UART, GPIO, TIMER | PLIC nguồn 1, 2, 3 | ngắt mức |
+
+### 8.2 SYSDBG — debug CPU qua JTAG (D47, D53, D54)
+- Thành phần: Debug Module (`pulp-platform/riscv-dbg`, vendor), DTM của đồ án (`sysdbg_dtm`, theo RISC-V Debug Specification 0.13.2 mục 6) và bộ bọc FPGA `sld_virtual_jtag` của Quartus (đi qua cáp USB-Blaster, không tốn chân GPIO).
+- Hai cổng bus của Debug Module: **slave** (debug ROM/RAM) tại `0x1A11_0000`, 4 KB, trùng `DmBaseAddr` mặc định của Ibex (`DmHaltAddr = 0x1A11_0800`, `DmExceptionAddr = 0x1A11_0808`); **master SBA** (M3) để debugger đọc/ghi bộ nhớ khi CPU chạy. Cả hai ở giao diện req/gnt/rvalid, nối vào crossbar bằng adapter của pulp axi khi ghép SoC.
+- Ibex: nối `debug_req_i`; bật `DbgTriggerEn` để có breakpoint phần cứng (quyết định khi ghép SoC).
+- Chưa kiểm bằng OpenOCD/gdb trên board; phương án dự phòng nếu `sld_virtual_jtag` không chạy với OpenOCD: đưa TCK/TMS/TDI/TDO ra header GPIO. Cấu hình ASIC bỏ khối này.
+
+### 8.3 Ngoại vi chưa nằm trong đợt đầu
+CLINT, PLIC, SPI0, SD host và VGA giữ nguyên mô tả ở mục 4.1 và 8; làm ở bước ghép SoC hoặc sau.
+
+---
+
 ## 9. Giao thức UDP giữa PC và board (cổng 5000)
 
 ### 9.1 Header (24 byte, big-endian)
@@ -497,10 +528,10 @@ Theo D22–D25 (đã áp dụng cho các IP hiện có; IP chưa làm đặt the
 ```
 hw/ip/<ip>/       <ip>.yml (manifest), <ip>.f (sinh), rtl/, dv/ (tests.yml, mutants.yml), lint/, doc/SPEC.md + SPEC.pdf, data/<ip>_regs.yml, sw/
 hw/prim/          apb_pkg, prim_fifo_sync (linh kiện dùng chung)
-hw/vendor/        ibex (nguyên bản upstream)
-hw/dv/common/     mô hình SHA-256 Python, đọc vector NIST
+hw/vendor/        ibex, riscv_dbg (nguyên bản upstream; riscv_dbg thêm ở D53)
+hw/dv/common/     mô hình SHA-256 Python, đọc vector NIST, bộ lái APB dùng chung (`apb_master.py`)
 hw/ip đã có       sha256 (core, padder, engine), sha256_cluster
-hw/ip sẽ có       dma, mac/udp, periph (uart, gpio, timer, spi, sd, vga, clint, plic, sysctrl), soc top
+hw/ip sẽ có       uart, gpio, timer, sysctrl, sysdbg (đợt ngoại vi 1, D55), dma, mac/udp, spi, sd, vga, clint, plic, soc top
 fw/               bootloader, HAL, firmware chính, linker script
 sw/pc_app/        sha_soc.py: menu CLI Python + OpenCV
 fpga/de2-115/     DE2_115_pins.qsf/.csv, synth_compare, synth_prim, synth_cluster, project SoC
@@ -526,6 +557,7 @@ docs/             spec, proposal, references (standards, test_vectors, opensourc
 9. Thanh ghi cluster ở APB `0x4000_7000` (D33, D43).
 
 Còn mở:
+- SYSDBG: nối Ibex và crossbar (adapter AXI↔mem, phụ thuộc vendor `pulp-platform/axi`); OpenOCD/gdb qua `sld_virtual_jtag` chưa thử trên board.
 - Tốc độ gửi UDP thực tế của Python trên PC (phải đo trước khi chốt kiến trúc gửi).
 - `InFifoDepth` và việc dùng OpenRAM cho FIFO vào trên ASIC (TBD-001 của BLK-SHA256CL-001).
 - Xóa bí mật trong lane/engine sau HMAC (TBD-008 của BLK-SHA256CL-001).

@@ -313,3 +313,38 @@
 - **Quyết định:** `simflow.py mutate` đặt `COCOTB_MAX_FAILURES = 1`: mỗi mutant dừng ngay khi có một test FAIL. `--no-fail-fast` (`make mutate NOFF=1`) chạy hết bench. Thêm `make mutate ID="M1 M2"` để chạy riêng một số mutant. Số "F" khi dừng sớm gồm cả test chưa chạy (cocotb tính là FAIL). Test của thay đổi: `util/flow/test_simflow.py`.
 - **Lý do (người dùng):** 29 mutant chạy hết 20 test mỗi mutant mất ≈ 30 phút (lần 2026-12-14); chỉ cần một test FAIL là đủ kết luận mutant bị bắt, chỉ mutant sống sót mới cần chạy hết. Cùng tinh thần quy tắc 12 trong CLAUDE.md. Đo thử: M1 + M29 mất 74 giây (trước đó khoảng 160 giây).
 - **Đã loại:** gắn danh sách test riêng cho từng mutant (tốn công khai báo cho 29 mutant, làm sau nếu cần); chạy song song nhiều mutant (dùng chung build, chưa cần).
+
+## [2026-12-14] D49 — UART0 tự thiết kế gọn kiểu OpenTitan, 8N1 cố định
+- **Quyết định:** thanh ghi `CTRL` (tx_en, rx_en, loopback, `nco[15:0]`), `STATUS`, `RDATA` (pop bằng `hw_re`), `WDATA` (đẩy bằng `_qe`), `FIFO_CTRL`, `FIFO_STATUS`, `INTR_STATE`/`INTR_ENABLE`; baud bằng NCO 16 bit (`nco = 2^20 · baud / f_clk`, 115200 @ 50 MHz ≈ 2416); FIFO TX/RX 16 byte (`prim_fifo_sync`); RX lấy mẫu giữa bit sau bộ đồng bộ 2 FF; ngắt: tx_watermark, rx_watermark, tx_empty, rx_overflow, rx_frame_err. Không parity.
+- **Lý do:** firmware là bare-metal của đồ án, ít thanh ghi, reggen sinh trực tiếp, dễ kiểm chứng; OpenTitan là nguồn tham khảo cùng họ với HMAC đã dùng. Người dùng chọn.
+- **Đã loại:** tương thích 16550 (nhiều thanh ghi không dùng, byte lẻ khó với reggen, test phức tạp hơn).
+
+## [2026-12-14] D50 — GPIO 32 vào / 32 ra tách riêng, ghi nguyên tử, ngắt theo sườn, lọc nảy
+- **Quyết định:** `DATA_OUT` (rw), `OUT_SET/OUT_CLR/OUT_TGL` (wo), `DATA_IN` (ro, 2 FF), `INTR_RISE_EN`, `INTR_FALL_EN`, `INTR_STATUS` (w1c từng bit), `INTR_EN`, `FILTER_EN` + `FILTER_CYCLES` (lọc nảy nút KEY); `irq_o = |(INTR_STATUS & INTR_EN)`. Tham số `NumOut`, `NumIn`.
+- **Lý do:** khớp spec §8 (LED/HEX ra, SW/KEY vào); SET/CLR/TGL tránh đọc-sửa-ghi khi ngắt và chương trình cùng ghi; nút bấm cơ học cần lọc nảy.
+- **Đã loại:** chân hai chiều (board không cần); ngắt theo mức (khó dùng cho nút bấm).
+
+## [2026-12-14] D51 — TIMER: 2 timer 32 bit + watchdog bark rồi bite qua SYSCTRL
+- **Quyết định:** `PRESCALE` 16 bit chung; hai timer (`CTRL` en/periodic, `CMP`, `COUNT`); watchdog `WDT_CTRL` (en, lock), `WDT_BARK`, `WDT_BITE`, `WDT_COUNT`, `WDT_PET` (ghi giá trị magic mới nạp lại). Hết `BARK` → ngắt; hết `BITE` → `wdt_rst_o` tới SYSCTRL (reset toàn SoC, ghi `RESET_CAUSE`). Đầu vào `wdt_pause_i` dừng watchdog khi CPU ở debug mode. Một ngắt gộp `irq_o` (PLIC 3). Không trùng `mtime` của CLINT.
+- **Lý do:** watchdog phải cứu được hệ thống treo (người dùng chọn bark + bite); pause tránh reset khi dừng ở breakpoint (D47).
+- **Đã loại:** watchdog chỉ ngắt (không cứu được CPU treo).
+
+## [2026-12-14] D52 — SYSCTRL kèm bộ điều khiển reset, thanh ghi ở miền reset nguồn
+- **Quyết định:** `ID`, `VERSION`, `TARGET`, `CLK_STATUS` (`pll_locked`), `BOOT_MODE` (`boot_sel_i` = SW[17]), `RESET_CAUSE` (por, wdt, sw, dm; w1c), `SOFT_RESET` (khóa 0xA5), `SCRATCH0/1`. Bộ reset gộp `rst_por_ni`, `wdt_rst_i`, `ndmreset_i`, reset mềm; chốt nguyên nhân, kéo dài xung, nhả đồng bộ thành `rst_sys_no`. Cả khối thanh ghi ở miền `rst_por_ni` để `RESET_CAUSE` và `SCRATCH` sống qua reset hệ thống.
+- **Lý do:** firmware cần biết lý do khởi động lại (watchdog hay debugger); một nơi duy nhất tạo reset hệ thống.
+- **Đã loại:** để mỗi khối tự xử lý reset (không có nguyên nhân thống nhất).
+
+## [2026-12-14] D53 — SYSDBG chia hai lớp: DTM di động của đồ án + bộ bọc `sld_virtual_jtag`
+- **Quyết định:** vendor `pulp-platform/riscv-dbg` (Debug Module) vào `hw/vendor/riscv_dbg`; viết `sysdbg_dtm` (RTL của đồ án, theo RISC-V Debug Spec 0.13.2 mục 6) thay `dmi_jtag_tap`, nhận giao diện quét capture/shift/update; `sysdbg_vjtag_altera` (chỉ FPGA) bọc `sld_virtual_jtag`; top `sysdbg` (AUTO) ra `debug_req_o`, `ndmreset_o`, cổng slave `0x1A11_0000` (4 KB) và cổng SBA master dạng req/gnt/rvalid.
+- **Lý do:** tách phần mô phỏng được (DTM + DM) khỏi phần chỉ có trên FPGA; không tốn chân GPIO, đi qua cáp USB-Blaster có sẵn.
+- **Đã loại:** `dmi_jtag_tap` nguyên bản trên chân GPIO (cần đầu dò ngoài; giữ làm phương án dự phòng).
+
+## [2026-12-14] D54 — SYSDBG đợt đầu dừng ở mô phỏng và biên dịch Quartus; chưa nối Ibex/crossbar, chưa thử OpenOCD
+- **Quyết định:** đợt này giao RTL + mô phỏng (DTM bằng mô hình quét JTAG, DM với hart giả, SBA với bộ nhớ giả) + biên dịch Quartus có `sld_virtual_jtag`. Nối Ibex, crossbar (slave `0x1A11_0000`, master SBA) và thử OpenOCD/gdb để sau (cần vendor `pulp-platform/axi` và board).
+- **Lý do:** chưa có board để thử; adapter AXI↔mem phụ thuộc vendor AXI.
+- **Rủi ro:** OpenOCD qua `sld_virtual_jtag` bằng USB-Blaster có thể không chạy trơn; dự phòng là đưa JTAG ra header GPIO.
+
+## [2026-12-14] D55 — Làm song song 5 ngoại vi bằng 5 subagent trong worktree riêng
+- **Quyết định:** bước 0 trong phiên chính (bộ lái APB dùng chung `hw/dv/common/apb_master.py`, spec SoC v0.4, ghi D49–D55, commit); rồi 5 subagent Sonnet (UART, GPIO, TIMER, SYSCTRL, SYSDBG), mỗi cái một worktree, chỉ sửa `hw/ip/<ip>/**` và tài liệu tham khảo của chính nó; cấm sửa `Makefile`, `util/**`, `docs/spec/**`, `fpga/**`, `CLAUDE.md`, README tham khảo, `open_questions.md`, `00_overview.md`. Phiên chính gộp theo thứ tự UART → GPIO → TIMER → SYSCTRL → SYSDBG, chạy `make gen check lint` sau mỗi lần gộp, rồi tổng hợp Quartus một lượt.
+- **Lý do:** bốn khối APB độc lập nhau; dải file tách bạch nên tránh xung đột gộp; các file dùng chung chỉ phiên chính sửa.
+- **Đã loại:** làm tuần tự (chậm); cho agent sửa file dùng chung (xung đột).
