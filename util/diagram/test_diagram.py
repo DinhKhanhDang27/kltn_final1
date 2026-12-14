@@ -217,6 +217,8 @@ def test_crossings_are_counted_and_warned():
     a, b = s.edges[0], s.edges[1]
     a.points = [(0, 100), (100, 100)]
     b.points = [(50, 50), (50, 150)]
+    for k, e in enumerate(s.edges[2:]):      # các cạnh còn lại dời ra xa để không giao cắt
+        e.points = [(1000 + 200 * k, 0), (1000 + 200 * k, 10)]
     assert V.crossings(s) == 1
     s.meta["max_crossings"] = 0
     assert "DGM-CROSS" in codes(V.check_crossings(s))

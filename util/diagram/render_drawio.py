@@ -47,6 +47,18 @@ def render_drawio(geo: Geometry, source_rel: str, source_hash: str) -> str:
                         "verticalAlign": "top", "align": "left", "spacingLeft": 10, "spacingTop": 2, "fontStyle": 1,
                         "fontSize": sz["group"], "fontFamily": font, "fontColor": col["accent"], "opacity": 60})
         cell("g_" + g.id, g.label, style, r.x - px, r.y - py, r.w, r.h, parent=("g_" + g.parent) if g.parent else "1")
+    for g in spec.groups.values():
+        c, r = nc[g.cls], g.rect
+        for q in g.pins:
+            cell("p_" + q.id.replace(".", "_"), "", _style({"rounded": 0, "html": 0, "fillColor": c["stroke"],
+                                                           "strokeColor": c["stroke"]}),
+                 q.x - r.x - 3, q.y - r.y - 3, 6, 6, parent="g_" + g.id)
+            lr = q.label_rect
+            cell("pl_" + q.id.replace(".", "_"), q.label,
+                 _style({"text": "", "html": 0, "align": {"north": "center", "south": "center", "west": "right",
+                                                            "east": "left"}[q.side], "verticalAlign": "middle",
+                         "fontStyle": 1, "fontSize": sz["port"], "fontFamily": font, "fontColor": col["accent"],
+                         "spacing": 0}), lr.x, lr.y, lr.w, lr.h)
     for n in spec.nodes.values():
         c, r = nc[n.cls], n.rect
         par = spec.groups[n.group].rect if n.group else None
@@ -77,19 +89,23 @@ def render_drawio(geo: Geometry, source_rel: str, source_hash: str) -> str:
     for e in spec.edges:
         c = ec[e.cls]
         s, t = ports[e.src], ports[e.dst]
-        sn, tn = spec.nodes[s.node].rect, spec.nodes[t.node].rect
+        sn, tn = spec.owner_rect(s), spec.owner_rect(t)
         style = {"edgeStyle": "none", "rounded": 0, "html": 1, "endArrow": "block", "endFill": 1,
                  "startArrow": "block" if e.dir == "both" else "none", "startFill": 1,
                  "strokeColor": c["color"], "strokeWidth": c["width"], "endSize": 6, "startSize": 6,
                  "exitX": f(round((s.x - sn.x) / sn.w, 4)), "exitY": f(round((s.y - sn.y) / sn.h, 4)), "exitDx": 0, "exitDy": 0,
                  "entryX": f(round((t.x - tn.x) / tn.w, 4)), "entryY": f(round((t.y - tn.y) / tn.h, 4)), "entryDx": 0, "entryDy": 0}
+        if s.inner or t.inner:                       # cạnh nối chân nhóm: nối vào ô chân nhỏ, không dùng ràng buộc exit/entry
+            for k in [k for k in style if k.startswith(("exit", "entry"))]:
+                del style[k]
         if c["dash"]:
             style["dashed"] = 1
             style["dashPattern"] = c["dash"].replace(" ", " ")
         pts = "".join(f'<mxPoint x="{f(x)}" y="{f(y)}"/>' for x, y in e.points[1:-1])
         arr = f'<Array as="points">{pts}</Array>' if pts else ""
         out.append(f'        <mxCell id={quoteattr("e_" + e.id)} value="" style={quoteattr(_style(style))} edge="1" parent="1" '
-                   f'source={quoteattr("n_" + s.node)} target={quoteattr("n_" + t.node)}><mxGeometry relative="1" as="geometry">'
+                   f'source={quoteattr(("p_" + s.id.replace(".", "_")) if s.inner else ("n_" + s.node))} '
+                   f'target={quoteattr(("p_" + t.id.replace(".", "_")) if t.inner else ("n_" + t.node))}><mxGeometry relative="1" as="geometry">'
                    f'<mxPoint x="{f(e.points[0][0])}" y="{f(e.points[0][1])}" as="sourcePoint"/>'
                    f'<mxPoint x="{f(e.points[-1][0])}" y="{f(e.points[-1][1])}" as="targetPoint"/>{arr}</mxGeometry></mxCell>')
         if e.label and e.label_rect:

@@ -27,9 +27,10 @@ spacing:
   pad_y: 8                     # đệm trên/dưới trong nút
   node_max_text_w: 210         # xuống dòng khi chữ rộng hơn
   min_node_gap: 24             # khoảng trống tối thiểu giữa hai nút (DGM-SPACE)
-  group_pad_top: 30
+  group_pad_top: 26
   group_pad: 16                # lề trong nhóm (DGM-SPACE)
   port_pitch: 16               # khoảng cách tối thiểu giữa hai cổng liền kề (DGM-PORT)
+  ns_pitch_min: 20             # bước tối thiểu giữa cổng bắc/nam (đồng nhất để hai đầu cạnh thẳng hàng)
   port_margin: 10              # từ góc nút tới cổng đầu tiên
   edge_sep: 8                  # khoảng cách tối thiểu giữa hai đoạn song song (DGM-OVERLAP)
   arrow_len: 8
@@ -42,7 +43,7 @@ spacing:
 
 limits:
   max_crossings: 6             # DGM-CROSS: cảnh báo khi vượt, đặt diagram.max_crossings để nâng
-  retries: 4                   # số lần thử lại với khoảng cách lớn dần
+  retries: 5                   # số lần thử lại với khoảng cách lớn dần
 
 colors:
   background: "#ffffff"

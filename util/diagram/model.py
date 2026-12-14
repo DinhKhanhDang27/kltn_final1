@@ -53,9 +53,11 @@ class Port:
     side: str
     label: str = ""
     auto: bool = False
+    inner: bool = False   # cổng trên biên nhóm: cạnh nối với phần tử bên trong đi theo hướng ngược lại với cổng của nút
     x: float = 0.0     # tọa độ tuyệt đối sau khi bố trí
     y: float = 0.0
     label_w: float = 0.0
+    label_rect: "Rect | None" = None   # nhãn chân ngoài của nhóm (vẽ phía ngoài khung)
 
 
 @dataclass
@@ -66,6 +68,7 @@ class Node:
     cls: str
     group: str | None
     mono: bool
+    bar: bool
     fixed_w: float | None
     fixed_h: float | None
     ports: list[Port] = field(default_factory=list)
@@ -80,6 +83,8 @@ class Node:
     w: float = 0.0
     h: float = 0.0
     rect: Rect | None = None
+    port_pos: dict = field(default_factory=dict)
+    ew_free: bool = False   # cổng tây/đông không nhãn: đặt giữa cạnh, không cần dải riêng dưới vùng chữ   # nút dạng thanh: vị trí cổng (tương đối) đã căn với đối tác
 
 
 @dataclass
@@ -90,6 +95,7 @@ class Group:
     parent: str | None
     label_w: float = 0.0
     rect: Rect | None = None
+    pins: list = field(default_factory=list)
 
 
 @dataclass
@@ -116,7 +122,16 @@ class Spec:
     edges: list[Edge]
 
     def ports(self) -> dict[str, Port]:
-        return {p.id: p for n in self.nodes.values() for p in n.ports}
+        out = {p.id: p for n in self.nodes.values() for p in n.ports}
+        out.update({p.id: p for g in self.groups.values() for p in g.pins})
+        return out
+
+    def owner_rect(self, port: Port) -> Rect:
+        return self.groups[port.node].rect if port.inner else self.nodes[port.node].rect
+
+    def port_ancestors(self, port: Port) -> list[str]:
+        """Các nhóm bao quanh một đầu cạnh (với chân của nhóm thì gồm chính nhóm đó)."""
+        return self.ancestors(port.node if port.inner else self.nodes[port.node].group)
 
     def ancestors(self, gid: str | None) -> list[str]:
         out = []
@@ -148,12 +163,18 @@ def load_spec(path: Path) -> Spec:
         if g["id"] in groups:
             errs.append(f"nhóm trùng id '{g['id']}'")
         groups[g["id"]] = Group(g["id"], g["label"], g.get("class", "ip"), g.get("group"))
+        seen_pins: set[str] = set()
+        for pin in g.get("pins", []):
+            if pin["id"] in seen_pins:
+                errs.append(f"chân trùng '{g['id']}.{pin['id']}'")
+            seen_pins.add(pin["id"])
+            groups[g["id"]].pins.append(Port(f"{g['id']}.{pin['id']}", g["id"], pin["side"], pin["label"], inner=True))
     nodes: dict[str, Node] = {}
     for n in raw["nodes"]:
         if n["id"] in nodes or n["id"] in groups:
             errs.append(f"id trùng '{n['id']}'")
         node = Node(n["id"], n["label"], list(n.get("sub", [])), n.get("class", "logic"), n.get("group"),
-                    bool(n.get("mono", False)), n.get("width"), n.get("height"))
+                    bool(n.get("mono", False)), bool(n.get("bar", False)), n.get("width"), n.get("height"))
         seen = set()
         for p in n.get("ports", []):
             if p["id"] in seen:
@@ -179,12 +200,17 @@ def load_spec(path: Path) -> Spec:
     direction = meta["direction"]
     out_side, in_side = ("east", "west") if direction == "right" else ("south", "north")
     edges: list[Edge] = []
-    allports = {p.id for n in nodes.values() for p in n.ports}
+    allports = {p.id for n in nodes.values() for p in n.ports} | {p.id for g in groups.values() for p in g.pins}
     for i, e in enumerate(raw.get("edges", [])):
         ends = []
         for key, side in (("from", out_side), ("to", in_side)):
             ref = e[key]
             nid = ref.split(".")[0]
+            if nid in groups:
+                if "." not in ref or ref not in allports:
+                    errs.append(f"cạnh {i}: '{ref}' phải là chân 'nhóm.chân' đã khai báo trong pins của nhóm")
+                ends.append(ref)
+                continue
             if nid not in nodes:
                 errs.append(f"cạnh {i}: '{ref}' trỏ tới nút không tồn tại")
                 ends.append(ref)
@@ -199,6 +225,9 @@ def load_spec(path: Path) -> Spec:
                 ends.append(pid)
         edges.append(Edge(f"e{i}", ends[0], ends[1], e.get("label", ""), e.get("class", "data"),
                           e.get("dir", "forward"), e.get("net", "")))
+    for n in nodes.values():
+        if n.bar and any(p.auto for p in n.ports):
+            errs.append(f"nút thanh '{n.id}': mọi đầu cạnh phải nối vào cổng khai báo (không dùng cổng tự động)")
     if errs:
         raise SpecError(errs)
     return Spec(path, meta, groups, nodes, edges)

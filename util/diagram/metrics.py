@@ -88,13 +88,18 @@ def size_node(node: Node) -> None:
     we = max((p.label_w for p in by_side["east"]), default=0.0)
     port_gap = 12 if (ww and we) else 0
     width = max(node.text_w + 2 * sp["pad"], ww + we + port_gap + 2 * sp["pad"])
-    node.ns_pitch = max([sp["port_pitch"]] + [p.label_w + 8 for p in by_side["north"] + by_side["south"]])
+    node.ns_pitch = max([sp["ns_pitch_min"]] + [p.label_w + 8 for p in by_side["north"] + by_side["south"]])
     npw = max(len(by_side["north"]), len(by_side["south"]))
     if npw:
         width = max(width, (npw - 1) * node.ns_pitch + 2 * sp["port_margin"] + 2 * node.ns_pitch / 2)
     side_n = max(len(by_side["west"]), len(by_side["east"]))
-    port_area = (side_n * sp["port_pitch"] + sp["port_margin"]) if side_n else 0
-    height = node.header_h + port_area + node.bottom_extra
+    node.ew_free = node.bar and bool(side_n) and not any(p.label or p.auto for p in by_side["west"] + by_side["east"])
+    if node.ew_free:
+        need = (side_n - 1) * sp["port_pitch"] + 2 * sp["port_margin"]
+        height = max(node.header_h + node.bottom_extra, need)
+    else:
+        port_area = (side_n * sp["port_pitch"] + sp["port_margin"]) if side_n else 0
+        height = node.header_h + port_area + node.bottom_extra
     g = sp["grid"]
     node.w = ceil_to(width, g)
     node.h = ceil_to(height, g)
@@ -111,6 +116,8 @@ def size_spec(spec: Spec) -> None:
         size_node(n)
     for g in spec.groups.values():
         g.label_w = text_width(g.label, sz["group"], "bold")
+        for q in g.pins:
+            q.label_w = text_width(q.label, sz["port"])
     for e in spec.edges:
         if e.label:
             e.label_w = text_width(e.label, sz["edge"]) + 2 * st["spacing"]["label_pad"]

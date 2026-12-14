@@ -45,6 +45,7 @@ class Result:
     height: float = 0.0
     embed_pct: int = 100
     attempt: int = 0
+    page: str = "landscape"
 
 
 def find_sources() -> list[Path]:
@@ -90,7 +91,7 @@ def build(path: Path, png: bool = True) -> Result:
     svg = render_svg(geo, rel(path), digest)
     page_w = load_style()["fit"][geo.spec.meta["fit"]["page"]]["width_pt"]
     res = Result(path, issues, svg, render_drawio(geo, rel(path), digest), b"", geo.width, geo.height,
-                 int(round(100 * min(1.0, geo.width / page_w))), attempt)
+                 int(round(100 * min(1.0, geo.width / page_w))), attempt, geo.spec.meta["fit"]["page"])
     if png:
         res.png = to_png(svg)
     return res
@@ -101,21 +102,29 @@ def outputs(path: Path) -> dict[str, Path]:
     return {"svg": base.with_suffix(".svg"), "drawio": base.with_suffix(".drawio"), "png": base.with_suffix(".png")}
 
 
-def md_width_issues(results: dict[Path, Result]) -> list[str]:
-    """Hình nhúng trong spec .md phải dùng đúng {width=NN%} do công cụ tính (bảo đảm cỡ chữ hiệu dụng trong PDF)."""
+def md_width_issues(results: dict[Path, Result], root: Path | None = None) -> list[str]:
+    """Hình nhúng trong spec .md phải (1) khai báo fit.page đúng hướng trang của spec (landscape trong metadata),
+    (2) dùng đúng {width=NN%} do công cụ tính: cùng bảo đảm cỡ chữ hiệu dụng và chiều cao hình vừa trang trong PDF."""
     msgs = []
+    root = root or REPO
     by_svg = {outputs(p)["svg"].resolve(): r for p, r in results.items()}
-    for md in sorted(REPO.rglob("SPEC.md")):
-        if any(part in SKIP_DIRS for part in md.relative_to(REPO).parts):
+    for md in sorted(root.rglob("SPEC.md")):
+        if any(part in SKIP_DIRS for part in md.relative_to(root).parts):
             continue
-        for m in re.finditer(r"!\[[^\]]*\]\(([^)]+\.svg)\)(\{[^}]*\})?", md.read_text(encoding="utf-8")):
+        text = md.read_text(encoding="utf-8")
+        m_land = re.search(r"^landscape:\s*(true|false)", text, flags=re.M)
+        doc_page = "landscape" if (m_land and m_land.group(1) == "true") else "portrait"
+        for m in re.finditer(r"!\[[^\]]*\]\(([^)]+\.svg)\)(\{[^}]*\})?", text):
             target = (md.parent / m.group(1)).resolve()
             if target not in by_svg:
                 continue
-            want = by_svg[target].embed_pct
+            r = by_svg[target]
+            name = rel(md) if md.is_relative_to(REPO) else md.name
+            if r.page != doc_page:
+                msgs.append(f"{name}: hình {m.group(1)} khai báo fit.page = {r.page} nhưng spec là {doc_page}")
             got = re.search(r"width=(\d+)%", m.group(2) or "")
-            if not got or abs(int(got.group(1)) - want) > 1:
-                msgs.append(f"{rel(md)}: hình {m.group(1)} phải nhúng với {{width={want}%}} (đang {got.group(1) + '%' if got else 'không có'})")
+            if not got or abs(int(got.group(1)) - r.embed_pct) > 1:
+                msgs.append(f"{name}: hình {m.group(1)} phải nhúng với {{width={r.embed_pct}%}} (đang {got.group(1) + '%' if got else 'không có'})")
     return msgs
 
 

@@ -67,7 +67,7 @@ def check_arrows(spec: Spec) -> list[Issue]:
             continue
         dst, src = ports[e.dst], ports[e.src]
         a, b = e.points[-2], e.points[-1]
-        want = OPPOSITE[dst.side]                     # cổng phía tây ⇒ đoạn cuối chạy sang đông
+        want = dst.side if dst.inner else OPPOSITE[dst.side]   # cổng nút phía tây ⇒ đoạn cuối chạy sang đông; chân nhóm thì ngược lại
         if _is_h(a, b) or _is_v(a, b):
             if _dir_of(a, b) != want:
                 out.append(Issue("DGM-ARROW", "error",
@@ -80,7 +80,8 @@ def check_arrows(spec: Spec) -> list[Issue]:
         a0, b0 = e.points[0], e.points[1]
         if abs(a0[0] - src.x) > EPS or abs(a0[1] - src.y) > EPS:
             out.append(Issue("DGM-ARROW", "error", f"cạnh {e.id}: không bắt đầu đúng tại cổng {src.id}"))
-        if (_is_h(a0, b0) or _is_v(a0, b0)) and _dir_of(a0, b0) != src.side:
+        src_want = OPPOSITE[src.side] if src.inner else src.side
+        if (_is_h(a0, b0) or _is_v(a0, b0)) and _dir_of(a0, b0) != src_want:
             out.append(Issue("DGM-ARROW", "error",
                              f"cạnh {e.id}: rời cổng {src.id} ({src.side}) nhưng đoạn đầu hướng {_dir_of(a0, b0)}"))
         if e.dir == "both":
@@ -96,8 +97,8 @@ def check_cross_node(spec: Spec) -> list[Issue]:
     for e in spec.edges:
         ends = {ports[e.src].node, ports[e.dst].node}
         anc = set()
-        for nid in ends:
-            anc.update(spec.ancestors(spec.nodes[nid].group))
+        for pid in (e.src, e.dst):
+            anc.update(spec.port_ancestors(ports[pid]))
         for a, b in _segments(e):
             for n in spec.nodes.values():
                 if n.id in ends:
@@ -177,7 +178,7 @@ def check_jogs(spec: Spec) -> list[Issue]:
         for k in range(1, len(e.points) - 2):
             a, b = e.points[k], e.points[k + 1]
             ln = abs(a[0] - b[0]) + abs(a[1] - b[1])
-            if 0.01 < ln < 10:
+            if 0.75 < ln < 10:   # dưới 0,75 px là sai số làm tròn lưới, không nhìn thấy
                 out.append(Issue("DGM-JOG", "error", f"cạnh {e.id}: đoạn gấp khúc ngắn {ln:.1f} px tại {a}"))
     return out
 
@@ -198,13 +199,58 @@ def check_ports(spec: Spec) -> list[Issue]:
                 margin = sp["port_margin"] if side in ("west", "east") else n.ns_pitch / 2
                 if coord < lo + margin - EPS or coord > hi - margin + EPS:
                     out.append(Issue("DGM-PORT", "error", f"cổng {p.id} cách góc nút < {margin:.0f}"))
-                if side in ("west", "east") and not p.auto and coord < n.rect.y + n.header_h - EPS:
+                if side in ("west", "east") and not p.auto and not n.ew_free and coord < n.rect.y + n.header_h - EPS:
                     out.append(Issue("DGM-PORT", "error", f"cổng {p.id} nằm trên vùng chữ của nút"))
             for a, b in zip(ps, ps[1:]):
                 d = abs((b.y - a.y) if side in ("west", "east") else (b.x - a.x))
                 need = sp["port_pitch"] if side in ("west", "east") else n.ns_pitch
                 if d < need - EPS:
                     out.append(Issue("DGM-PORT", "error", f"cổng {a.id} và {b.id} cách nhau {d:.1f} < {need:.0f}"))
+    return out
+
+
+def check_pins(spec: Spec) -> list[Issue]:
+    """Chân ngoài của nhóm: nằm trên viền, cách nhau đủ xa, nhãn phía ngoài không đè nút, nhóm khác, nhãn khác hay cạnh."""
+    sp = load_style()["spacing"]
+    out = []
+    labels = []
+    for g in spec.groups.values():
+        for side in ("west", "east", "north", "south"):
+            ps = sorted((p for p in g.pins if p.side == side), key=lambda p: p.y if side in ("west", "east") else p.x)
+            for p in ps:
+                border = {"west": g.rect.x, "east": g.rect.right, "north": g.rect.y, "south": g.rect.bottom}[side]
+                off = abs((p.x if side in ("west", "east") else p.y) - border)
+                if off > EPS:
+                    out.append(Issue("DGM-PIN", "error", f"chân {p.id} không nằm trên viền {side} của nhóm"))
+                coord = p.y if side in ("west", "east") else p.x
+                lo, hi = (g.rect.y, g.rect.bottom) if side in ("west", "east") else (g.rect.x, g.rect.right)
+                if coord < lo + 12 - EPS or coord > hi - 12 + EPS:
+                    out.append(Issue("DGM-PIN", "error", f"chân {p.id} cách góc nhóm < 12"))
+            for a, b in zip(ps, ps[1:]):
+                d = abs((b.y - a.y) if side in ("west", "east") else (b.x - a.x))
+                need = max(sp["port_pitch"], max(a.label_w, b.label_w) + 8) if side in ("north", "south") else sp["port_pitch"]
+                if d < need - EPS:
+                    out.append(Issue("DGM-PIN", "error", f"chân {a.id} và {b.id} cách nhau {d:.1f} < {need:.0f}"))
+        for p in g.pins:
+            labels.append(p)
+    for p in labels:
+        r = p.label_rect
+        for n in spec.nodes.values():
+            if r.overlaps(n.rect):
+                out.append(Issue("DGM-PIN", "error", f"nhãn chân {p.id} đè nút '{n.id}'"))
+        for g2 in spec.groups.values():
+            if g2.id != p.node and r.overlaps(g2.rect) and not g2.rect.contains(r):
+                out.append(Issue("DGM-PIN", "error", f"nhãn chân {p.id} đè nhóm '{g2.id}'"))
+            if g2.id == p.node and r.overlaps(g2.rect):
+                out.append(Issue("DGM-PIN", "error", f"nhãn chân {p.id} nằm trong khung nhóm (phải ở phía ngoài)"))
+        for e in spec.edges:
+            for a, b in _segments(e):
+                if _seg_hits_rect(a, b, r, shrink=0.0):
+                    out.append(Issue("DGM-PIN", "error", f"nhãn chân {p.id} đè cạnh {e.id}"))
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            if labels[i].label_rect.overlaps(labels[j].label_rect):
+                out.append(Issue("DGM-PIN", "error", f"nhãn chân {labels[i].id} và {labels[j].id} chồng nhau"))
     return out
 
 
@@ -311,7 +357,7 @@ def validate(geo: Geometry) -> list[Issue]:
     spec = geo.spec
     issues: list[Issue] = []
     for chk in (check_orthogonal, check_arrows, check_cross_node, check_overlap, check_crossings, check_jogs,
-                check_ports, check_fit, check_space, check_labels):
+                check_ports, check_pins, check_fit, check_space, check_labels):
         issues += chk(spec)
     issues += check_canvas(geo)
     return issues

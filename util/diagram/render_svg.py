@@ -27,6 +27,18 @@ def _arrow(p_tip, p_from, length, half) -> tuple[str, tuple[float, float]]:
     return pts, (bx, by)
 
 
+def _pins_svg(g, c, sz, col) -> str:
+    out = []
+    for q in g.pins:
+        out.append(f'<rect x="{f(q.x - 3)}" y="{f(q.y - 3)}" width="6" height="6" fill="{c["stroke"]}"/>')
+        r = q.label_rect
+        anchor = {"north": "middle", "south": "middle", "west": "end", "east": "start"}[q.side]
+        tx = {"north": r.x + r.w / 2, "south": r.x + r.w / 2, "west": r.right - 3, "east": r.x + 3}[q.side]
+        out.append(f'<text x="{f(tx)}" y="{f(r.y + r.h / 2 + sz["port"] * 0.35)}" text-anchor="{anchor}" '
+                   f'font-size="{sz["port"]}" font-weight="700" fill="{col["accent"]}">{escape(q.label)}</text>')
+    return "".join(out)
+
+
 def render_svg(geo: Geometry, source_rel: str, source_hash: str) -> str:
     st = load_style()
     spec = geo.spec
@@ -51,7 +63,7 @@ def render_svg(geo: Geometry, source_rel: str, source_hash: str) -> str:
         out.append(f'<g id="g_{g.id}"><rect x="{f(r.x)}" y="{f(r.y)}" width="{f(r.w)}" height="{f(r.h)}" rx="6" '
                    f'fill="{c["fill"]}" fill-opacity="0.55" stroke="{c["stroke"]}" stroke-width="1.2"{dash(c["dash"])}/>'
                    f'<text x="{f(r.x + 10)}" y="{f(r.y + 18)}" font-size="{sz["group"]}" font-weight="700" '
-                   f'fill="{col["accent"]}">{escape(g.label)}</text></g>')
+                   f'fill="{col["accent"]}">{escape(g.label)}</text>' + _pins_svg(g, c, sz, col) + '</g>')
     # cạnh
     for e in spec.edges:
         c = ec[e.cls]

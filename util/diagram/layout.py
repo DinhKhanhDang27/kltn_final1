@@ -16,6 +16,7 @@ SIDE = {"west": "WEST", "east": "EAST", "north": "NORTH", "south": "SOUTH"}
 
 # Các lần thử: khoảng cách lớn dần (và đổi chiến lược đặt nút) khi bộ kiểm phát hiện vi phạm.
 ATTEMPTS = [
+    {"layer": 48, "node": 24, "edge": 10, "place": "BRANDES_KOEPF"},
     {"layer": 56, "node": 32, "edge": 12, "place": "BRANDES_KOEPF"},
     {"layer": 72, "node": 36, "edge": 16, "place": "NETWORK_SIMPLEX"},
     {"layer": 88, "node": 40, "edge": 20, "place": "BRANDES_KOEPF"},
@@ -64,7 +65,7 @@ def _graph(spec: Spec, p: dict) -> dict:
     if spec.meta["direction"] == "right":
         p = {**p, "layer": max(p["layer"], label_gap)}
     else:
-        p = {**p, "layer": max(40, p["layer"] - 16)}       # chiều dọc: khoảng cách lớp nhỏ hơn để hình thấp
+        p = {**p, "layer": max(28, p["layer"] - 24)}       # chiều dọc: khoảng cách lớp nhỏ hơn để hình thấp
     root_opts = {
         "elk.algorithm": "layered",
         "elk.direction": "RIGHT" if spec.meta["direction"] == "right" else "DOWN",
@@ -107,16 +108,22 @@ def _graph(spec: Spec, p: dict) -> dict:
                           [q for q in n.ports if q.side == side and q.auto]
                 for i, q in enumerate(ordered):
                     if side in ("west", "east"):
-                        qx, qy = (0 if side == "west" else n.w), n.header_h + sp["port_margin"] + i * sp["port_pitch"]
+                        qx = 0 if side == "west" else n.w
+                        qy = (n.h / 2 + (i - (len(ordered) - 1) / 2) * sp["port_pitch"]) if n.ew_free \
+                            else n.header_h + sp["port_margin"] + i * sp["port_pitch"]
+                        if q.id in n.port_pos:
+                            qy = n.port_pos[q.id]
                     else:
                         start = (n.w - (len(ordered) - 1) * n.ns_pitch) / 2
                         qx, qy = start + i * n.ns_pitch, (0 if side == "north" else n.h)
+                        if q.id in n.port_pos:
+                            qx = n.port_pos[q.id]
                     ports.append({"id": q.id, "x": qx, "y": qy, "width": 0, "height": 0,
                                   "layoutOptions": {"elk.port.side": SIDE[side]}})
         else:
             opts["elk.portConstraints"] = "FIXED_SIDE"
             opts["elk.spacing.portsSurrounding"] = (
-                f"[top={n.header_h + 6},left=0,bottom={sp['port_margin']},right={sp['port_margin']}]")
+                f"[top={(sp['port_margin'] if n.ew_free else n.header_h + 6)},left=0,bottom={sp['port_margin']},right={sp['port_margin']}]")
             ports = [{"id": q.id, "width": 0, "height": 0, "layoutOptions": {"elk.port.side": SIDE[q.side]}}
                      for q in n.ports]
         return {"id": "n:" + n.id, "width": n.w, "height": n.h, "layoutOptions": opts, "ports": ports}
@@ -127,8 +134,11 @@ def _graph(spec: Spec, p: dict) -> dict:
     for g in spec.groups.values():
         minw = g.label_w + 2 * sp["group_pad"]
         gj = {"id": "g:" + g.id, "children": [],
+              "ports": [{"id": q.id, "width": 0, "height": 0, "layoutOptions": {"elk.port.side": SIDE[q.side]}}
+                        for q in g.pins],
               "layoutOptions": {
                   **inherited,
+                  
                   "elk.padding": f"[top={sp['group_pad_top']},left={sp['group_pad']},bottom={sp['group_pad']},right={sp['group_pad']}]",
                   "elk.nodeSize.constraints": "MINIMUM_SIZE",
                   "elk.nodeSize.minimum": f"({minw:.0f},{sp['group_pad_top'] + sp['group_pad']})"}}
@@ -188,16 +198,18 @@ def place_labels(spec: Spec) -> None:
         segs = sorted(zip(e.points[:-1], e.points[1:]), key=lambda ab: -(abs(ab[0][0] - ab[1][0]) + abs(ab[0][1] - ab[1][1])))
         for a, b in segs:
             ln = abs(a[0] - b[0]) + abs(a[1] - b[1])
-            if abs(a[1] - b[1]) < 0.01 and ln >= w + 8:           # đoạn ngang
-                mid = (a[0] + b[0]) / 2
-                for dx in (0, -ln / 6, ln / 6):
-                    cands.append(Rect(mid + dx - w / 2, a[1] - h - off, w, h))
-                    cands.append(Rect(mid + dx - w / 2, a[1] + off, w, h))
+            if abs(a[1] - b[1]) < 0.01 and ln >= w + 8:           # đoạn ngang: thử nhiều vị trí dọc theo đoạn
+                lo, hi = min(a[0], b[0]) + w / 2 + 4, max(a[0], b[0]) - w / 2 - 4
+                for fr in (0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95):
+                    cx = min(max(min(a[0], b[0]) + ln * fr, lo), hi)
+                    cands.append(Rect(cx - w / 2, a[1] - h - off, w, h))
+                    cands.append(Rect(cx - w / 2, a[1] + off, w, h))
             elif abs(a[0] - b[0]) < 0.01 and ln >= h + 8:         # đoạn dọc
-                mid = (a[1] + b[1]) / 2
-                for dy in (0, -ln / 6, ln / 6):
-                    cands.append(Rect(a[0] + off + 1, mid + dy - h / 2, w, h))
-                    cands.append(Rect(a[0] - off - 1 - w, mid + dy - h / 2, w, h))
+                lo, hi = min(a[1], b[1]) + h / 2 + 4, max(a[1], b[1]) - h / 2 - 4
+                for fr in (0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95):
+                    cy = min(max(min(a[1], b[1]) + ln * fr, lo), hi)
+                    cands.append(Rect(a[0] + off + 1, cy - h / 2, w, h))
+                    cands.append(Rect(a[0] - off - 1 - w, cy - h / 2, w, h))
         best, best_bad = None, 10 ** 9
         for r in cands:
             bad = sum(r.overlaps(n) for n in nodes) + sum(r.overlaps(q) for q in placed)
@@ -247,11 +259,104 @@ def run_elk(spec: Spec, p: dict) -> dict:
     return json.loads(r.stdout)
 
 
+def _peer_pos(spec: Spec, n, p) -> float | None:
+    """Tọa độ (dọc trục của cạnh chứa cổng) của đầu kia của cạnh nối vào cổng p."""
+    ports = spec.ports()
+    for e in spec.edges:
+        for mine, other in ((e.src, e.dst), (e.dst, e.src)):
+            if mine == p.id:
+                q = ports[other]
+                return q.x if p.side in ("north", "south") else q.y
+    return None
+
+
+def _align_bars(spec: Spec) -> bool:
+    """Nút dạng thanh (bar): đặt cổng theo vị trí đối tác, kéo dài nút cho vừa; trả về True nếu có thay đổi."""
+    sp = load_style()["spacing"]
+    changed = False
+    for n in spec.nodes.values():
+        if not n.bar:
+            continue
+        if not hasattr(n, "base_wh"):
+            n.base_wh = (n.w, n.h)
+        axis_x = any(p.side in ("north", "south") for p in n.ports)
+        wants = []
+        for p in n.ports:
+            v = _peer_pos(spec, n, p)
+            if v is not None:
+                wants.append((v, p))
+        if not wants:
+            continue
+        wants.sort(key=lambda t: (t[0], t[1].id))
+        pitch = n.ns_pitch if axis_x else sp["port_pitch"]
+        margin = max(pitch / 2, sp["port_margin"])
+        # mỗi phía của thanh tính riêng (thang tọa độ riêng), thanh dài theo phía dài nhất, phía ngắn hơn căn giữa
+        per_side: dict[str, list] = {}
+        for v, p in wants:
+            per_side.setdefault(p.side, []).append((v, p))
+        spans = {}
+        local: dict[str, float] = {}
+        for side, items in per_side.items():
+            last = None
+            first_v = items[0][0]
+            for v, p in items:
+                x = v - first_v
+                if last is not None and x - last < pitch:
+                    x = last + pitch
+                local[p.id] = x
+                last = x
+            spans[side] = last
+        full = max(spans.values())
+        if axis_x:
+            width = max(n.base_wh[0], full + 2 * margin)
+            width = -(-width // sp["grid"]) * sp["grid"]
+            start = (width - full) / 2
+            new = (width, n.h)
+        else:
+            top0 = 0 if n.ew_free else n.header_h
+            height = max(n.base_wh[1], top0 + sp["port_margin"] + full + sp["port_margin"] + 8)
+            height = -(-height // sp["grid"]) * sp["grid"]
+            start = top0 + sp["port_margin"] + (height - top0 - 2 * sp["port_margin"] - full) / 2
+            new = (n.w, height)
+        rel = {}
+        for side, items in per_side.items():
+            off = start + (full - spans[side]) / 2
+            for v, p in items:
+                rel[p.id] = off + local[p.id]
+        rel = {k: round(v, 2) for k, v in rel.items()}
+        if rel != n.port_pos or abs(new[0] - n.w) > 0.5 or abs(new[1] - n.h) > 0.5:
+            changed = True
+        n.port_pos, n.w, n.h = rel, new[0], new[1]
+    return changed
+
+
 def layout(spec: Spec, attempt: int = 0) -> Geometry:
-    """Bố trí một lần với bộ tham số ATTEMPTS[attempt]; điền tọa độ vào spec và trả Geometry."""
+    """Bố trí với bộ tham số ATTEMPTS[attempt]; nút thanh được căn lại với đối tác (tối đa 3 vòng); trả về Geometry."""
+    size_spec(spec)
+    for n in spec.nodes.values():
+        n.port_pos = {}
+    geo = _run(spec, attempt)
+    for _ in range(5):
+        if not _align_bars(spec):
+            break
+        geo = _run(spec, attempt)
+    return geo
+
+
+def _pin_label_rect(q, h: float) -> Rect:
+    w = q.label_w + 6
+    if q.side == "north":
+        return Rect(q.x - w / 2, q.y - 5 - h, w, h)
+    if q.side == "south":
+        return Rect(q.x - w / 2, q.y + 5, w, h)
+    if q.side == "west":
+        return Rect(q.x - 6 - w, q.y - h / 2, w, h)
+    return Rect(q.x + 6, q.y - h / 2, w, h)
+
+
+def _run(spec: Spec, attempt: int) -> Geometry:
     st = load_style()
     sp = st["spacing"]
-    size_spec(spec)
     res = run_elk(spec, ATTEMPTS[min(attempt, len(ATTEMPTS) - 1)])
     ports = spec.ports()
     pos: dict[str, dict] = {}
@@ -266,9 +371,15 @@ def layout(spec: Spec, attempt: int = 0) -> Geometry:
         n.rect = Rect(c["x"], c["y"], c["width"], c["height"])
         for q in c.get("ports", []):
             ports[q["id"]].x, ports[q["id"]].y = q["x"], q["y"]
+    pin_h = line_height(st["sizes"]["port"]) + 2
     for g in spec.groups.values():
         c = pos["g:" + g.id]
         g.rect = Rect(c["x"], c["y"], c["width"], c["height"])
+        for q in c.get("ports", []):
+            ports[q["id"]].x, ports[q["id"]].y = q["x"], q["y"]
+    for g in spec.groups.values():
+        for q in g.pins:
+            q.label_rect = _pin_label_rect(q, pin_h)
     for ej, e in zip(res.get("edges", []), spec.edges):
         sec = ej["sections"][0]
         pts = [(sec["startPoint"]["x"], sec["startPoint"]["y"])] + \
@@ -279,8 +390,9 @@ def layout(spec: Spec, attempt: int = 0) -> Geometry:
     geo = Geometry(spec, attempt=attempt)
     # khung vẽ: bao mọi thứ rồi tịnh tiến để lề = canvas_margin
     xs, ys, xe, ye = [], [], [], []
+    pin_rects = [q.label_rect for g in spec.groups.values() for q in g.pins]
     for r in [n.rect for n in spec.nodes.values()] + [g.rect for g in spec.groups.values()] + \
-             [e.label_rect for e in spec.edges if e.label_rect]:
+             [e.label_rect for e in spec.edges if e.label_rect] + pin_rects:
         xs.append(r.x); ys.append(r.y); xe.append(r.right); ye.append(r.bottom)
     for e in spec.edges:
         for x, y in e.points:
@@ -292,6 +404,8 @@ def layout(spec: Spec, attempt: int = 0) -> Geometry:
         g.rect.x += dx; g.rect.y += dy
     for q in ports.values():
         q.x += dx; q.y += dy
+    for r in pin_rects:
+        r.x += dx; r.y += dy
     for e in spec.edges:
         e.points = [(round(x + dx, 2), round(y + dy, 2)) for x, y in e.points]
         if e.label_rect:

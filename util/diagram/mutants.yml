@@ -25,13 +25,13 @@ mutants:
   - {id: D11, file: validate.py, note: "DGM-CROSS nâng ngưỡng vô hạn",
      from: "    if n > limit:", to: "    if n > limit + 10 ** 6:"}
   - {id: D12, file: validate.py, note: "DGM-JOG không phát hiện bậc thang",
-     from: "            if 0.01 < ln < 10:", to: "            if 0.01 < ln < 0.5:"}
+     from: "            if 0.75 < ln < 10:", to: "            if 0.75 < ln < 0.5:"}
   - {id: D13, file: validate.py, note: "DGM-PORT không kiểm khoảng cách cổng",
-     from: "                if d < need - EPS:", to: "                if False:"}
+     from: "                if d < need - EPS:\n                    out.append(Issue(\"DGM-PORT\"", to: "                if False:\n                    out.append(Issue(\"DGM-PORT\""}
   - {id: D14, file: validate.py, note: "DGM-PORT không kiểm cổng nằm trên cạnh nút",
      from: "                if on_edge > EPS:", to: "                if False:"}
   - {id: D15, file: validate.py, note: "DGM-PORT cho phép cổng nằm trên vùng chữ",
-     from: "                if side in (\"west\", \"east\") and not p.auto and coord < n.rect.y + n.header_h - EPS:", to: "                if False:"}
+     from: "                if side in (\"west\", \"east\") and not p.auto and not n.ew_free and coord < n.rect.y + n.header_h - EPS:", to: "                if False:"}
   - {id: D16, file: validate.py, note: "DGM-FIT không kiểm bề rộng chữ",
      from: "        if n.rect.w + 0.01 < need_w:", to: "        if False:"}
   - {id: D17, file: validate.py, note: "DGM-FIT không kiểm chiều cao chữ",
@@ -41,9 +41,9 @@ mutants:
   - {id: D19, file: validate.py, note: "DGM-SPACE không kiểm lề trong nhóm",
      from: "        if n.group is None:\n            continue\n        g = spec.groups[n.group]", to: "        continue\n        g = spec.groups[n.group]"}
   - {id: D20, file: validate.py, note: "DGM-LABEL không kiểm nhãn đè nút",
-     from: "            if r.overlaps(n.rect):", to: "            if False:"}
+     from: "            if r.overlaps(n.rect):\n                out.append(Issue(\"DGM-LABEL\"", to: "            if False:\n                out.append(Issue(\"DGM-LABEL\""}
   - {id: D21, file: validate.py, note: "DGM-LABEL không kiểm nhãn đè cạnh khác",
-     from: "                if _seg_hits_rect(a, b, r, shrink=0.0):", to: "                if False:"}
+     from: "                if _seg_hits_rect(a, b, r, shrink=0.0):\n                    out.append(Issue(\"DGM-LABEL\"", to: "                if False:\n                    out.append(Issue(\"DGM-LABEL\""}
   - {id: D22, file: validate.py, note: "DGM-LABEL không kiểm khoảng cách nhãn tới cạnh",
      from: "        if near > 16:", to: "        if near > 10 ** 6:"}
   - {id: D23, file: validate.py, note: "DGM-FONT không kiểm cỡ chữ hiệu dụng",
