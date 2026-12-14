@@ -42,5 +42,5 @@
 - [x] `sha256_padder` + `sha256_engine` (AXIS): 65 cycle/block, 4065 LE, 87,6 MHz. So sánh cùng quy trình (sv2v → Quartus) với OpenTitan: thông lượng +38%, LE +31%
 - [x] D18: tối ưu engine (session 02): DB=1 2987 LE / 88,7 MHz / 65 cycle (−26,5% LE so với bản cũ; so với OpenTitan −4% LE, +40% thông lượng); DB=0 2462 LE / 81 cycle. Mutation 9/9.
 - [x] D19: crossbar dùng pulp-platform/axi, SDRAM controller tự viết
-- [ ] SHA-256 phần mềm trên Ibex (baseline) · Ibex hello world
+- [x] Ibex hello world (Simple System, Verilator) · SHA-256 phần mềm trên Ibex (D20): 6355 cycle/block (small -O2) → engine nhanh hơn 97,8×; tốt nhất 4207 (maxperf+Zbb -O3) → 64,7×
 - [ ] HMAC keyring, cluster, dispatcher

@@ -1,0 +1,30 @@
+# Copyright lowRISC contributors.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+fusesoc == 2.4.3
+
+packaging
+pyyaml
+mako
+junit-xml
+# dataclass  # needed for backports?
+pathlib3x  # Backports some useful features
+typing-utils  # Ditto
+typeguard ~= 2.13
+portalocker
+pydantic >= 2
+svg.py
+
+# Used by the vendored lint report parsers and by OpenTitan's vendor.py
+hjson
+
+# Runs the icache testbench. Use the same version as OpenTitan.
+dvsim == 1.52.0
+
+# Recurse to get any requirements from riscv-dv
+-r vendor/google_riscv-dv/requirements.txt
+
+# Needed by commit lint
+argparse
+GitPython

@@ -99,3 +99,8 @@
 - **Quyết định:** crossbar AXI4 dùng `pulp-platform/axi`, đặt trong thư mục vendor riêng (không chép vào `rtl/`), có SPEC.md theo quy tắc trong CLAUDE.md. SDRAM controller (IS42S16320 trên DE2-115) tự viết.
 - **Lý do:** crossbar là khối hạ tầng phức tạp, đã được kiểm chứng, tự viết không đem lại đóng góp mới. SDRAM controller gắn với board và đường dữ liệu video nên tự viết là đóng góp riêng của đồ án.
 - **Đã loại:** tự viết cả hai (tốn thời gian, rủi ro); dùng mã nguồn mở cả hai.
+
+## [2026-12-14] D20 — Vendor Ibex vào `vendor/ibex/`; baseline SHA-256 phần mềm đo trên Ibex Simple System
+- **Quyết định:** clone `lowRISC/ibex` (commit `741f02a`, Apache-2.0) vào `vendor/ibex/` nguyên vẹn, không sửa (theo quy tắc 3 của CLAUDE.md, xem `vendor/ibex/SPEC.md`). Baseline phần mềm (D15) đo trên `examples/simple_system` (Verilator) bằng `mcycle`, với mã SHA-256 C tự viết (`sw/sha256_sw/`). Ma trận đo: cấu hình `small` / `maxperf`, có và không có Zbb (RV32BBalanced), các mức `-O2` / `-O3` / `-Os`.
+- **Lý do:** Simple System là nền chính thức của upstream, chạy được ngay, có mcycle → số đo không phụ thuộc vào bus/SoC của đồ án (chưa có). Bộ nhớ của nó là lý tưởng (1 cycle) nên có lợi cho phần mềm → tỷ lệ tăng tốc HW/SW là ước lượng thận trọng. Sẽ đo lại trên SoC thật khi có.
+- **Đã loại:** chờ có SoC rồi mới đo (chặn tiến độ); Spike (không đếm cycle thật); dùng thư viện có sẵn (mbedTLS/OpenSSL) làm baseline chính (khó kiểm soát và giải thích mã sinh ra; có thể thêm sau để đối chiếu).

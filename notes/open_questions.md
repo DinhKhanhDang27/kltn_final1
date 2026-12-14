@@ -15,7 +15,9 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] `sha256_padder` + `sha256_engine` (AXIS), testbench + mutation 5/5, so sánh với OpenTitan (2026-12-11).
 - [x] Tối ưu diện tích engine (D18, session 02).
 - [ ] (Phụ) secworks `sha256_core_with_final_padding`: chưa điều khiển đúng được → chưa có số cycle.
-- [ ] SHA-256 phần mềm (C) trên Ibex làm baseline + Ibex hello world trên Verilator.
+- [x] SHA-256 phần mềm trên Ibex + hello world (D20, session 02).
+- [ ] Chọn cấu hình Ibex cho SoC (small hay có Zbb, writeback stage): ảnh hưởng LE và baseline (spec §13 mục 8).
+- [ ] Spike: không có trong PATH, chỉ có mã nguồn `~/tools/riscv-isa-sim-ibex_cosim` (chưa build). Build khi cần cosim.
 - [ ] HMAC keyring, dispatcher, cluster N_CORES.
 - [ ] Đo công suất PC bằng RAPL (cần sudo, lệnh đã đưa cho người dùng) để thay cho ước lượng theo TDP.
 - [ ] Đo sớm tốc độ gửi UDP của Python (~40k gói/s) cho chế độ 720p/webcam.

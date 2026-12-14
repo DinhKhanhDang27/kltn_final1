@@ -1,0 +1,13 @@
+ibex_cfg,march,opt,nist_pass,compress_cyc_per_blk,cyc_per_byte,hash16k_cyc,compress_text_bytes
+small,rv32imc_zicsr,-O2,81/81,6355.0,99.30,1634083,548
+small,rv32imc_zicsr,-O3,81/81,5867.0,91.67,1508270,666
+small,rv32imc_zicsr,-Os,81/81,6544.0,102.25,1682728,508
+small_zbb,rv32imc_zicsr_zbb,-O2,81/81,5135.0,80.23,1320489,490
+small_zbb,rv32imc_zicsr_zbb,-O3,81/81,4666.0,72.91,1199603,576
+small_zbb,rv32imc_zicsr_zbb,-Os,81/81,5301.0,82.83,1363324,450
+maxperf,rv32imc_zicsr,-O2,81/81,5900.0,92.19,1516884,548
+maxperf,rv32imc_zicsr,-O3,81/81,5408.0,84.50,1390157,666
+maxperf,rv32imc_zicsr,-Os,81/81,6056.0,94.62,1557048,508
+maxperf_zbb,rv32imc_zicsr_zbb,-O2,81/81,4682.0,73.16,1203804,490
+maxperf_zbb,rv32imc_zicsr_zbb,-O3,81/81,4207.0,65.73,1081493,576
+maxperf_zbb,rv32imc_zicsr_zbb,-Os,81/81,4867.0,76.05,1251522,450
