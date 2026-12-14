@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 (D56: hậu tố `_wrapper`; 1.0 duyệt 2026-12-14, D26) |
+| Phiên bản | 1.2 (D83: tên mạng bus; 1.1 D56: hậu tố `_wrapper`; 1.0 duyệt 2026-12-14, D26) |
 | Ngày | 2026-12-14 |
 | Cơ sở | lowRISC Verilog Coding Style Guide, commit `854db0b` (`docs/references/style_guides/lowrisc/VerilogCodingStyle.md`). Ibex và OpenTitan cũng dùng guide này. |
 | Phạm vi | Mọi mã RTL, testbench, script, file cấu hình và tài liệu **của đồ án**. Mã trong `vendor/` giữ nguyên kiểu của upstream. |
@@ -19,6 +19,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | Top SoC | `top_<cấu hình>` | `top_fpga`, `top_asic` | [ĐA] giống OpenTitan (`top_earlgrey`) |
 | Top theo board (có pad, PLL) | `chip_<board>` | `chip_de2115` | [ĐA] |
 | Wrapper | `<ip>_wrapper` (bọc thêm logic, ghép khối, bọc vendor); khi một IP có nhiều wrapper thì `<ip>_<giao-tiếp>_wrapper`. Mọi file dùng Emacs AUTO đều tên `*_wrapper`, trừ module `top:` của manifest IP (giữ tên IP) | `ibex_wrapper`, `sha256_engine_axis_wrapper` | [ĐA] D56; chữ đủ `wrapper` theo cách đặt của lowRISC (`prim_pad_wrapper`) |
+| Mạng bus của SoC | `axi_interconnect` (mạng AXI4) và `apb_interconnect` (mạng APB): mỗi mạng một khối, tên **không** có tiền tố dự án và **không** dùng `xbar`. Lớp ghép là `axi_interconnect_wrapper` và `apb_interconnect_wrapper` (bọc `axi_xbar` của pulp, cầu AXI→APB, bộ giải mã). Dùng `interconnect` trong tên, tài liệu và sơ đồ. `axi_xbar` chỉ là tên module vendor bên trong | `axi_interconnect_wrapper`, `apb_interconnect_wrapper` | [ĐA] D83 |
 | Package | `<ip>_pkg`; package thanh ghi (sinh tự động) `<ip>_reg_pkg` | `sha256_pkg`, `top_fpga_pkg` | [LR §Package Dependencies] |
 | Khối thanh ghi (sinh tự động) | `<ip>_reg_top` | `sha256_cluster_reg_top` | [ĐA] giống OpenTitan |
 | Interface SV | `<tên>_if` (chỉ dùng trong DV, RTL tổng hợp không dùng interface) | `axis_if` | [ĐA] verilog-mode, sv2v và Quartus Lite đều xử lý interface kém |

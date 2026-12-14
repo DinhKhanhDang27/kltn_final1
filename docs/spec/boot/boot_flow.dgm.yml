@@ -1,0 +1,21 @@
+diagram:
+  id: boot_flow
+  title: "Luồng khởi động từ reset tới chương trình chạy"
+  desc: "Sau reset Ibex chạy bootloader trong ROM, đọc BOOT_MODE, RESET_CAUSE và SCRATCH0 rồi chọn một trong ba nguồn: ảnh đã nạp qua JTAG, bộ nạp UART, hoặc ứng dụng nhúng trong ROM; cả ba cùng dẫn tới nhảy vào chương trình."
+  direction: down
+  fit: {page: landscape}
+nodes:
+  - {id: rom, label: "Reset hệ thống → BootROM", sub: ["lấy lệnh tại 0x0000_0080, in lý do reset"], class: cpu}
+  - {id: decide, label: "Chọn nguồn khởi động", sub: ["đọc BOOT_MODE, RESET_CAUSE, SCRATCH0/1"], class: logic}
+  - {id: jtag, label: "Ảnh nạp qua JTAG", sub: ["khi SCRATCH0 = JTAG_HANDOFF", "kiểm entry trong cửa sổ cho phép"], class: periph}
+  - {id: loader, label: "Bộ nạp UART", sub: ["khi SW[17]=1, STAY_LOADER", "hoặc ROM không có ứng dụng"], class: periph}
+  - {id: app, label: "Ứng dụng nhúng", sub: ["khi SW[17]=0 và ứng dụng hợp lệ", "chạy tại chỗ trong ROM"], class: memory}
+  - {id: run, label: "Nhảy tới entry và chạy", sub: ["fence.i; chương trình ở SRAM, SDRAM hoặc ROM"], class: accel}
+edges:
+  - {from: rom, to: decide, class: data}
+  - {from: decide, to: jtag, class: ctrl}
+  - {from: decide, to: loader, class: ctrl}
+  - {from: decide, to: app, class: ctrl}
+  - {from: jtag, to: run, class: data}
+  - {from: loader, to: run, label: "CRC32 đúng", class: data}
+  - {from: app, to: run, class: data}

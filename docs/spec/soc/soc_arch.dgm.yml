@@ -1,34 +1,285 @@
 diagram:
   id: soc_arch
-  title: "Kiến trúc SoC: crossbar AXI4 và cầu sang mạng APB"
-  desc: "Bốn master (Ibex lệnh, Ibex dữ liệu, DMA, cầu JTAG) đi vào crossbar AXI4 ở trên; crossbar nối sáu slave ở dưới: BootROM, SRAM, SDRAM, cầu AXI sang APB, thanh ghi DMA và thanh ghi MAC. Cầu AXI sang APB dẫn tới các ngoại vi."
+  title: 'Kiến trúc SoC: master, crossbar AXI4, bộ nhớ và mạng APB'
+  desc: 'Trong khung SoC, Ibex, DMA và cầu JTAG là bốn master của crossbar AXI4. Crossbar nối BootROM, SRAM, bộ điều khiển SDRAM, thanh ghi DMA, thanh ghi MAC và cầu AXI sang APB. Cầu APB là thanh bus nối
+    sáu khối ngoại vi: UART, GPIO, TIMER, SYSCTRL, cụm SHA-256, CLINT cùng PLIC. Ngoài khung SoC là chân JTAG, chip SDRAM, chân UART và chân GPIO.'
   direction: down
-  fit: {page: landscape}
+  fit:
+    page: landscape
+  legend: false
+groups:
+- id: soc
+  label: SoC
+  class: ip
+  pins:
+  - id: jtag
+    side: north
+    label: JTAG
+  - id: uart
+    side: south
+    label: UART
+  - id: gpio
+    side: south
+    label: GPIO
+  - id: sdram
+    side: south
+    label: SDRAM
 nodes:
-  - {id: ibex, label: "Ibex RV32IMC", sub: ["cấu hình small"], class: cpu,
-     ports: [{id: i, side: south, label: "M0"}, {id: d, side: south, label: "M1"}]}
-  - {id: dma, label: "DMA", sub: ["scatter-gather"], class: periph, ports: [{id: m, side: south, label: "M2"}]}
-  - {id: jtag, label: "Cầu JTAG → AXI", sub: ["5 chân JTAG hoặc", "USB-Blaster"], class: periph,
-     ports: [{id: m, side: south, label: "M3"}]}
-  - {id: xbar, label: "AXI4 crossbar", sub: ["32 bit dữ liệu, ID 4 bit"], class: bus,
-     ports: [{id: m0, side: north, label: "M0"}, {id: m1, side: north, label: "M1"}, {id: m2, side: north, label: "M2"},
-             {id: m3, side: north, label: "M3"},
-             {id: s0, side: south, label: "S0"}, {id: s1, side: south, label: "S1"}, {id: s2, side: south, label: "S2"},
-             {id: s3, side: south, label: "S3"}, {id: s4, side: south, label: "S4"}, {id: s5, side: south, label: "S5"}]}
-  - {id: rom, label: "BootROM", sub: ["0x0000_0000"], class: memory, ports: [{id: s, side: north}]}
-  - {id: sram, label: "SRAM", sub: ["0x1000_0000"], class: memory, ports: [{id: s, side: north}]}
-  - {id: sdram, label: "SDRAM ctrl", sub: ["0x8000_0000", "chỉ FPGA"], class: memory, ports: [{id: s, side: north}]}
-  - {id: apb, label: "AXI → APB", sub: ["0x4000_0000", "UART, GPIO, TIMER,", "SYSCTRL, SHA cluster,", "CLINT, PLIC, SPI, SD, VGA"], class: bus, ports: [{id: s, side: north}]}
-  - {id: dmacsr, label: "DMA CSR", sub: ["0x5001_0000"], class: periph, ports: [{id: s, side: north}]}
-  - {id: maccsr, label: "MAC CSR", sub: ["0x5002_0000", "chỉ FPGA"], class: periph, ports: [{id: s, side: north}]}
+- id: ibex
+  label: Ibex RV32IMC
+  sub:
+  - M0 lệnh, M1 dữ liệu
+  class: cpu
+  group: soc
+  ports:
+  - id: i
+    side: south
+  - id: d
+    side: south
+- id: dma
+  label: DMA
+  sub:
+  - M2, scatter-gather
+  class: periph
+  group: soc
+  ports:
+  - id: m
+    side: south
+- id: jtag
+  label: Cầu JTAG → AXI
+  sub:
+  - M3, sysdbg
+  class: periph
+  group: soc
+  ports:
+  - id: pin
+    side: north
+  - id: m
+    side: south
+- id: xbar
+  label: AXI4 crossbar
+  sub:
+  - 4 master × 6 slave, ID 4 bit
+  class: bus
+  group: soc
+  bar: true
+  ports:
+  - id: m0
+    side: north
+  - id: m1
+    side: north
+  - id: m2
+    side: north
+  - id: m3
+    side: north
+  - id: s0
+    side: south
+  - id: s1
+    side: south
+  - id: s2
+    side: south
+  - id: s3
+    side: south
+  - id: s4
+    side: south
+  - id: s5
+    side: south
+- id: mem
+  label: BootROM, SRAM
+  sub:
+  - S0 0x0000_0000
+  - S1 0x1000_0000
+  class: memory
+  group: soc
+  ports:
+  - id: rom
+    side: north
+  - id: sram
+    side: north
+- id: sdramc
+  label: SDRAM ctrl
+  sub:
+  - S2 0x8000_0000
+  class: memory
+  group: soc
+  ports:
+  - id: s
+    side: north
+  - id: pin
+    side: south
+- id: apb
+  label: Mạng APB
+  sub:
+  - APB4
+  class: bus
+  group: soc
+  bar: true
+  ports:
+  - id: s
+    side: north
+  - id: p0
+    side: south
+  - id: p1
+    side: south
+  - id: p2
+    side: south
+  - id: p3
+    side: south
+  - id: p4
+    side: south
+  - id: p5
+    side: south
+- id: csr
+  label: CSR DMA, MAC
+  sub:
+  - S4 0x5001_0000
+  - S5 0x5002_0000
+  class: periph
+  group: soc
+  ports:
+  - id: dma
+    side: north
+  - id: mac
+    side: north
+- id: uart
+  label: UART
+  class: periph
+  group: soc
+  ports:
+  - id: a
+    side: north
+  - id: pin
+    side: south
+- id: gpio
+  label: GPIO
+  class: periph
+  group: soc
+  ports:
+  - id: a
+    side: north
+  - id: pin
+    side: south
+- id: timer
+  label: TIMER
+  class: periph
+  group: soc
+  ports:
+  - id: a
+    side: north
+- id: sysctrl
+  label: SYSCTRL
+  class: periph
+  group: soc
+  ports:
+  - id: a
+    side: north
+- id: sha
+  label: SHA-256
+  class: accel
+  group: soc
+  ports:
+  - id: a
+    side: north
+- id: plic
+  label: CLINT, PLIC
+  class: periph
+  group: soc
+  ports:
+  - id: a
+    side: north
+- id: bridge
+  label: Cầu AXI → APB
+  class: bus
+  group: soc
+  ports:
+  - id: s
+    side: north
+  - id: m
+    side: south
+  sub:
+  - S3 0x4000_0000
 edges:
-  - {from: ibex.i, to: xbar.m0, class: bus}
-  - {from: ibex.d, to: xbar.m1, class: bus}
-  - {from: dma.m, to: xbar.m2, class: bus}
-  - {from: jtag.m, to: xbar.m3, class: bus}
-  - {from: xbar.s0, to: rom.s, class: bus}
-  - {from: xbar.s1, to: sram.s, class: bus}
-  - {from: xbar.s2, to: sdram.s, class: bus}
-  - {from: xbar.s3, to: apb.s, class: bus}
-  - {from: xbar.s4, to: dmacsr.s, class: bus}
-  - {from: xbar.s5, to: maccsr.s, class: bus}
+- from: soc.jtag
+  to: jtag.pin
+  class: pin
+  dir: both
+- from: ibex.i
+  to: xbar.m0
+  class: bus
+  dir: both
+- from: ibex.d
+  to: xbar.m1
+  class: bus
+  dir: both
+- from: dma.m
+  to: xbar.m2
+  class: bus
+  dir: both
+- from: jtag.m
+  to: xbar.m3
+  class: bus
+  dir: both
+- from: xbar.s0
+  to: mem.rom
+  class: bus
+  dir: both
+- from: xbar.s1
+  to: mem.sram
+  class: bus
+  dir: both
+- from: xbar.s2
+  to: sdramc.s
+  class: bus
+  dir: both
+- from: xbar.s3
+  to: bridge.s
+  class: bus
+  dir: both
+- from: xbar.s4
+  to: csr.dma
+  class: bus
+  dir: both
+- from: xbar.s5
+  to: csr.mac
+  class: bus
+  dir: both
+- from: apb.p0
+  to: uart.a
+  class: bus
+  dir: both
+- from: apb.p1
+  to: gpio.a
+  class: bus
+  dir: both
+- from: apb.p2
+  to: timer.a
+  class: bus
+  dir: both
+- from: apb.p3
+  to: sysctrl.a
+  class: bus
+  dir: both
+- from: apb.p4
+  to: sha.a
+  class: bus
+  dir: both
+- from: apb.p5
+  to: plic.a
+  class: bus
+  dir: both
+- from: uart.pin
+  to: soc.uart
+  class: pin
+  dir: both
+- from: gpio.pin
+  to: soc.gpio
+  class: pin
+  dir: both
+- from: bridge.m
+  to: apb.s
+  class: bus
+  dir: both
+- from: sdramc.pin
+  to: soc.sdram
+  class: pin
+  dir: both

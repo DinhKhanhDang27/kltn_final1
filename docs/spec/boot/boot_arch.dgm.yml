@@ -1,0 +1,131 @@
+diagram:
+  id: boot_arch
+  title: Các khối tham gia khởi động
+  desc: PC chạy boot_tool.py gửi ảnh qua UART vào SoC; debugger nối chân JTAG vào cầu JTAG sang AXI. Trong SoC, Ibex lấy lệnh từ BootROM và nạp ảnh vào SRAM qua crossbar AXI4; SYSCTRL cung cấp BOOT_MODE,
+    RESET_CAUSE và SCRATCH. Cầu JTAG ghi ảnh vào SRAM qua master M3 và nhả CPU.
+  direction: down
+  fit:
+    page: landscape
+groups:
+- id: soc
+  label: SoC
+  class: ip
+  pins:
+  - id: uart
+    side: north
+    label: UART 115200
+  - id: jtag
+    side: north
+    label: JTAG
+nodes:
+- id: uart
+  label: UART0
+  sub:
+  - APB
+  class: periph
+  group: soc
+  ports:
+  - id: pin
+    side: north
+  - id: apb
+    side: south
+- id: jtag
+  label: Cầu JTAG → AXI
+  sub:
+  - master M3
+  class: periph
+  group: soc
+  ports:
+  - id: pin
+    side: north
+  - id: m
+    side: south
+- id: ibex
+  label: Ibex
+  sub:
+  - M0 lệnh, M1 dữ liệu
+  class: cpu
+  group: soc
+  ports:
+  - id: m
+    side: south
+  - id: u
+    side: north
+  - id: s
+    side: north
+- id: xbar
+  label: AXI4 crossbar
+  class: bus
+  group: soc
+  bar: true
+  ports:
+  - id: m0
+    side: north
+  - id: m3
+    side: north
+  - id: s0
+    side: south
+  - id: s1
+    side: south
+- id: rom
+  label: BootROM
+  sub:
+  - S0 0x0000_0000
+  - bootloader, ứng dụng
+  class: memory
+  group: soc
+  ports:
+  - id: s
+    side: north
+- id: sram
+  label: SRAM
+  sub:
+  - S1 0x1000_0000
+  - cửa sổ nạp, BootRam
+  class: memory
+  group: soc
+  ports:
+  - id: s
+    side: north
+- id: sysctrl
+  label: SYSCTRL
+  sub:
+  - BOOT_MODE, SCRATCH
+  class: periph
+  group: soc
+  ports:
+  - id: apb
+    side: south
+edges:
+- from: soc.uart
+  to: uart.pin
+  class: pin
+  dir: both
+- from: soc.jtag
+  to: jtag.pin
+  class: pin
+  dir: both
+- from: jtag.m
+  to: xbar.m3
+  class: bus
+  dir: both
+- from: ibex.m
+  to: xbar.m0
+  class: bus
+  dir: both
+- from: xbar.s0
+  to: rom.s
+  class: bus
+  dir: both
+- from: xbar.s1
+  to: sram.s
+  class: bus
+  dir: both
+- from: uart.apb
+  to: ibex.u
+  class: bus
+  dir: both
+- from: sysctrl.apb
+  to: ibex.s
+  class: bus
+  dir: both

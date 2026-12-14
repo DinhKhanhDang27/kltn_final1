@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "Hệ thống con khởi động (BootROM, bootloader, nạp ảnh)"
 subtitle: "Reset vector, ROM bootloader, nạp ảnh qua UART và JTAG, ứng dụng nhúng, phân loại bộ nhớ; chung cho FPGA và ASIC"
 doc_id: "BLK-BOOT-001"
-version: "0.1"
+version: "0.2"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
@@ -19,6 +19,10 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Tạo tài liệu: nội dung mục 10 (Boot và phần mềm) của spec SoC v0.4 được viết lại và mở rộng theo D59, D77, D78, D80: ROM + UART + JTAG, không dùng flash NOR; khung nạp UART header + CRC32; ứng dụng nhúng tùy chọn; bảng phân loại bộ nhớ"
+  - version: "0.2"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Thay sơ đồ ký tự bằng hai hình sinh từ mã (util/diagram, D82): các khối tham gia khởi động và luồng khởi động"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho quá trình khởi động của SoC: từ reset tới lúc chạy ứng dụng, gồm BootROM, bootloader, các nguồn nạp ảnh, tương tác với SYSCTRL, UART, TIMER và cầu JTAG, và chuỗi dựng firmware.
@@ -153,18 +157,9 @@ Tùy chọn FEAT-007 bật khi `HasSecureBoot` (TBD-BOOT-004).
 
 ## Block diagram
 
-```
-            PC: boot_tool.py                                    debugger (JTAG)
-                 │ UART 115200                                       │ 5 chân / vjtag
-                 ▼                                                   ▼
-   ┌──────── uart (APB) ◄──── Ibex ────► BootROM (S0, 0x0000_0000)  jtag_axi_bridge ── AXI M3 ──┐
-   │                         │  ▲          vector 0x00..0x7C                                    │
-   │  SYSCTRL (APB):         │  │          bootloader                                           │
-   │   BOOT_MODE (SW[17])    │  │          [ứng dụng nhúng @ AppOffset]                          │
-   │   RESET_CAUSE           ▼  │                                                               │
-   │   SCRATCH0 / SCRATCH1   AXI crossbar ──► SRAM (S1, 0x1000_0000): cửa sổ nạp + BootRam ◄────┘
-   └─ giữ CPU ở reset (TBD)                └─► SDRAM (S2, FPGA, sau khi có controller)
-```
+Hình vẽ các khối tham gia khởi động. Ibex lấy lệnh từ BootROM (S0); bootloader nhận ảnh từ PC qua UART0 hoặc để cầu JTAG → AXI ghi ảnh vào SRAM (S1) qua master M3; SYSCTRL cho biết chế độ khởi động và lý do reset. Chân UART và chân JTAG nằm ở biên SoC.
+
+![Các khối tham gia khởi động (nguồn docs/spec/boot/boot_arch.dgm.yml)](boot_arch.svg){width=49%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -321,6 +316,8 @@ Mã lỗi: 1 magic sai · 2 CRC header sai · 3 đoạn nạp ngoài cửa sổ 
 # Hành vi chức năng chi tiết
 
 ## Chế độ và chuyển trạng thái
+
+![Luồng khởi động của bootloader (nguồn docs/spec/boot/boot_flow.dgm.yml)](boot_flow.svg){width=75%}
 
 | Trạng thái | Mô tả | Chuyển đi |
 |---|---|---|

@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "SoC (top_fpga / top_asic)"
 subtitle: "SoC RISC-V + bộ tăng tốc SHA-256: hai mạng bus AXI4 và APB, ngoại vi, khởi động và debug; một thiết kế cho FPGA DE2-115 và ASIC SKY130"
 doc_id: "BLK-SOC-001"
-version: "0.5"
+version: "0.7"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
@@ -35,6 +35,14 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Chuyển sang khung BLK_TEMPLATE (BLK-SOC-001) và sinh PDF; chuyển file sang docs/spec/soc/SPEC.md; cập nhật theo D56–D59, D77–D80: một SoC cho FPGA và ASIC, bỏ flash NOR, hai mạng bus AXI và APB, debug bằng cầu JTAG sang AXI master (không còn Debug Module); bỏ chi tiết SHA và thanh ghi đã có trong SPEC của từng IP; sửa viện dẫn AXI theo D31 (Issue H.c) và mô tả khóa HMAC theo D46"
+  - version: "0.6"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Thay sơ đồ ký tự bằng bốn hình sinh từ mã (util/diagram, D82): kiến trúc SoC, ba đường vào cluster, ngắt, reset; cầu JTAG nối chân ngoài; xóa TBD-SOC-008"
+  - version: "0.7"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Đổi tên mạng bus theo D83: axi_xbar_wrapper → axi_interconnect_wrapper, apb_subsystem_wrapper → apb_interconnect_wrapper"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, tích hợp, kiểm chứng và physical design của toàn SoC. Tài liệu này chỉ mô tả mức hệ thống; chi tiết từng khối nằm ở SPEC của khối đó và được trỏ tới, không chép lại.
@@ -188,8 +196,8 @@ Tên khối theo tên module dự kiến. Cột trạng thái: **có** = IP đã
 | Khối | Trách nhiệm | Vào / ra | Miền clock/reset | Trạng thái |
 |---|---|---|---|---|
 | `ibex_wrapper` | Ibex RV32IMC (vendor, cấu hình `small`, D26) + hai cầu OBI→AXI cho cổng lệnh và cổng dữ liệu; nối ngắt `irq_*`, `boot_addr_i` | AXI master M0, M1; ngắt từ CLINT/PLIC | CLK-SYS / `rst_sys_no` | chưa |
-| `axi_xbar_wrapper` | Bọc `axi_xbar` của `pulp-platform/axi`: cấu hình master/slave, bản đồ địa chỉ, ID 4 bit, DECERR | 4 master, các slave của mục 11.1 | CLK-SYS | chưa |
-| `apb_subsystem_wrapper` | Cầu AXI→APB + bộ giải mã APB theo offset (mục 11.1) + các ngoại vi APB + gom ngắt vào PLIC | 1 AXI slave (S3); ngắt, chân ngoại vi | CLK-SYS | chưa |
+| `axi_interconnect_wrapper` | Bọc `axi_xbar` của `pulp-platform/axi`: cấu hình master/slave, bản đồ địa chỉ, ID 4 bit, DECERR | 4 master, các slave của mục 11.1 | CLK-SYS | chưa |
+| `apb_interconnect_wrapper` | Cầu AXI→APB + bộ giải mã APB theo offset (mục 11.1) + các ngoại vi APB + gom ngắt vào PLIC | 1 AXI slave (S3); ngắt, chân ngoại vi | CLK-SYS | chưa |
 | `sha256_cluster` | Băm FILE/VIDEO theo đoạn, HMAC với keyring, hàng đợi kết quả đúng thứ tự (BLK-SHA256CL-001) | AXIS vào, APB, `irq_o` | CLK-SYS | có |
 | `hash_path_wrapper` (tùy chọn) | Bộ chọn nguồn AXIS (MAC hoặc DMA) vào cluster và bộ chia luồng MAC → cluster + DMA `STREAM2MEM` (D37); gom cluster để `top_*` gọn và đổi cấu hình ASIC bằng tham số | AXIS từ MAC/DMA, tới cluster và DMA | CLK-SYS | chưa (TBD-SOC-007) |
 | `dma` | Scatter-gather: `MEM2MEM`, `MEM2STREAM`, `STREAM2MEM` (mục 10.6) | AXI master M2, AXI-Lite slave S4, AXIS | CLK-SYS | chưa |
@@ -205,24 +213,13 @@ Tên khối theo tên module dự kiến. Cột trạng thái: **có** = IP đã
 
 ## Block diagram
 
-```
-                       Ibex RV32IMC (ibex_wrapper)                         PC (Python + OpenCV)
-                       instr OBI        data OBI                                  │  UDP :5000
-                          │ OBI→AXI        │ OBI→AXI                              ▼
-                          M0               M1                      88E1111 PHY ══ RGMII ══ eth_mac_udp ──► AXIS (payload + tuser)
- JTAG ─► jtag_axi_bridge  M3     DMA M2                                                           │ đường A
- (5 chân / vjtag)         │      │                                                               ▼
-                          ▼      ▼                                              hash_path_wrapper (chọn nguồn / chia luồng)
-        ┌───────────────────────────── AXI4 crossbar (axi_xbar_wrapper) ───────────────────┐        │ AXIS msg
-        S0        S1        S2          S3                S4          S5                    │        ▼
-      BootROM    SRAM      SDRAM      AXI→APB bridge   DMA regs     MAC regs           sha256_cluster ◄─ CPU_DATA (APB, đường C)
-                           ctrl            │          (AXI-Lite)   (AXI-Lite)                ▲ đường B: DMA MEM2STREAM từ SDRAM
-                            │              ▼
-                  VGA ◄─────┘     mạng APB (apb_subsystem_wrapper): UART · GPIO · TIMER · SPI0 · SD · VGA regs ·
-                (scan-out)        SYSCTRL · cluster regs · CLINT · PLIC ──► irq_external / irq_timer / irq_software ──► Ibex
-```
+Hình dưới là sơ đồ khối mức SoC: bốn master (Ibex qua hai cổng M0 và M1, DMA ở M2, cầu JTAG → AXI ở M3) đi vào crossbar AXI4; crossbar nối bộ nhớ, bộ điều khiển SDRAM, thanh ghi DMA và MAC, và cầu AXI → APB; mạng APB nối các ngoại vi. Khối nằm ngoài khung SoC là thế giới bên ngoài: chân JTAG, chip SDRAM, chân UART và chân GPIO.
 
-Hình vẽ bằng ký tự (đồ án chưa có file SVG cho mức SoC; TBD-SOC-008).
+![SoC — master, crossbar AXI4, bộ nhớ và mạng APB (nguồn docs/spec/soc/soc_arch.dgm.yml)](soc_arch.svg){width=100%}
+
+Ba đường dữ liệu vào cụm SHA-256 (A: MAC, B: DMA, C: CPU qua APB) được vẽ riêng vì chúng đi ngoài mạng bus:
+
+![Ba đường dữ liệu vào cụm SHA-256 (nguồn docs/spec/soc/soc_hash.dgm.yml)](soc_hash.svg){width=100%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -285,6 +282,10 @@ Chân FPGA lấy từ `fpga/de2-115/DE2_115_pins.qsf` (518 tín hiệu trích t�
 
 ## Ngắt và sự kiện
 
+Nguồn ngắt đi qua PLIC tới `irq_external` của Ibex; CLINT cấp `irq_timer` và `irq_software`.
+
+![Nguồn ngắt, PLIC và CLINT tới Ibex (nguồn docs/spec/soc/soc_irq.dgm.yml)](soc_irq.svg){width=72%}
+
 Tất cả là ngắt mức tới PLIC (D55). Nguồn theo mục 11.1.
 
 | Tín hiệu / sự kiện | Cực tính | Điều kiện bật | Điều kiện xóa | Mask / ưu tiên | Đi qua miền clock | Trạng thái reset |
@@ -333,6 +334,9 @@ Kiểm tra băng thông ở `clk_sys` = 50 MHz: AXIS 32 bit = 200 MB/s ≥ 125 M
 Lõi chỉ một miền (REQ-CLK-001); mọi CDC nằm ở biên và dùng module riêng đã đánh dấu.
 
 ## Miền reset và trình tự
+
+![Nguồn reset, SYSCTRL và các miền reset (nguồn docs/spec/soc/soc_signals.dgm.yml)](soc_signals.svg){width=83%}
+
 
 | Mã reset | Cổng | Cực tính | Đồng bộ / bất đồng bộ | Phạm vi | Nhả reset | Giá trị reset |
 |---|---|---|---|---|---|---|
@@ -574,8 +578,8 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). `make l
 | `chip_de2115` / `chip_sky130` | Pad, PLL (FPGA), đồng bộ reset, ánh xạ chân | – (đỉnh) | Mọi miền | Chân board |
 | `top_fpga` / `top_asic` | Ghép lõi theo tham số cấu hình | `chip_*` / `u_top` | CLK-SYS | Cổng lõi |
 | `ibex_wrapper` | Ibex + cầu OBI→AXI | `top_*` / `u_ibex` | CLK-SYS | AXI master M0, M1 |
-| `axi_xbar_wrapper` | Crossbar AXI4 | `top_*` / `u_xbar` | CLK-SYS | AXI |
-| `apb_subsystem_wrapper` | Cầu AXI→APB, bộ giải mã, ngoại vi APB, gom ngắt | `top_*` / `u_apb` | CLK-SYS | AXI slave, ngắt |
+| `axi_interconnect_wrapper` | Crossbar AXI4 | `top_*` / `u_xbar` | CLK-SYS | AXI |
+| `apb_interconnect_wrapper` | Cầu AXI→APB, bộ giải mã, ngoại vi APB, gom ngắt | `top_*` / `u_apb` | CLK-SYS | AXI slave, ngắt |
 | `sha256_cluster`, `uart`, `gpio`, `timer`, `sysctrl` | Các IP đã có | `u_apb` hoặc `top_*` | CLK-SYS | APB, AXIS |
 | `hash_path_wrapper` | Chọn nguồn và chia luồng AXIS (TBD-SOC-007) | `top_*` | CLK-SYS | AXIS |
 | `dma`, `eth_mac_udp`, `sdram_ctrl`, `vga_ctrl`, `sd_host`, `spi_host` | IP chưa có | `top_*` | Xem mục 7 | AXI, AXIS, APB |
@@ -693,15 +697,15 @@ Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi �
 | REQ-FUNC-003 | firmware, `eth_mac_udp`, `sha_soc.py` | TEST-SOC-007 | Mô phỏng + board | CFG-FPGA | Chưa chạy |
 | REQ-FUNC-004 | keyring trong `sha256_cluster` | TEST-SOC-011 | Mô phỏng, rà soát | Mọi | Mức cluster PASS; mức SoC chưa chạy |
 | REQ-FUNC-005 | firmware, `eth_mac_udp` | TEST-SOC-007 | Mô phỏng | CFG-FPGA | Chưa chạy |
-| REQ-BUS-001 | `axi_xbar_wrapper` | TEST-SOC-001, SVA-001 | Mô phỏng, formal | Mọi | Chưa có RTL |
-| REQ-BUS-002 | `apb_subsystem_wrapper` | TEST-SOC-001, TEST-SOC-002, SVA-002 | Mô phỏng, formal | Mọi | Chưa có RTL |
-| REQ-BUS-003 | `ibex_wrapper`, `axi_xbar_wrapper` | TEST-SOC-001 | Mô phỏng | Mọi | Chưa có RTL |
+| REQ-BUS-001 | `axi_interconnect_wrapper` | TEST-SOC-001, SVA-001 | Mô phỏng, formal | Mọi | Chưa có RTL |
+| REQ-BUS-002 | `apb_interconnect_wrapper` | TEST-SOC-001, TEST-SOC-002, SVA-002 | Mô phỏng, formal | Mọi | Chưa có RTL |
+| REQ-BUS-003 | `ibex_wrapper`, `axi_interconnect_wrapper` | TEST-SOC-001 | Mô phỏng | Mọi | Chưa có RTL |
 | REQ-BUS-004 | `hash_path_wrapper`, `sha256_cluster` | TEST-SOC-005, TEST-SOC-006 | Mô phỏng | Mọi | Chưa chạy |
-| REQ-MEM-001 | `axi_xbar_wrapper`, `top_*` | TEST-SOC-001, TEST-SOC-009 | Mô phỏng | Cả hai | Chưa có RTL |
+| REQ-MEM-001 | `axi_interconnect_wrapper`, `top_*` | TEST-SOC-001, TEST-SOC-009 | Mô phỏng | Cả hai | Chưa có RTL |
 | REQ-MEM-002 | `prim_rom`, `prim_ram` | TEST-SOC-001 | Mô phỏng | Mọi | Chưa có RTL |
 | REQ-CLK-001 | `top_*`, `chip_*` | Rà soát, STA | Phân tích tĩnh | Mọi | Chưa có RTL |
 | REQ-RST-001 | `sysctrl` | TEST-SOC-004 | Mô phỏng | Mọi | Mức IP PASS (BLK-SYSCTRL-001); mức SoC chưa chạy |
-| REQ-IRQ-001 | `apb_subsystem_wrapper`, `plic`, `clint` | TEST-SOC-003 | Mô phỏng | Mọi | Chưa có RTL |
+| REQ-IRQ-001 | `apb_interconnect_wrapper`, `plic`, `clint` | TEST-SOC-003 | Mô phỏng | Mọi | Chưa có RTL |
 | REQ-PERF-001 | `sha256_cluster`, `eth_mac_udp` | TEST-SOC-010, PPA-005 | Đo | CFG-FPGA | Mức cluster PASS (3,806×); mức SoC chưa đo |
 | REQ-PERF-002 | toàn hệ thống | TEST-SOC-010, PPA-005 | Đo | CFG-FPGA | Chưa đo |
 | REQ-PERF-003 | Ibex, cluster | TEST-SOC-010, PPA-006 | Đo | CFG-FPGA | Mức engine đã đo; mức SoC chưa |
@@ -752,7 +756,6 @@ Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi �
 | TBD-SOC-005 | Chưa quyết | Cơ chế khóa cổng JTAG trên ASIC | REQ-SEC-001 | Khi làm ASIC |
 | TBD-SOC-006 | Chưa quyết | Chuyển thanh ghi DMA và MAC sang `data/dma_regs.yml`, `data/mac_regs.yml` khi viết IP | Một nguồn duy nhất | Khi làm DMA, MAC |
 | TBD-SOC-007 | Chưa quyết | Có tách `hash_path_wrapper` không | Kiến trúc | Plan mode ghép SoC |
-| TBD-SOC-008 | Chưa quyết | Vẽ block diagram SVG cho mức SoC | Tài liệu | Sau ghép SoC |
 | TBD-SOC-009 | Chưa quyết | Số yêu cầu chờ tối đa của cầu OBI→AXI; độ trễ đọc ROM và SRAM | Hiệu năng Ibex | Khi viết `ibex_wrapper` |
 | TBD-SOC-010 | Chưa quyết | Cầu JTAG có phát yêu cầu reset toàn SoC (`ndmreset_i`) không | SYSCTRL | Khi làm cầu |
 | TBD-SOC-011 | Chưa quyết | Sửa SYSCTRL: thanh ghi giữ CPU ở reset (cho nạp qua JTAG) | REQ-DBG-002 | Khi ghép SoC |

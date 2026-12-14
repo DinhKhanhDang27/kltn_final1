@@ -1,0 +1,17 @@
+diagram:
+  id: soc_signals
+  title: "Reset hệ thống: nguồn reset và SYSCTRL"
+  desc: "Nút reset cùng PLL locked, watchdog của TIMER và yêu cầu reset từ cầu JTAG đi vào SYSCTRL; SYSCTRL ghi nguyên nhân reset và tạo reset hệ thống cho toàn SoC."
+  direction: right
+  fit: {page: landscape}
+nodes:
+  - {id: por, label: "Nút reset, PLL locked", class: ext}
+  - {id: timer, label: "TIMER", sub: ["watchdog bark / bite"], class: periph}
+  - {id: jtag, label: "Cầu JTAG → AXI", class: periph}
+  - {id: sysctrl, label: "SYSCTRL", sub: ["RESET_CAUSE, bộ reset hệ thống"], class: logic}
+  - {id: soc, label: "Toàn SoC", sub: ["Ibex, bus, cluster, ngoại vi"], class: ip}
+edges:
+  - {from: por, to: sysctrl, label: "rst_por_ni", class: rst}
+  - {from: timer, to: sysctrl, label: "wdt_rst", class: rst}
+  - {from: jtag, to: sysctrl, label: "reset (TBD)", class: rst}
+  - {from: sysctrl, to: soc, label: "rst_sys_no", class: rst}

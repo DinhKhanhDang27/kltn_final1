@@ -1,0 +1,24 @@
+diagram:
+  id: soc_hash
+  title: "Ba đường dữ liệu vào cụm SHA-256"
+  desc: "Đường A: PC gửi UDP vào MAC, luồng AXI4-Stream qua bộ chọn nguồn vào cụm SHA-256. Đường B: DMA đọc SDRAM và đẩy AXI4-Stream qua bộ chọn nguồn. Đường C: Ibex ghi dữ liệu qua APB vào cụm và đọc kết quả; cụm báo ngắt về Ibex."
+  direction: right
+  fit: {page: landscape}
+nodes:
+  - {id: pc, label: "PC", sub: ["Python + OpenCV"], class: ext}
+  - {id: sdram, label: "SDRAM", sub: ["chỉ FPGA"], class: memory}
+  - {id: ibex, label: "Ibex", sub: ["firmware"], class: cpu,
+     ports: [{id: apb, side: east, label: "APB"}, {id: irq, side: east, label: "irq"}]}
+  - {id: mac, label: "MAC + UDP", sub: ["chỉ FPGA"], class: periph}
+  - {id: dma, label: "DMA", sub: ["MEM2STREAM"], class: periph}
+  - {id: mux, label: "Chọn nguồn", sub: ["MAC hoặc DMA"], class: logic}
+  - {id: sha, label: "SHA-256 cluster", sub: ["băm đoạn 4 KB, HMAC"], class: accel,
+     ports: [{id: msg, side: west, label: "AXIS"}, {id: csr, side: west, label: "APB"}, {id: irq, side: west, label: "irq"}]}
+edges:
+  - {from: pc, to: mac, label: "UDP", class: pin}
+  - {from: sdram, to: dma, label: "AXI", class: bus}
+  - {from: mac, to: mux, label: "đường A", class: data}
+  - {from: dma, to: mux, label: "đường B", class: data}
+  - {from: mux, to: sha.msg, class: data}
+  - {from: ibex.apb, to: sha.csr, label: "đường C", class: bus, dir: both}
+  - {from: sha.irq, to: ibex.irq, class: irq}
