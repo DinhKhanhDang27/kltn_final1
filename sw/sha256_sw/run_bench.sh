@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baseline SHA-256 phần mềm trên Ibex: ma trận cấu hình Ibex × ISA × mức tối ưu.
-# Dùng: bash run_bench.sh   → in bảng + ghi results.csv
+# Dùng: bash run_bench.sh   → in bảng + ghi results/sw/sha256_sw/summary.csv
 # Mỗi lần chạy: kiểm NIST 81 vector, đo cycle/block (hàm nén) và sha256() 16 KB bằng mcycle.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$HERE/../..
@@ -16,7 +16,8 @@ CFGS=(
 )
 OPTS=(-O2 -O3 -Os)
 
-echo "ibex_cfg,march,opt,nist_pass,compress_cyc_per_blk,cyc_per_byte,hash16k_cyc,compress_text_bytes" > "$HERE/results.csv"
+OUTCSV=$ROOT/results/sw/sha256_sw/summary.csv; mkdir -p "$(dirname "$OUTCSV")"
+echo "ibex_cfg,march,opt,nist_pass,compress_cyc_per_blk,cyc_per_byte,hash16k_cyc,compress_text_bytes" > "$OUTCSV"
 for c in "${CFGS[@]}"; do
   IFS='|' read -r sim cfg ovr march <<< "$c"
   SIMBIN=$ROOT/build/ibex_ss_$sim/sim-verilator/Vibex_simple_system
@@ -33,6 +34,6 @@ for c in "${CFGS[@]}"; do
     szhex=$(riscv-none-elf-nm -S "$out/sha_bench.elf" | awk '$4=="sha256_compress"{print $2}')
     sz=$((16#$szhex))
     row=$(python3 -c "print(f'$sim,$march,$o,$pass,{$cpb100/100:.1f},{$cpb100/100/64:.2f},$h16,$sz')")
-    echo "$row" | tee -a "$HERE/results.csv"
+    echo "$row" | tee -a "$OUTCSV"
   done
 done

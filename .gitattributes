@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf  binary
+*.docx binary
+*.png  binary
+*.sof  binary
+# File sinh tự động: đánh dấu để diff/thống kê GitHub bỏ qua
+*.f              linguist-generated
+.dir-locals.el   linguist-generated
+sw/sha256_sw/vectors.h linguist-generated

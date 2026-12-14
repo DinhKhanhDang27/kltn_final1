@@ -181,9 +181,9 @@
   `C_0 = 0^256`, `C_i = SHA256(C_{i-1} ‖ frame_id_i ‖ D_i)` với `D_i` là digest của frame `i`.
   `tag = HMAC(K, C_n ‖ n)` dùng làm chữ ký cho toàn bộ luồng.
 
-### 5.2 Lõi `sha256_core` (đã hiện thực: `rtl/sha/sha256_core.sv`)
+### 5.2 Lõi `sha256_core` (đã hiện thực: `hw/ip/sha256_core/rtl/sha256_core.sv`)
 
-Theo FIPS 180-4 §6.2.2. Hằng số và hàm logic ở `rtl/sha/sha256_pkg.sv` (§4.1.2, §4.2.2, §5.3.3).
+Theo FIPS 180-4 §6.2.2. Hằng số và hàm logic ở `hw/ip/sha256_core/rtl/sha256_pkg.sv` (§4.1.2, §4.2.2, §5.3.3).
 
 ```
               in_init (CONT/IV/LOAD)   in_state[255:0]
@@ -251,13 +251,13 @@ Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest 
 - **Quy ước AXIS:** byte đầu ở `tdata[31:24]`. Chỉ beat cuối được có `tkeep` thiếu, và phải dồn trái (`0000/1000/1100/1110/1111`). Message rỗng là 1 beat có `tlast` và `tkeep = 0000`. Vi phạm quy ước thì `proto_err` lên một xung.
 - **Kênh phụ ở beat đầu:** `s_init` (IV hoặc LOAD), `s_state`, `s_len_off`. Với HMAC: LOAD + trạng thái ipad/opad + `s_len_off` = 64.
 - **Thông lượng (đo):** **65 cycle/block** khi dữ liệu liên tục. Message ngắn 1 block chạy liên tiếp thì mất 68 cycle mỗi message.
-- **Kiểm chứng (2026-12-11):** `tb/sha/test_sha256_engine.py`, chạy trên Icarus, Verilator và cả file sau sv2v.
+- **Kiểm chứng (2026-12-11):** `hw/ip/sha256_engine/dv/test_sha256_engine.py`, chạy trên Icarus, Verilator và cả file sau sv2v.
   - PASS: NIST ShortMsg 65/65 và LongMsg 64/64, padding hoàn toàn bằng phần cứng.
   - PASS: mọi độ dài 0..200 byte.
   - PASS: 400 message ngẫu nhiên, có nghỉ `tvalid` và backpressure `res_ready`.
   - PASS: HMAC RFC 4231 và toàn bộ CAVP [L=32] (225 vector).
   - PASS: kiểm tra `proto_err`.
-  - Mutation test 5/5 mutant bị bắt (`tb/sha/mutation.sh`).
+  - Mutation test 5/5 mutant bị bắt (nay là `hw/ip/sha256_engine/dv/mutants.yml`, chạy `make mutate`).
 
 **So sánh tổng hợp, cùng một quy trình** (`fpga/de2-115/synth_compare/run.sh`: sv2v → Quartus Lite 24.1, EP4CE115F29C7, Slow 85°C). Số cycle/block đều đo bằng mô phỏng có kiểm digest:
 

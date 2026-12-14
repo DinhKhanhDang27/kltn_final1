@@ -1,8 +1,0 @@
-name,top,LE,registers,fmax_mhz
-ours_core,sha256_core,2263,1033,85.31
-ours_engine,sha256_engine,2987,2137,88.72
-ours_engine_db0,sha256_engine,2462,1625,86.67
-secworks_core,sha256_core,2357,1034,66.46
-secworks_pad,sha256_core_with_final_padding,3248,1616,67.44
-ot_sha2_mm0,prim_sha2,3113,1120,78.89
-ot_sha2_mm1,prim_sha2,6641,2208,70.02

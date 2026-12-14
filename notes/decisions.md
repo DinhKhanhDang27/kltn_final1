@@ -139,3 +139,37 @@
   - Ibex trong SoC dùng cấu hình `small` (RV32IMC, bộ nhân Fast, 2 tầng pipeline, không có Zbb/PMP/icache).
 - **Lý do (Ibex):** ít LE nhất trong các cấu hình có sẵn. Phần tính SHA chạy trên bộ tăng tốc, CPU chỉ cấu hình và điều khiển. Baseline phần mềm vẫn đo cả `small` + Zbb để so sánh (đã có trong `sw/sha256_sw/results.csv`), nhưng SoC không có Zbb.
 - **Đã loại:** `small` + Zbb (tốn LE, chỉ giúp phần mềm nhanh hơn khoảng 20%); `maxperf`.
+
+## [2026-12-14] D27 — Cụm SHA: băm theo đoạn 4 KB (Merkle 2 tầng), một miền clock 50 MHz, NumCores = 4 (FPGA) / 2 (ASIC)
+- **Quyết định:**
+  - Mỗi frame video được chia thành các đoạn 4 KB. Mỗi đoạn là một message SHA-256 riêng, giao cho engine đang rảnh.
+  - Digest của frame = SHA-256(nối các digest của từng đoạn, theo thứ tự đoạn).
+  - Cụm SHA chạy chung `clk_sys` 50 MHz. Tham số `NumCores`: 4 trên FPGA, 2 trên ASIC.
+  - Chế độ FILE giữ SHA-256 chuẩn trên một engine (khớp `sha256sum`).
+- **Lý do** (`notes/analysis_q15_q16.md`):
+  - SHA-256 tuần tự trong một message, nên băm cả frame thành một message thì một engine (49 MB/s ở 50 MHz) không theo kịp 720p (55 MB/s) và 1080p (93 MB/s), và phá hash-on-the-fly (D8).
+  - Băm theo đoạn cho phép chia việc cho N engine: 4 × 49 = 197 MB/s, cao hơn tốc độ GbE 125 MB/s.
+  - Không phải tăng clock (engine đứng riêng chỉ đạt 88,7 MHz), nên rủi ro timing thấp.
+  - Thêm khả năng chỉ ra đoạn/vùng ảnh bị sửa.
+  - Padding chỉ tốn 1,6% (so với 6,3% nếu mỗi gói UDP là một đoạn).
+- **Đã loại:**
+  - A: mỗi frame một message, 50 MHz (không đủ thông lượng; phải lưu frame vào SDRAM, làm SDRAM gần quá tải).
+  - C: miền clock SHA riêng ~85 MHz (rủi ro timing; 1080p vẫn không đủ). Giữ làm hướng nghiên cứu, gắn với biến thể lõi tối ưu.
+  - Đoạn = 1 gói UDP (tốn 6,3%); đoạn = 1 dòng ảnh (không khớp kích thước gói).
+
+## [2026-12-14] D28 — Chốt các mục [TBD] trong spec §13
+1. `frame_id` truyền bằng kênh phụ AXIS `msg_tuser` = `{frame_id, chunk_idx, last_chunk}`, lấy ở beat đầu (cùng cách padder đang lấy `s_init/s_state`).
+2. SRAM cho ASIC: 4 × macro OpenRAM `sky130_sram_2kbyte_1rw1r_32x512_8` = 8 KB (có sẵn trong PDK đã cài). Thử chèn macro trong OpenLane2 sớm ở P2.
+3. Cổng lệnh của Ibex nối thẳng ROM/SRAM bằng mux cục bộ (không qua AXI). Cổng dữ liệu qua bridge OBI→AXI với 1 yêu cầu chờ. Căn cứ: prefetch của Ibex có `NUM_REQS = 2`, LSU xử lý từng yêu cầu một (đã đọc RTL).
+4. Không kiểm UDP checksum; PC gửi checksum = 0 (RFC 768: giá trị 0 nghĩa là bên gửi không tính checksum). Mỗi frame Ethernet đã có CRC32; chống giả mạo là việc của HMAC.
+5. Merkle tầng 1 (băm từng đoạn) làm bằng phần cứng ngay ở v1. Tầng 2 và hash chain/HMAC của frame do firmware điều khiển, chạy trên chính engine.
+6. SD chỉ làm SPI mode; SD 4-bit đưa vào "hướng phát triển".
+7. Biến thể lõi tối ưu (tính trước W+K, CSA, unroll ×2): làm sau khi demo chạy, như một thí nghiệm nghiên cứu.
+8. Zbb: không (D26). 9. Python gửi UDP: phía CPU đủ (165 k gói/s trên loopback, cần ≤ 91 k); còn phải đo qua card mạng thật khi có board. 10. Tối ưu diện tích engine: đã xong (D18).
+- **Lý do và phương án đã loại:** xem `notes/analysis_q15_q16.md`.
+- **Việc kéo theo:** cập nhật `docs/spec/soc_spec.md` lên v0.3 (§2.1, §4, §5, §7 giao thức UDP, §13).
+
+## [2026-12-14] D29 — Template "Đặc tả thiết kế khối" (BLK) cho IP của đồ án
+- **Quyết định:** IP của đồ án (`hw/ip/<ip>/doc/SPEC.md`, mã `BLK-*`) viết theo `docs/templates/blk/BLK_TEMPLATE.md`: 22 mục; văn phong quy phạm PHẢI/NÊN/CÓ THỂ; mỗi yêu cầu có mã `REQ-*` kèm phương pháp kiểm chứng; ma trận truy vết yêu cầu → test; khổ ngang. Template `spec/` (D21) giữ cho mã tham khảo (`REF-*`) và vendor (`VND-*`).
+- **Lý do:** IP của đồ án cần một hợp đồng thiết kế đầy đủ (kiến trúc → RTL → kiểm chứng → timing → truy vết), không chỉ là bản tóm tắt. Người dùng yêu cầu dựng theo format của một tài liệu đặc tả thiết kế bên ngoài (do người dùng cung cấp, 2026-12-14), nhưng **tên gọi và quy ước phải là của dự án**: không dùng tên tài liệu/tổ chức gốc. Phần quy ước riêng của tài liệu gốc được thay bằng D22 (đặt tên), D24 (manifest), D25 (thanh ghi).
+- **Đã loại:** dùng chung template `spec/` cho cả IP của đồ án (thiếu yêu cầu và truy vết); giữ nguyên tên gọi và quy ước của tài liệu gốc (người dùng không muốn).

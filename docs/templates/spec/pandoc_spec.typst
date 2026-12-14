@@ -57,6 +57,18 @@ $endif$
 $if(diagram_origin)$
   diagram-origin: [$diagram_origin$],
 $endif$
+$if(ip_version)$
+  ip-version: [$ip_version$],
+$endif$
+$if(ip_status)$
+  ip-status: [$ip_status$],
+$endif$
+$if(manifest)$
+  manifest: [$manifest$],
+$endif$
+$if(landscape)$
+  landscape: true,
+$endif$
 $if(revisions)$
   revisions: (
 $for(revisions)$

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# pre-commit hook của dự án (P0.9). Cài: make hooks. Bỏ qua khẩn cấp: git commit --no-verify (phải ghi lý do).
+set -uo pipefail
+ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
+source env.sh >/dev/null
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# 1. File lớn / file build
+while read -r f; do
+  [ -z "$f" ] && continue
+  case "$f" in build/*|*/sim_build*|*.vvp|*/output_files/*|*/db/*|*/incremental_db/*)
+    echo "[hook] không commit file build: $f"; fail=1;; esac
+  if [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 5000000 ] && [[ "$f" != hw/vendor/* ]]; then
+    echo "[hook] file > 5 MB: $f"; fail=1; fi
+done <<< "$staged"
+
+# 2. Manifest hợp lệ + file sinh ra khớp nguồn
+python3 util/ipgen/ipgen.py check >/dev/null || { python3 util/ipgen/ipgen.py check; fail=1; }
+
+# 3. RTL của đồ án: định dạng Verible + AUTO đã mở rộng
+VF=$(command -v verible-verilog-format || ls "$HOME"/tools/verible*/bin/verible-verilog-format | head -1)
+for f in $(grep -E '^hw/(ip|top|chip|prim)/.*\.(sv|svh)$' <<< "$staged"); do
+  [ -f "$f" ] || continue
+  "$VF" --verify "$f" >/dev/null 2>&1 || { echo "[hook] chưa định dạng: $f (make lint FIX=1)"; fail=1; }
+  if grep -q '/\*AUTO' "$f"; then util/vauto.sh --check "$f" >/dev/null || { echo "[hook] AUTO chưa mở rộng: $f (util/vauto.sh $f)"; fail=1; }; fi
+done
+
+# 4. SPEC.md đổi thì SPEC.pdf phải được sinh lại trong cùng commit
+for f in $(grep -E '(^|/)SPEC\.md$' <<< "$staged"); do
+  grep -qx "${f%.md}.pdf" <<< "$staged" || { echo "[hook] $f đổi nhưng ${f%.md}.pdf chưa sinh lại (make docs)"; fail=1; }
+done
+
+[ $fail -eq 0 ] || echo "[hook] commit bị chặn. Sửa các lỗi trên rồi commit lại."
+exit $fail

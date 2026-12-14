@@ -1,0 +1,10 @@
+# Cấu hình test của sha256_engine — chạy: make sim IP=sha256_engine [SUITE=...]
+toplevel: sha256_engine
+module: test_sha256_engine
+configs:
+  db1: {DoubleBuf: 1}    # double buffer: 65 cycle/block
+  db0: {DoubleBuf: 0}    # không có bộ đệm ghép: 81 cycle/block
+suites:
+  smoke:   {sims: [icarus], configs: [db1], tests: [test_all_lengths_0_200]}
+  regress: {sims: [icarus], configs: all, tests: all}
+  full:    {sims: [icarus, verilator], configs: all, tests: all}

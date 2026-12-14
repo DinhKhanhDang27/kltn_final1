@@ -1,0 +1,53 @@
+# Mutation test cho sha256_engine (gồm cả padder và core) — chạy: make mutate IP=sha256_engine
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình mà nó có tác dụng.
+sim: icarus
+tests: [test_all_lengths_0_200, test_hmac_rfc4231_and_cavp, test_random_gaps_backpressure, test_result_stall]
+configs: [db1, db0]
+mutants:
+  - id: M1
+    note: sai byte 0x80 khi beat cuối có 2 byte
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "      3'd2:    last_word = {msg_tdata_i[31:16], 16'h8000};"
+    to:   "      3'd2:    last_word = {msg_tdata_i[31:16], 16'h0080};"
+  - id: M2
+    note: độ dài tính theo bit sai (x4 thay vì x8)
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "  assign len_bits = {nbytes_q, 3'b000};"
+    to:   "  assign len_bits = {1'b0, nbytes_q, 2'b00};"
+  - id: M3
+    note: bỏ msg_len_off_i (HMAC tính sai độ dài)
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "  assign nbytes_base = first_beat_q ? 61'(msg_len_off_i) : nbytes_q;"
+    to:   "  assign nbytes_base = first_beat_q ? 61'd0 : nbytes_q;"
+  - id: M4
+    note: bỏ chặn block cuối khi kết quả chưa được đọc
+    file: hw/ip/sha256_engine/rtl/sha256_engine.sv
+    from: "  assign core_blk_valid = blk_valid && !(blk_last && pending);"
+    to:   "  assign core_blk_valid = blk_valid;"
+  - id: M5
+    note: độ dài đặt sai vị trí (W13 thay vì W14)
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "        if (can_write && cnt_q == 5'd13) state_d = StLenHi;"
+    to:   "        if (can_write && cnt_q == 5'd12) state_d = StLenHi;"
+  - id: M6
+    note: bộ đệm ghép dịch ngược chiều (chỉ có tác dụng ở db1)
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "      else if (wr) asm_q <= {asm_q[14:0], wr_word};"
+    to:   "      else if (wr) asm_q <= {wr_word, asm_q[15:1]};"
+    configs: [db1]
+  - id: M7
+    note: nạp word vào cửa sổ w ngược chiều (chỉ có tác dụng ở db0)
+    file: hw/ip/sha256_core/rtl/sha256_core.sv
+    from: "      if (LoadWords && ld_en_i && state_q != StRound) w_d = {ld_word_i, w_q[15:1]};"
+    to:   "      if (LoadWords && ld_en_i && state_q != StRound) w_d = {w_q[14:0], ld_word_i};"
+    configs: [db0]
+  - id: M8
+    note: không đánh dấu block đầu của message mới (sai IV/LOAD)
+    file: hw/ip/sha256_padder/rtl/sha256_padder.sv
+    from: "      blk_first_d = blk_last_q;  // sau block cuối thì message mới bắt đầu"
+    to:   "      blk_first_d = 1'b0;"
+  - id: M9
+    note: ghi kết quả ở mọi block thay vì chỉ block cuối
+    file: hw/ip/sha256_engine/rtl/sha256_engine.sv
+    from: "      if (pop && cur_last_q) begin"
+    to:   "      if (pop) begin"

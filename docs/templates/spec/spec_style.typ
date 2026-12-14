@@ -49,6 +49,10 @@
   license: none,
   diagram-origin: none,
   revisions: (),
+  ip-version: none,
+  ip-status: none,
+  manifest: none,
+  landscape: false,
   lang: "vi",
   doc,
 ) = {
@@ -57,17 +61,17 @@
   set par(justify: true, leading: 0.68em, spacing: 0.95em)
 
   // ---------------------------------------------------------------- bìa
-  page(paper: "a4", margin: (x: 2.3cm, top: 2.2cm, bottom: 2cm))[
+  page(paper: "a4", flipped: landscape, margin: (x: 2.3cm, top: 2.2cm, bottom: 2cm))[
     #set par(justify: false)
     #text(font: font-head, size: 10pt, fill: c-accent, weight: "bold", upper(project))
     #v(-4pt)
     #line(length: 100%, stroke: 1.2pt + c-accent)
-    #v(3.2cm)
+    #v(if landscape { 1.2cm } else { 3.2cm })
     #if doc-type != none [#text(font: font-head, size: 12pt, fill: luma(90), doc-type) \ ]
     #v(4pt)
     #text(font: font-head, size: 24pt, weight: "bold", fill: c-accent, title)
     #if subtitle != none [ \ #v(2pt) #text(font: font-head, size: 13pt, fill: luma(60), subtitle)]
-    #v(1.6cm)
+    #v(if landscape { 0.8cm } else { 1.6cm })
     #info-table((
       ([Mã tài liệu], doc-id),
       ([Phiên bản], version),
@@ -75,6 +79,9 @@
       ([Trạng thái], status),
       ([Người soạn], if authors.len() > 0 { authors.join(", ") } else { none }),
       ([IP được đặc tả], ip-name),
+      ([Phiên bản IP], ip-version),
+      ([Trạng thái IP], ip-status),
+      ([Manifest], manifest),
       ([Nguồn], source-url),
       ([Commit], commit),
       ([Ngày lấy về], clone-date),
@@ -85,7 +92,7 @@
     #v(1fr)
     #line(length: 100%, stroke: 0.5pt + c-rule)
     #text(size: 8.5pt, fill: luma(90))[
-      Tài liệu được sinh tự động từ `SPEC.md` bằng `docs/templates/spec/build_pdf.sh`.
+      Tài liệu được sinh tự động từ file Markdown nguồn bằng `docs/templates/spec/build_pdf.sh`.
       Mọi số liệu trong tài liệu phải có nguồn hoặc kết quả đo thật kèm điều kiện đo.
     ]
   ]
@@ -93,6 +100,7 @@
   // ---------------------------------------------------------------- trang nội dung
   set page(
     paper: "a4",
+    flipped: landscape,
     margin: (x: 2.3cm, top: 2.4cm, bottom: 2.2cm),
     header: context {
       set text(font: font-head, size: 8.5pt, fill: luma(80))

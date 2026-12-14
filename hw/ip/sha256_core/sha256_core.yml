@@ -1,0 +1,27 @@
+name: sha256_core
+version: 0.2.0
+status: verified
+description: >-
+  Hàm nén SHA-256 (FIPS 180-4 §6.2.2), 1 round/cycle, 65 cycle/block khi dữ liệu liên tục;
+  message schedule dùng cửa sổ trượt 16 word; nạp trạng thái IV/tiếp tục/LOAD (cho HMAC).
+top: sha256_core
+rtl:
+  - rtl/sha256_pkg.sv
+  - rtl/sha256_core.sv
+references:
+  - docs/references/standards/NIST.FIPS.180-4.pdf
+  - docs/references/test_vectors/SHA256ShortMsg.rsp
+parameters:
+  - {name: LoadWords, type: bit, default: 0, values: [0, 1],
+     desc: "1 = cửa sổ w kiêm bộ đệm ghép, nạp từng word qua ld_en_i/ld_word_i (engine DoubleBuf=0)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống (clk_sys)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: blk, protocol: block, role: sink, width: 512, prefix: blk_,
+     desc: "block 512 bit đã padding + chế độ khởi tạo (init_e) + trạng thái LOAD; valid/ready"}
+  - {name: ld, protocol: custom, role: sink, width: 32, prefix: ld_,
+     desc: "nạp từng word vào cửa sổ w khi LoadWords=1 (không có ready, chỉ bật khi blk_ready_o=1)"}
+  - {name: digest, protocol: custom, role: source, width: 256, prefix: digest_,
+     desc: "H(i) của block vừa xong, hợp lệ đúng 1 cycle khi digest_valid_o (bên dùng phải chốt)"}

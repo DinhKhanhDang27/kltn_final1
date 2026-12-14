@@ -43,4 +43,7 @@
 - [x] D18: tối ưu engine (session 02): DB=1 2987 LE / 88,7 MHz / 65 cycle (−26,5% LE so với bản cũ; so với OpenTitan −4% LE, +40% thông lượng); DB=0 2462 LE / 81 cycle. Mutation 9/9.
 - [x] D19: crossbar dùng pulp-platform/axi, SDRAM controller tự viết
 - [x] Ibex hello world (Simple System, Verilator) · SHA-256 phần mềm trên Ibex (D20): 6355 cycle/block (small -O2) → engine nhanh hơn 97,8×; tốt nhất 4207 (maxperf+Zbb -O3) → 64,7×
-- [ ] HMAC keyring, cluster, dispatcher
+- [x] P0 hạ tầng (D22–D25): hw/ip/<ip>/, manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
+- [x] SPEC theo template + PDF: secworks, OpenTitan, Ibex; template BLK cho IP của đồ án (D29)
+- [ ] SPEC (BLK) cho sha256_core / padder / engine; testbench riêng cho sha256_padder
+- [ ] HMAC keyring, dispatcher theo đoạn 4 KB, cluster NumCores (D27)

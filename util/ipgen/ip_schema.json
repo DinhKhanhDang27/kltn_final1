@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "svp/ip_manifest",
+  "title": "Manifest IP của đồ án (D24) — hw/ip/<ip>/<ip>.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "version", "status", "description", "top", "rtl"],
+  "properties": {
+    "name":        {"type": "string", "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Tên IP, trùng tên thư mục và tên file manifest"},
+    "version":     {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "status":      {"enum": ["draft", "rtl_done", "verified", "signoff"],
+                    "description": "draft: đang viết · rtl_done: RTL xong, chưa đủ kiểm chứng · verified: đủ test + mutation · signoff: đã qua tổng hợp FPGA/ASIC"},
+    "description": {"type": "string", "minLength": 10},
+    "top":         {"type": "string", "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Module top của IP (phải có trong một file rtl)"},
+    "depends":     {"type": "array", "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                    "description": "Các IP khác mà IP này dùng; file của chúng đứng trước trong .f"},
+    "rtl":         {"type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^rtl/[A-Za-z0-9_/]+\\.(sv|svh|v)$"},
+                    "description": "File RTL theo đúng thứ tự biên dịch (package trước), đường dẫn tính từ thư mục IP"},
+    "incdirs":     {"type": "array", "items": {"type": "string"}},
+    "parameters":  {"type": "array", "items": {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["name", "default", "desc"],
+                      "properties": {
+                        "name":    {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
+                        "type":    {"type": "string"},
+                        "default": {},
+                        "values":  {"type": "array"},
+                        "desc":    {"type": "string"}}}},
+    "clocks":      {"type": "array", "items": {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["name", "desc"],
+                      "properties": {
+                        "name":     {"type": "string", "pattern": "^clk(_[a-z0-9]+)*_i$"},
+                        "freq_mhz": {"type": "number"},
+                        "desc":     {"type": "string"}}}},
+    "resets":      {"type": "array", "items": {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["name", "desc"],
+                      "properties": {
+                        "name":  {"type": "string", "pattern": "^rst(_[a-z0-9]+)*_ni$"},
+                        "clock": {"type": "string"},
+                        "desc":  {"type": "string"}}}},
+    "interfaces":  {"type": "array", "items": {
+                      "type": "object", "additionalProperties": false,
+                      "required": ["name", "protocol", "role", "desc"],
+                      "properties": {
+                        "name":     {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                        "protocol": {"enum": ["axis", "axi4", "axi4lite", "apb", "obi", "block", "irq", "custom"]},
+                        "role":     {"enum": ["manager", "subordinate", "source", "sink", "custom"]},
+                        "prefix":   {"type": "string"},
+                        "width":    {"type": "integer"},
+                        "desc":     {"type": "string"}}}},
+    "references":  {"type": "array", "items": {"type": "string"},
+                    "description": "Tài liệu gốc (đường dẫn trong docs/references hoặc mục spec)"},
+    "doc":         {"type": "string", "description": "Đường dẫn SPEC.md của IP (tính từ thư mục IP)"},
+    "notes":       {"type": "string"}
+  }
+}

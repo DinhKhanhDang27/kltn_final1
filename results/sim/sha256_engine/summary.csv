@@ -1,0 +1,13 @@
+time,commit,ip,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T10:42:35,ff35670-dirty,sha256_engine,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DOUBLE_BUF: 1},1,0,PASS,4.3,util/flow/simflow.py sim sha256_engine --suite smoke
+2026-12-14T10:43:19,ff35670-dirty,sha256_engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DOUBLE_BUF: 1},7,0,PASS,52.7,util/flow/simflow.py regress --suite regress
+2026-12-14T10:44:12,ff35670-dirty,sha256_engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DOUBLE_BUF: 0},7,0,PASS,63.4,util/flow/simflow.py regress --suite regress
+2026-12-14T10:47:43,ff35670-dirty,sha256_engine,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,9,0,PASS,,util/flow/simflow.py mutate sha256_engine
+2026-12-14T10:58:40,ff35670-dirty,sha256_engine,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},1,0,PASS,6.5,util/flow/simflow.py sim sha256_engine --suite smoke
+2026-12-14T10:58:52,ff35670-dirty,sha256_engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},7,0,PASS,81.7,util/flow/simflow.py sim sha256_engine --suite regress
+2026-12-14T11:00:14,ff35670-dirty,sha256_engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DoubleBuf: 0},7,0,PASS,88.0,util/flow/simflow.py sim sha256_engine --suite regress
+2026-12-14T11:01:42,ff35670-dirty,sha256_engine,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db1,{DoubleBuf: 1},7,0,PASS,82.7,util/flow/simflow.py sim sha256_engine --suite full
+2026-12-14T11:03:05,ff35670-dirty,sha256_engine,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DoubleBuf: 0},7,0,PASS,87.2,util/flow/simflow.py sim sha256_engine --suite full
+2026-12-14T11:04:32,ff35670-dirty,sha256_engine,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,db1,{DoubleBuf: 1},7,0,PASS,28.5,util/flow/simflow.py sim sha256_engine --suite full
+2026-12-14T11:05:00,ff35670-dirty,sha256_engine,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,db0,{DoubleBuf: 0},7,0,PASS,33.0,util/flow/simflow.py sim sha256_engine --suite full
+2026-12-14T11:09:31,ff35670-dirty,sha256_engine,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,9,0,PASS,,util/flow/simflow.py mutate sha256_engine

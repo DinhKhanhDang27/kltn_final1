@@ -1,0 +1,26 @@
+name: sha256_engine
+version: 0.2.0
+status: verified
+description: >-
+  sha256_padder + sha256_core + thanh ghi kết quả: nhận message qua AXI4-Stream, trả digest
+  qua valid/ready; hỗ trợ HMAC bằng nạp trạng thái ipad/opad (INIT_LOAD + len_off = 64).
+top: sha256_engine
+depends: [sha256_core, sha256_padder]
+rtl:
+  - rtl/sha256_engine.sv
+references:
+  - docs/references/standards/NIST.FIPS.180-4.pdf
+  - docs/references/standards/NIST.FIPS.198-1.pdf
+  - docs/references/standards/rfc4231.txt
+parameters:
+  - {name: DoubleBuf, type: bit, default: 1, values: [0, 1],
+     desc: "1 = 65 cycle/block, 2987 LE; 0 = 81 cycle/block, 2462 LE (Quartus, EP4CE115, results D18)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống (clk_sys)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: msg, protocol: axis, role: sink, width: 32, prefix: msg_,
+     desc: "message AXI4-Stream + kênh phụ init/state/len_off (HMAC) lấy ở beat đầu"}
+  - {name: res, protocol: custom, role: source, width: 256, prefix: res_,
+     desc: "digest cuối của mỗi message, valid/ready; tối đa 1 kết quả chờ đọc"}

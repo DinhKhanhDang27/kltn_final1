@@ -1,0 +1,56 @@
+# Điểm vào duy nhất của dự án (notes/infra_plan.md P0.6). Gõ `make help`.
+# Mọi lệnh đọc manifest hw/<loại>/<ip>/<ip>.yml qua util/ipgen (D24) — không liệt kê file ở đây.
+SHELL  := /bin/bash
+ENV    := source env.sh >/dev/null &&
+PY     := python3
+IP     ?=
+SUITE  ?= regress
+SIM    ?=
+CONFIG ?=
+FIX    ?=
+
+.DEFAULT_GOAL := help
+.PHONY: help ips gen check lint sim regress mutate test-util tools syn-fpga docs hooks clean
+
+help:  ## In danh sách lệnh
+	@echo "Dùng: make <lệnh> [IP=<ip>] [SUITE=smoke|regress|full] [SIM=icarus|verilator] [CONFIG=<cfg>]"
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | awk -F'\t' '{printf "  %-11s %s\n", $$1, $$2}'
+
+ips:  ## Liệt kê IP (tên, phiên bản, trạng thái)
+	@$(ENV) $(PY) util/ipgen/ipgen.py list
+
+gen:  ## Sinh lại mọi file từ manifest (.f, .dir-locals.el)
+	@$(ENV) $(PY) util/ipgen/ipgen.py gen
+
+check:  ## Kiểm manifest + mọi file sinh ra còn khớp nguồn + phiên bản tool + test của util
+	@$(ENV) $(PY) util/ipgen/ipgen.py validate && $(PY) util/ipgen/ipgen.py check && \
+	  bash util/check_tools.sh && $(PY) -m pytest -q -p no:cacheprovider util
+
+lint:  ## Lint RTL (Verilator -Wall + Verible lowRISC + format). FIX=1 để tự định dạng
+	@$(ENV) $(PY) util/flow/lint.py $(IP) $(if $(FIX),--fix-format)
+
+sim:  ## Mô phỏng một IP: make sim IP=sha256_engine [SUITE=..] [SIM=..] [CONFIG=..]
+	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
+	@$(ENV) $(PY) util/flow/simflow.py sim $(IP) --suite $(SUITE) $(if $(SIM),--sim $(SIM)) $(if $(CONFIG),--config $(CONFIG))
+
+regress:  ## Chạy SUITE (mặc định regress) cho mọi IP có dv/tests.yml
+	@$(ENV) $(PY) util/flow/simflow.py regress --suite $(SUITE)
+
+mutate:  ## Mutation test: make mutate IP=sha256_engine
+	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
+	@$(ENV) $(PY) util/flow/simflow.py mutate $(IP)
+
+tools:  ## Kiểm phiên bản tool so với tools/versions.yml
+	@bash util/check_tools.sh
+
+syn-fpga:  ## Tổng hợp Quartus so sánh cùng điều kiện (fpga/de2-115/synth_compare)
+	@$(ENV) bash fpga/de2-115/synth_compare/run.sh
+
+docs:  ## Sinh lại mọi SPEC.pdf từ SPEC.md
+	@$(ENV) find docs hw -name SPEC.md -not -path '*/vendor/*/*/*' -print0 | xargs -0 -r bash docs/templates/spec/build_pdf.sh
+
+hooks:  ## Cài git pre-commit hook
+	@bash util/install_hooks.sh
+
+clean:  ## Xóa build/ (giữ results/)
+	rm -rf build

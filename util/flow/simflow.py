@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""simflow — chạy mô phỏng cocotb và mutation test cho IP, đọc cấu hình từ dv/tests.yml, dv/mutants.yml.
+
+Danh sách file nguồn luôn lấy từ manifest qua ipgen (D24), không liệt kê lại ở đây.
+
+  simflow.py sim <ip> [--suite S] [--sim icarus|verilator] [--config C] [--test T ...] [--seed N]
+  simflow.py regress [--suite S]           chạy suite S cho mọi IP có dv/tests.yml
+  simflow.py mutate <ip> [--id M...]       chạy mutation test; exit 1 nếu có mutant lọt
+
+dv/tests.yml:
+  toplevel: <module top>          module: <python test module>
+  configs:  {<tên>: {<Tham số>: <giá trị>}, ...}      # tham số HDL, cũng xuất ra env PARAM_<Tham số>
+  suites:   {<tên>: {sims: [...], configs: [...] | all, tests: [...] | all, env: {...}}}
+dv/mutants.yml:
+  tests: [...]                     # test dùng để bắt mutant (chạy cùng lúc bằng test_filter)
+  configs: [...]                   # cấu hình chạy cho mọi mutant (mutant có thể ghi đè)
+  mutants: [{id, file, from, to, configs?, note?}]   # file tính từ gốc repo, 'from' phải khớp đúng 1 lần
+
+Kết quả: build/sim/<ip>/... (log, results.xml) và một dòng / lần chạy trong results/sim/<ip>/summary.csv.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "util" / "ipgen"))
+import ipgen  # noqa: E402
+
+DV_COMMON = REPO / "hw" / "dv" / "common"
+
+
+# ----------------------------------------------------------------------------- tiện ích
+def git_rev() -> str:
+    try:
+        rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "hw", "util"],
+                               capture_output=True, text=True).stdout.strip()
+        return rev + ("-dirty" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+def tool_version(sim: str) -> str:
+    cmd = {"icarus": ["iverilog", "-V"], "verilator": ["verilator", "--version"]}[sim]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True).stdout + ""
+        return out.splitlines()[0].strip()[:60]
+    except Exception:
+        return "unknown"
+
+
+def load_tests_yml(ip: ipgen.Ip) -> dict:
+    p = ip.dir / "dv" / "tests.yml"
+    if not p.is_file():
+        raise SystemExit(f"{ip.name}: thiếu {p.relative_to(REPO)}")
+    cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
+    for k in ("toplevel", "module", "configs", "suites"):
+        if k not in cfg:
+            raise SystemExit(f"{p.relative_to(REPO)}: thiếu khóa '{k}'")
+    return cfg
+
+
+def parse_results(xml: Path) -> tuple[int, int, list[str]]:
+    """(số PASS, số FAIL, danh sách test FAIL) từ results.xml của cocotb."""
+    if not xml.is_file():
+        return 0, 1, ["(không có results.xml — mô phỏng lỗi trước khi chạy test)"]
+    root = ET.parse(xml).getroot()
+    ok, bad, failed = 0, 0, []
+    for tc in root.iter("testcase"):
+        if tc.find("skipped") is not None:
+            continue
+        if tc.find("failure") is not None or tc.find("error") is not None:
+            bad += 1; failed.append(tc.get("name"))
+        else:
+            ok += 1
+    return ok, bad, failed
+
+
+def append_summary(ip: str, row: dict) -> None:
+    out = REPO / "results" / "sim" / ip / "summary.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    new = not out.is_file()
+    with out.open("a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(row), lineterminator="\n")  # LF, không CRLF
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+# ----------------------------------------------------------------------------- một lần mô phỏng
+def run_one(ip_name: str, sim: str, config: str, tests: list[str] | None, *, root: Path = REPO,
+            build_root: Path | None = None, extra_env: dict | None = None, seed: int | None = None,
+            quiet: bool = False) -> tuple[int, int, list[str]]:
+    from cocotb_tools.runner import get_runner
+
+    ips = ipgen.discover(root)
+    ip = ips[ip_name]
+    tcfg = load_tests_yml(ip)
+    params = dict(tcfg["configs"][config] or {})
+    files, incs = ipgen.sources(ip_name, ips, root)
+    bdir = (build_root or REPO / "build" / "sim" / ip_name) / f"{sim}_{config}"
+    env = {f"PARAM_{k}": str(v) for k, v in params.items()}
+    env.update({k: str(v) for k, v in (extra_env or {}).items()})
+    os.environ["PYTHONPATH"] = os.pathsep.join([str(ip.dir / "dv"), str(DV_COMMON),
+                                                os.environ.get("PYTHONPATH", "")])
+    sys.path[:0] = [str(ip.dir / "dv"), str(DV_COMMON)]
+    runner = get_runner(sim)
+    build_args = ["-Wall"] if sim == "verilator" else []
+    try:
+        runner.build(sources=files, includes=incs, hdl_toplevel=tcfg["toplevel"], parameters=params,
+                     build_dir=bdir, build_args=build_args, timescale=("1ns", "1ps"), always=True,
+                     log_file=bdir / "build.log")
+    except Exception:                            # build lỗi = FAIL, không được làm dừng cả regress
+        log = bdir / "build.log"
+        print(f"  BUILD LỖI ({sim}, {config}) — xem {log.relative_to(REPO) if log.is_relative_to(REPO) else log}")
+        return 0, 1, ["(build lỗi)"]
+    xml = bdir / "results.xml"
+    xml.unlink(missing_ok=True)
+    # cocotb 2 so filter với tên đầy đủ "<module>.<test>" → khớp đúng tên test ở cuối
+    filt = None if not tests else r"(^|\.)(" + "|".join(re.escape(t) for t in tests) + ")$"
+    try:
+        runner.test(test_module=tcfg["module"], hdl_toplevel=tcfg["toplevel"], build_dir=bdir,
+                    test_dir=bdir, results_xml=xml, extra_env=env, seed=seed, test_filter=filt,
+                    log_file=bdir / "test.log" if quiet else None)
+    except Exception as e:                       # runner ném lỗi khi có test FAIL; kết quả lấy từ xml
+        if not xml.is_file():
+            print(f"  lỗi mô phỏng: {e}")
+    return parse_results(xml)
+
+
+# ----------------------------------------------------------------------------- lệnh
+def cmd_sim(a) -> int:
+    ips = ipgen.discover()
+    if a.ip not in ips:
+        raise SystemExit(f"không có IP '{a.ip}'")
+    tcfg = load_tests_yml(ips[a.ip])
+    suite = tcfg["suites"].get(a.suite)
+    if suite is None:
+        raise SystemExit(f"{a.ip}: không có suite '{a.suite}' (có: {', '.join(tcfg['suites'])})")
+    sims = [a.sim] if a.sim else suite["sims"]
+    cfgs = list(tcfg["configs"]) if suite.get("configs", "all") == "all" else suite["configs"]
+    cfgs = [a.config] if a.config else cfgs
+    tests = a.test or (None if suite.get("tests", "all") == "all" else suite["tests"])
+    total_bad = 0
+    for sim in sims:
+        for c in cfgs:
+            t0 = dt.datetime.now()
+            ok, bad, failed = run_one(a.ip, sim, c, tests, extra_env=suite.get("env"), seed=a.seed)
+            total_bad += bad
+            status = "PASS" if bad == 0 and ok > 0 else "FAIL"
+            print(f"[{status}] {a.ip} suite={a.suite} sim={sim} config={c}: {ok} PASS, {bad} FAIL"
+                  + (f" ({', '.join(failed)})" if failed else ""))
+            append_summary(a.ip, {
+                "time": t0.isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
+                "suite": a.suite, "sim": sim, "sim_version": tool_version(sim), "config": c,
+                "params": yaml.safe_dump(tcfg["configs"][c] or {}, default_flow_style=True).strip(),
+                "pass": ok, "fail": bad, "status": status,
+                "seconds": round((dt.datetime.now() - t0).total_seconds(), 1),
+                "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
+    return 1 if total_bad else 0
+
+
+def cmd_regress(a) -> int:
+    rc = 0
+    for name, ip in sorted(ipgen.discover().items()):
+        if not (ip.dir / "dv" / "tests.yml").is_file():
+            print(f"[SKIP] {name}: chưa có dv/tests.yml")
+            continue
+        if a.suite not in load_tests_yml(ip)["suites"]:
+            print(f"[SKIP] {name}: không có suite '{a.suite}'")
+            continue
+        rc |= cmd_sim(argparse.Namespace(ip=name, suite=a.suite, sim=None, config=None, test=None, seed=a.seed))
+    return rc
+
+
+def cmd_mutate(a) -> int:
+    ips = ipgen.discover()
+    ip = ips[a.ip]
+    mpath = ip.dir / "dv" / "mutants.yml"
+    spec = yaml.safe_load(mpath.read_text(encoding="utf-8"))
+    mutants = [m for m in spec["mutants"] if not a.id or m["id"] in a.id]
+    sim = a.sim or spec.get("sim", "icarus")
+    caught = 0
+    rows = []
+    for m in mutants:
+        with tempfile.TemporaryDirectory(prefix=f"mut_{a.ip}_{m['id']}_") as td:
+            troot = Path(td)
+            shutil.copytree(REPO / "hw", troot / "hw", ignore=shutil.ignore_patterns("vendor", "__pycache__"))
+            tgt = troot / m["file"]
+            src = tgt.read_text(encoding="utf-8")
+            if src.count(m["from"]) != 1:
+                print(f"[ERR ] {m['id']}: chuỗi 'from' xuất hiện {src.count(m['from'])} lần trong {m['file']}")
+                rows.append((m["id"], "LỖI PATCH")); continue
+            tgt.write_text(src.replace(m["from"], m["to"]), encoding="utf-8")
+            res = []
+            for c in m.get("configs", spec["configs"]):
+                ok, bad, failed = run_one(a.ip, sim, c, spec["tests"], root=troot,
+                                          build_root=troot / "build", quiet=True)
+                res.append(f"{c}:{ok}P/{bad}F")
+                if bad:
+                    break                           # đã bắt được, không cần chạy cấu hình còn lại
+            hit = any(not r.endswith("/0F") for r in res)
+            caught += hit
+            verdict = "BẮT ĐƯỢC" if hit else "LỌT"
+            rows.append((m["id"], verdict))
+            print(f"[{verdict:8s}] {m['id']} ({' '.join(res)}) {m.get('note', '')}")
+    n = len(mutants)
+    print(f"Tổng: {caught}/{n} mutant bị bắt")
+    append_summary(a.ip, {
+        "time": dt.datetime.now().isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
+        "suite": "mutation", "sim": sim, "sim_version": tool_version(sim), "config": "-",
+        "params": "-", "pass": caught, "fail": n - caught,
+        "status": "PASS" if caught == n else "FAIL", "seconds": "",
+        "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
+    return 0 if caught == n else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("sim"); s.add_argument("ip"); s.add_argument("--suite", default="regress")
+    s.add_argument("--sim"); s.add_argument("--config"); s.add_argument("--test", action="append")
+    s.add_argument("--seed", type=int)
+    r = sub.add_parser("regress"); r.add_argument("--suite", default="regress"); r.add_argument("--seed", type=int)
+    m = sub.add_parser("mutate"); m.add_argument("ip"); m.add_argument("--id", action="append")
+    m.add_argument("--sim")
+    a = ap.parse_args()
+    return {"sim": cmd_sim, "regress": cmd_regress, "mutate": cmd_mutate}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

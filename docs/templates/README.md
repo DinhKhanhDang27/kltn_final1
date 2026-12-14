@@ -4,7 +4,8 @@ Mọi tài liệu mới thuộc loại có template ở đây đều phải tạ
 
 | Thư mục | Dùng cho | Đầu ra |
 |---|---|---|
-| `spec/` | Đặc tả mã nguồn tham khảo (`docs/references/opensource/*/SPEC.md`), mã vendor (`vendor/*/SPEC.md`), khối thiết kế của đồ án | `SPEC.md` + `SPEC.pdf` |
+| `spec/` | Đặc tả **mã nguồn tham khảo** (`docs/references/opensource/*/SPEC.md`, mã `REF-*`) và **mã vendor** (`hw/vendor/*/SPEC.md`, mã `VND-*`): tóm tắt, nguồn gốc, đo lại, so sánh | `SPEC.md` + `SPEC.pdf` (khổ dọc) |
+| `blk/` | **Đặc tả thiết kế khối** cho IP của đồ án (`hw/ip/<ip>/doc/SPEC.md`, mã `BLK-*`): hợp đồng thiết kế 22 mục, yêu cầu PHẢI/NÊN/CÓ THỂ có mã `REQ-*`, truy vết yêu cầu → test | `SPEC.md` + `SPEC.pdf` (khổ ngang) |
 
 ## spec/
 
@@ -23,3 +24,18 @@ Mọi tài liệu mới thuộc loại có template ở đây đều phải tạ
 - Placeholder trong metadata dùng `«...»`. Không dùng `<...>`, vì Pandoc hiểu đó là thẻ HTML và bỏ đi.
 - Mỗi lần sửa nội dung: tăng `version` và thêm một dòng vào `revisions`.
 - Công cụ: pandoc 3.14 + typst 0.15.1 (conda-forge, env `soc`); font Noto Serif / Noto Sans / DejaVu Sans Mono.
+
+## blk/
+
+| File | Vai trò |
+|---|---|
+| `BLK_TEMPLATE.md` | Khung 22 mục cho IP của đồ án: phạm vi, yêu cầu, kiến trúc, cổng, clock/reset, tham số, hành vi theo cycle, thanh ghi, lỗi, PPA, RTL, kiểm chứng, DFT, timing, bảo mật, ma trận truy vết, giả định/quyết định |
+| `BLK_TEMPLATE.pdf` | Bản xem trước |
+
+Dùng chung `spec/build_pdf.sh` và `spec/spec_style.typ` (thêm `landscape: true` trong metadata để in khổ ngang).
+
+**Quy tắc riêng của BLK:**
+- Mỗi yêu cầu bắt buộc có mã `REQ-<NHÓM>-NNN` cố định và phương pháp kiểm chứng; ma trận ở §19 phải phủ mọi `REQ`.
+- Bảng cổng, tham số, clock, reset phải khớp manifest `<ip>.yml` (D24); thanh ghi chỉ khai báo trong `data/<ip>_regs.yml` (D25).
+- Quyết định dùng mã `Dxx` của `notes/decisions.md`, không lập hệ mã quyết định riêng.
+- Kết quả (§13, §15.5, §19) chỉ lấy từ `results/`, kèm commit.

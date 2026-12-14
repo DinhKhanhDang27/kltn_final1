@@ -1,0 +1,5 @@
+// Waiver Verilator cho sha256_padder (CLAUDE.md, quy tắc hạ tầng 5: mỗi waiver phải có lý do)
+`verilator_config
+// sha256_pkg là package dùng chung của nhóm SHA. Padder chỉ cần kiểu init_e; hằng SHA256_IV và
+// các hàm nén thuộc về sha256_core. Khi lint riêng padder, Verilator báo chúng không được dùng.
+lint_off -rule UNUSEDPARAM -file "*/sha256_core/rtl/sha256_pkg.sv" -match "*SHA256_IV*"

@@ -1,0 +1,24 @@
+# Phiên bản tool được cố định cho dự án (CLAUDE.md, quy tắc hạ tầng 8).
+# Đổi phiên bản = sửa file này + ghi quyết định trong notes/decisions.md + chạy lại regression.
+# Kiểm: make tools  (util/check_tools.sh). Mỗi mục: cmd = lệnh in phiên bản, expect = chuỗi phải có trong đầu ra.
+# Cập nhật: 2026-12-14.
+tools:
+  verilator:     {expect: "Verilator 5.054",          cmd: "verilator --version",              src: "conda-forge (env soc)"}
+  iverilog:      {expect: "version 13.0",             cmd: "iverilog -V",                      src: "conda-forge (env soc)"}
+  python:        {expect: "Python 3.12",              cmd: "python3 --version",                src: "conda-forge (env soc)"}
+  cocotb:        {expect: "2.1.0",                    cmd: "python3 -c 'import cocotb;print(cocotb.__version__)'", src: "pip (env soc)"}
+  pyyaml:        {expect: "6.0",                      cmd: "python3 -c 'import yaml;print(yaml.__version__)'",     src: "env soc"}
+  jsonschema:    {expect: "4.26",                     cmd: "python3 -c 'import importlib.metadata as m;print(m.version(\"jsonschema\"))'", src: "conda-forge (env soc)"}
+  pytest:        {expect: "9.2",                      cmd: "python3 -c 'import pytest;print(pytest.__version__)'", src: "env soc"}
+  sv2v:          {expect: "0.0.13",                   cmd: "sv2v --numeric-version",           src: "~/tools/sv2v (GitHub release)"}
+  verible:       {expect: "v0.0-4298-g085eef05",      cmd: "verible-verilog-lint --version",   src: "~/tools/verible-v0.0-4298-g085eef05"}
+  emacs:         {expect: "GNU Emacs 30",             cmd: "emacs --version",                  src: "hệ thống (apt)"}
+  verilog_mode:  {expect: "2024-03-01",               cmd: "emacs --batch --eval '(progn (require (quote verilog-mode)) (princ verilog-mode-version))'", src: "đi kèm Emacs 30.2"}
+  fusesoc:       {expect: "2.4.3",                    cmd: "fusesoc --version",                src: "pip (env soc), chỉ dùng để build Ibex của upstream"}
+  riscv_gcc:     {expect: "15.2.0",                   cmd: "riscv-none-elf-gcc --version",     src: "xPack 15.2.0-1"}
+  quartus:       {expect: "24.1std.0 Build 1077",     cmd: "quartus_sh --version",             src: "~/altera_lite/24.1std (Lite Edition)"}
+  yosys:         {expect: "Yosys 0.70",               cmd: "yosys -V",                         src: "oss-cad-suite"}
+  openlane:      {expect: "2.3.10",                   cmd: "python3 -c 'import importlib.metadata as m;print(m.version(\"openlane\"))'", src: "pip (env soc) + nix run github:efabless/openlane2/2.3.10"}
+  pdk_sky130:    {expect: "0fe599b2afb6708d281543108caf8310912f54af", cmd: "cat $PDK_ROOT/sky130A/SOURCES", src: "ciel"}
+  pandoc:        {expect: "pandoc 3.14",              cmd: "pandoc --version",                 src: "conda-forge (env soc)"}
+  typst:         {expect: "typst 0.15.1",             cmd: "typst --version",                  src: "conda-forge (env soc)"}

@@ -2,7 +2,7 @@
 ShortMsg: toàn bộ 65 vector (0..512 bit). LongMsg: N_LONG vector đầu (giới hạn RAM 192 kB)."""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tb" / "sha"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hw" / "dv" / "common"))
 from nist_vectors import VEC_DIR, parse_rsp  # noqa: E402
 
 N_LONG = 16

@@ -18,6 +18,7 @@ Trạng thái: ✅ đã có trong repo · ⬜ cần tải (cần đăng nhập/�
 | ✅ | FIPS 198-1 — The Keyed-Hash MAC (HMAC) | `standards/NIST.FIPS.198-1.pdf` |
 | ✅ | RFC 2104 — HMAC | `standards/rfc2104.txt` |
 | ✅ | RFC 6234 — US Secure Hash Algorithms (có code C tham chiếu và test vector) | `standards/rfc6234.txt` |
+| ✅ | RFC 768 — User Datagram Protocol (checksum = 0 nghĩa là bên gửi không tính checksum, dùng cho D28) | `standards/rfc768.txt` |
 | ✅ | RFC 4231 — test vector HMAC-SHA-224/256/384/512 | `standards/rfc4231.txt` |
 | ✅ | NIST SP 800-107 Rev.1 — ứng dụng hàm băm, độ an toàn của HMAC và digest cắt ngắn | `standards/NIST.SP.800-107r1.pdf` |
 | 🌐 | NIST CAVP — trang gốc của test vector | https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program |

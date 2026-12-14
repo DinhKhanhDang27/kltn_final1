@@ -1,0 +1,8 @@
+time,commit,design,top,device,quartus,clk_constraint_mhz,le,registers,fmax_slow85c_mhz,cmd
+2026-12-14T10:51:12+07:00,ff35670-dirty,ours_core,sha256_core,EP4CE115F29C7,24.1std.0 Build 1077,100,2255,1033,84.56,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:52:24+07:00,ff35670-dirty,ours_engine,sha256_engine,EP4CE115F29C7,24.1std.0 Build 1077,100,2995,2137,84.59,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:53:30+07:00,ff35670-dirty,ours_engine_db0,sha256_engine,EP4CE115F29C7,24.1std.0 Build 1077,100,2465,1625,87.77,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:54:35+07:00,ff35670-dirty,secworks_core,sha256_core,EP4CE115F29C7,24.1std.0 Build 1077,100,2357,1034,66.46,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:55:53+07:00,ff35670-dirty,secworks_pad,sha256_core_with_final_padding,EP4CE115F29C7,24.1std.0 Build 1077,100,3248,1616,67.44,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:57:03+07:00,ff35670-dirty,ot_sha2_mm0,prim_sha2,EP4CE115F29C7,24.1std.0 Build 1077,100,3113,1120,78.89,fpga/de2-115/synth_compare/run.sh
+2026-12-14T10:59:11+07:00,ff35670-dirty,ot_sha2_mm1,prim_sha2,EP4CE115F29C7,24.1std.0 Build 1077,100,6641,2208,70.02,fpga/de2-115/synth_compare/run.sh
