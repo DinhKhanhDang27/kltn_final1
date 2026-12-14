@@ -1,0 +1,6 @@
+// Waiver của IP sysctrl (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// reg2hw.reset_cause_*: bản sao cờ nguyên nhân cho phần cứng đọc; sysctrl chỉ đặt cờ (hw2reg ..._set),
+// không đọc lại. reg2hw.scratch0/1_data: thanh ghi nháp chỉ để firmware đọc/ghi, không nối vào phần cứng.
+// Chỉ soft_reset_key và soft_reset_key_qe được dùng (kích reset mềm).
+lint_off -rule UNUSEDSIGNAL -file "*/sysctrl.sv" -match "*reg2hw*"

@@ -8,10 +8,10 @@
      ;; verilog-mode đọc cổng của module con trong buffer riêng, buffer đó không nhận dir-locals.
      ;; Phải đặt giá trị toàn cục để kiểu *_e/*_t (enum/struct) của module con được nhận đúng.
      (eval . (setq-default verilog-typedef-regexp "_[et]\\'"))
-     (verilog-library-directories . ("." "../../../ip/gpio/rtl" "../../../ip/sha256/rtl" "../../../ip/sha256_cluster/rtl" "../../../ip/timer/rtl" "../../../prim/apb_pkg/rtl" "../../../prim/prim_fifo_sync/rtl"))
+     (verilog-library-directories . ("." "../../../ip/gpio/rtl" "../../../ip/sha256/rtl" "../../../ip/sha256_cluster/rtl" "../../../ip/sysctrl/rtl" "../../../ip/timer/rtl" "../../../prim/apb_pkg/rtl" "../../../prim/prim_fifo_sync/rtl"))
      ;; Tương tự: việc tìm module con chạy ngoài buffer hiện tại → cần giá trị toàn cục. Đường dẫn
      ;; tương đối được hiểu theo thư mục của file đang mở rộng AUTO.
-     (eval . (setq-default verilog-library-directories (list "." "../../../ip/gpio/rtl" "../../../ip/sha256/rtl" "../../../ip/sha256_cluster/rtl" "../../../ip/timer/rtl" "../../../prim/apb_pkg/rtl" "../../../prim/prim_fifo_sync/rtl")))
+     (eval . (setq-default verilog-library-directories (list "." "../../../ip/gpio/rtl" "../../../ip/sha256/rtl" "../../../ip/sha256_cluster/rtl" "../../../ip/sysctrl/rtl" "../../../ip/timer/rtl" "../../../prim/apb_pkg/rtl" "../../../prim/prim_fifo_sync/rtl")))
      (verilog-library-extensions . (".sv" ".v"))
      (verilog-auto-inst-param-value . t)
      (verilog-auto-inst-sort . nil)
