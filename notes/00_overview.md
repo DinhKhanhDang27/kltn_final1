@@ -56,4 +56,7 @@
 - [x] sha256_cluster P5–P6 (D42, D43): 22 test × 8 tổ hợp PASS, mutation 28/28, thông lượng n4 3,806×; Quartus n4 = 27 086 LE (23,7%, **không đạt** ≤ 15%), 29 M9K, 70,6 MHz; SPEC BLK-SHA256CL-001 v0.4; spec SoC v0.3
 - [x] D45, D46 (phiên 05): REQ-PPA-001 nới ≤ 25% (n4 = 26 893 LE = 23,5%, 29 M9K, 70,82 MHz, đạt); bỏ hoãn lệnh key; full 22/22 × 8 tổ hợp PASS, mutation 29/29; SPEC BLK-SHA256CL-001 v0.5
 - [x] D47: đưa SYSDBG (riscv-dbg + JTAG ảo qua USB-Blaster) vào phạm vi SoC FPGA · D48: mutation dừng ở test FAIL đầu · quy tắc 12 CLAUDE.md (test lỗi chạy lại đúng nhóm)
-- [ ] IP kế tiếp theo D44 (D47 thêm SYSDBG): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board
+- [x] 5 ngoại vi gộp vào `main` (phiên 05): UART, GPIO, TIMER, SYSCTRL (mutation 100%) và SYSDBG draft; chưa tổng hợp Quartus, chưa chạy lại `full` sau gộp
+- [x] D56–D59, D77–D80: tên `*_wrapper`, vendor hay tự viết, một SoC cho FPGA và ASIC, bỏ flash NOR, hai mạng bus AXI + APB, debug bằng cầu JTAG → AXI master
+- [ ] **Việc tiếp theo:** viết spec SoC (khung BLK) + boot spec → gỡ `hw_re` giả → `full` + mutation + Quartus cho 5 IP → kế hoạch ghép SoC tối thiểu chạy board (xem `notes/sessions/2026-12-14_session05.md`)
+- [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD
