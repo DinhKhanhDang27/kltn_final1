@@ -360,3 +360,9 @@
 - **Lý do (người dùng):** tiết kiệm công cho phần chuẩn, giữ phần tự thiết kế cho nơi đồ án có yêu cầu riêng; tránh vendor kéo theo cầu/logic thêm khiến phần "bọc" lớn hơn việc tự viết.
 - **Áp dụng:** đã đúng nguyên tắc: Ibex, `riscv-dbg` Debug Module (D53), `pulp-platform/axi` (kế hoạch). Các khối kế tiếp phải được đánh giá theo tiêu chí này trước khi plan (CLINT, PLIC, SPI, SD host, DMA, MAC, SDRAM controller): ghi kết quả đánh giá (vendor đủ hay không, vì sao) vào quyết định của khối. Chưa kiểm ứng viên cụ thể nào trong phiên này; phải clone và đọc trước khi kết luận.
 - **Đã loại:** luôn tự viết (tốn công cho khối chuẩn lớn); luôn vendor kể cả khi phải thêm cầu và sửa (mã khó kiểm chứng, khó bảo trì).
+
+## [2026-12-14] D58 — GPIO giữ tự thiết kế (D50) sau khi đánh giá `pulp-platform/apb_gpio` theo D57
+- **Quyết định:** GPIO tiếp tục là IP tự viết (nhánh agent `dacb78b`, D63–D65). Không vendor `apb_gpio`.
+- **Đánh giá (tải `apb_gpio` v0.2.0, commit `c40620846e0029e09d989e33cb3132fbdcfc6c6f`, Solderpad 0.51; đọc `rtl/apb_gpio.sv`, 785 dòng, không phụ thuộc thư viện nào):** nói APB sẵn nên về bus chỉ cần bọc. Nhưng: (1) không có `OUT_TGL` và không có bộ lọc nảy phím (D50 yêu cầu); (2) `INTSTATUS` xóa khi đọc, không phải w1c; (3) `interrupt` là xung 1 chu kỳ, không phải mức như quy ước ngắt của SoC (spec §8.1), nên wrapper phải thêm latch; (4) `PREADY` và `PSLVERR` được khai báo nhưng mã không gán, wrapper phải buộc `PREADY = 1`, `PSLVERR = 0`; (5) cần ánh xạ 64 chân hai chiều thành nhóm ra/nhóm vào. Mục (1), (3) là thêm tính năng/logic nên theo D57 không còn là "chỉ bọc wrapper".
+- **Lý do (người dùng):** giữ yêu cầu D50 (SET/CLR/TGL, lọc nảy phím, ngắt mức) và tự viết; GPIO của agent đã xong và kiểm chứng (21 mutant).
+- **Đã loại:** dùng `apb_gpio` kèm wrapper có latch ngắt (chấp nhận mất TGL và lọc nảy, debounce bằng phần mềm).
