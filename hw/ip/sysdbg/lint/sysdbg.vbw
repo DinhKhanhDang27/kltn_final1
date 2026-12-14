@@ -1,0 +1,7 @@
+# Waiver Verible của IP sysdbg (CLAUDE.md quy tắc 5): mỗi nhóm có lý do.
+# fpga/sld_virtual_jtag_sim.sv là mô hình thay thế primitive sld_virtual_jtag của Quartus: tên module, tên và kiểu
+# tham số phải giống hệt primitive thật (sld_ir_width, lpm_type...) để sysdbg_vjtag_altera biên dịch không đổi.
+# (Tệp này chỉ dùng khi file nằm trong manifest; hiện flow chuẩn chỉ lint sysdbg_dtm.sv — SPEC TBD-002.)
+waive --rule=module-filename --location="sld_virtual_jtag_sim.sv"
+waive --rule=parameter-name-style --location="sld_virtual_jtag_sim.sv"
+waive --rule=explicit-parameter-storage-type --location="sld_virtual_jtag_sim.sv"
