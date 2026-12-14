@@ -2,9 +2,10 @@
 
 | Mục | Giá trị |
 |---|---|
-| Phiên bản | **v0.2 (draft)**, 2026-12-11 |
-| Trạng thái | Bản nháp đầu tiên. Các mục đánh dấu **[TBD]** sẽ chốt trong lúc thiết kế |
-| Căn cứ | Quyết định D1–D17 trong `notes/decisions.md`, đề xuất v3 |
+| Phiên bản | **v0.3 (draft)**, 2026-12-14 |
+| Trạng thái | Bản nháp. Các mục đánh dấu **[TBD]** sẽ chốt trong lúc thiết kế; cụm SHA-256 đã có RTL (P4) và bộ kiểm chứng (P5), xem `hw/ip/sha256_cluster/doc/SPEC.md` |
+| Căn cứ | Quyết định D1–D43 trong `notes/decisions.md`, đề xuất v3 |
+| Thay đổi so với v0.2 | Cụm SHA-256 theo thiết kế đã cài: băm theo đoạn 4 KB, hai đường vào (AXIS, CPU), keyring tự tính ipad/opad, kết quả đúng thứ tự (D27, D32, D34–D42); thanh ghi cluster chuyển sang APB (D33, D43); `tuser` mới (D39); chốt các TBD của §13 theo D26–D28 (mục 13) |
 | Thay đổi so với v0.1 | Chỉ SHA-256 (D15); phân loại ngoại vi A/B/C/D, VGA và SD xuống mức B (D14); giao diện lõi `sha256_core` chi tiết (mục 5.2); menu CLI + nguồn webcam (D16, D17, mục 9.4); phương pháp đánh giá hiệu năng (mục 11.2) |
 | Quy ước | Thanh ghi 32-bit, little-endian (theo RISC-V). Dữ liệu mạng big-endian. `RW` đọc/ghi, `RO` chỉ đọc, `WO` chỉ ghi, `W1C` ghi 1 để xóa, `W1S` ghi 1 để kích hoạt (tự xóa) |
 
@@ -27,7 +28,7 @@
 | AXI4 crossbar + APB | ✅ | ✅ | A |
 | BootROM | 16 KB (M9K) | 2 KB (ROM tổng hợp từ logic) | A |
 | SRAM on-chip | 64 KB (M9K) | 8 KB (macro OpenRAM/DFFRAM) [TBD] | A |
-| SHA cluster | `N_CORES` = 4 | `N_CORES` = 2 | A |
+| SHA cluster | `NumCores` = 4 | `NumCores` = 2 (FIFO vào nhỏ hơn, TBD-001) | A |
 | DMA | 4 kênh | 2 kênh | A |
 | UART, GPIO, Timer, SPI, CLINT, PLIC | ✅ | ✅ | A (SPI: B) |
 | SDRAM controller (128 MB) | ✅ | ❌ | A |
@@ -47,14 +48,16 @@
             │           │                       │ AXI4-Stream (payload + tuser)
             M0          M1         M2 (DMA)     ▼
   ┌─────────┴───────────┴───────────┴───── AXI4 Crossbar (32-bit) ─────────────────────┐
-  S0          S1          S2          S3            S4            S5          S6
- BootROM    SRAM        SDRAM      AXI→APB      SHA cluster     DMA regs    MAC regs
-                        ctrl        bridge      (AXI4-Lite      (AXI4-Lite) (AXI4-Lite)
-                         │            │          regs + AXIS in)
-                         │            ├─ UART ├─ GPIO ├─ TIMER ├─ SPI ├─ SD host
-                         │            ├─ VGA regs ├─ SYSCTRL ├─ CLINT ├─ PLIC
+  S0          S1          S2          S3            S4            S5
+ BootROM    SRAM        SDRAM      AXI→APB      DMA regs      MAC regs
+                        ctrl        bridge      (AXI4-Lite)   (AXI4-Lite)
+                         │            │
+                         │            ├─ UART ├─ GPIO ├─ TIMER ├─ SPI ├─ SD host ├─ VGA regs
+                         │            ├─ SYSCTRL ├─ SHA cluster (thanh ghi, D43) ├─ CLINT ├─ PLIC
                          └──► VGA scan-out (đọc trực tiếp qua cổng riêng của SDRAM ctrl)
 ```
+
+Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar: bộ chọn nguồn đặt trước cổng nối trực tiếp MAC/UDP (đường A) hoặc DMA `MEM2STREAM` (đường B) vào `msg_*` của cluster (D37); đường C là CPU ghi `CPU_DATA` qua APB.
 
 ---
 
@@ -113,10 +116,19 @@
 - APB4 (IHI0024 Issue E), hỗ trợ `PSTRB` và `PSLVERR`. Mỗi ngoại vi chiếm 4 KB.
 
 ### 3.4 AXI4-Stream (đường dữ liệu chính)
-- `tdata[31:0]`, `tkeep[3:0]`, `tlast` (kết thúc **message**, tức một frame hoặc một file), `tuser` như sau:
+- `tdata[31:0]` (byte đầu ở `[31:24]`), `tkeep[3:0]` (dồn trái, chỉ beat cuối được thiếu byte; message rỗng = một beat `tlast` với `tkeep = 0000`), `tlast` (kết thúc **message**, tức một frame hoặc một file), và `tuser` lấy ở **beat đầu** của message (D28, D39):
 
 | Bit `tuser` | Tên | Ý nghĩa |
 |---|---|---|
+| [52:21] | `frame_id` | Số thứ tự frame (32 bit); cluster đưa nguyên vào kết quả |
+| [20:5] | `stream_id` | ID của luồng |
+| [4:3] | `mode` | 0 = FILE, 1 = VIDEO 720p (chia đoạn 4 KB), 2 = VIDEO 1080p (như 1), 3 = dự trữ (báo lỗi `mode`) |
+| [2] | `hmac` | Message dùng HMAC (chỉ với `mode = FILE`) |
+| [1:0] | `keyslot` | Chọn key HMAC (0..3) |
+
+- Beat đầu của message là beat đứng sau beat `tlast` trước đó (không có tín hiệu `sof` riêng). `chunk_idx` do cluster tự sinh khi chia đoạn nên không nằm trong `tuser`. Vi phạm quy ước `tkeep` được báo bằng `ERR_FLAGS.proto`, message vẫn tạo một kết quả có cờ lỗi (không treo luồng).
+
+---|---|---|
 | [15:0] | `stream_id` | ID của luồng |
 | [17:16] | `mode` | 0 = FILE, 1 = VIDEO_720P_RGB565, 2 = VIDEO_1080P_YUV420 |
 | [18] | `sof` | Beat đầu tiên của message |
@@ -135,9 +147,8 @@
 | `0x0000_0000` | 16 KB | S0 | BootROM | ✅ | 2 KB |
 | `0x1000_0000` | 64 KB | S1 | SRAM on-chip | ✅ | 8 KB |
 | `0x4000_0000` | 1 MB | S3 | Vùng APB (mục 4.1) | ✅ | ✅ |
-| `0x5000_0000` | 64 KB | S4 | Thanh ghi SHA cluster | ✅ | ✅ |
-| `0x5001_0000` | 64 KB | S5 | Thanh ghi DMA | ✅ | ✅ |
-| `0x5002_0000` | 64 KB | S6 | Thanh ghi GbE MAC/UDP | ✅ | ❌ |
+| `0x5001_0000` | 64 KB | S4 | Thanh ghi DMA | ✅ | ✅ |
+| `0x5002_0000` | 64 KB | S5 | Thanh ghi GbE MAC/UDP | ✅ | ❌ |
 | `0x8000_0000` | 128 MB | S2 | SDRAM | ✅ | ❌ |
 
 ### 4.1 Vùng APB (`0x4000_0000`)
@@ -151,6 +162,7 @@
 | `0x0_4000` | SD host | 5 |
 | `0x0_5000` | Thanh ghi VGA | 9 (vsync) |
 | `0x0_6000` | SYSCTRL (ID, version, scratch, trạng thái clock) | — |
+| `0x0_7000` | SHA cluster `sha256_cluster` (cửa sổ 512 byte, thanh ghi sinh bởi reggen, D33, D43) | 6 |
 | `0x1_0000` | CLINT (`msip`, `mtimecmp`, `mtime`; 64 KB) | `irq_timer`, `irq_software` |
 | `0x2_0000` | PLIC (tối đa 31 nguồn, 1 target; vùng 64 KB rút gọn) | `irq_external` |
 
@@ -161,25 +173,23 @@
 ## 5. SHA-256 cluster
 
 ### 5.1 Kiến trúc
+
+Chi tiết quy phạm: `hw/ip/sha256_cluster/doc/SPEC.md` (BLK-SHA256CL-001, yêu cầu `REQ-*` và ma trận truy vết). Mục này tóm tắt ở mức SoC.
+
 ```
- AXIS in (từ MAC/DMA) ─► Dispatcher ─┬─► Core 0 ─┐
-                                     ├─► Core 1 ─┤
- CPU (thanh ghi) ───────────────────►├─► ...    ─┼─► Result FIFO (frame_id, stream_id, digest, status) ─► CPU / DMA
-                                     └─► Core N-1┘
-                         Keyring HMAC (4 slot, lưu sẵn trạng thái ipad/opad)
+ AXIS msg (MAC/DMA) ─┐                       ┌─► lane 0: FIFO vào 4 KB ─► sha256_engine ─┐
+                     ├─► ingress ─ vòng tròn ┼─► lane 1 ...                              ├─► collect ─► FIFO kết quả ─► APB
+ CPU_DATA (APB) ─────┘  (chia đoạn 4 KB,     └─► lane N-1                                │   (đúng thứ tự)   (RES_META pop)
+                          kiểm lỗi)                  ▲  ipad/opad                      │
+                                                     └───────── keyring (4 slot) ◄─────┘ job khóa
 ```
-- **Phân tách khối:** `sha256_padder` (AXIS byte stream → block 512 bit đã padding) → `sha256_core` (chỉ hàm nén). Gói chung thành `sha256_engine`; cluster gồm `N_CORES` engine.
-- **Lõi (sha256_core):** 1 round/cycle, 65 cycle cho mỗi block 512 bit khi dữ liệu liên tục. Chi tiết ở mục 5.2.
-  - Biến thể tối ưu làm hướng nghiên cứu [TBD]: tính trước `W[t] + K[t]` một cycle trước, dùng CSA cho phép cộng 5 toán hạng của T1, unroll ×2 (33 cycle/block).
-- **Padding bằng phần cứng (`sha256_padder`):** thêm bit `1`, các bit `0` và độ dài 64 bit khi gặp `tlast` (FIPS 180-4 §5.1.1). Hỗ trợ độ dài message bất kỳ tính theo byte (`tkeep`).
-- **Dispatcher:** một message (frame hoặc file) được gán trọn cho một lõi đang rảnh. Đây là song song hóa **theo frame**, vì SHA-256 không song song hóa được bên trong một message.
-  - Với chế độ FILE chỉ có một message nên chỉ dùng một lõi. Chế độ `MERKLE` [TBD, v2] chia file thành các chunk 4 KB để chạy song song.
-- **HMAC:** `HMAC(K, m) = H((K⊕opad) ‖ H((K⊕ipad) ‖ m))`.
-  - Keyring tính sẵn và lưu trạng thái sau khi băm block `K⊕ipad` và `K⊕opad`. Nhờ vậy mỗi message tiết kiệm 2 lần nén.
-  - Bước băm ngoài (outer) được tự động đưa lại vào chính lõi đó.
-- **Hash chain** (v1 làm bằng firmware, v2 [TBD] làm bằng phần cứng):
-  `C_0 = 0^256`, `C_i = SHA256(C_{i-1} ‖ frame_id_i ‖ D_i)` với `D_i` là digest của frame `i`.
-  `tag = HMAC(K, C_n ‖ n)` dùng làm chữ ký cho toàn bộ luồng.
+
+- **Engine:** `sha256_engine` = `sha256_padder` (AXIS byte stream → block 512 bit có padding) + `sha256_core` (1 round/cycle, 65 cycle/block khi dữ liệu liên tục, mục 5.2–5.3). Có chế độ RAW (D39) nén đúng một block không padding để keyring tự tính ipad/opad.
+- **Phân đoạn (D27, D32):** frame VIDEO được chia thành đoạn 4096 byte; mỗi đoạn là một job `leaf_i = SHA256("SVPL" ‖ i ‖ đoạn_i)` (i là số 32 bit big-endian; header 8 byte do lane chèn). Message FILE là một job, SHA-256 chuẩn. Root tầng 2 `SHA256("SVPN" ‖ frame_id ‖ n ‖ leaves)` do firmware băm qua đường CPU trên chính cluster.
+- **Phân lane và thứ tự (D39):** ingress giao job cho các lane theo vòng tròn `0..NumCores-1`; collect thu kết quả theo cùng vòng tròn nên FIFO kết quả luôn đúng thứ tự chấp nhận, dù lane nào xong trước. Mỗi lane có FIFO vào 4 KB (1024 word) nên 4 engine chạy song song thật dù nguồn chỉ 1 word/cycle (D41: job đẩy ở đầu đoạn, độ dài đi cùng dữ liệu, message FILE lớn không treo).
+- **HMAC (D34, D41):** `HMAC(K, m) = H((K⊕opad) ‖ H((K⊕ipad) ‖ m))`. Keyring giữ 4 slot trạng thái ipad/opad do chính engine tính (chế độ RAW) nên key không đi qua phần mềm sau khi nạp và không đọc ngược được. Bước ngoài do lane tự thực hiện trên cùng engine. Lệnh nạp/xóa key được hoãn tới khi không còn message HMAC đang chạy.
+- **Hai đường vào (D37):** AXIS (MAC thời gian thực, hoặc DMA từ SDRAM) và CPU (`CPU_DATA`, dùng cho tầng 2 Merkle, hash chain, HMAC của tag); đổi nguồn chỉ có hiệu lực ở ranh giới message.
+- **Hash chain** (v1 làm bằng firmware, v2 [TBD] làm bằng phần cứng): `C_0 = 0^256`, `C_i = SHA256(C_{i-1} ‖ frame_id_i ‖ D_i)` với `D_i` là digest của frame `i`; `tag = HMAC(K, C_n ‖ n)` dùng làm chữ ký cho toàn bộ luồng.
 
 ### 5.2 Lõi `sha256_core` (đã hiện thực: `hw/ip/sha256/rtl/sha256_core.sv`)
 
@@ -273,10 +283,21 @@ Register nhiều hơn vì có thêm `dig_q` (256 bit) để không mất digest 
 - Engine của đồ án đổi **+31% LE lấy +38% thông lượng** so với OpenTitan. Phần LE thêm chủ yếu nằm ở double buffer (512 bit) và thanh ghi trạng thái khởi tạo (2 × 256 bit). Đây là hướng tối ưu diện tích [TBD], xem mục 13.
 - secworks có padding: driver của mình cho digest sai với message từ 1 block đầy đủ trở lên. Chưa xác định do wrapper upstream hay do cách điều khiển, nên không đưa vào so sánh thông lượng.
 
-### 5.4 Thanh ghi (base `0x5000_0000`)
+### 5.4 Thanh ghi (APB, base `0x4000_7000`)
 
-| Offset | Tên | Quyền | Mô tả |
-|---|---|---|---|
+Bảng thanh ghi đầy đủ (30 thanh ghi, trường, quyền, giá trị reset) **không lặp lại ở đây**: nguồn duy nhất là `hw/ip/sha256_cluster/data/sha256_cluster_regs.yml` (D25); bảng Markdown nằm trong `hw/ip/sha256_cluster/doc/SPEC.md` (sinh tự động), header C ở `hw/ip/sha256_cluster/sw/sha256_cluster_regs.h`. Nhóm thanh ghi:
+
+| Nhóm | Offset | Nội dung |
+|---|---|---|
+| Nhận dạng, cấu hình | `0x000`–`0x004` | `ID` = `0x5348_4132` ("SHA2"), `CFG` (`NumCores`, log2 độ sâu FIFO, có HMAC, có chia đoạn) |
+| Điều khiển, trạng thái | `0x008`–`0x024` | `CTRL` (`en`, `src_sel`, `soft_rst`), `STATUS`, `IRQ_EN`, `IRQ_STATUS` (w1c), `ERR_FLAGS` (cờ bit dính w1c: `proto`, `keyslot`, `cpu_full`, `mode`), `PERF_CYCLES`, `PERF_BLOCKS` |
+| Đường CPU | `0x040`–`0x04C` | `CPU_MSG_CTRL`, `CPU_MSG_ID`, `CPU_DATA` (mỗi lần ghi chụp word cùng siêu dữ liệu vào FIFO, D41), `CPU_FIFO_LVL` |
+| Keyring | `0x080`–`0x090` | `KEY_SEL`, `KEY_LEN` (≤ 64), `KEY_DATA` (ghi tuần tự, không đọc ngược), `KEY_CMD` (`load`, `clear`), `KEY_STATUS` |
+| Kết quả | `0x100`–`0x13C` | `RES_META` (**đọc là pop**, D40), `RES_FRAME_ID`, `RES_LEN`, `RES_CHUNK`, `RES_DIGEST0..7` |
+
+Khác v0.2: lỗi là cờ bit dính `ERR_FLAGS` (không phải mã số); message lỗi vẫn tạo một phần tử kết quả có `err = 1` đúng vị trí; `CTRL.soft_rst` xóa FIFO, cờ lỗi, trạng thái ngắt và bộ đếm nhưng giữ keyring.
+
+---|---|---|---|
 | `0x000` | `ID` | RO | `0x5348_4132` ("SHA2") |
 | `0x004` | `CFG` | RO | [7:0] `N_CORES`, [15:8] độ sâu FIFO kết quả, [16] có HMAC, [17] có Merkle |
 | `0x008` | `CTRL` | RW | [0] `EN`, [1] `SRC_SEL` (0 = AXIS, 1 = CPU), [2] `SOFT_RST` (W1S) |
@@ -469,36 +490,43 @@ Kịch bản đo hệ thống: 720p30 RGB565 (55 MB/s), 1080p30 YUV420 (93 MB/s)
 
 ---
 
-## 12. Cấu trúc thư mục (dự kiến)
+## 12. Cấu trúc thư mục
+
+Theo D22–D25 (đã áp dụng cho các IP hiện có; IP chưa làm đặt theo cùng khuôn):
 
 ```
-rtl/
-  core/        ibex (vendor), obi2axi
-  bus/         axi_xbar, axi2apb, axis_fifo, cdc
-  sha/         sha256_core, sha256_cluster, hmac_keyring, dispatcher
-  dma/
-  periph/      uart, gpio, timer, spi, sd, clint, plic, sysctrl, vga
-  net/         rgmii_phy_if, eth_mac_rx/tx, udp_parser, arp
-  mem/         bootrom, sram_wrap, sdram_ctrl
-  top/         soc_top.sv, de2_115_top.sv, asic_top.sv
-tb/            cocotb tests cho từng khối và toàn SoC
-fw/            bootloader, HAL, firmware chính, linker script
-sw/pc_app/     sha_soc.py: menu CLI Python + OpenCV (video, webcam, file, text)
-fpga/de2-115/  DE2_115_pins.qsf/.csv, blink_test, project tổng hợp từng khối, project SoC
-asic/openlane/ config.json, macro, constraint
-docs/          spec, proposal, references (standards, test_vectors, opensource), báo cáo
+hw/ip/<ip>/       <ip>.yml (manifest), <ip>.f (sinh), rtl/, dv/ (tests.yml, mutants.yml), lint/, doc/SPEC.md + SPEC.pdf, data/<ip>_regs.yml, sw/
+hw/prim/          apb_pkg, prim_fifo_sync (linh kiện dùng chung)
+hw/vendor/        ibex (nguyên bản upstream)
+hw/dv/common/     mô hình SHA-256 Python, đọc vector NIST
+hw/ip đã có       sha256 (core, padder, engine), sha256_cluster
+hw/ip sẽ có       dma, mac/udp, periph (uart, gpio, timer, spi, sd, vga, clint, plic, sysctrl), soc top
+fw/               bootloader, HAL, firmware chính, linker script
+sw/pc_app/        sha_soc.py: menu CLI Python + OpenCV
+fpga/de2-115/     DE2_115_pins.qsf/.csv, synth_compare, synth_prim, synth_cluster, project SoC
+asic/openlane/    config, macro, constraint
+util/             ipgen (manifest), reggen (thanh ghi), flow (lint, simflow), vauto.sh
+results/          số liệu đo (sim, syn_fpga) kèm commit và lệnh
+docs/             spec, proposal, references (standards, test_vectors, opensource), templates, báo cáo
 ```
 
 ---
 
-## 13. Các mục [TBD] cần chốt ở v0.3
-1. Truyền `frame_id` trong luồng AXIS bằng kênh phụ hay header nội bộ.
-2. Kích thước SRAM của bản ASIC (macro OpenRAM hay DFFRAM).
-3. Bridge OBI→AXI cho phép bao nhiêu yêu cầu outstanding.
-4. Có kiểm UDP checksum hay không.
-5. Đưa hash chain và chế độ Merkle vào phần cứng (v2).
-6. SD 4-bit mode (v2).
-7. Biến thể tối ưu của lõi (tính trước W+K, CSA, unroll ×2): làm sau khi SoC chạy, dùng cho phần nghiên cứu.
-10. Tối ưu diện tích engine: bỏ thanh ghi trạng thái trùng (`state_q`/`blk_state`), thêm tham số `DOUBLE_BUF` = 0/1 để đo đánh đổi diện tích và thông lượng (ablation).
-8. Ibex cấu hình có Zbb hay không (ảnh hưởng baseline phần mềm và diện tích).
-9. Tốc độ gửi UDP thực tế của Python trên PC (phải đo trước khi chốt kiến trúc gửi).
+## 13. Các mục [TBD]
+
+Đã chốt (theo `notes/decisions.md`):
+1. `frame_id` truyền bằng kênh phụ `msg_tuser` ở beat đầu (D28, D39; mục 3.4).
+2. SRAM ASIC: 4 × macro OpenRAM `sky130_sram_2kbyte_1rw1r_32x512_8` = 8 KB (D28). Còn phải thử chèn macro trong OpenLane2.
+3. Cổng lệnh Ibex nối thẳng ROM/SRAM; cổng dữ liệu qua bridge OBI→AXI với 1 yêu cầu chờ (D28).
+4. Không kiểm UDP checksum, PC gửi checksum = 0 (D28).
+5. Merkle tầng 1 bằng phần cứng ngay ở v1 (D28, D32, D39); tầng 2 và hash chain bằng firmware; hash chain bằng phần cứng là v2 [TBD].
+6. SD chỉ SPI mode; SD 4-bit là hướng phát triển (D28).
+7. Biến thể lõi tối ưu (tính trước W+K, CSA, unroll ×2): làm sau khi demo chạy (D28).
+8. Ibex cấu hình `small`, không Zbb (D26).
+9. Thanh ghi cluster ở APB `0x4000_7000` (D33, D43).
+
+Còn mở:
+- Tốc độ gửi UDP thực tế của Python trên PC (phải đo trước khi chốt kiến trúc gửi).
+- `InFifoDepth` và việc dùng OpenRAM cho FIFO vào trên ASIC (TBD-001 của BLK-SHA256CL-001).
+- Xóa bí mật trong lane/engine sau HMAC (TBD-008 của BLK-SHA256CL-001).
+- Tối ưu diện tích engine: tham số `DoubleBuf` đã có (D18); ablation diện tích ↔ thông lượng đã đo ở mục 5.3.
