@@ -1,8 +1,6 @@
 # Câu hỏi đang mở
 
-11. **AXI crossbar:** tự viết hay dùng `pulp-platform/axi`? **SDRAM controller:** tự viết hay dùng mã nguồn mở? (Claude đã đề xuất bảng tự viết / mã nguồn mở theo từng khối.)
-12. **Tối ưu diện tích engine** (bỏ state trùng + tham số DOUBLE_BUF để làm ablation): làm ngay hay để sau?
-
+_Đã chốt (2026-12-14): Q11 mới → D19, Q12 mới → D18._
 _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D10 · Q11 → D11 · Q13 → D12 · Q14 → D13 · Q15 → đã tải và đối chiếu manual DE2-115 v2.3._
 
 10. **Hạn nộp và template báo cáo** — người dùng sẽ trả lời sau.
@@ -15,7 +13,7 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] Spec v0.2: đã cập nhật theo D14–D17 (2026-12-11).
 - [ ] Review spec v0.2, chốt các mục [TBD] trong mục 13 (frame_id trong AXIS, SRAM ASIC, outstanding OBI→AXI, UDP checksum, Zbb, tốc độ gửi UDP của Python).
 - [x] `sha256_padder` + `sha256_engine` (AXIS), testbench + mutation 5/5, so sánh với OpenTitan (2026-12-11).
-- [ ] Hỏi người dùng: có tối ưu diện tích engine không (bỏ state trùng, tham số DOUBLE_BUF để làm ablation)?
+- [x] Tối ưu diện tích engine (D18, session 02).
 - [ ] (Phụ) secworks `sha256_core_with_final_padding`: chưa điều khiển đúng được → chưa có số cycle.
 - [ ] SHA-256 phần mềm (C) trên Ibex làm baseline + Ibex hello world trên Verilator.
 - [ ] HMAC keyring, dispatcher, cluster N_CORES.

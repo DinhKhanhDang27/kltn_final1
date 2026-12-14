@@ -42,6 +42,8 @@ class Sha256Tb:
         d.in_block.value = 0
         d.in_init.value = 0
         d.in_state.value = 0
+        d.ld_en.value = 0
+        d.ld_word.value = 0
         d.rst_n.value = 0
         await ClockCycles(d.clk, 3)
         d.rst_n.value = 1

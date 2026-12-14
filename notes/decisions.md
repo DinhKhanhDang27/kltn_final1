@@ -89,3 +89,13 @@
 - **Quyết định:** có thêm chế độ lấy video trực tiếp từ webcam của laptop. Webcam hiện có (Integrated_Webcam_HD, /dev/video0) hỗ trợ 1280×720 MJPEG @30 fps (đã đo: 30 fps). Ảnh raw (YUYV) chỉ đến 640×480. → PC giải nén MJPEG, chuyển sang RGB565 720p rồi gửi (~55 MB/s), dùng lại đường VIDEO_720P_RGB565.
 - **Lý do:** chứng minh xử lý real-time bằng nguồn sống, không phải file có sẵn.
 - **Rủi ro:** Python gửi UDP 55 MB/s (~40k gói/s) có thể nghẽn ở phía PC → cần gửi theo lô (numpy, sendmmsg) hoặc dùng helper viết bằng C. Phải đo sớm.
+
+## [2026-12-14] D18 — Tối ưu diện tích sha256_engine: bỏ state trùng + tham số DOUBLE_BUF (ablation)
+- **Quyết định:** bỏ phần state bị lưu trùng giữa padder và core. Thêm tham số `DOUBLE_BUF` (0/1) để đo đánh đổi LE ↔ thông lượng (ablation) đưa vào báo cáo.
+- **Lý do:** engine 4065 LE so với lõi 2254 LE, phần chênh chủ yếu do giữ state trùng và double buffer. Kết quả ablation là số liệu nghiên cứu cho báo cáo.
+- **Đã loại:** chỉ bỏ state trùng; để sau.
+
+## [2026-12-14] D19 — AXI crossbar dùng pulp-platform/axi; SDRAM controller tự viết
+- **Quyết định:** crossbar AXI4 dùng `pulp-platform/axi`, đặt trong thư mục vendor riêng (không chép vào `rtl/`), có SPEC.md theo quy tắc trong CLAUDE.md. SDRAM controller (IS42S16320 trên DE2-115) tự viết.
+- **Lý do:** crossbar là khối hạ tầng phức tạp, đã được kiểm chứng, tự viết không đem lại đóng góp mới. SDRAM controller gắn với board và đường dữ liệu video nên tự viết là đóng góp riêng của đồ án.
+- **Đã loại:** tự viết cả hai (tốn thời gian, rủi ro); dùng mã nguồn mở cả hai.

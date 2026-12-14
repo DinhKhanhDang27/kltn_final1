@@ -11,15 +11,24 @@
 //   cycle 1..64  : round t = 0..63
 //   cycle 65     : S_FINAL — H ← H + (a..h); đồng thời nhận được block kế tiếp
 //                  → thông lượng 65 cycle/block = 512/65 ≈ 7,88 bit/cycle
-//   out_valid    : xung 1 cycle sau S_FINAL; digest giữ nguyên tới lần S_FINAL sau
-//                  (kể cả khi message mới đã bắt đầu)
+//   out_valid    : bật trong đúng cycle S_FINAL, digest (= H + a..h, tổ hợp) chỉ hợp lệ
+//                  trong cycle đó → bên dùng phải chốt lại (engine chốt vào res_digest).
+//                  Không giữ bản sao digest trong lõi (D18: bỏ state trùng, tiết kiệm 256 FF).
 //
 // Message schedule (§6.2.2 bước 1) dùng cửa sổ trượt 16 word: mỗi cycle
 // W[t] = w[0], sinh W[t+16] = σ1(w[14]) + w[9] + σ0(w[1]) + w[0] và dịch cửa sổ.
 // → chỉ cần 16 thanh ghi 32 bit thay vì 64.
+//
+// LOAD_WORDS = 1 (dùng cho engine DOUBLE_BUF = 0): cửa sổ w kiêm luôn bộ đệm ghép.
+//   Ngoài S_ROUND, mỗi xung ld_en dịch một word vào w[15] (word đầu tiên trôi xuống w[0]
+//   sau 16 lần). Khi nhận block (in_valid & in_ready), lõi bắt đầu nén trên w hiện có,
+//   in_block bị bỏ qua.
 // =============================================================================
 module sha256_core
   import sha256_pkg::*;
+#(
+  parameter bit LOAD_WORDS = 1'b0
+)
 (
   input  logic         clk,
   input  logic         rst_n,
@@ -31,9 +40,13 @@ module sha256_core
   input  init_e        in_init,
   input  logic [255:0] in_state,   // dùng khi in_init == INIT_LOAD
 
+  // Nạp từng word vào w (chỉ khi LOAD_WORDS = 1; chỉ được bật khi in_ready = 1)
+  input  logic         ld_en,
+  input  logic [31:0]  ld_word,
+
   // Kết quả: H0 ở bit [255:224]
-  output logic         out_valid,  // xung 1 cycle khi xong một block
-  output logic [255:0] digest,     // trạng thái H hiện tại (= digest nếu là block cuối)
+  output logic         out_valid,  // bật trong cycle S_FINAL
+  output logic [255:0] digest,     // H(i) của block vừa xong, chỉ hợp lệ khi out_valid
   output logic         busy
 );
 
@@ -43,9 +56,7 @@ module sha256_core
   logic [5:0]        t;            // chỉ số round
   logic [31:0]       a, b, c, d, e, f, g, h;
   logic [15:0][31:0] w;            // w[0] = W[t]
-  logic [255:0]      chain_q;            // chaining value của message đang băm
-  logic [255:0]      dig_q;        // digest đầu ra, tách riêng để block đầu của message
-                                   // kế tiếp (nhận ngay ở S_FINAL) không ghi đè kết quả
+  logic [255:0]      chain_q;      // chaining value H của message đang băm
 
   // ---------------------------------------------------------------------------
   // Datapath một round (§6.2.2 bước 3)
@@ -74,7 +85,8 @@ module sha256_core
 
   assign in_ready = (st != S_ROUND);
   assign busy     = (st != S_IDLE);
-  assign digest   = dig_q;
+  assign digest   = h_sum;
+  assign out_valid = (st == S_FINAL);
 
   logic accept;
   assign accept = in_valid & in_ready;
@@ -83,23 +95,17 @@ module sha256_core
     if (!rst_n) begin
       st        <= S_IDLE;
       t         <= '0;
-      out_valid <= 1'b0;
-      chain_q         <= '0;
-      dig_q     <= '0;
+      chain_q   <= '0;
       {a, b, c, d, e, f, g, h} <= '0;
       w         <= '0;
     end else begin
-      out_valid <= (st == S_FINAL);
-
-      if (st == S_FINAL) begin
-        chain_q     <= h_sum;
-        dig_q <= h_sum;
-      end
+      if (st == S_FINAL) chain_q <= h_sum;
 
       if (accept) begin
         // Block mới: nếu không phải CONT thì H cũng lấy theo trạng thái khởi tạo
         if (in_init != INIT_CONT) chain_q <= init_state;
         {a, b, c, d, e, f, g, h} <= init_state;
+        if (!LOAD_WORDS)
         w  <= {in_block[31:0],    in_block[63:32],   in_block[95:64],   in_block[127:96],
                in_block[159:128], in_block[191:160], in_block[223:192], in_block[255:224],
                in_block[287:256], in_block[319:288], in_block[351:320], in_block[383:352],
@@ -118,6 +124,8 @@ module sha256_core
           S_FINAL: st <= S_IDLE;
           default: ;
         endcase
+        // Nạp word (chỉ ngoài S_ROUND; ở S_FINAL w không còn được dùng)
+        if (LOAD_WORDS && ld_en && st != S_ROUND) w <= {ld_word, w[15:1]};
       end
     end
   end

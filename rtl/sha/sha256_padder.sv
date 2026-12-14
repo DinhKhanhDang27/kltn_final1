@@ -14,11 +14,23 @@
 //     + s_len_off = 64 cho HMAC (độ dài tính cả block K⊕ipad đã nén trước).
 //   - Vi phạm quy ước → proto_err (xung 1 cycle), byte vẫn được xử lý như tkeep dồn trái.
 //
-// Kiến trúc: bộ đệm ghép (asm, 16 word) + thanh ghi block xuất (blk) → double buffer:
-// trong lúc lõi nén block k (65 cycle), padder ghép block k+1 (≥17 cycle) → lõi không phải chờ.
+// Padder sinh một dòng word 32 bit: dữ liệu → 0x80 → 0…0 → độ dài 64 bit (2 word),
+// mỗi cycle tối đa một word, đếm cnt_q = số word đã có của block hiện tại (0..16).
+//
+// DOUBLE_BUF = 1: word được dịch vào bộ đệm ghép asm_q (16 word) trong padder. Lõi chép
+//   block sang cửa sổ w lúc nhận, nên padder ghép block k+1 trong lúc lõi nén block k
+//   (asm_q + w của lõi = double buffer) → 65 cycle/block.
+// DOUBLE_BUF = 0: không có asm_q; word được đẩy thẳng vào cửa sổ w của lõi qua ld_en/ld_word
+//   (lõi LOAD_WORDS = 1), chỉ khi lõi không nén (ld_ready) → ~81 cycle/block, bớt 512 FF.
+//
+// D18 (2026-12-14): bỏ tầng thanh ghi blk_* (512 + 256 + 4 FF) vốn trùng với w và chain_q
+// của lõi; asm_q đổi từ ghi theo vị trí sang thanh ghi dịch (bỏ bộ giải mã vị trí ghi).
 // =============================================================================
 module sha256_padder
   import sha256_pkg::*;
+#(
+  parameter bit DOUBLE_BUF = 1'b1
+)
 (
   input  logic         clk,
   input  logic         rst_n,
@@ -33,7 +45,7 @@ module sha256_padder
   input  logic [255:0] s_state,
   input  logic [7:0]   s_len_off,   // số byte đã được nén trước (0 hoặc 64), lấy mẫu ở beat đầu
 
-  // Block ra (tới sha256_core)
+  // Block ra (tới sha256_core). blk_data chỉ có nghĩa khi DOUBLE_BUF = 1.
   output logic         blk_valid,
   input  logic         blk_ready,
   output logic [511:0] blk_data,
@@ -41,65 +53,47 @@ module sha256_padder
   output logic [255:0] blk_state,
   output logic         blk_last,    // block cuối của message (chứa độ dài)
 
+  // Nạp word thẳng vào lõi (chỉ dùng khi DOUBLE_BUF = 0)
+  input  logic         ld_ready,    // lõi đang không nén, được phép dịch word vào w
+  output logic         ld_en,
+  output logic [31:0]  ld_word,
+
   output logic         proto_err
 );
 
-  typedef enum logic [1:0] {S_DATA, S_PAD80, S_PADZ} state_e;
+  typedef enum logic [2:0] {S_DATA, S_PAD80, S_PADZ, S_LENH, S_LENL} state_e;
   state_e st;
 
-  logic [15:0][31:0] asm_q;          // asm_q[15] = W0 (bit cao nhất của block), word i ở asm_q[15-i]
-  logic [4:0]        cnt_q;          // số word đã ghép (0..16)
-  logic              asm_first_q;    // block đang ghép là block đầu của message
-  logic              asm_last_q;     // block đang ghép chứa độ dài (block cuối)
-  logic              first_beat_q;   // beat kế tiếp là beat đầu của message mới
-  logic [60:0]       nbytes_q;       // số byte của message (tính cả s_len_off)
-  init_e             init_q;
-  logic [255:0]      state_q;
+  logic [4:0]   cnt_q;          // số word đã có trong block hiện tại (0..16)
+  logic         blk_first_q;    // block hiện tại là block đầu của message
+  logic         blk_last_q;     // block hiện tại chứa độ dài (block cuối)
+  logic         first_beat_q;   // beat kế tiếp là beat đầu của message mới
+  logic [60:0]  nbytes_q;       // số byte của message (tính cả s_len_off)
+  init_e        init_q;
+  logic [255:0] state_q;        // trạng thái LOAD; chỉ cần 1 bản vì lõi chốt nó vào chain_q
+                                // lúc nhận block đầu, trước khi message sau bắt đầu ghép
 
-  // ---------------------------------------------------------------------------
-  // Chuyển bộ đệm ghép sang thanh ghi block xuất
-  // ---------------------------------------------------------------------------
-  logic asm_full, blk_free, move;
-  assign asm_full = (cnt_q == 5'd16);
-  assign blk_free = !blk_valid || blk_ready;
-  assign move     = asm_full && blk_free;
+  logic blk_full, take;
+  assign blk_full  = (cnt_q == 5'd16);
+  assign blk_valid = blk_full;
+  assign take      = blk_full && blk_ready;       // lõi nhận block
 
-  always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
-      blk_valid <= 1'b0;
-      blk_data  <= '0;
-      blk_init  <= INIT_IV;
-      blk_state <= '0;
-      blk_last  <= 1'b0;
-    end else if (move) begin
-      blk_valid <= 1'b1;
-      blk_data  <= asm_q;
-      if (asm_first_q) blk_init <= init_q;
-      else             blk_init <= INIT_CONT;
-      blk_state <= state_q;
-      blk_last  <= asm_last_q;
-    end else if (blk_ready) begin
-      blk_valid <= 1'b0;
-    end
+  always_comb begin
+    if (blk_first_q) blk_init = init_q;
+    else             blk_init = INIT_CONT;
   end
+  assign blk_state = state_q;
+  assign blk_last  = blk_last_q;
 
-  // ---------------------------------------------------------------------------
-  // Ghép word và sinh padding
-  // ---------------------------------------------------------------------------
-  // Vị trí ghi của word kế tiếp trong asm_q (word i ở asm_q[15-i]). Tách thành tín hiệu
-  // 4 bit riêng để độ rộng chỉ số không phụ thuộc ngữ cảnh biểu thức: nếu viết ~cnt_q[3:0]
-  // ngay trong chỉ số, sv2v dịch thành (~cnt_q[3:0])*32 và phép đảo bị mở rộng lên 32 bit.
-  logic [3:0] wpos;
-  assign wpos = 4'd15 - cnt_q[3:0];
-
-  logic can_write;                   // còn chỗ trong bộ đệm ghép ở cycle này
-  assign can_write = !asm_full;
+  // Có thể ghi word ở cycle này: block chưa đủ và (DOUBLE_BUF=0) lõi không nén
+  logic can_write;
+  assign can_write = !blk_full && (DOUBLE_BUF || ld_ready);
   assign s_tready  = (st == S_DATA) && can_write;
 
   logic beat;
   assign beat = s_tvalid && s_tready;
 
-  // Số byte hợp lệ của beat cuối và từ đã chèn byte 0x80
+  // Số byte hợp lệ của beat cuối và word đã chèn byte 0x80
   logic [2:0]  nb;
   logic [31:0] last_word;
   logic        keep_bad;
@@ -128,13 +122,51 @@ module sha256_padder
   logic [63:0] len_bits;
   assign len_bits = {nbytes_q, 3'b000};
 
+  // ---------------------------------------------------------------------------
+  // Word kế tiếp của dòng (tổ hợp)
+  // ---------------------------------------------------------------------------
+  logic        wr;
+  logic [31:0] wr_word;
+  always_comb begin
+    wr      = 1'b0;
+    wr_word = 32'h0;
+    unique case (st)
+      S_DATA:  begin wr = beat;      wr_word = s_tlast ? last_word : s_tdata; end
+      S_PAD80: begin wr = can_write; wr_word = 32'h8000_0000; end
+      S_PADZ:  begin wr = can_write; wr_word = 32'h0;          end
+      // FIPS 180-4 §5.1.1: 64 bit độ dài (bit), big-endian, ở W14, W15
+      S_LENH:  begin wr = can_write; wr_word = len_bits[63:32]; end
+      S_LENL:  begin wr = can_write; wr_word = len_bits[31:0];  end
+      default: ;
+    endcase
+  end
+
+  assign ld_en   = !DOUBLE_BUF && wr;
+  assign ld_word = wr_word;
+
+  // ---------------------------------------------------------------------------
+  // Bộ đệm ghép (DOUBLE_BUF = 1): dịch từ phía thấp → word đầu tiên nằm ở [511:480] (W0)
+  // ---------------------------------------------------------------------------
+  if (DOUBLE_BUF) begin : g_asm
+    logic [15:0][31:0] asm_q;
+    always_ff @(posedge clk or negedge rst_n) begin
+      if (!rst_n)  asm_q <= '0;
+      else if (wr) asm_q <= {asm_q[14:0], wr_word};
+    end
+    assign blk_data = asm_q;
+  end else begin : g_noasm
+    assign blk_data = '0;
+  end
+
+  // ---------------------------------------------------------------------------
+  // Điều khiển
+  // ---------------------------------------------------------------------------
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       st           <= S_DATA;
-      asm_q        <= '0;
       cnt_q        <= '0;
-      asm_first_q  <= 1'b1;
-      asm_last_q   <= 1'b0;
+      blk_first_q  <= 1'b1;
+      blk_last_q   <= 1'b0;
       first_beat_q <= 1'b1;
       nbytes_q     <= '0;
       init_q       <= INIT_IV;
@@ -143,12 +175,14 @@ module sha256_padder
     end else begin
       proto_err <= 1'b0;
 
-      // Bộ đệm ghép được giải phóng: block kế tiếp của cùng message không còn là block đầu
-      if (move) begin
+      // Lõi đã nhận block (blk_full ⇒ không có word nào được ghi cùng cycle)
+      if (take) begin
         cnt_q       <= '0;
-        asm_first_q <= asm_last_q;   // sau block cuối thì message mới bắt đầu
-        asm_last_q  <= 1'b0;
+        blk_first_q <= blk_last_q;   // sau block cuối thì message mới bắt đầu
+        blk_last_q  <= 1'b0;
       end
+
+      if (wr) cnt_q <= cnt_q + 5'd1;
 
       unique case (st)
         S_DATA: if (beat) begin
@@ -159,35 +193,29 @@ module sha256_padder
           first_beat_q <= s_tlast;
           proto_err    <= keep_bad || (!s_tlast && s_tkeep != 4'b1111);
           if (!s_tlast) begin
-            asm_q[wpos] <= s_tdata;
-            nbytes_q          <= nbytes_base + 61'd4;
+            nbytes_q <= nbytes_base + 61'd4;
           end else begin
-            asm_q[wpos] <= last_word;
-            nbytes_q          <= nbytes_base + 61'(nb);
-            if (nb == 3'd4) st <= S_PAD80;   // đủ 4 byte → 0x80 ở word sau
-            else            st <= S_PADZ;
+            nbytes_q <= nbytes_base + 61'(nb);
+            if (nb == 3'd4)          st <= S_PAD80;   // đủ 4 byte → 0x80 ở word sau
+            else if (cnt_q == 5'd13) st <= S_LENH;    // word 0x80 là W13 → độ dài ngay sau
+            else                     st <= S_PADZ;
           end
-          cnt_q <= cnt_q + 5'd1;
         end
 
         S_PAD80: if (can_write) begin
-          asm_q[wpos] <= 32'h8000_0000;
-          cnt_q             <= cnt_q + 5'd1;
-          st                <= S_PADZ;
+          if (cnt_q == 5'd13) st <= S_LENH;
+          else                st <= S_PADZ;
         end
 
-        S_PADZ: if (can_write) begin
-          if (cnt_q == 5'd14) begin
-            // FIPS 180-4 §5.1.1: 64 bit độ dài (bit), big-endian, ở 2 word cuối
-            asm_q[1]   <= len_bits[63:32];   // W14
-            asm_q[0]   <= len_bits[31:0];    // W15
-            cnt_q      <= 5'd16;
-            asm_last_q <= 1'b1;
-            st         <= S_DATA;
-          end else begin
-            asm_q[wpos] <= 32'h0;
-            cnt_q             <= cnt_q + 5'd1;
-          end
+        // Điền 0 cho tới khi còn đúng 2 word (W14, W15) cho độ dài; nếu 0x80 rơi vào
+        // W14/W15 thì điền 0 hết block này rồi sang block mới (cnt về 0 khi lõi nhận).
+        S_PADZ: if (can_write && cnt_q == 5'd13) st <= S_LENH;
+
+        S_LENH: if (can_write) st <= S_LENL;
+
+        S_LENL: if (can_write) begin
+          blk_last_q <= 1'b1;
+          st         <= S_DATA;
         end
 
         default: st <= S_DATA;

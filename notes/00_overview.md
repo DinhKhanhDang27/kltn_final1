@@ -40,5 +40,7 @@
 - [x] Tài liệu SHA-256: test vector NIST CAVP, SHAVS, RFC 4231, SP 800-107; mã nguồn mở tham khảo (secworks, OpenTitan HMAC) kèm SPEC.md
 - [x] `rtl/sha/sha256_core.sv` + testbench cocotb `tb/sha/` (PASS NIST/RFC/random), tổng hợp Quartus: 2254 LE, 86,6 MHz
 - [x] `sha256_padder` + `sha256_engine` (AXIS): 65 cycle/block, 4065 LE, 87,6 MHz. So sánh cùng quy trình (sv2v → Quartus) với OpenTitan: thông lượng +38%, LE +31%
+- [x] D18: tối ưu engine (session 02): DB=1 2987 LE / 88,7 MHz / 65 cycle (−26,5% LE so với bản cũ; so với OpenTitan −4% LE, +40% thông lượng); DB=0 2462 LE / 81 cycle. Mutation 9/9.
+- [x] D19: crossbar dùng pulp-platform/axi, SDRAM controller tự viết
 - [ ] SHA-256 phần mềm trên Ibex (baseline) · Ibex hello world
 - [ ] HMAC keyring, cluster, dispatcher

@@ -15,6 +15,7 @@ mkdir -p conv
 CFGS=(
   "ours_core|sha256_core|$OURS/sha256_pkg.sv $OURS/sha256_core.sv"
   "ours_engine|sha256_engine|$OURS/sha256_pkg.sv $OURS/sha256_core.sv $OURS/sha256_padder.sv $OURS/sha256_engine.sv"
+  "ours_engine_db0|sha256_engine|$OURS/sha256_pkg.sv $OURS/sha256_core.sv $OURS/sha256_padder.sv $OURS/sha256_engine.sv"
   "secworks_core|sha256_core|$SW/sha256_core.v $SW/sha256_w_mem.v $SW/sha256_k_constants.v"
   "secworks_pad|sha256_core_with_final_padding|$SW/sha256_core_with_final_padding.v $SW/sha256_final_padding.v $SW/sha256_core.v $SW/sha256_w_mem.v $SW/sha256_k_constants.v"
   "ot_sha2_mm0|prim_sha2|-DSYNTHESIS -I$OT $OT/prim_sha2_pkg.sv $OT/prim_sha2_pad.sv $OT/prim_sha2.sv"
@@ -38,6 +39,8 @@ for c in "${CFGS[@]}"; do
     echo "set_global_assignment -name PROJECT_OUTPUT_DIRECTORY out_$name"
     [ "$name" = ot_sha2_mm1 ] && echo "set_parameter -name MultimodeEn 1"
     [ "$name" = ot_sha2_mm0 ] && echo "set_parameter -name MultimodeEn 0"
+    [ "$name" = ours_engine ]     && echo "set_parameter -name DOUBLE_BUF 1"
+    [ "$name" = ours_engine_db0 ] && echo "set_parameter -name DOUBLE_BUF 0"
     echo "set_instance_assignment -name VIRTUAL_PIN ON -to *"
   } > $name.qsf
   clk=clk; [[ $name == ot_* ]] && clk=clk_i

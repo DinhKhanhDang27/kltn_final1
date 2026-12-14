@@ -214,8 +214,11 @@ async def test_throughput(dut):
         cyc[nblk] = (tb.res_times[-1] - t0) / 10
         dut._log.info("%d block: %d cycle (tính từ beat đầu tới khi có digest)", nblk, cyc[nblk])
     per = (cyc[20] - cyc[4]) / 16
-    dut._log.info("sha256_engine: %.1f cycle/block khi dữ liệu liên tục", per)
-    assert per == 65, per
+    db = int(os.environ.get("DOUBLE_BUF", "1"))
+    dut._log.info("sha256_engine DOUBLE_BUF=%d: %.1f cycle/block khi dữ liệu liên tục", db, per)
+    # DOUBLE_BUF=1: 1 cycle nhận + 64 round, cycle S_FINAL trùng cycle nhận block sau.
+    # DOUBLE_BUF=0: thêm 16 cycle nạp word vào w (cycle S_FINAL nạp được word đầu) → 81.
+    assert per == (65 if db else 81), per
 
     msgs = [os.urandom(40) for _ in range(20)]  # mỗi message vừa 1 block
     t0 = cocotb.utils.get_sim_time("ns")
@@ -223,3 +226,21 @@ async def test_throughput(dut):
     assert all(g == hashlib.sha256(m).digest() for m, g in zip(msgs, got))
     per_msg = (tb.res_times[-1] - tb.res_times[-20]) / 10 / 19
     dut._log.info("Message 1 block liên tiếp: %.1f cycle/message", per_msg)
+
+
+@cocotb.test()
+async def test_result_stall(dut):
+    """res_ready = 0 kéo dài (500 cycle) trong khi gửi liên tiếp nhiều message ngắn/dài:
+    engine phải giữ kết quả chưa đọc và chặn block cuối kế tiếp (pending), không mất/ghi đè digest.
+    Cần cho DOUBLE_BUF=0, nơi backpressure ngẫu nhiên hiếm khi ép được tình huống này."""
+    tb = EngineTb(dut, ready_prob=0.0)
+    await tb.reset()
+    msgs = [os.urandom(n) for n in (3, 70, 0, 130, 10, 64, 55, 1)]
+    base = len(tb.results)
+    send = cocotb.start_soon(tb.hash_msgs(msgs))
+    await ClockCycles(dut.clk, 500)
+    assert len(tb.results) == base, "nhận kết quả khi res_ready = 0"
+    tb.ready_prob = 1.0
+    got = await send
+    for m, g in zip(msgs, got):
+        assert g == hashlib.sha256(m).digest(), f"len={len(m)}"
