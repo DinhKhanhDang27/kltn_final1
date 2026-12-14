@@ -17,7 +17,11 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] TBD của prim_fifo_sync: TBD-001 bộ nhớ ASIC (FF hay OpenRAM), TBD-002 WaveDrom, TBD-003 SVA/coverage, TBD-004 scan, TBD-005 sdc, TBD-006 xóa nội dung bộ nhớ.
 - [ ] Tải PDF gốc UG-20175 (hoặc bản Quartus 24.1) từ intel.com thay cho bản sao Hamburg 18.1.
 - [x] P3 hợp đồng sha256_cluster (D40).
-- [ ] P4 (RTL cluster): đổi top → `sha256_cluster`, khai báo parameters trong manifest, depends thêm sha256 + prim_fifo_sync, xóa `lint/sha256_cluster.vlt`; TBD-002 (FSM), TBD-004 (message rỗng đường CPU), TBD-008 (xóa bí mật trong lane).
+- [x] Duyệt kế hoạch P4 và chốt 5 rủi ro (D41, phiên 04); kế hoạch đã duyệt: `notes/p4_cluster_rtl_plan.md`; SPEC BLK-SHA256CL-001 v0.2; TBD-004 đóng.
+- [x] P4 cài RTL (phiên 04): ingress, lane, keyring, collect, top (AUTOINST), manifest 0.2.0, lint sạch (waiver có lý do trong `lint/`), bench thăm dò 7 test PASS trên Icarus (n4, n1, n2s) và Verilator (n4, n1); SPEC v0.3 (FSM, TBD-002 đóng), D42.
+- [x] P5 (phiên 04): TEST-CL1…CL9 đầy đủ, 22 test × 8 tổ hợp (Icarus, Verilator × n1/n2/n4/n2s) PASS, mutation 28/28, thông lượng n4 3,806× (D42); thêm `hw_clr` cho reggen để `soft_rst` xóa `ERR_FLAGS`/`IRQ_STATUS` (reggen mutation 15/15).
+- [x] P6 (phiên 04): tổng hợp Quartus 4 cấu hình (`results/syn_fpga/cluster_summary.csv`), spec SoC v0.3, SPEC cluster v0.4. n4 = 27 086 LE, 29 M9K, 70,6 MHz.
+- [x] FIFO vào 1024×36 = 4 M9K mỗi lane (đã kiểm khi tổng hợp, D41).
 - [ ] **Ưu tiên tiếp:** P4–P6 cluster (kế hoạch `/home/chidat/.claude/plans/keen-swinging-hinton.md`); commit khi người dùng cho phép.
 - [ ] Spec v0.3: memory map (thanh ghi cluster sau cầu AXI→APB, D33), dispatcher theo đoạn (D27/D32), hai đường vào (D37).
 - [ ] Spec v0.3: cập nhật theo D26–D28 (Merkle 4 KB, NumCores, msg_tuser, cổng lệnh Ibex nối thẳng SRAM, OpenRAM, UDP checksum = 0).
@@ -44,3 +48,10 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] Đo công suất PC bằng RAPL (cần sudo, lệnh đã đưa cho người dùng) để thay cho ước lượng theo TDP.
 - [ ] Đo sớm tốc độ gửi UDP của Python (~40k gói/s) cho chế độ 720p/webcam.
 - [ ] Đề xuất v4 (docx): cập nhật D14–D17, khi người dùng yêu cầu.
+- [ ] **QUYẾT ĐỊNH CỦA NGƯỜI DÙNG: REQ-PPA-001 không đạt** (n4 = 23,7% LE, yêu cầu ≤ 15%). Chọn: (a) tối ưu diện tích cluster (ipad/opad vào RAM, bớt thanh ghi digest của lane, `DoubleBuf = 0`), hoặc (b) nới ngưỡng và ghi D45. Tính trước tổng LE của SoC (Ibex, DMA, MAC, SDRAM) trước khi chọn.
+- [ ] Cân nhắc bỏ hoãn lệnh key (D41): đã chứng minh là thừa vì collect thu theo thứ tự (mutant tương đương, SPEC cluster mục Mutation test).
+- [ ] Thêm `util/vauto.sh --check` vào `make check` (đề xuất trong phiên 04; chờ người dùng xác nhận).
+- [ ] Wrapper cho IP vendor (Ibex, pulp axi) viết bằng AUTOINST khi tích hợp SoC; chốt mức bọc ở plan mode.
+- [ ] REQ-CFG-001: chưa kiểm bằng mô phỏng việc từ chối tham số sai lúc elaborate.
+- [ ] TBD còn lại của sha256_cluster: TBD-001 (OpenRAM), TBD-005 (SVA/coverage), TBD-006/007 (scan, sdc), TBD-008 (xóa bí mật); các mục ASIC hoãn sang PD (D44).
+- [ ] Thứ tự IP tiếp theo (D44): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board.

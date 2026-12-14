@@ -251,3 +251,42 @@
 - **Lý do:** các chi tiết này nảy sinh khi viết `sha256_cluster_regs.yml` và SPEC; chọn theo hướng đơn giản nhất cho firmware và cho thông lượng đã đo (FIFO 32×1024 = 4 M9K).
 - **Đã loại:** mã lỗi dạng số (chỉ giữ được một lỗi, mất lỗi trước); header nằm trong FIFO (FIFO gấp đôi); thanh ghi "pop" riêng thay cho đọc `RES_META` (thêm một lần ghi APB cho mỗi phần tử).
 - **Phát hiện kèm theo (reggen):** biểu thức `addr_hit` của khối thanh ghi 30 thanh ghi thành một dòng 495 ký tự, vi phạm giới hạn 100 cột của lint → sửa generator (xuống dòng), thêm test `test_many_registers_keep_lines_within_100_columns` và mutant R15; `test_generated_rtl` nay chạy cả trên mọi `data/*_regs.yml` thật (sha256_cluster: 8/8 test cocotb trên Icarus và Verilator).
+
+## [2026-12-14] D41 — Chốt thiết kế P4 sha256_cluster: job đẩy ở đầu message, độ dài in-band, FIFO CPU mang siêu dữ liệu, hoãn lệnh key
+- **Quyết định:**
+  - **Job đẩy ở đầu message/đoạn** (sửa bản nháp). Độ dài đi kèm dữ liệu trong FIFO vào: word 36 bit `{last, bytes[2:0], data[31:0]}` (`bytes` 0..4 = số byte hợp lệ của word cuối; 7 = beat vi phạm tkeep). `job_t` bỏ `n_words`/`last_keep`; lane tự đếm byte ra `len_bytes`. FIFO 1024×36 vẫn là 4 M9K (kiểm lại ở P6).
+  - **Đường CPU:** mỗi lần ghi `CPU_DATA` đẩy một phần tử `{word, sof, last, last_keep, mode, hmac, keyslot, stream_id, frame_id}` vào FIFO CPU (`prim_fifo_sync`). Không dùng thanh ghi siêu dữ liệu chung. Message rỗng (TBD-004): `sof = 1, last = 1, last_keep = 0` + một lần ghi `CPU_DATA` bất kỳ, word bị bỏ. `last_keep > 4` → `proto`.
+  - **PERF_BLOCKS do lane tự tính** từ độ dài: ⌊(L + 8)/64⌋ + 1 (VIDEO: L = len + 8), RAW = 1, bước ngoài HMAC +1, job lỗi 0; cộng khi trả kết quả. **Không sửa IP `sha256`.**
+  - **Hoãn lệnh key:** `KEY_CMD.load/clear` ghi nhận thành `key_pend`; ingress không nhận message mới tới khi `hmac_inflight = 0`, rồi mới phát job khóa hoặc xóa slot. Message nhận trước lệnh dùng key cũ, nhận sau dùng key mới. Lệnh mới khi `busy` bị bỏ.
+  - Lỗi tkeep do ingress kiểm (`bytes = 7`), lane trả `err = 1`; `proto_err_o` của engine không dùng.
+- **Lý do:**
+  - Bản nháp đẩy job ở cuối message: message FILE lớn hơn 1024 word làm FIFO vào đầy trong khi lane chưa có job nên không đọc → treo, vi phạm REQ-FUNC-001 (FILE dài vài MB). Đẩy job ở đầu và để độ dài đi cùng dữ liệu tránh được, lane còn bắt đầu băm sớm hơn.
+  - `CPU_MSG_CTRL.sof/last` là thanh ghi `rw` không tự xóa (reggen không có hw-write cho `rw`) và dùng chung cho mọi word trong FIFO; chụp siêu dữ liệu theo từng lần ghi tránh làm hỏng message đang nằm trong FIFO.
+  - Giữ IP `sha256` đã `verified` nguyên (không phải chạy lại regress/mutation, SPEC BLK-SHA256-001 giữ v1.1).
+  - Hoãn lệnh key cho ngữ nghĩa rõ ràng, không cho HMAC trộn key cũ và mới (lane đọc ipad lúc bắt đầu bước trong và opad lúc bắt đầu bước ngoài); chỉ tốn một bộ đếm nhỏ, đổi key hiếm.
+- **Đã loại:**
+  - Job đẩy ở cuối message (deadlock FILE lớn).
+  - Thêm `blk_done_o` vào engine (sửa IP đã verified, phải chạy lại regress, mutation và nâng SPEC lên v1.2).
+  - Lane chốt ipad+opad lúc nhận job (≈ 2048 FF với 4 lane, nhân bản trạng thái dẫn xuất từ key, xóa bí mật khó hơn).
+  - Chấp nhận race đổi key (có thể ra HMAC sai mà không báo lỗi).
+  - Thanh ghi siêu dữ liệu CPU dùng chung (không tự xóa `sof/last`, hỏng message đang chờ trong FIFO).
+- **Kèm theo:** TBD-002 (FSM) điền ở P4 khi có RTL; TBD-004 đóng bởi D41; TBD-008 (xóa bí mật trong lane) để sau P5. Kế hoạch: `notes/p4_cluster_rtl_plan.md`.
+
+## [2026-12-14] D42 — REQ-PERF-001 đo với frame ≥ 64 đoạn (không phải 16)
+- **Quyết định:** TEST-CL7/PPA-003 đo thông lượng bằng frame VIDEO ≥ 64 đoạn (256 KB); ngưỡng giữ ≥ 3,5× so với `NumCores = 1`.
+- **Lý do:** với nguồn 1 word/cycle, đoạn thứ k chỉ bắt đầu sau (k−1)·1024 cycle nên cận lý tưởng của N đoạn là (N−1)·1024 + 4225 cycle; N = 16 cho tối đa 3,45× dù phần cứng hoàn hảo (yêu cầu cũ không thể đạt). N = 64: cận 3,93×. Bench thăm dò P4 (Verilator, chưa phải số chính thức): 64 đoạn n4 = 71 051 cycle, n1 = 271 726 cycle → 3,82×; 16 đoạn: 20 103 và 67 966 → 3,38× (cận 3,45×).
+- **Đã loại:** hạ ngưỡng xuống 3,3× với 16 đoạn (che mất lỗi hiệu năng thật nếu có); sửa phần cứng (không có gì để sửa: lane đã chạy sát cận nguồn).
+
+## [2026-12-14] D43 — Thanh ghi sha256_cluster ở APB `0x4000_7000`; bỏ khe AXI S4 của SHA
+- **Quyết định:** thanh ghi cluster (cửa sổ 512 byte, `addr_width = 9`) đặt ở vùng APB, offset `0x0_7000` → `0x4000_7000`, IRQ PLIC nguồn 6. Khe AXI slave S4 (`0x5000_0000`) của v0.2 bỏ; DMA regs thành S4 (`0x5001_0000`), MAC regs thành S5 (`0x5002_0000`). Cổng dữ liệu AXIS của cluster không nằm trên crossbar mà nối trực tiếp qua bộ chọn nguồn (D37).
+- **Lý do:** D33 chọn khối thanh ghi APB do reggen sinh; APB đã có bridge AXI→APB nên không cần thêm một slave AXI-Lite riêng; offset `0x0_7000` là ô trống kế SYSCTRL. Bớt một cổng master trên crossbar.
+- **Đã loại:** giữ cluster làm AXI4-Lite slave riêng (phải viết thêm bridge, thêm cổng crossbar, không có lợi hiệu năng vì thanh ghi chỉ dùng cho điều khiển).
+
+## [2026-12-14] D44 — Thứ tự làm: RTL → DV → tổng hợp FPGA chạy được trên board, xong hết mới sang physical design
+- **Quyết định:** hoàn chỉnh toàn bộ chuỗi RTL → kiểm chứng (DV) → tổng hợp Quartus → nạp và chạy trên DE2-115 trước. Chỉ khi bản FPGA chạy được (luồng chính SIGN/VERIFY/FILE, mức A của D14) mới bắt đầu physical design (OpenLane2/SKY130 đến GDSII). Cấu hình ASIC trong spec (`NumCores` = 2, SRAM OpenRAM, bỏ MAC/SDRAM) giữ làm đích sau, chưa làm gì ở giai đoạn này.
+- **Lý do (người dùng):** có kết quả chạy thật trên phần cứng sớm để kiểm chứng toàn hệ thống và làm demo; PD cần RTL đã ổn định, nên làm sau tránh phải làm lại khi RTL còn đổi.
+- **Hệ quả:**
+  - Việc thuộc PD tạm dừng: TBD-001 (độ sâu FIFO vào / OpenRAM cho ASIC), TBD-005/006/007 của BLK-SHA256CL-001 (SVA, scan, sdc riêng), TBD-008 (xóa bí mật trong lane) chỉ làm khi cần; thử chèn macro OpenRAM (D28.2); P2 của kế hoạch hạ tầng.
+  - Ưu tiên sau P5–P6 của cluster: DMA (đường B) → SDRAM controller → ghép SoC (Ibex + crossbar + APB + cluster) → UART/GPIO/Timer → MAC + UDP (đường A) → VGA/SD (mức B) → nạp board. Mỗi khối vẫn phải đủ bộ file, DV và mutation (CLAUDE.md) trước khi sang khối kế.
+  - Số liệu tổng hợp FPGA (LE, M9K, Fmax) là số chính thức của báo cáo giai đoạn này; số ASIC (µm², công suất) chưa có.
+- **Đã loại:** làm song song FPGA và PD từng khối (RTL còn thay đổi nhiều, PD phải chạy lại nhiều lần); làm PD trước (không có kết quả chạy thật để kiểm chứng).

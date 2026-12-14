@@ -46,5 +46,12 @@
 - [x] P0 hạ tầng (D22–D25): hw/ip/<ip>/, manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
 - [x] SPEC theo template + PDF: secworks, OpenTitan, Ibex; template BLK cho IP của đồ án (D29)
 - [x] IP sha256 gộp (D30) + SPEC BLK-SHA256-001 (PDF), 16/16 mutant; spec AMBA đúng bản (D31)
-- [~] Generator thanh ghi (D33): reggen + apb_pkg viết xong, lint sạch; unit test 13/13, test RTL PASS; đã nối ipgen, mutation 13/13 (D38)
-- [ ] sha256_cluster (D35): dispatcher đoạn 4 KB + header (D32), keyring, HMAC outer tự động (D34), FIFO kết quả, thanh ghi APB; hai đường vào MAC/DMA (D37)
+- [x] Generator thanh ghi (D33, D38): reggen + apb_pkg, nối ipgen, mutation 15/15 mutant, test RTL chạy trên mọi regs.yml thật
+- [x] Chế độ RAW của engine (D39): `msg_nopad_i`, SPEC BLK-SHA256-001 v1.1, mutation 20/20
+- [x] `prim_fifo_sync` (D39): FIFO FWFT, 15/15 test × 3 cấu hình, 12/12 mutant, 32×1024 = 4 M9K / 73 LE / 155,6 MHz
+- [x] sha256_cluster P3 (D35, D39, D40): thanh ghi 30 cái (reggen), package, SPEC BLK-SHA256CL-001 v0.1 (chưa có RTL)
+- [x] Duyệt kế hoạch P4 (D41, phiên 04): job đẩy ở đầu message, độ dài in-band (FIFO vào 36 bit), FIFO CPU mang siêu dữ liệu, PERF_BLOCKS tính trong lane, hoãn lệnh key; SPEC BLK-SHA256CL-001 v0.2
+- [x] sha256_cluster P4 (D41, D42): RTL ingress/lane/keyring/collect/top, lint sạch, bench thăm dò 7 test PASS (Icarus + Verilator); SPEC BLK-SHA256CL-001 v0.3
+- **Thứ tự làm (D44):** RTL → DV → tổng hợp FPGA chạy được trên DE2-115 → xong hết mới làm physical design (GDSII).
+- [x] sha256_cluster P5–P6 (D42, D43): 22 test × 8 tổ hợp PASS, mutation 28/28, thông lượng n4 3,806×; Quartus n4 = 27 086 LE (23,7%, **không đạt** ≤ 15%), 29 M9K, 70,6 MHz; SPEC BLK-SHA256CL-001 v0.4; spec SoC v0.3
+- [ ] IP kế tiếp theo D44: vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board
