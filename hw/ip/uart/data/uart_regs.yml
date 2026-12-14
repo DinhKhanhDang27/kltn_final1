@@ -1,0 +1,68 @@
+# Thanh ghi của UART0 (D49, D25, D33). Base 0x4000_0000 (spec §4), APB4 trực tiếp. Kiểu OpenTitan rút gọn.
+# Nguồn duy nhất: sinh rtl/uart_reg_{pkg,top}.sv, sw/uart_regs.h và bảng trong doc/SPEC.md.
+name: uart
+bus: apb4
+addr_width: 5
+desc: "UART 8N1 full duplex: baud NCO, FIFO TX/RX 16 byte, năm nguồn ngắt"
+registers:
+  - name: INTR_STATE
+    offset: 0x00
+    desc: "Trạng thái ngắt (w1c). tx_watermark, rx_watermark, tx_empty là sự kiện MỨC: bit được đặt lại mỗi cycle khi điều kiện còn đúng nên không xóa được cho tới khi điều kiện hết; rx_overflow và rx_frame_err là sự kiện XUNG, dính tới khi ghi 1"
+    fields:
+      - {name: tx_watermark, bits: "0", access: w1c, desc: "mức FIFO TX < FIFO_CTRL.txilvl"}
+      - {name: rx_watermark, bits: "1", access: w1c, desc: "mức FIFO RX >= FIFO_CTRL.rxilvl"}
+      - {name: tx_empty,     bits: "2", access: w1c, desc: "FIFO TX rỗng (bộ dịch có thể còn đang gửi byte cuối; xem STATUS.txidle)"}
+      - {name: rx_overflow,  bits: "3", access: w1c, desc: "một byte nhận xong khi FIFO RX đầy: byte bị bỏ"}
+      - {name: rx_frame_err, bits: "4", access: w1c, desc: "bit stop đọc ra 0: byte bị bỏ, không vào FIFO RX"}
+  - name: INTR_ENABLE
+    offset: 0x04
+    desc: "Cho phép ngắt; irq_o = |(INTR_STATE & INTR_ENABLE)"
+    fields:
+      - {name: tx_watermark, bits: "0", access: rw, reset: 0, desc: "cho phép tx_watermark"}
+      - {name: rx_watermark, bits: "1", access: rw, reset: 0, desc: "cho phép rx_watermark"}
+      - {name: tx_empty,     bits: "2", access: rw, reset: 0, desc: "cho phép tx_empty"}
+      - {name: rx_overflow,  bits: "3", access: rw, reset: 0, desc: "cho phép rx_overflow"}
+      - {name: rx_frame_err, bits: "4", access: rw, reset: 0, desc: "cho phép rx_frame_err"}
+  - name: CTRL
+    offset: 0x08
+    desc: "Điều khiển. nco = 2^20 * baud / f_clk (115200 @ 50 MHz = 2416, giá trị reset)"
+    fields:
+      - {name: tx_en,    bits: "0",     access: rw, reset: 0, desc: "1 = bộ phát bắt đầu byte mới khi FIFO TX có dữ liệu; 0 = byte đang gửi vẫn gửi xong, byte kế nằm lại trong FIFO"}
+      - {name: rx_en,    bits: "1",     access: rw, reset: 0, desc: "1 = bộ thu hoạt động; xuống 0 giữa chừng thì bỏ khung đang thu"}
+      - {name: loopback, bits: "2",     access: rw, reset: 0, desc: "1 = bộ thu nhận trực tiếp tín hiệu của bộ phát thay vì chân uart_rx_i; chân uart_tx_o vẫn phát"}
+      - {name: nco,      bits: "31:16", access: rw, reset: 2416, desc: "bước cộng của bộ NCO 16 bit; tick x16 mỗi lần tràn"}
+  - name: STATUS
+    offset: 0x0c
+    desc: "Trạng thái"
+    fields:
+      - {name: txfull,  bits: "0", access: ro, desc: "FIFO TX đầy (ghi WDATA bị bỏ)"}
+      - {name: txempty, bits: "1", access: ro, desc: "FIFO TX rỗng"}
+      - {name: txidle,  bits: "2", access: ro, desc: "FIFO TX rỗng và bộ phát không đang gửi khung"}
+      - {name: rxfull,  bits: "3", access: ro, desc: "FIFO RX đầy"}
+      - {name: rxempty, bits: "4", access: ro, desc: "FIFO RX rỗng"}
+      - {name: rxidle,  bits: "5", access: ro, desc: "bộ thu không đang thu khung"}
+  - name: RDATA
+    offset: 0x10
+    desc: "Byte ở đầu FIFO RX. Đọc thanh ghi này lấy byte ra khỏi FIFO; đọc khi rỗng trả 0 và không có tác dụng"
+    hw_re: true
+    fields:
+      - {name: data, bits: "7:0", access: ro, desc: "byte nhận được (0 nếu FIFO RX rỗng)"}
+  - name: WDATA
+    offset: 0x14
+    desc: "Ghi một byte vào FIFO TX; khi FIFO đầy byte bị bỏ"
+    fields:
+      - {name: data, bits: "7:0", access: wo, desc: "byte cần gửi; mỗi lần ghi là một lần đẩy"}
+  - name: FIFO_CTRL
+    offset: 0x18
+    desc: "Xóa FIFO và ngưỡng watermark (số byte, 0..16)"
+    fields:
+      - {name: rxrst,  bits: "0",    access: w1p, desc: "ghi 1: xóa FIFO RX"}
+      - {name: txrst,  bits: "1",    access: w1p, desc: "ghi 1: xóa FIFO TX (byte đang gửi vẫn gửi xong)"}
+      - {name: rxilvl, bits: "6:2",  access: rw, reset: 1, desc: "rx_watermark khi mức FIFO RX >= rxilvl"}
+      - {name: txilvl, bits: "11:7", access: rw, reset: 1, desc: "tx_watermark khi mức FIFO TX < txilvl"}
+  - name: FIFO_STATUS
+    offset: 0x1c
+    desc: "Mức FIFO hiện tại (0..16)"
+    fields:
+      - {name: txlvl, bits: "4:0",   access: ro, desc: "số byte trong FIFO TX"}
+      - {name: rxlvl, bits: "20:16", access: ro, desc: "số byte trong FIFO RX"}

@@ -1,0 +1,21 @@
+# Cấu hình test của uart — chạy: make sim IP=uart [SUITE=smoke|regress|full] [TEST="t1 t2"]
+# Bench `uart`: bộ TEST-UART1…UART7 (SPEC BLK-UART-001 mục Kiểm chứng).
+#   UART1 test_reset_values, test_reg_access
+#   UART2 test_tx_frames_115200, test_tx_bauds, test_tx_status_flags, test_tx_en_gating, test_tx_fifo_full_and_reset
+#   UART3 test_rx_basic, test_rx_bauds, test_rx_baud_tolerance, test_rx_glitch, test_rx_frame_err,
+#         test_rx_overflow, test_rx_en_gating
+#   UART4 test_watermarks, test_fifo_reset_and_empty_read
+#   UART5 test_loopback      UART6 test_irq_sources      UART7 test_random_duplex
+benches:
+  uart:
+    toplevel: uart
+    module: test_uart
+    configs:
+      default: {}                                   # IP không có tham số
+suites:
+  smoke:
+    - {bench: uart, sims: [icarus], configs: [default], tests: [test_reset_values, test_tx_frames_115200, test_rx_basic, test_loopback]}
+  regress:
+    - {bench: uart, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: uart, sims: [icarus, verilator], configs: all, tests: all}

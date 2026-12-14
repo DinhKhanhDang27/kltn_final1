@@ -1,0 +1,8 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-14T19:33:44,379960a-dirty,uart,uart,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},3,1,FAIL,10.1,util/flow/simflow.py sim uart --suite smoke
+2026-12-14T19:34:01,379960a-dirty,uart,uart,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},17,2,FAIL,70.8,util/flow/simflow.py sim uart --suite regress
+2026-12-14T19:35:21,379960a-dirty,uart,uart,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},2,0,PASS,13.2,util/flow/simflow.py sim uart --suite regress --test test_reg_access --test test_random_duplex
+2026-12-14T19:36:36,379960a-dirty,uart,uart,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},19,0,PASS,97.0,util/flow/simflow.py sim uart --suite regress
+2026-12-14T20:00:37,379960a-dirty,uart,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,29,0,PASS,,util/flow/simflow.py mutate uart
+2026-12-14T20:00:49,379960a-dirty,uart,uart,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},19,0,PASS,100.1,util/flow/simflow.py sim uart --suite full
+2026-12-14T20:02:29,379960a-dirty,uart,uart,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},19,0,PASS,29.8,util/flow/simflow.py sim uart --suite full

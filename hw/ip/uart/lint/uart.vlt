@@ -1,0 +1,5 @@
+// Waiver của IP uart (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// uart_reg_top do reggen sinh: wdata là bus ghi 32 bit dùng chung; không thanh ghi nào dùng bit 15:12
+// (FIFO_CTRL chỉ tới bit 11, CTRL dùng bit 31:16 và 2:0), nên Verilator báo các bit này không dùng.
+lint_off -rule UNUSEDSIGNAL -file "*/uart_reg_top.sv" -match "*'wdata'*"
