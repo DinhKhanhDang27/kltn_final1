@@ -1,0 +1,42 @@
+# File mẫu cho test của reggen: phủ mọi kiểu truy cập, field nhiều bit, field lệch vị trí, hw_re
+name: demo
+bus: apb4
+addr_width: 8
+desc: "Khối thanh ghi mẫu để kiểm chứng generator"
+registers:
+  - name: ID
+    offset: 0x00
+    desc: "Mã nhận dạng (ro, phần cứng cấp)"
+    fields:
+      - {name: id, bits: "31:0", access: ro, desc: "giá trị cố định do phần cứng cấp"}
+  - name: CTRL
+    offset: 0x04
+    desc: "Điều khiển (rw + w1p)"
+    fields:
+      - {name: en, bits: "0", access: rw, reset: 1, desc: "bật khối"}
+      - {name: mode, bits: "5:4", access: rw, reset: 2, desc: "chế độ 2 bit"}
+      - {name: start, bits: "8", access: w1p, desc: "ghi 1 để bắt đầu"}
+      - {name: cfg, bits: "31:24", access: rw, reset: 0xa5, desc: "cấu hình 8 bit ở bit cao"}
+  - name: IRQ_STATUS
+    offset: 0x08
+    desc: "Trạng thái ngắt (w1c)"
+    fields:
+      - {name: done, bits: "0", access: w1c, desc: "xong"}
+      - {name: err, bits: "3:1", access: w1c, desc: "mã lỗi 3 bit"}
+  - name: DATA
+    offset: 0x0c
+    desc: "Dữ liệu ghi vào FIFO (wo)"
+    fields:
+      - {name: word, bits: "31:0", access: wo, desc: "word dữ liệu"}
+  - name: RES
+    offset: 0x10
+    desc: "Kết quả (ro) — đọc tạo xung pop"
+    hw_re: true
+    fields:
+      - {name: value, bits: "15:0", access: ro, desc: "giá trị kết quả"}
+      - {name: valid, bits: "31", access: ro, desc: "có kết quả"}
+  - name: SCRATCH
+    offset: 0xfc
+    desc: "Thanh ghi nháp ở cuối cửa sổ (rw)"
+    fields:
+      - {name: val, bits: "31:0", access: rw, desc: "giá trị nháp"}

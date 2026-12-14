@@ -51,3 +51,13 @@ hw/dv/ref/*/sim_build*
 # bản tạm của lần chạy cuối; nguồn chính: results/syn_fpga/summary.csv
 fpga/de2-115/synth_compare/results.csv
 .*.build.md
+
+# Cài đặt Claude Code riêng của từng người (model, effort...)
+.claude/settings.local.json
+fpga/de2-115/synth_prim/out_*
+fpga/de2-115/synth_prim/conv/
+fpga/de2-115/synth_prim/db/
+fpga/de2-115/synth_prim/incremental_db/
+fpga/de2-115/synth_prim/*.qsf
+fpga/de2-115/synth_prim/*.sdc
+fpga/de2-115/synth_prim/*.qpf

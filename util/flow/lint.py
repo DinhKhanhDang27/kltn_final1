@@ -15,6 +15,7 @@ Exit 1 nếu có cảnh báo/lỗi chưa được waive.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -52,12 +53,18 @@ def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
     if rc:
         ok = False; print("    " + out.replace("\n", "\n    "))
     # 1b. Icarus elaborate: nghiêm hơn Verilator ở vài điểm (vd. dùng tín hiệu trước khi khai báo)
-    cmd = ["iverilog", "-g2012", "-o", "/dev/null", "-s", ip.data["top"]] + [f"-I{p}" for p in incs]
-    rc, out = run(cmd + [str(p) for p in files])
-    errs = [l for l in out.splitlines() if "error" in l.lower()]
-    print(f"  [{'OK' if rc == 0 else 'FAIL'}] iverilog elaborate")
-    if rc:
-        ok = False; print("    " + "\n    ".join(errs or out.splitlines()[-5:]))
+    is_pkg = any(re.search(rf"^\s*package\s+{re.escape(ip.data['top'])}\b", (ip.dir / f).read_text(), re.M)
+                 for f in ip.data["rtl"])
+    if is_pkg:
+        # Icarus cần ít nhất một module; package được kiểm khi IP dùng nó elaborate
+        print("  [SKIP] iverilog elaborate (IP chỉ gồm package)")
+    else:
+        cmd = ["iverilog", "-g2012", "-o", "/dev/null", "-s", ip.data["top"]] + [f"-I{p}" for p in incs]
+        rc, out = run(cmd + [str(p) for p in files])
+        errs = [l for l in out.splitlines() if "error" in l.lower()]
+        print(f"  [{'OK' if rc == 0 else 'FAIL'}] iverilog elaborate")
+        if rc:
+            ok = False; print("    " + "\n    ".join(errs or out.splitlines()[-5:]))
     # 2. Verible lint
     vbw = sorted((ip.dir / "lint").glob("*.vbw"))
     cmd = [verible("verible-verilog-lint"), f"--rules_config={RULES}"]

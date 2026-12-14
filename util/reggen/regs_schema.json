@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "svp/regs",
+  "title": "Mô tả thanh ghi của IP (D25, D33) — hw/<loại>/<ip>/data/<ip>_regs.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "bus", "addr_width", "registers"],
+  "properties": {
+    "name":       {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Trùng tên IP"},
+    "bus":        {"enum": ["apb4"], "description": "Giao tiếp bus của khối thanh ghi (APB4 Completer, D33)"},
+    "addr_width": {"type": "integer", "minimum": 4, "maximum": 16,
+                   "description": "Số bit địa chỉ byte được giải mã trong khối (cửa sổ 2^addr_width byte)"},
+    "desc":       {"type": "string"},
+    "registers":  {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "offset", "desc", "fields"],
+      "properties": {
+        "name":   {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "offset": {"type": "integer", "minimum": 0, "multipleOf": 4},
+        "desc":   {"type": "string", "minLength": 3},
+        "hw_re":  {"type": "boolean", "description": "Sinh xung <reg>_re (1 cycle sau lần đọc hợp lệ), vd. pop FIFO"},
+        "fields": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["name", "bits", "access", "desc"],
+          "properties": {
+            "name":   {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "bits":   {"type": "string", "pattern": "^([0-9]|[12][0-9]|3[01])(:([0-9]|[12][0-9]|3[01]))?$"},
+            "access": {"enum": ["rw", "ro", "wo", "w1c", "w1p"],
+                       "description": "rw: đọc/ghi; ro: phần cứng cấp giá trị; wo: chỉ ghi, đọc ra 0, kèm xung _qe; w1c: phần cứng đặt (set), ghi 1 để xóa, set thắng nếu trùng cycle; w1p: ghi 1 tạo xung 1 cycle, đọc ra 0"},
+            "reset":  {"type": "integer", "minimum": 0},
+            "desc":   {"type": "string", "minLength": 3}
+          }}}
+      }}}
+  }
+}

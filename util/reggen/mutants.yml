@@ -1,0 +1,56 @@
+# Mutation test cho generator reggen (CLAUDE.md rule 6, rule 11) — chạy: make mutate-reggen
+# Mỗi mutant sửa mã sinh RTL/C/MD trong reggen.py; bộ test (test_reggen.py, gồm cả test RTL cocotb) phải FAIL.
+file: util/reggen/reggen.py
+mutants:
+  - id: R1
+    note: ghi thanh ghi rw cả khi đọc (we → hit)
+    from: 'f"    else if (we_{rl}) {n}_q <= wdata{sl};",'
+    to:   'f"    else if (hit_{rl}) {n}_q <= wdata{sl};",'
+  - id: R2
+    note: xung _qe của field wo không bao giờ lên
+    from: 'f"      {n}_qe_q <= we_{rl};",'
+    to:   'f"      {n}_qe_q <= 1''b0;",'
+  - id: R3
+    note: w1c đảo nghĩa (ghi 1 thì giữ, ghi 0 thì xóa)
+    from: '({n}_q & ~{n}_clr) |",'
+    to:   '({n}_q & {n}_clr) |",'
+  - id: R4
+    note: w1c — lệnh xóa thắng set của phần cứng (mất sự kiện)
+    from: 'f"      hw2reg_i.{n}_set;",'
+    to:   'f"      (hw2reg_i.{n}_set & ~{n}_clr);",'
+  - id: R5
+    note: w1p giữ giá trị thay vì thành xung 1 cycle
+    from: 'f"    else {n}_q <= {{{f.width}{{we_{rl}}}}} & wdata{sl};",'
+    to:   'f"    else if (we_{rl}) {n}_q <= wdata{sl};",'
+  - id: R6
+    note: xung hw_re (đọc) không bao giờ lên
+    from: 'f"    else {rl}_re_q <= re_{rl};",'
+    to:   'f"    else {rl}_re_q <= 1''b0;",'
+  - id: R8
+    note: cho phép ghi với PSTRB không đủ 4 byte
+    from: "assign full_strb = (apb_req_i.pstrb == 4'b1111);"
+    to:   "assign full_strb = (apb_req_i.pstrb != 4'b0000);"
+  - id: R9
+    note: giao dịch lỗi vẫn trả dữ liệu đọc
+    from: "err ? '0 : rdata;"
+    to:   "rdata;"
+  - id: R10
+    note: giao dịch lỗi vẫn thực hiện ghi
+    from: "assign wr_ok     = access & apb_req_i.pwrite & ~err;"
+    to:   "assign wr_ok     = access & apb_req_i.pwrite;"
+  - id: R11
+    note: field ro đọc ra 0 thay vì hw2reg
+    from: 'parts.append(f"rdata{sl} = hw2reg_i.{n};")'
+    to:   'parts.append(f"rdata{sl} = ''0;")'
+  - id: R12
+    note: sai giá trị reset của field wo
+    from: 'f"      {n}_q    <= {rv};",'
+    to:   'f"      {n}_q    <= ''1;",'
+  - id: R13
+    note: mask trong C header lệch 1 bit
+    from: "mask = ((1 << f.width) - 1) << f.lsb"
+    to:   "mask = ((1 << f.width) - 1) << (f.lsb + 1)"
+  - id: R14
+    note: offset trong C header sai (đổi sang thập phân sai chữ số)
+    from: 'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset:03x}u"'
+    to:   'f"#define {m.NAME}_{r.name}_OFFSET 0x{r.offset + 4:03x}u"'

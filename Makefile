@@ -10,7 +10,7 @@ CONFIG ?=
 FIX    ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help ips gen check lint sim regress mutate test-util tools syn-fpga docs hooks clean
+.PHONY: help ips gen check lint sim regress mutate test-util mutate-reggen tools syn-fpga docs hooks clean
 
 help:  ## In danh sách lệnh
 	@echo "Dùng: make <lệnh> [IP=<ip>] [SUITE=smoke|regress|full] [SIM=icarus|verilator] [CONFIG=<cfg>]"
@@ -39,6 +39,9 @@ regress:  ## Chạy SUITE (mặc định regress) cho mọi IP có dv/tests.yml
 mutate:  ## Mutation test: make mutate IP=sha256_engine
 	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
 	@$(ENV) $(PY) util/flow/simflow.py mutate $(IP)
+
+mutate-reggen:  ## Mutation test cho generator thanh ghi (util/reggen/mutants.yml)
+	@$(ENV) $(PY) util/reggen/mutate.py
 
 tools:  ## Kiểm phiên bản tool so với tools/versions.yml
 	@bash util/check_tools.sh
