@@ -104,7 +104,7 @@ Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar
 | M0 | Ibex instruction (OBI→AXI) | Chỉ đọc |
 | M1 | Ibex data (OBI→AXI) | Đọc và ghi |
 | M2 | DMA | Burst |
-| M3 | SYSDBG — System Bus Access của Debug Module | Chỉ FPGA, đọc/ghi từng word (mục 8.2) |
+| M3 | SYSDBG — System Bus Access của Debug Module | Cả FPGA và ASIC, đọc/ghi từng word (mục 8.2) |
 
 - **Slave:** S0–S7 theo memory map (mục 4). Địa chỉ không thuộc slave nào → DECERR.
 - Phân xử: round-robin trên mỗi slave. Không hỗ trợ truyền xen kẽ (interleave) giữa các ID khác nhau ở v1.
@@ -148,7 +148,7 @@ Cổng dữ liệu AXI4-Stream của SHA cluster **không** nằm trên crossbar
 |---|---|---|---|---|---|
 | `0x0000_0000` | 16 KB | S0 | BootROM | ✅ | 2 KB |
 | `0x1000_0000` | 64 KB | S1 | SRAM on-chip | ✅ | 8 KB |
-| `0x1A11_0000` | 4 KB | S7 | Debug ROM/RAM của SYSDBG (`DmBaseAddr` mặc định của Ibex; Ibex nhảy vào đây khi vào debug mode) | ✅ | ❌ |
+| `0x1A11_0000` | 4 KB | S7 | Debug ROM/RAM của SYSDBG (`DmBaseAddr` mặc định của Ibex; Ibex nhảy vào đây khi vào debug mode) | ✅ | ✅ |
 | `0x4000_0000` | 1 MB | S3 | Vùng APB (mục 4.1) | ✅ | ✅ |
 | `0x5001_0000` | 64 KB | S4 | Thanh ghi DMA | ✅ | ✅ |
 | `0x5002_0000` | 64 KB | S5 | Thanh ghi GbE MAC/UDP | ✅ | ❌ |
@@ -425,7 +425,7 @@ Khác v0.2: lỗi là cờ bit dính `ERR_FLAGS` (không phải mã số); messa
 - Thành phần: Debug Module (`pulp-platform/riscv-dbg`, vendor), DTM của đồ án (`sysdbg_dtm`, theo RISC-V Debug Specification 0.13.2 mục 6) và bộ bọc FPGA `sld_virtual_jtag` của Quartus (đi qua cáp USB-Blaster, không tốn chân GPIO).
 - Hai cổng bus của Debug Module: **slave** (debug ROM/RAM) tại `0x1A11_0000`, 4 KB, trùng `DmBaseAddr` mặc định của Ibex (`DmHaltAddr = 0x1A11_0800`, `DmExceptionAddr = 0x1A11_0808`); **master SBA** (M3) để debugger đọc/ghi bộ nhớ khi CPU chạy. Cả hai ở giao diện req/gnt/rvalid, nối vào crossbar bằng adapter của pulp axi khi ghép SoC.
 - Ibex: nối `debug_req_i`; bật `DbgTriggerEn` để có breakpoint phần cứng (quyết định khi ghép SoC).
-- Chưa kiểm bằng OpenOCD/gdb trên board; phương án dự phòng nếu `sld_virtual_jtag` không chạy với OpenOCD: đưa TCK/TMS/TDI/TDO ra header GPIO. Cấu hình ASIC bỏ khối này.
+- Chưa kiểm bằng OpenOCD/gdb trên board; phương án dự phòng nếu `sld_virtual_jtag` không chạy với OpenOCD: đưa TCK/TMS/TDI/TDO ra header GPIO. **Cấu hình ASIC giữ khối này (D79):** vào bằng 5 chân JTAG của chip (`TCK`, `TMS`, `TDI`, `TDO`, `TRSTn`) qua TAP thật (`dmi_jtag_tap`), DTM, Debug Module; cho phép đọc/ghi bus qua SBA và dừng/chạy từng lệnh CPU. Khác FPGA chỉ ở lớp TAP: FPGA đi qua `sld_virtual_jtag` (USB-Blaster) hoặc chân header GPIO.
 
 ### 8.3 Ngoại vi chưa nằm trong đợt đầu
 CLINT, PLIC, SPI0, SD host và VGA giữ nguyên mô tả ở mục 4.1 và 8; làm ở bước ghép SoC hoặc sau.

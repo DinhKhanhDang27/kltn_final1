@@ -477,3 +477,9 @@
   4. **SYSDBG giữ trong phạm vi (D47) và thử trên FPGA:** DE2-115 có JTAG (USB-Blaster trên board, chuỗi JTAG nối FPGA, manual v2.3 mục 4), nên debug qua `sld_virtual_jtag` + USB-Blaster là đường chính. Lần chạy board đầu dùng UART và công cụ debug phần cứng của Quartus (SignalTap, In-System Memory Content Editor); SYSDBG tích hợp vào SoC sau khi lần chạy đầu ổn, rồi mới làm các bước B–E (hạ tầng vendor, adapter TAP thật, bench end-to-end, thử OpenOCD).
   5. Viết hai spec: SoC (chuyển `soc_spec.md` sang khung BLK_TEMPLATE + PDF) và boot spec (mới).
 - **Đã loại:** làm Yosys gate và PD sớm; coi SYSDBG là bắt buộc cho lần chạy board đầu.
+
+## [2026-12-14] D79 — ASIC giữ SYSDBG: 5 chân JTAG vào chip để đọc/ghi bus và debug CPU (sửa D47, D53 phần "ASIC bỏ khối này")
+- **Quyết định (người dùng):** cấu hình ASIC có khối SYSDBG; đầu vào là 5 chân JTAG (`TCK`, `TMS`, `TDI`, `TDO`, `TRSTn`), dùng để đọc/ghi và debug. Trên ASIC dùng TAP thật của upstream (`dmi_jtag_tap`), cùng DTM, Debug Module (SBA đọc/ghi bus, debug ROM và `debug_req` cho CPU) như FPGA. Chỉ lớp TAP khác: FPGA dùng `sld_virtual_jtag` (USB-Blaster) hoặc chân header GPIO. Vùng debug `0x1A11_0000` và master SBA M3 có ở cả hai cấu hình.
+- **Lý do:** trên ASIC không có Quartus, SignalTap hay Memory Editor (là công cụ chỉ chạy trên FPGA); SYSDBG là đường truy cập duy nhất từ chân JTAG vào bên trong chip để bring-up silicon. Hợp D59 (một SoC cho hai đích).
+- **Hệ quả:** adapter TAP thật (bước C của kế hoạch SYSDBG) và bench OpenOCD `remote_bitbang` là bắt buộc, không còn tùy chọn; `top_asic` thêm 5 chân JTAG; diện tích debug ROM/RAM và DM tính vào ngân sách ASIC.
+- **Đã loại:** ASIC không có debug qua JTAG (chỉ UART): chip treo thì không có đường quan sát.
