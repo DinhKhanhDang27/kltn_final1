@@ -6,7 +6,9 @@ Một IP có thể có nhiều bench (testbench cho từng khối con và cho to
 
   simflow.py sim <ip> [--suite S] [--bench B] [--sim icarus|verilator] [--config C] [--test T ...] [--seed N]
   simflow.py regress [--suite S]           chạy suite S cho mọi IP có dv/tests.yml
-  simflow.py mutate <ip> [--id M ...]      chạy mutation test; exit 1 nếu có mutant lọt
+  simflow.py mutate <ip> [--id M ...] [--no-fail-fast]
+                                           chạy mutation test; exit 1 nếu có mutant lọt. Mặc định dừng ở test FAIL
+                                           đầu tiên của mỗi mutant (COCOTB_MAX_FAILURES = 1)
 
 dv/tests.yml:
   benches:
@@ -203,6 +205,13 @@ def cmd_regress(a) -> int:
     return rc
 
 
+def mutation_extra_env(no_fail_fast: bool) -> dict:
+    """Mutation chỉ cần MỘT test FAIL để coi mutant bị bắt: dừng regress ở lần FAIL đầu (COCOTB_MAX_FAILURES = 1).
+    --no-fail-fast chạy hết bench (để xem mutant bị bắt bởi những test nào). Khi dừng sớm, cocotb tính các test
+    chưa chạy là FAIL nên số "F" trong dòng kết quả gồm cả chúng (ví dụ 9P/11F)."""
+    return {} if no_fail_fast else {"COCOTB_MAX_FAILURES": "1"}
+
+
 def cmd_mutate(a) -> int:
     ips = ipgen.discover()
     ip = ips[a.ip]
@@ -224,7 +233,8 @@ def cmd_mutate(a) -> int:
             res = []
             for c in m.get("configs", bspec["configs"]):
                 ok, bad, _ = run_one(a.ip, m["bench"], sim, c, bspec["tests"], root=troot,
-                                     build_root=troot / "build", quiet=True)
+                                     build_root=troot / "build", quiet=True,
+                                     extra_env=mutation_extra_env(a.no_fail_fast))
                 res.append(f"{c}:{ok}P/{bad}F")
                 if bad:
                     break                           # đã bắt được, không cần chạy cấu hình còn lại
@@ -251,7 +261,7 @@ def main() -> int:
     s.add_argument("--test", action="append"); s.add_argument("--seed", type=int)
     r = sub.add_parser("regress"); r.add_argument("--suite", default="regress"); r.add_argument("--seed", type=int)
     m = sub.add_parser("mutate"); m.add_argument("ip"); m.add_argument("--id", action="append")
-    m.add_argument("--sim")
+    m.add_argument("--sim"); m.add_argument("--no-fail-fast", action="store_true")
     a = ap.parse_args()
     return {"sim": cmd_sim, "regress": cmd_regress, "mutate": cmd_mutate}[a.cmd](a)
 

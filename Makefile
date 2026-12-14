@@ -29,16 +29,16 @@ check:  ## Kiểm manifest + mọi file sinh ra còn khớp nguồn + phiên b�
 lint:  ## Lint RTL (Verilator -Wall + Verible lowRISC + format). FIX=1 để tự định dạng
 	@$(ENV) $(PY) util/flow/lint.py $(IP) $(if $(FIX),--fix-format)
 
-sim:  ## Mô phỏng một IP: make sim IP=sha256_engine [SUITE=..] [SIM=..] [CONFIG=..]
+sim:  ## Mô phỏng một IP: make sim IP=sha256_engine [SUITE=..] [SIM=..] [CONFIG=..] [TEST="t1 t2"]
 	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
-	@$(ENV) $(PY) util/flow/simflow.py sim $(IP) --suite $(SUITE) $(if $(SIM),--sim $(SIM)) $(if $(CONFIG),--config $(CONFIG))
+	@$(ENV) $(PY) util/flow/simflow.py sim $(IP) --suite $(SUITE) $(if $(SIM),--sim $(SIM)) $(if $(CONFIG),--config $(CONFIG)) $(foreach t,$(TEST),--test $(t))
 
 regress:  ## Chạy SUITE (mặc định regress) cho mọi IP có dv/tests.yml
 	@$(ENV) $(PY) util/flow/simflow.py regress --suite $(SUITE)
 
-mutate:  ## Mutation test: make mutate IP=sha256_engine
+mutate:  ## Mutation test: make mutate IP=sha256_engine [ID="M1 M2"] [NOFF=1: chạy hết test, không dừng sớm]
 	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
-	@$(ENV) $(PY) util/flow/simflow.py mutate $(IP)
+	@$(ENV) $(PY) util/flow/simflow.py mutate $(IP) $(foreach i,$(ID),--id $(i)) $(if $(NOFF),--no-fail-fast)
 
 mutate-reggen:  ## Mutation test cho generator thanh ghi (util/reggen/mutants.yml)
 	@$(ENV) $(PY) util/reggen/mutate.py
