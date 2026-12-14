@@ -59,5 +59,6 @@
 - [x] 5 ngoại vi gộp vào `main` (phiên 05): UART, GPIO, TIMER, SYSCTRL (mutation 100%) và SYSDBG draft; chưa tổng hợp Quartus, chưa chạy lại `full` sau gộp
 - [x] D56–D59, D77–D80: tên `*_wrapper`, vendor hay tự viết, một SoC cho FPGA và ASIC, bỏ flash NOR, hai mạng bus AXI + APB, debug bằng cầu JTAG → AXI master
 - [x] Hai spec (D81, 2026-12-15): `docs/spec/soc/SPEC.md` (BLK-SOC-001) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001), có PDF; chưa có RTL SoC nên chưa có kết quả mức SoC
-- [ ] **Việc tiếp theo:** gỡ `hw_re` giả của TIMER và SYSCTRL → `full` + mutation + Quartus cho 5 IP → kế hoạch ghép SoC tối thiểu chạy board (xem `notes/sessions/2026-12-14_session05.md`, mục "Phần 3")
+- [x] Phiên 05 phần 4 (2026-12-15): gỡ `hw_re` giả, `full` + mutation 124/124 và Quartus cho 5 IP; công cụ `util/diagram` (D82, quy tắc 13) + 23 hình sinh từ mã; spec SoC v0.6, boot v0.2 có hình (chưa commit)
+- [ ] **Việc tiếp theo:** sửa 5/33 mutant sống của `util/diagram`, chạy `make check lint`, commit theo nhóm → kế hoạch ghép SoC tối thiểu chạy board (plan mode; xem `notes/sessions/2026-12-14_session05.md`, "Phần 4")
 - [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD

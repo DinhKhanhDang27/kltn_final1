@@ -514,3 +514,9 @@
 - **Lý do (người dùng):** hình đẹp, nhất quán, không tràn chữ, mũi tên không đè nhau; hình vẽ tay bằng tọa độ cứng (9 SVG cũ) dễ lỗi và khó sửa.
 - **Đã loại:** graphviz `dot` (định tuyến trực giao, cổng và nhóm lồng nhau yếu); tự viết bộ định tuyến (tốn công, dễ lỗi); `.drawio` làm nguồn chân lý (không tự bố trí được, không bảo đảm đẹp, phải viết lại bộ vẽ draw.io để xuất).
 - **Giới hạn:** chưa kiểm hiển thị `.drawio` bằng chính draw.io (không có trên máy dựng); đo chữ dùng bố cục BASIC của Pillow (sai khác < 1,5% so với raqm, đã nằm trong hệ số an toàn 3%); Node và elkjs là phụ thuộc mới (`bash util/diagram/setup.sh`).
+
+## [2026-12-15] D83 — Tên mạng bus: `axi_interconnect` và `apb_interconnect`
+- **Quyết định (người dùng):** hai mạng bus của SoC (D78) gọi thống nhất là `axi_interconnect` (AXI4) và `apb_interconnect` (APB). Lớp ghép dùng Emacs AUTO nên theo D56 mang hậu tố `_wrapper`: `axi_interconnect_wrapper` (bọc `axi_xbar` của `pulp-platform/axi`) và `apb_interconnect_wrapper` (cầu AXI→APB, bộ giải mã địa chỉ). Thay các tên `axi_xbar_wrapper` và `apb_subsystem_wrapper` cũ. Quy tắc ghi ở `docs/guidelines/naming_and_coding.md` v1.2, mục 1.
+- **Lý do:** `interconnect` là thuật ngữ AMBA cho cả hai mạng; phía APB chỉ có một master nên gọi `xbar` không chính xác.
+- **Đã loại:** `soc_axi_xbar_wrapper` / `soc_apb_xbar_wrapper` (đề xuất đầu: tiền tố `soc_` và `xbar`); `bus_fabric_*`.
+- **Hệ quả:** `apb_interconnect_wrapper` chỉ gồm cầu và bộ giải mã. Spec SoC v0.7 vẫn mô tả khối này có cả ngoại vi APB và gom ngắt: cần tách khi viết RTL (ngoại vi và gom ngắt đặt ở `top_*`), ghi ở kế hoạch ghép SoC. Nhãn "AXI4 crossbar" trong sơ đồ `soc_arch` là chữ mô tả, giữ nguyên.
