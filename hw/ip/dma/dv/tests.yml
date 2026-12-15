@@ -1,0 +1,31 @@
+# Cấu hình test của dma — chạy: make sim IP=dma [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
+# dma_tb.sv là wrapper chỉ dùng cho test (cổng AXI theo tiền tố s_axi_*, m_axi_*, ép RRESP lỗi).
+benches:
+  dma:
+    toplevel: dma_tb
+    module: test_dma
+    extra_rtl: [dv/dma_tb.sv]
+    configs:
+      b16: {DmaMaxBurst: 16, IdWidth: 4}
+      b1:  {DmaMaxBurst: 1,  IdWidth: 4}       # crossbar BurstEn = 0
+      b5:  {DmaMaxBurst: 5,  IdWidth: 2}       # không lũy thừa 2
+      bad_burst0:  {DmaMaxBurst: 0,  _expect: elab_fail, _expect_msg: 'DmaMaxBurst must be in 1\.\.16'}
+      bad_burst17: {DmaMaxBurst: 17, _expect: elab_fail, _expect_msg: 'DmaMaxBurst must be in 1\.\.16'}
+  integ:
+    toplevel: dma_cluster_tb
+    module: test_dma_cluster
+    extra_ips: [sha256_cluster]
+    extra_rtl: [dv/dma_cluster_tb.sv]
+    configs:
+      n2: {NumCores: 2, DmaMaxBurst: 16, IdWidth: 4}
+      n4b1: {NumCores: 4, DmaMaxBurst: 1, IdWidth: 4}
+suites:
+  smoke:
+    - {bench: dma, sims: [icarus], configs: [b16], tests: [test_dm1_basic, test_dm2_partial_last_word]}
+    - {bench: integ, sims: [icarus], configs: [n2], tests: all}
+  regress:
+    - {bench: dma, sims: [icarus], configs: all, tests: all}
+    - {bench: integ, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: dma, sims: [icarus, verilator], configs: all, tests: all}
+    - {bench: integ, sims: [icarus, verilator], configs: all, tests: all}

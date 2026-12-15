@@ -1,0 +1,8 @@
+// Waiver của IP dma (CLAUDE.md quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// rd_ok do reggen sinh cho mọi khối; chỉ khối có thanh ghi hw_re mới dùng. Trong dma_reg_top nó không dùng.
+lint_off -rule UNUSEDSIGNAL -file "*/dma_reg_top.sv" -match "*rd_ok*"
+// SRC_ADDR căn 4 byte: hai bit thấp của địa chỉ nguồn bị bỏ qua có chủ đích (SPEC mục thanh ghi).
+lint_off -rule UNUSEDSIGNAL -file "*/dma_engine.sv" -match "*'src_addr_i'*"
+// burst_len chỉ cần chỉ số word trong trang 4 KB (addr[11:2]) của địa chỉ đã căn 4 byte.
+lint_off -rule UNUSEDSIGNAL -file "*/dma_engine.sv" -match "*'addr'*"
