@@ -1,7 +1,7 @@
 # Phiên bản tool được cố định cho dự án (CLAUDE.md, quy tắc hạ tầng 8).
 # Đổi phiên bản = sửa file này + ghi quyết định trong notes/decisions.md + chạy lại regression.
 # Kiểm: make tools  (util/check_tools.sh). Mỗi mục: cmd = lệnh in phiên bản, expect = chuỗi phải có trong đầu ra.
-# Cập nhật: 2026-12-14.
+# Cập nhật: 2026-12-15.
 tools:
   verilator:     {expect: "Verilator 5.054",          cmd: "verilator --version",              src: "conda-forge (env soc)"}
   iverilog:      {expect: "version 13.0",             cmd: "iverilog -V",                      src: "conda-forge (env soc)"}
@@ -9,6 +9,8 @@ tools:
   cocotb:        {expect: "2.1.0",                    cmd: "python3 -c 'import cocotb;print(cocotb.__version__)'", src: "pip (env soc)"}
   pyyaml:        {expect: "6.0",                      cmd: "python3 -c 'import yaml;print(yaml.__version__)'",     src: "env soc"}
   jsonschema:    {expect: "4.26",                     cmd: "python3 -c 'import importlib.metadata as m;print(m.version(\"jsonschema\"))'", src: "conda-forge (env soc)"}
+  cocotbext_axi: {expect: "0.1.28",                   cmd: "python3 -c 'import cocotbext.axi as a;print(a.__version__)'", src: "pip (env soc), BFM AXI cho DV (D96), MIT"}
+  sby:           {expect: "SBY v0.70",                cmd: "sby --version",                    src: "oss-cad-suite, formal cho axi_xbar (D93)"}
   pytest:        {expect: "9.2",                      cmd: "python3 -c 'import pytest;print(pytest.__version__)'", src: "env soc"}
   sv2v:          {expect: "0.0.13",                   cmd: "sv2v --numeric-version",           src: "~/tools/sv2v (GitHub release)"}
   verible:       {expect: "v0.0-4298-g085eef05",      cmd: "verible-verilog-lint --version",   src: "~/tools/verible-v0.0-4298-g085eef05"}
