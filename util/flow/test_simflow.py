@@ -66,3 +66,20 @@ def test_elab_fail_end_to_end(tmp_path, sim):
     ok, bad, _ = simflow.run_one("prim_fifo_sync", "fifo", sim, "good_but_expected_bad", None, root=tmp_path,
                                  build_root=tmp_path / "build", quiet=True)
     assert (ok, bad) == (0, 1)
+
+
+def test_bench_sources_appends_extra_rtl(tmp_path):
+    (tmp_path / "dv").mkdir()
+    (tmp_path / "dv" / "tb.sv").write_text("module tb; endmodule\n")
+    base = [tmp_path / "rtl" / "a.sv"]
+    assert simflow.bench_sources(tmp_path, base, {}) == base
+    assert simflow.bench_sources(tmp_path, base, {"extra_rtl": ["dv/tb.sv"]}) == base + [tmp_path / "dv" / "tb.sv"]
+    with pytest.raises(SystemExit):
+        simflow.bench_sources(tmp_path, base, {"extra_rtl": ["dv/missing.sv"]})
+
+
+def test_merge_ip_sources_dedupes_and_puts_other_ips_first():
+    a, b, c = Path("a.sv"), Path("b.sv"), Path("c.sv")
+    files, incs = simflow.merge_ip_sources([b, c], [Path("i1")], [a, b], [Path("i1"), Path("i2")])
+    assert files == [a, b, c]
+    assert incs == [Path("i1"), Path("i2")]

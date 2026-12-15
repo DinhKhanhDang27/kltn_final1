@@ -13,6 +13,9 @@ Một IP có thể có nhiều bench (testbench cho từng khối con và cho to
 dv/tests.yml:
   benches:
     <bench>: {toplevel: <module>, module: <python test module>,
+              extra_ips: [<ip>],                                 # (tùy chọn) IP khác cùng biên dịch (test tích hợp); file lấy từ manifest của chúng
+              extra_rtl: [<file>],                               # (tùy chọn) file chỉ dùng cho test, tính từ thư mục IP,
+                                                                 # biên dịch sau file của manifest (ví dụ wrapper cổng rời)
               configs: {<cfg>: {<Tham số HDL>: <giá trị>}}}      # tham số cũng xuất ra env PARAM_<tên>
     Khóa bắt đầu bằng '_' trong một config không phải tham số HDL:
       _expect: elab_fail      config này PHẢI bị từ chối lúc elaborate (kiểm tham số sai, REQ-CFG-*):
@@ -114,6 +117,23 @@ def judge_elab_fail(built: bool, log_text: str, msg_re: str) -> tuple[int, int, 
     return 1, 0, []
 
 
+def merge_ip_sources(files: list[Path], incs: list[Path], more_files: list[Path],
+                     more_incs: list[Path]) -> tuple[list[Path], list[Path]]:
+    """Gộp nguồn của IP khác vào trước (để package của chúng được biên dịch trước), bỏ trùng, giữ thứ tự."""
+    out_f = list(dict.fromkeys([*more_files, *files]))
+    out_i = list(dict.fromkeys([*incs, *more_incs]))
+    return out_f, out_i
+
+
+def bench_sources(ip_dir: Path, files: list[Path], bc: dict) -> list[Path]:
+    """Danh sách file biên dịch của một bench: file manifest + extra_rtl (file chỉ dùng cho test)."""
+    extra = [ip_dir / f for f in bc.get("extra_rtl", [])]
+    for f in extra:
+        if not f.is_file():
+            raise SystemExit(f"extra_rtl: không có file {f}")
+    return list(files) + extra
+
+
 def parse_results(xml: Path) -> tuple[int, int, list[str]]:
     """(số PASS, số FAIL, danh sách test FAIL) từ results.xml của cocotb."""
     if not xml.is_file():
@@ -152,6 +172,10 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
     bc = load_tests_yml(ip)["benches"][bench]
     params, ctrl = split_config(bc["configs"][config])
     files, incs = ipgen.sources(ip_name, ips, root)
+    for dep in bc.get("extra_ips", []):
+        more_f, more_i = ipgen.sources(dep, ips, root)
+        files, incs = merge_ip_sources(files, incs, more_f, more_i)
+    files = bench_sources(ip.dir, files, bc)
     bdir = (build_root or REPO / "build" / "sim" / ip_name) / bench / f"{sim}_{config}"
     env = {f"PARAM_{k}": str(v) for k, v in params.items()}
     env.update({k: str(v) for k, v in (extra_env or {}).items()})

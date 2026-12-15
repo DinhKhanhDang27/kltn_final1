@@ -72,3 +72,14 @@ fpga/de2-115/synth_cluster/*.log
 .claude/worktrees/
 # Bộ vẽ sơ đồ: phụ thuộc Node cài bằng util/diagram/setup.sh
 util/diagram/node/node_modules/
+
+# Quartus synth_ip: sản phẩm build sinh ra bởi fpga/de2-115/synth_ip/run.sh (quy tắc 10: không commit file build).
+# Lưu ý: một số file của uart/gpio/timer/sysctrl/sysdbg đã được commit nhầm ở phiên trước; chúng vẫn được theo dõi.
+fpga/de2-115/synth_ip/out_*/
+fpga/de2-115/synth_ip/db/
+fpga/de2-115/synth_ip/incremental_db/
+fpga/de2-115/synth_ip/*.qpf
+fpga/de2-115/synth_ip/*.qsf
+fpga/de2-115/synth_ip/*.sdc
+fpga/de2-115/synth_ip/*.log
+fpga/de2-115/synth_ip/conv/
