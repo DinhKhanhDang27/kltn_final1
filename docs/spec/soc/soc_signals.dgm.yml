@@ -9,9 +9,11 @@ nodes:
   - {id: timer, label: "TIMER", sub: ["watchdog bark / bite"], class: periph}
   - {id: jtag, label: "Cầu JTAG → AXI", class: periph}
   - {id: sysctrl, label: "SYSCTRL", sub: ["RESET_CAUSE, bộ reset hệ thống"], class: logic}
-  - {id: soc, label: "Toàn SoC", sub: ["Ibex, bus, cluster, ngoại vi"], class: ip}
+  - {id: soc, label: "Toàn SoC", sub: ["bus, cluster, ngoại vi"], class: ip}
+  - {id: cpu, label: "Ibex", sub: ["giữ ở reset khi nạp JTAG"], class: cpu}
 edges:
   - {from: por, to: sysctrl, label: "rst_por_ni", class: rst}
   - {from: timer, to: sysctrl, label: "wdt_rst", class: rst}
-  - {from: jtag, to: sysctrl, label: "reset (TBD)", class: rst}
+  - {from: jtag, to: sysctrl, label: "yêu cầu reset (D88)", class: rst}
   - {from: sysctrl, to: soc, label: "rst_sys_no", class: rst}
+  - {from: sysctrl, to: cpu, label: "rst_cpu_no", class: rst}

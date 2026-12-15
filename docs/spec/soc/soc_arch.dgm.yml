@@ -2,7 +2,7 @@ diagram:
   id: soc_arch
   title: 'Kiến trúc SoC: master, crossbar AXI4, bộ nhớ và mạng APB'
   desc: 'Trong khung SoC, Ibex, DMA và cầu JTAG là bốn master của crossbar AXI4. Crossbar nối BootROM, SRAM, bộ điều khiển SDRAM, thanh ghi DMA, thanh ghi MAC và cầu AXI sang APB. Cầu APB là thanh bus nối
-    sáu khối ngoại vi: UART, GPIO, TIMER, SYSCTRL, cụm SHA-256, CLINT cùng PLIC. Ngoài khung SoC là chân JTAG, chip SDRAM, chân UART và chân GPIO.'
+    sáu khối ngoại vi: UART, GPIO, TIMER, SYSCTRL, cụm SHA-256, INTMAP. Ngoài khung SoC là chân JTAG, chip SDRAM, chân UART và chân GPIO.'
   direction: down
   fit:
     page: landscape
@@ -180,8 +180,8 @@ nodes:
   ports:
   - id: a
     side: north
-- id: plic
-  label: CLINT, PLIC
+- id: intmap
+  label: INTMAP
   class: periph
   group: soc
   ports:
@@ -264,7 +264,7 @@ edges:
   class: bus
   dir: both
 - from: apb.p5
-  to: plic.a
+  to: intmap.a
   class: bus
   dir: both
 - from: uart.pin

@@ -1,7 +1,7 @@
 diagram:
   id: soc_irq
-  title: "Ngắt: từ ngoại vi qua PLIC tới Ibex"
-  desc: "UART, GPIO, TIMER và cụm SHA-256 gửi ngắt mức vào PLIC; PLIC báo ngắt ngoài cho Ibex, còn CLINT báo ngắt timer và phần mềm."
+  title: "Ngắt: từ ngoại vi qua INTMAP tới Ibex"
+  desc: "UART, GPIO, TIMER và cụm SHA-256 gửi ngắt mức vào INTMAP; INTMAP gom thành irq_fast_i của Ibex và cấp ngắt phần mềm."
   direction: right
   fit: {page: landscape}
 nodes:
@@ -9,13 +9,11 @@ nodes:
   - {id: gpio, label: "GPIO", class: periph}
   - {id: timer, label: "TIMER", class: periph}
   - {id: sha, label: "SHA-256 cluster", class: accel}
-  - {id: plic, label: "PLIC", sub: ["ngắt ngoài, 1 target"], class: logic}
-  - {id: clint, label: "CLINT", sub: ["timer, phần mềm"], class: logic}
+  - {id: intmap, label: "INTMAP", sub: ["gom ngắt, mặt nạ, ngắt phần mềm"], class: logic}
   - {id: ibex, label: "Ibex", class: cpu}
 edges:
-  - {from: uart, to: plic, label: "nguồn 1", class: irq}
-  - {from: gpio, to: plic, label: "nguồn 2", class: irq}
-  - {from: timer, to: plic, label: "nguồn 3", class: irq}
-  - {from: sha, to: plic, label: "nguồn 6", class: irq}
-  - {from: plic, to: ibex, label: "irq_external", class: irq}
-  - {from: clint, to: ibex, label: "irq_timer, irq_software", class: irq}
+  - {from: uart, to: intmap, label: "nguồn 0", class: irq}
+  - {from: gpio, to: intmap, label: "nguồn 1", class: irq}
+  - {from: timer, to: intmap, label: "nguồn 2", class: irq}
+  - {from: sha, to: intmap, label: "nguồn 5", class: irq}
+  - {from: intmap, to: ibex, label: "irq_fast_i, irq_software_i", class: irq}
