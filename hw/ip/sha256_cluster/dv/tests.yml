@@ -18,6 +18,11 @@ benches:
       n2:  {NumCores: 2}
       n1:  {NumCores: 1}                                  # mốc so thông lượng (REQ-PERF-001)
       n2s: {NumCores: 2, InFifoDepth: 16, ResFifoDepth: 4, CpuFifoDepth: 4}   # FIFO nhỏ: backpressure
+      # REQ-CFG-001: tham số sai phải bị từ chối lúc elaborate (simflow _expect: elab_fail)
+      bad_cores0: {NumCores: 0, _expect: elab_fail, _expect_msg: 'NumCores must be in 1\.\.MaxCores'}
+      bad_cores9: {NumCores: 9, _expect: elab_fail, _expect_msg: 'NumCores must be in 1\.\.MaxCores'}
+      bad_infifo: {NumCores: 2, InFifoDepth: 12, _expect: elab_fail, _expect_msg: 'InFifoDepth must be a power of 2'}
+      bad_resfifo: {NumCores: 2, ResFifoDepth: 1, _expect: elab_fail, _expect_msg: 'ResFifoDepth must be a power of 2'}
 suites:
   smoke:
     - {bench: cluster, sims: [icarus], configs: [n4], tests: [test_reset_and_cfg, test_file_lengths_axis, test_hmac_rfc4231]}
@@ -33,3 +38,5 @@ suites:
               test_random_gaps_and_backpressure, test_soft_rst, test_perf_counters]
   full:
     - {bench: cluster, sims: [icarus, verilator], configs: all, tests: all}
+  cfg:
+    - {bench: cluster, sims: [icarus, verilator], configs: [bad_cores0, bad_cores9, bad_infifo, bad_resfifo], tests: all}

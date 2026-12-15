@@ -22,3 +22,47 @@ def test_cli_flag_and_make_variables(tmp_path):
     assert "--id M1 --id M2" in out and "--no-fail-fast" in out
     out = subprocess.run(["make", "-n", "mutate", "IP=x"], cwd=root, capture_output=True, text=True).stdout
     assert "--no-fail-fast" not in out
+
+
+# ---- config phải bị từ chối lúc elaborate (_expect: elab_fail)
+import pytest  # noqa: E402
+
+
+def test_split_config_separates_control_keys():
+    params, ctrl = simflow.split_config({"Depth": 3, "_expect": "elab_fail", "_expect_msg": "power of 2"})
+    assert params == {"Depth": 3}
+    assert ctrl == {"_expect": "elab_fail", "_expect_msg": "power of 2"}
+    assert simflow.split_config(None) == ({}, {})
+
+
+def test_elab_fail_requires_message():
+    with pytest.raises(SystemExit):
+        simflow.split_config({"Depth": 3, "_expect": "elab_fail"})
+    with pytest.raises(SystemExit):
+        simflow.split_config({"_expect": "maybe"})
+
+
+def test_judge_elab_fail():
+    assert simflow.judge_elab_fail(False, "ERROR: Depth must be a power of 2", "power of 2") == (1, 0, [])
+    assert simflow.judge_elab_fail(True, "", "power of 2")[1] == 1           # build được = FAIL
+    assert simflow.judge_elab_fail(False, "syntax error", "power of 2")[1] == 1   # lỗi khác = FAIL
+
+
+@pytest.mark.parametrize("sim", ["icarus", "verilator"])
+def test_elab_fail_end_to_end(tmp_path, sim):
+    """prim_fifo_sync với Depth = 3 phải bị từ chối ở cả hai simulator; Depth = 4 thì không."""
+    import shutil
+    root = Path(__file__).resolve().parents[2]
+    ip = tmp_path / "hw" / "prim" / "prim_fifo_sync"
+    shutil.copytree(root / "hw" / "prim" / "prim_fifo_sync", ip,
+                    ignore=shutil.ignore_patterns("doc", "__pycache__"))
+    (ip / "dv" / "tests.yml").write_text(
+        "benches:\n  fifo:\n    toplevel: prim_fifo_sync\n    module: test_prim_fifo_sync\n    configs:\n"
+        "      bad: {Depth: 3, _expect: elab_fail, _expect_msg: 'power of 2'}\n"
+        "      good_but_expected_bad: {Depth: 4, _expect: elab_fail, _expect_msg: 'power of 2'}\n"
+        "suites:\n  regress:\n    - {bench: fifo, sims: [icarus], configs: all, tests: all}\n", encoding="utf-8")
+    assert simflow.run_one("prim_fifo_sync", "fifo", sim, "bad", None, root=tmp_path,
+                           build_root=tmp_path / "build", quiet=True) == (1, 0, [])
+    ok, bad, _ = simflow.run_one("prim_fifo_sync", "fifo", sim, "good_but_expected_bad", None, root=tmp_path,
+                                 build_root=tmp_path / "build", quiet=True)
+    assert (ok, bad) == (0, 1)

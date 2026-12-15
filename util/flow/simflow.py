@@ -14,6 +14,10 @@ dv/tests.yml:
   benches:
     <bench>: {toplevel: <module>, module: <python test module>,
               configs: {<cfg>: {<Tham số HDL>: <giá trị>}}}      # tham số cũng xuất ra env PARAM_<tên>
+    Khóa bắt đầu bằng '_' trong một config không phải tham số HDL:
+      _expect: elab_fail      config này PHẢI bị từ chối lúc elaborate (kiểm tham số sai, REQ-CFG-*):
+                              build lỗi và log build khớp _expect_msg → PASS; build thành công → FAIL
+      _expect_msg: <regex>    bắt buộc khi _expect = elab_fail; tìm trong build.log (tránh tính nhầm lỗi khác)
   suites:
     <suite>: [ {bench: <bench>, sims: [...], configs: [...] | all, tests: [...] | all, env: {...}}, ... ]
 dv/mutants.yml:
@@ -88,6 +92,28 @@ def load_tests_yml(ip: ipgen.Ip) -> dict:
     return cfg
 
 
+def split_config(raw: dict | None) -> tuple[dict, dict]:
+    """Tách config thành (tham số HDL, khóa điều khiển bắt đầu bằng '_')."""
+    raw = dict(raw or {})
+    ctrl = {k: v for k, v in raw.items() if str(k).startswith("_")}
+    params = {k: v for k, v in raw.items() if not str(k).startswith("_")}
+    exp = ctrl.get("_expect")
+    if exp not in (None, "elab_fail"):
+        raise SystemExit(f"_expect lạ: {exp!r} (chỉ nhận 'elab_fail')")
+    if exp == "elab_fail" and not ctrl.get("_expect_msg"):
+        raise SystemExit("config có _expect: elab_fail phải khai _expect_msg (regex tìm trong build.log)")
+    return params, ctrl
+
+
+def judge_elab_fail(built: bool, log_text: str, msg_re: str) -> tuple[int, int, list[str]]:
+    """Kết quả của một config phải bị từ chối: (PASS, FAIL, lý do)."""
+    if built:
+        return 0, 1, ["(build thành công nhưng config phải bị từ chối lúc elaborate)"]
+    if not re.search(msg_re, log_text):
+        return 0, 1, [f"(build lỗi nhưng log không khớp _expect_msg {msg_re!r})"]
+    return 1, 0, []
+
+
 def parse_results(xml: Path) -> tuple[int, int, list[str]]:
     """(số PASS, số FAIL, danh sách test FAIL) từ results.xml của cocotb."""
     if not xml.is_file():
@@ -124,7 +150,7 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
     ips = ipgen.discover(root)
     ip = ips[ip_name]
     bc = load_tests_yml(ip)["benches"][bench]
-    params = dict(bc["configs"][config] or {})
+    params, ctrl = split_config(bc["configs"][config])
     files, incs = ipgen.sources(ip_name, ips, root)
     bdir = (build_root or REPO / "build" / "sim" / ip_name) / bench / f"{sim}_{config}"
     env = {f"PARAM_{k}": str(v) for k, v in params.items()}
@@ -134,6 +160,17 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
     sys.path[:0] = [str(ip.dir / "dv"), str(DV_COMMON)]
     runner = get_runner(sim)
     build_args = ["-Wall"] if sim == "verilator" else []
+    if ctrl.get("_expect") == "elab_fail":
+        built = True
+        try:
+            runner.build(sources=files, includes=incs, hdl_toplevel=bc["toplevel"], parameters=params,
+                         build_dir=bdir, build_args=build_args, timescale=("1ns", "1ps"), always=True,
+                         log_file=bdir / "build.log")
+        except Exception:
+            built = False
+        log = bdir / "build.log"
+        return judge_elab_fail(built, log.read_text(errors="replace") if log.is_file() else "",
+                               ctrl["_expect_msg"])
     try:
         runner.build(sources=files, includes=incs, hdl_toplevel=bc["toplevel"], parameters=params,
                      build_dir=bdir, build_args=build_args, timescale=("1ns", "1ps"), always=True,
@@ -184,7 +221,7 @@ def cmd_sim(a) -> int:
                 append_summary(a.ip, {
                     "time": t0.isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
                     "bench": bench, "suite": a.suite, "sim": sim, "sim_version": tool_version(sim),
-                    "config": c, "params": yaml.safe_dump(bconf[c] or {}, default_flow_style=True).strip(),
+                    "config": c, "params": yaml.safe_dump(dict(bconf[c] or {}), default_flow_style=True, width=10**6).strip(),
                     "pass": ok, "fail": bad, "status": status,
                     "seconds": round((dt.datetime.now() - t0).total_seconds(), 1),
                     "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
