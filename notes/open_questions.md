@@ -83,3 +83,6 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] (2026-12-15) Chốt D92–D96 (reset JTAG xung tự xóa, crossbar round-robin + một slave mỗi hướng, DMA tối giản, thanh ghi DMA S4 qua reggen, BFM `cocotbext-axi` 0.1.28 đã cài và thử PASS); spec SoC v0.9.
 - [ ] **D97: làm FPGA trước.** Mọi việc ASIC tạm hoãn, danh sách ở `notes/asic_deferred.md` (đọc lại khi tạo project ASIC). Các mục cũ trong file này nói về ASIC (TBD OpenRAM/scan, cổng Yosys, udev…) coi như thuộc danh sách đó.
 - [ ] Tiếp theo theo plan `/home/chidat/.claude/plans/ch-t-b-ph-n-x-pure-dewdrop.md`: `simflow` hỗ trợ `expect: elab_fail` (Sonnet) → `prim_arb_rr` (Sonnet) → `axi_xbar` (Sonnet; review Opus) → so sánh `verilog-axi` (Sonnet) → `axi_apb_bridge` + DMA (Opus duyệt SPEC, rồi Sonnet).
+- [ ] (phiên 07) Tổng hợp Quartus cho `ibex_wrapper`: `sv2v` lỗi trên mã vendor Ibex (TBD-007 của SPEC).
+- [ ] (phiên 07) `fpga/de2-115/synth_ip/` có file build (kể cả `.sof`) bị commit nhầm từ trước; cân nhắc `git rm --cached`.
+- [ ] (phiên 07) Cập nhật spec SoC theo thực tế RTL mới (intmap, TIMER 64 bit, SYSCTRL `CPU_CTRL`, xbar, DMA).

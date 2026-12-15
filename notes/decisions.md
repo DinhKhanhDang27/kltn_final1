@@ -600,3 +600,21 @@
 - **Lý do:** giảm khối lượng trước lần chạy board đầu; D59 (một lõi cho hai đích) vẫn là hướng dài hạn nên không bỏ những thứ rẻ giúp tránh làm lại.
 - **Đã loại:** tiếp tục làm song song FPGA và ASIC; xóa hẳn các mục ASIC khỏi spec.
 - **Hệ quả:** D44 giữ nguyên thứ tự (FPGA → PD); D79 phần ASIC và REQ-SEC-001 hoãn; plan `axi_xbar` bỏ config `asic`.
+
+## [2026-12-15] D98 — `axi_xbar` cài đặt: các điều chỉnh so với kế hoạch D93 (phiên 07)
+- **Quyết định (cài đặt, theo ủy quyền của người dùng):**
+  - **Không có bộ phân xử R/B** ở phía master: vì D93 cho mỗi master chỉ outstanding tới một slave mỗi hướng, B/R về master chỉ đến từ slave hiện tại. `prim_arb_rr` chỉ dùng cho AW/AR ở mux từng slave; khóa `lock_i` của nó không dùng trong xbar.
+  - Kênh W ở demux đi theo slave hiện tại, chỉ được gửi sau khi AW đã nhận (không cần FIFO chỉ số slave). FIFO chỉ số master ở mux là FIFO thanh ghi tự viết (`axi_xbar_idxq`, độ trễ 0 cycle) thay cho `prim_fifo_sync` (độ trễ ghi→đọc 2 cycle, nhắm M9K).
+  - Bỏ `axi_xbar_decode.sv` (giải mã nằm trong demux); `axi_xbar_pkg.sv` chỉ chứa hằng và bố cục bó tín hiệu. Bỏ QOS/REGION/USER. Slave lỗi đặt trong từng demux.
+  - `SlaveBase`/`SlaveMask` là **vector phẳng** `[NumSlaves*32-1:0]` (Icarus không hỗ trợ tham số mảng packed); bản đồ mặc định: vùng i = `i << 24`, 16 MB.
+  - Các `ready` phụ thuộc payload (decode địa chỉ ở demux, chỉ số master trong ID ở mux) được gate bằng `valid` tương ứng để X của payload chưa hợp lệ không lan ra `ready`.
+- **Lý do:** đơn giản hơn mà vẫn đúng AXI cho mọi ID (nhờ quy tắc một slave mỗi hướng); bớt khối cần kiểm chứng; chạy được trên cả Icarus và Verilator.
+- **Đã loại:** bộ phân xử R/B và bảng thứ tự theo ID (không cần); dùng `prim_fifo_sync` cho hàng đợi W (trễ 2 cycle, tốn khối nhớ cho FIFO vài phần tử).
+- **Quy tắc DV rút ra:** wrapper/TB dùng phép lặp hoặc lát cắt theo tham số phải kẹp tham số trong dải hợp lệ; nếu không, config sai làm Icarus cấp bộ nhớ vô hạn hoặc segfault trước khi tới `$error` (nguyên nhân khả dĩ của vụ `ivl` dùng 14 GB RAM ngày 2026-12-15).
+
+## [2026-12-15] D99 — Chi tiết cài đặt TIMER 64 bit, SYSCTRL `rst_cpu_no`, `intmap`, cầu OBI→AXI (phiên 07, theo ủy quyền)
+- **TIMER 64 bit (D91):** bit `mode64` ở `TIMER0_CTRL` (bit 2, rw, reset 0), không thêm thanh ghi. Ở chế độ 64 bit hai kênh 32 bit bị vô hiệu (en = 0), `timer_count64` là bộ đếm **tự do** (như `mtime`; không có one-shot, chu kỳ hay `done`), `COUNT64` = {`TIMER1_COUNT`, `TIMER0_COUNT`} chỉ đọc, `CMP64` = {`TIMER1_CMP`, `TIMER0_CMP`}, `irq_timer_o` = `TIMER0_CTRL.en` và `COUNT64 >= CMP64` (mức, tổ hợp); `en = 0` xóa bộ đếm. Cổng mới `irq_timer_o`. Firmware ghi `CMP` hai nửa không nguyên tử: viết nửa cao = 0xFFFFFFFF trước (kiểu `mtimecmp` của RISC-V). Đã loại: giữ `periodic`/`done` ở chế độ 64 bit (không cần cho `mtime`).
+- **SYSCTRL (D87, D92):** thanh ghi `CPU_CTRL` (offset 0x28, `hold` bit 0, reset 0) ở miền `rst_por_ni` (sống qua reset hệ thống); `rst_cpu_no = rst_sys_no & ~hold` (AND tổ hợp của hai tín hiệu đồng bộ clk, nên khi `rst_por_ni` thấp `rst_cpu_no` thấp bất đồng bộ). Reset = 0 (CPU chạy từ BootROM mặc định); đường nạp JTAG ghi `hold = 1` rồi ndmreset, nạp SRAM, ghi `hold = 0`. Đã loại: đăng ký lại `rst_cpu_no` (thêm một cycle, không cần cho FPGA); reset = 1 (CPU không bao giờ tự chạy).
+- **`intmap` (D86, D90):** 15 nguồn ngắt mức, thanh ghi `RAW` (ro), `ENABLE` (rw 15 bit), `STATUS` (ro, = RAW & ENABLE), `SW_IRQ` (rw 1 bit); `irq_fast_o = RAW & ENABLE` tổ hợp, không chốt (IP nguồn giữ mức tới khi firmware xóa cờ ở đó); `irq_software_o = SW_IRQ.set`. Base dự kiến 0x4000_8000, cửa sổ 16 byte. `irq_external_i` của Ibex nối 0.
+- **Cầu OBI→AXI (D84):** một giao dịch outstanding, `gnt` tổ hợp khi rảnh, phản hồi OBI tổ hợp ngay cycle R/B bắt tay; hai instance (lệnh `AxProt = 3'b100`, dữ liệu `3'b000`). Đã loại: nhiều outstanding (chưa cần; hiệu năng ghi ở TBD-001 của SPEC cầu).
+- **Chưa làm trong phiên 07:** `ibex_wrapper` (cần danh sách file vendor Ibex do fusesoc sinh, hơn 100 file) và `top_fpga`.

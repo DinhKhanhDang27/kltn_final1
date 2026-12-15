@@ -210,3 +210,21 @@ def test_regs_yml_edit_makes_output_change(tmp_path):
         DEMO_REGS.read_text(encoding="utf-8").replace("reset: 0xa5", "reset: 0x5a"))
     after = ipgen.generated_files(ipgen.discover(tmp_path), tmp_path)[d / "rtl/demo_reg_top.sv"]
     assert before != after
+
+
+def test_vendor_f_files_come_before_rtl_and_dedupe(tmp_path):
+    (tmp_path / "hw" / "vendor" / "x").mkdir(parents=True)
+    for f in ("a.sv", "b.sv"):
+        (tmp_path / "hw" / "vendor" / "x" / f).write_text("module m; endmodule\n")
+    ip = mk_ip(tmp_path, "wrap", vendor_f=["wrap_vendor.f"])
+    (ip / "wrap_vendor.f").write_text("// GENERATED\n+incdir+hw/vendor/x\nhw/vendor/x/a.sv\nhw/vendor/x/b.sv\nhw/vendor/x/a.sv\n")
+    ips = ipgen.discover(tmp_path)
+    files, incs = ipgen.sources("wrap", ips, tmp_path)
+    names = [f.name for f in files]
+    assert names[:2] == ["a.sv", "b.sv"] and names.count("a.sv") == 1 and names[-1].startswith("wrap")
+    assert incs == [tmp_path / "hw" / "vendor" / "x"]
+
+
+def test_vendor_f_missing_file_is_an_error(tmp_path):
+    mk_ip(tmp_path, "wrap2", vendor_f=["nope.f"])
+    assert any("vendor_f" in e for e in errors(tmp_path, "wrap2"))

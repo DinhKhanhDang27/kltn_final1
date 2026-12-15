@@ -21,6 +21,13 @@ CFGS=(
   "sysctrl|sysctrl|sysctrl||clk_i|"
   "sysdbg_dtm|sysdbg|sysdbg_dtm||clk_i,clk_tck_i|"
   "sysdbg_vjtag|sysdbg|sysdbg_vjtag_altera||none|hw/ip/sysdbg/fpga/sysdbg_vjtag_altera.sv"
+  "axi_xbar_soc|axi_xbar|axi_xbar||clk_i|"
+  "axi_xbar_nob|axi_xbar|axi_xbar|BurstEn=0,MaxOutstanding=1|clk_i|"
+  "axi_apb_bridge|axi_apb_bridge|axi_apb_bridge||clk_i|"
+  "dma|dma|dma||clk_i|"
+  "intmap|intmap|intmap||clk_i|"
+  "obi_axi_bridge|obi_axi_bridge|obi_axi_bridge||clk_i|"
+  "ibex_wrapper|ibex_wrapper|ibex_wrapper||clk_i|"
 )
 SEL=("$@")
 
@@ -30,7 +37,9 @@ for c in "${CFGS[@]}"; do
   IFS='|' read -r name ip top params clocks extra <<< "$c"
   if [ ${#SEL[@]} -gt 0 ] && [[ ! " ${SEL[*]} " =~ " $name " ]]; then continue; fi
   if [ -n "$extra" ]; then files="$ROOT/$extra"; else files=$($IPGEN $ip | tr '\n' ' '); fi
-  sv2v --top=$top $files > conv/$name.v
+  # thư mục include (mã vendor dùng `include "prim_assert.sv"`) lấy từ ipgen
+  incs=$($IPGEN --format json $ip | python3 -c "import json,sys; print(' '.join('-I' + p for p in json.load(sys.stdin)['incdirs']))")
+  sv2v --top=$top $incs $files > conv/$name.v
   {
     echo "set_global_assignment -name FAMILY \"Cyclone IV E\""
     echo "set_global_assignment -name DEVICE EP4CE115F29C7"

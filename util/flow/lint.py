@@ -58,6 +58,9 @@ def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
     if is_pkg:
         # Icarus cần ít nhất một module; package được kiểm khi IP dùng nó elaborate
         print("  [SKIP] iverilog elaborate (IP chỉ gồm package)")
+    elif ip.data.get("vendor_f"):
+        # Mã vendor (Ibex) dùng cú pháp SystemVerilog mà Icarus không hỗ trợ (D84); Verilator đã elaborate đủ
+        print("  [SKIP] iverilog elaborate (IP có mã vendor dùng SystemVerilog Icarus không hỗ trợ)")
     else:
         cmd = ["iverilog", "-g2012", "-o", "/dev/null", "-s", ip.data["top"]] + [f"-I{p}" for p in incs]
         rc, out = run(cmd + [str(p) for p in files])

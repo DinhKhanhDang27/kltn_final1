@@ -21,6 +21,9 @@
                     "items": {"type": "string", "pattern": "^rtl/[A-Za-z0-9_/]+\\.(sv|svh|v)$"},
                     "description": "File RTL theo đúng thứ tự biên dịch (package trước), đường dẫn tính từ thư mục IP"},
     "incdirs":     {"type": "array", "items": {"type": "string"}},
+    "vendor_f":    {"type": "array", "uniqueItems": true,
+                    "items": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.f$"},
+                    "description": "Danh sách file vendor SINH SẴN (dòng '+incdir+<thư mục>' hoặc đường dẫn file, tính từ gốc repo), tính từ thư mục IP; biên dịch trước file rtl của IP (D84)"},
     "parameters":  {"type": "array", "items": {
                       "type": "object", "additionalProperties": false,
                       "required": ["name", "default", "desc"],

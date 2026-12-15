@@ -5,3 +5,11 @@ time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,mem
 2026-12-15T04:46:22+07:00,e252d3c-dirty,sysctrl,sysctrl,"",EP4CE115F29C7,24.1std.0 Build 1077,50,143,88,0,0,273.97,fpga/de2-115/synth_ip/run.sh
 2026-12-15T04:46:59+07:00,e252d3c-dirty,sysdbg_dtm,sysdbg_dtm,"",EP4CE115F29C7,24.1std.0 Build 1077,50,250,207,0,0,198.41,fpga/de2-115/synth_ip/run.sh
 2026-12-15T04:47:59+07:00,e252d3c-dirty,sysdbg_vjtag,sysdbg_vjtag_altera,"",EP4CE115F29C7,24.1std.0 Build 1077,50,148,82,0,0,133.65,fpga/de2-115/synth_ip/run.sh
+2026-12-15T15:58:29+07:00,6aa05c8-dirty,axi_xbar_soc,axi_xbar,"",EP4CE115F29C7,24.1std.0 Build 1077,50,9767,746,0,0,72.41,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:01:37+07:00,6aa05c8-dirty,axi_xbar_nob,axi_xbar,"BurstEn=0,MaxOutstanding=1",EP4CE115F29C7,24.1std.0 Build 1077,50,9230,286,0,0,80.57,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:10:11+07:00,6aa05c8-dirty,axi_apb_bridge,axi_apb_bridge,"",EP4CE115F29C7,24.1std.0 Build 1077,50,164,132,0,0,220.12,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:11:19+07:00,6aa05c8-dirty,dma,dma,"",EP4CE115F29C7,24.1std.0 Build 1077,50,671,385,0,0,79.29,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:25:05+07:00,6aa05c8-dirty,timer,timer,"",EP4CE115F29C7,24.1std.0 Build 1077,50,1035,382,0,0,100.19,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:26:23+07:00,6aa05c8-dirty,sysctrl,sysctrl,"",EP4CE115F29C7,24.1std.0 Build 1077,50,152,89,0,0,264.9,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:27:14+07:00,6aa05c8-dirty,intmap,intmap,"",EP4CE115F29C7,24.1std.0 Build 1077,50,57,16,0,0,1223.99,fpga/de2-115/synth_ip/run.sh
+2026-12-15T16:28:06+07:00,6aa05c8-dirty,obi_axi_bridge,obi_axi_bridge,"",EP4CE115F29C7,24.1std.0 Build 1077,50,118,74,0,0,350.63,fpga/de2-115/synth_ip/run.sh

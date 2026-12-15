@@ -96,6 +96,9 @@ def validate_ip(ip: Ip, ips: dict[str, Ip]) -> list[str]:
     for inc in d.get("incdirs", []):
         if not (ip.dir / inc).is_dir():
             errs.append(f"incdirs: không có thư mục {inc}")
+    for vf in d.get("vendor_f", []):
+        if not (ip.dir / vf).is_file():
+            errs.append(f"vendor_f: không có file {vf}")
     if texts:
         allsrc = "\n".join(texts)
         # top là module, hoặc package (IP chỉ gồm package, ví dụ hw/prim/apb_pkg)
@@ -157,6 +160,20 @@ def resolve(name: str, ips: dict[str, Ip]) -> list[Ip]:
     return order
 
 
+def read_vendor_f(path: Path, root: Path) -> tuple[list[Path], list[Path]]:
+    """(files, incdirs) tuyệt đối từ một file danh sách vendor sinh sẵn: '+incdir+<dir>' và đường dẫn file tính từ gốc repo."""
+    files, incs = [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("//"):
+            continue
+        if line.startswith("+incdir+"):
+            incs.append(root / line[len("+incdir+"):])
+        else:
+            files.append(root / line)
+    return files, incs
+
+
 def sources(name: str, ips: dict[str, Ip], root: Path = REPO) -> tuple[list[Path], list[Path]]:
     """(danh sách file, danh sách incdir) tuyệt đối, đúng thứ tự biên dịch."""
     files: list[Path] = []
@@ -169,6 +186,10 @@ def sources(name: str, ips: dict[str, Ip], root: Path = REPO) -> tuple[list[Path
                 incs.append(p)
         # Không cần bỏ trùng file: schema buộc đường dẫn nằm trong rtl/ của chính IP, và resolve()
         # đã bảo đảm mỗi IP xuất hiện đúng một lần.
+        for vf in ip.data.get("vendor_f", []):
+            vfiles, vincs = read_vendor_f(base / vf, root)
+            files += [f for f in dict.fromkeys(vfiles) if f not in files]
+            incs += [i for i in dict.fromkeys(vincs) if i not in incs]
         files += [base / f for f in ip.data["rtl"]]
     return files, incs
 

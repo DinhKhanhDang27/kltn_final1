@@ -13,6 +13,7 @@ Một IP có thể có nhiều bench (testbench cho từng khối con và cho to
 dv/tests.yml:
   benches:
     <bench>: {toplevel: <module>, module: <python test module>,
+              verilator_args: [<cờ>],                            # (tùy chọn) thay cho mặc định ['-Wall'] khi build Verilator (mã vendor)
               extra_ips: [<ip>],                                 # (tùy chọn) IP khác cùng biên dịch (test tích hợp); file lấy từ manifest của chúng
               extra_rtl: [<file>],                               # (tùy chọn) file chỉ dùng cho test, tính từ thư mục IP,
                                                                  # biên dịch sau file của manifest (ví dụ wrapper cổng rời)
@@ -183,7 +184,7 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
                                                 os.environ.get("PYTHONPATH", "")])
     sys.path[:0] = [str(ip.dir / "dv"), str(DV_COMMON)]
     runner = get_runner(sim)
-    build_args = ["-Wall"] if sim == "verilator" else []
+    build_args = list(bc.get("verilator_args", ["-Wall"])) if sim == "verilator" else []
     if ctrl.get("_expect") == "elab_fail":
         built = True
         try:

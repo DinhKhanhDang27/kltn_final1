@@ -63,5 +63,6 @@
 - [x] Phiên 05 phần 5 (2026-12-15): D83 (tên `axi_interconnect`, `apb_interconnect`); 33/33 mutant `util/diagram`; `make check lint` sạch; commit phần 4 thành 6 nhóm (`d5386e2`…`d9385a6`)
 - [x] Phiên 06 (2026-12-15): D84–D91 (Ibex + cầu OBI→AXI tự viết, crossbar tự viết cấu hình hóa, bỏ PLIC/CLINT dùng `intmap` vào `irq_fast_i`, TIMER ghép 64 bit, SYSCTRL `rst_cpu_no`, bit reset của cầu JTAG, DMA làm trước); spec SoC v0.8 + PDF
 - [x] Phiên 06 phần 2: D92–D97, spec SoC v0.9, `cocotbext-axi` 0.1.28; **làm FPGA trước, ASIC hoãn** (`notes/asic_deferred.md`)
-- [ ] **Việc tiếp theo:** theo plan `ch-t-b-ph-n-x-pure-dewdrop.md`: `simflow` `expect: elab_fail` → `prim_arb_rr` → `axi_xbar` → `axi_apb_bridge` + DMA tối giản → `intmap`, TIMER 64 bit, SYSCTRL `rst_cpu_no` → cầu OBI→AXI + `ibex_wrapper` → `top_fpga` chạy board
+- [x] Phiên 07 (2026-12-15): `prim_arb_rr`, `axi_xbar`, `axi_apb_bridge`, `dma`, TIMER 64 bit, SYSCTRL `rst_cpu_no`, `intmap`, `obi_axi_bridge`, `ibex_wrapper` (D98, D99); chi tiết ở `notes/sessions/2026-12-15_session07.md`
+- [ ] **Việc tiếp theo:** `make check` sau `ibex_wrapper`; Quartus cho Ibex (TBD-007); `axi_interconnect_wrapper`, `apb_interconnect_wrapper`, SRAM/BootROM → `top_fpga` chạy board
 - [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD

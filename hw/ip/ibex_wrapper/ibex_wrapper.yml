@@ -1,0 +1,25 @@
+name: ibex_wrapper
+version: 0.1.0
+status: draft
+description: >-
+  CPU Ibex vendor (cấu hình small, D26) cùng hai cầu OBI→AXI (D84): hai master AXI4 cho crossbar (M0 nạp lệnh chỉ đọc,
+  M1 dữ liệu), ngắt từ intmap và TIMER (D86, D91), reset từ SYSCTRL (D87). Danh sách file Ibex vendor sinh bởi
+  util/vendor/ibex_filelist.py.
+top: ibex_wrapper
+depends: [obi_axi_bridge]
+vendor_f: [ibex_vendor.f]
+rtl:
+  - rtl/ibex_wrapper.sv
+parameters:
+  - {name: IdWidth, type: int unsigned, default: 4, desc: "Độ rộng ID AXI của hai master"}
+  - {name: HartId, type: "logic [31:0]", default: "32'd0", desc: "hart_id_i của Ibex (mhartid)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp (rst_cpu_no của SYSCTRL, D87)"}
+interfaces:
+  - {name: m0, protocol: axi4, role: source, prefix: m0_, desc: "AXI4 master M0: nạp lệnh, chỉ đọc (AxProt 3'b100)"}
+  - {name: m1, protocol: axi4, role: source, prefix: m1_, desc: "AXI4 master M1: dữ liệu (AxProt 3'b000)"}
+  - {name: irq, protocol: irq, role: sink, prefix: irq_, desc: "irq_software_i, irq_timer_i, irq_fast_i[14:0]"}
+  - {name: dbg, protocol: custom, role: sink, prefix: debug_, desc: "debug_req_i (dự phòng, D79)"}
+doc: doc/SPEC.md
