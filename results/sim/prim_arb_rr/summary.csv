@@ -1,0 +1,28 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-15T14:44:36,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n1,{N: 1},7,0,PASS,1.8,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:38,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n2,{N: 2},7,0,PASS,2.0,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:40,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n3,{N: 3},7,0,PASS,2.1,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:42,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n5,{N: 5},7,0,PASS,2.2,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:44,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n8,{N: 8},7,0,PASS,2.4,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:46,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,{N: 16},7,0,PASS,2.4,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:49,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_n0,"{N: 0, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.1,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:49,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_n65,"{N: 65, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.1,util/flow/simflow.py sim prim_arb_rr --suite regress
+2026-12-15T14:44:53,80831eb-dirty,prim_arb_rr,arb,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n1,{N: 1},1,0,PASS,0.6,util/flow/simflow.py sim prim_arb_rr --suite regress --config n1 --test test_lock
+2026-12-15T14:45:17,80831eb-dirty,prim_arb_rr,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,10,0,PASS,,util/flow/simflow.py mutate prim_arb_rr
+2026-12-15T14:45:29,80831eb-dirty,prim_arb_rr,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,10,0,PASS,,util/flow/simflow.py mutate prim_arb_rr
+2026-12-15T14:45:32,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n1,{N: 1},7,0,PASS,1.9,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:34,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n2,{N: 2},7,0,PASS,2.0,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:36,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n3,{N: 3},7,0,PASS,2.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:38,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n5,{N: 5},7,0,PASS,2.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:40,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n8,{N: 8},7,0,PASS,2.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:42,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,{N: 16},7,0,PASS,2.4,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:45,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_n0,"{N: 0, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:45,80831eb-dirty,prim_arb_rr,arb,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_n65,"{N: 65, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:45,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n1,{N: 1},7,0,PASS,10.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:45:55,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,{N: 2},7,0,PASS,10.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:05,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n3,{N: 3},7,0,PASS,10.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:15,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n5,{N: 5},7,0,PASS,10.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:25,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n8,{N: 8},7,0,PASS,10.0,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:35,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n16,{N: 16},7,0,PASS,10.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:46,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_n0,"{N: 0, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-15T14:46:46,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_n65,"{N: 65, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.2,util/flow/simflow.py sim prim_arb_rr --suite full

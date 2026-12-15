@@ -1,0 +1,24 @@
+# Nguồn sơ đồ khối của prim_arb_rr (D82). Sinh hình: make diagrams F=hw/prim/prim_arb_rr/doc/prim_arb_rr_block.dgm.yml
+diagram:
+  id: prim_arb_rr_block
+  title: "Sơ đồ khối prim_arb_rr"
+  desc: "Bên dùng đưa req_i và lock_i vào khối chọn. Khối chọn tìm bên yêu cầu đầu tiên bắt đầu từ last_q + 1 theo vòng tròn, hoặc giữ last_q khi lock_i = 1, rồi tạo gnt_o, idx_o và vld_o. Thanh ghi last_q chỉ nhận idx_o khi ack_i và vld_o cùng bằng 1."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "prim_arb_rr (N)", class: ip}
+nodes:
+  - {id: usr, label: "Bên yêu cầu", class: ext, ports: [{id: r, side: east, label: "req_i[N]"}, {id: l, side: east, label: "lock_i"}, {id: a, side: east, label: "ack_i"}]}
+  - {id: sel, label: "Khối chọn", sub: ["lock_i = 0: bên đầu tiên có req_i từ last_q + 1 (vòng tròn)", "lock_i = 1: chỉ last_q, và chỉ khi req_i[last_q] = 1"], class: logic, group: ip,
+     ports: [{id: r, side: west, label: "req_i"}, {id: l, side: west, label: "lock_i"}, {id: q, side: south, label: "last_q"}, {id: g, side: east}, {id: i, side: east}, {id: v, side: east}]}
+  - {id: reg, label: "last_q", sub: ["bên thắng gần nhất", "reset = N − 1"], class: memory, group: ip,
+     ports: [{id: d, side: west, label: "idx_o khi ack_i && vld_o"}, {id: q, side: north}]}
+  - {id: out, label: "Bên nhận quyền", class: ext, ports: [{id: g, side: west, label: "gnt_o[N]"}, {id: i, side: west, label: "idx_o"}, {id: v, side: west, label: "vld_o"}]}
+edges:
+  - {from: usr.r, to: sel.r, class: data}
+  - {from: usr.l, to: sel.l, class: ctrl}
+  - {from: usr.a, to: reg.d, class: ctrl}
+  - {from: reg.q, to: sel.q, class: ctrl}
+  - {from: sel.g, to: out.g, class: data}
+  - {from: sel.i, to: out.i, class: data}
+  - {from: sel.v, to: out.v, class: data}

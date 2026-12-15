@@ -1,0 +1,66 @@
+# Mutation test cho prim_arb_rr — chạy: make mutate IP=prim_arb_rr
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  arb: {tests: [test_reset_state, test_single_requester, test_fair_all_request, test_no_ack_no_advance, test_lock, test_no_starvation, test_random_vs_model], configs: [n3, n5]}
+mutants:
+  - id: A1
+    bench: arb
+    note: con trỏ không tiến (last_q không cập nhật)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    else if (ack_i && vld_o) last_q <= idx_o;"
+    to:   "    else if (ack_i && vld_o) last_q <= last_q;"
+  - id: A2
+    bench: arb
+    note: cập nhật last_q không cần ack (tiến cả khi chưa dùng quyền)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    else if (ack_i && vld_o) last_q <= idx_o;"
+    to:   "    else if (vld_o) last_q <= idx_o;"
+  - id: A3
+    bench: arb
+    note: ưu tiên bắt đầu từ last_q thay vì last_q + 1 (bên vừa thắng thắng lại, đói bên khác)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "        if (!vld_o && req_i[(32'(last_q)+1+i)%N]) begin"
+    to:   "        if (!vld_o && req_i[(32'(last_q)+i)%N]) begin"
+  - id: A4
+    bench: arb
+    note: bỏ qua lock_i
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    if (lock_i) begin"
+    to:   "    if (1'b0) begin"
+  - id: A5
+    bench: arb
+    note: khóa vẫn cấp cho last_q khi bên đó đã hạ req
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "      if (req_i[last_q]) begin"
+    to:   "      if (1'b1) begin"
+  - id: A6
+    bench: arb
+    note: khi khóa, cho bên khác thắng nếu owner hạ req (lock rò)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    if (lock_i) begin"
+    to:   "    if (lock_i && req_i[last_q]) begin"
+  - id: A7
+    bench: arb
+    note: ưu tiên cố định (luôn bắt đầu từ bên 0)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "        if (!vld_o && req_i[(32'(last_q)+1+i)%N]) begin"
+    to:   "        if (!vld_o && req_i[i%N]) begin"
+  - id: A8
+    bench: arb
+    note: idx_o lệch một so với gnt_o
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "          idx_o                      = IdxW'((32'(last_q) + 1 + i) % N);"
+    to:   "          idx_o                      = IdxW'((32'(last_q) + 2 + i) % N);"
+  - id: A9
+    bench: arb
+    note: last_q cập nhật cả khi không có bên thắng (ack_i mà vld_o = 0 đặt last_q về 0)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    else if (ack_i && vld_o) last_q <= idx_o;"
+    to:   "    else if (ack_i) last_q <= idx_o;"
+  - id: A10
+    bench: arb
+    note: giá trị reset của last_q là 0 (bên 0 bị bỏ qua ở lần đầu)
+    file: hw/prim/prim_arb_rr/rtl/prim_arb_rr.sv
+    from: "    if (!rst_ni) last_q <= IdxW'(N - 1);"
+    to:   "    if (!rst_ni) last_q <= '0;"

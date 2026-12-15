@@ -1,0 +1,22 @@
+# Cấu hình test của prim_arb_rr — chạy: make sim IP=prim_arb_rr [SUITE=smoke|regress|full]
+benches:
+  arb:
+    toplevel: prim_arb_rr
+    module: test_prim_arb_rr
+    configs:
+      n1: {N: 1}      # suy biến: gnt = req
+      n2: {N: 2}
+      n3: {N: 3}      # không lũy thừa 2
+      n5: {N: 5}
+      n8: {N: 8}
+      n16: {N: 16}    # biên trên thực tế của axi_xbar (NumSlaves tối đa 16)
+      # REQ-CFG-001: N ngoài 1..64 bị từ chối lúc elaborate
+      bad_n0:  {N: 0,  _expect: elab_fail, _expect_msg: 'N must be in 1\.\.64'}
+      bad_n65: {N: 65, _expect: elab_fail, _expect_msg: 'N must be in 1\.\.64'}
+suites:
+  smoke:
+    - {bench: arb, sims: [icarus], configs: [n3], tests: [test_reset_state]}
+  regress:
+    - {bench: arb, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: arb, sims: [icarus, verilator], configs: all, tests: all}

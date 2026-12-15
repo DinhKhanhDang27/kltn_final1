@@ -2,7 +2,7 @@
 # Tổng hợp Quartus cho primitive có bộ nhớ (FIFO...): kiểm tra suy ra khối M9K, đo LE/Fmax.
 #   sv2v → Quartus Prime Lite 24.1, EP4CE115F29C7, ràng buộc 100 MHz, Fmax ở Slow 1200mV 85C,
 #   mọi cổng là VIRTUAL_PIN. Danh sách file lấy từ manifest qua ipgen (D24).
-# Chạy: source env.sh && bash fpga/de2-115/synth_prim/run.sh   → results/syn_fpga/prim_summary.csv
+# Chạy: source env.sh && [ONLY='arb_*'] bash fpga/de2-115/synth_prim/run.sh   → results/syn_fpga/prim_summary.csv
 set -eu
 cd "$(dirname "$0")"
 ROOT=../../..
@@ -17,12 +17,16 @@ CFGS=(
   "fifo_w32d256|prim_fifo_sync|prim_fifo_sync|Width=32,Depth=256"
   "fifo_w32d1024|prim_fifo_sync|prim_fifo_sync|Width=32,Depth=1024"
   "fifo_w256d4|prim_fifo_sync|prim_fifo_sync|Width=256,Depth=4"
+  "arb_n4|prim_arb_rr|prim_arb_rr|N=4"
+  "arb_n8|prim_arb_rr|prim_arb_rr|N=8"
+  "arb_n16|prim_arb_rr|prim_arb_rr|N=16"
 )
 
 S=$ROOT/results/syn_fpga/prim_summary.csv; mkdir -p "$(dirname "$S")"
 [ -f "$S" ] || echo "time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,memory_bits,m9k,fmax_slow85c_mhz,cmd" > "$S"
 for c in "${CFGS[@]}"; do
   IFS='|' read -r name ip top params <<< "$c"
+  [[ -z "${ONLY:-}" || "$name" == $ONLY ]] || continue   # ONLY='arb_*': chỉ chạy các cấu hình khớp mẫu
   sv2v --top=$top $($IPGEN $ip | tr '\n' ' ') > conv/$name.v
   {
     echo "set_global_assignment -name FAMILY \"Cyclone IV E\""
