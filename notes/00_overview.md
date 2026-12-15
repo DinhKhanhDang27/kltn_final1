@@ -61,5 +61,7 @@
 - [x] Hai spec (D81, 2026-12-15): `docs/spec/soc/SPEC.md` (BLK-SOC-001) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001), có PDF; chưa có RTL SoC nên chưa có kết quả mức SoC
 - [x] Phiên 05 phần 4 (2026-12-15): gỡ `hw_re` giả, `full` + mutation 124/124 và Quartus cho 5 IP; công cụ `util/diagram` (D82, quy tắc 13) + 23 hình sinh từ mã; spec SoC v0.6, boot v0.2 có hình (chưa commit)
 - [x] Phiên 05 phần 5 (2026-12-15): D83 (tên `axi_interconnect`, `apb_interconnect`); 33/33 mutant `util/diagram`; `make check lint` sạch; commit phần 4 thành 6 nhóm (`d5386e2`…`d9385a6`)
-- [ ] **Việc tiếp theo:** lập kế hoạch ghép SoC tối thiểu chạy board (plan mode, Opus): đường dữ liệu vào cluster (adapter AXI→AXIS hay DMA sớm), tách `apb_interconnect_wrapper`, vendor `pulp-platform/axi` và mức bọc Ibex, PLIC/CLINT, ngân sách LE/M9K toàn SoC (xem `notes/sessions/2026-12-14_session05.md`, "Phần 5")
+- [x] Phiên 06 (2026-12-15): D84–D91 (Ibex + cầu OBI→AXI tự viết, crossbar tự viết cấu hình hóa, bỏ PLIC/CLINT dùng `intmap` vào `irq_fast_i`, TIMER ghép 64 bit, SYSCTRL `rst_cpu_no`, bit reset của cầu JTAG, DMA làm trước); spec SoC v0.8 + PDF
+- [x] Phiên 06 phần 2: D92–D97, spec SoC v0.9, `cocotbext-axi` 0.1.28; **làm FPGA trước, ASIC hoãn** (`notes/asic_deferred.md`)
+- [ ] **Việc tiếp theo:** theo plan `ch-t-b-ph-n-x-pure-dewdrop.md`: `simflow` `expect: elab_fail` → `prim_arb_rr` → `axi_xbar` → `axi_apb_bridge` + DMA tối giản → `intmap`, TIMER 64 bit, SYSCTRL `rst_cpu_no` → cầu OBI→AXI + `ibex_wrapper` → `top_fpga` chạy board
 - [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD

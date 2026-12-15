@@ -520,3 +520,83 @@
 - **Lý do:** `interconnect` là thuật ngữ AMBA cho cả hai mạng; phía APB chỉ có một master nên gọi `xbar` không chính xác.
 - **Đã loại:** `soc_axi_xbar_wrapper` / `soc_apb_xbar_wrapper` (đề xuất đầu: tiền tố `soc_` và `xbar`); `bus_fabric_*`.
 - **Hệ quả:** `apb_interconnect_wrapper` chỉ gồm cầu và bộ giải mã. Spec SoC v0.7 vẫn mô tả khối này có cả ngoại vi APB và gom ngắt: cần tách khi viết RTL (ngoại vi và gom ngắt đặt ở `top_*`), ghi ở kế hoạch ghép SoC. Nhãn "AXI4 crossbar" trong sơ đồ `soc_arch` là chữ mô tả, giữ nguyên.
+
+## [2026-12-15] D84 — Ibex: vendor + cầu OBI→AXI tự viết, bọc `ibex_wrapper` bằng AUTOINST
+- **Quyết định (người dùng):** CPU là Ibex vendor (cấu hình `small`, D26). Cầu OBI→AXI (cổng lệnh và cổng dữ liệu) tự viết theo D57; `ibex_wrapper` bọc cả CPU lẫn hai cầu, viết bằng Emacs AUTO (D56).
+- **Lý do:** Ibex nói OBI, crossbar nói AXI, cần logic cầu nên theo D57 phần cầu tự viết, phần CPU vendor nguyên vẹn.
+- **Đã loại:** tự viết CPU; bọc Ibex không có cầu (không nối được AXI).
+
+## [2026-12-15] D85 — Crossbar AXI tự viết (thay phần crossbar của D19)
+- **Quyết định (người dùng):** `axi_interconnect_wrapper` bọc crossbar AXI4 **tự viết**, không vendor `pulp-platform/axi`. D19 vẫn đúng cho SDRAM controller tự viết; phần "crossbar dùng pulp-platform/axi" bị thay. Phạm vi crossbar (số master/slave, burst, ID, outstanding) chốt ở plan mode.
+- **Lý do:** người dùng chọn tự viết (đồ án có đóng góp riêng, không phụ thuộc mã ngoài). Hệ quả cần chấp nhận: tốn công DV và formal cho giao thức AXI (REQ-BUS, SBY), mutation test riêng.
+- **Đã loại:** vendor `pulp-platform/axi` (D19 cũ). Mọi chỗ spec ghi "vendor axi" (DEP-001, mục 11, §REF) phải sửa.
+
+## [2026-12-15] D86 — Bỏ PLIC và CLINT; dùng TIMER và khối gom ngắt `intmap`
+- **Quyết định (người dùng):** không vendor và không viết PLIC/CLINT. Ngắt thời gian của Ibex lấy từ TIMER (`irq_timer_i`); gom ngắt tối giản giao cho **một IP mới `intmap`** (nguồn ngắt mức → thanh ghi pending/enable → `irq_fast_i` của Ibex; có thể cấp `irq_external_i`). `intmap` là IP đầy đủ bộ file (quy tắc 3 CLAUDE.md), thanh ghi qua reggen.
+- **Lý do:** một CPU, ít nguồn ngắt (≤ 15 fast IRQ của Ibex), PLIC/CLINT tốn LE và công. Tách `intmap` khỏi `apb_interconnect_wrapper` hợp D83.
+- **Đã loại:** vendor/tự viết PLIC + CLINT; gom ngắt nằm trong `apb_interconnect_wrapper` hoặc `top_*`.
+- **Hệ quả cho spec SoC:** sửa FEAT-008, REQ-IRQ-001, mục 8.1, mục 11 (bảng offset CLINT/PLIC), DEP-002, TEST-SOC-003, sơ đồ `soc_irq`, `soc_arch`. Cần kiểm TIMER hiện có đủ `mtime`/so sánh cho `irq_timer_i` hay phải thêm.
+
+## [2026-12-15] D87 — SYSCTRL thêm thanh ghi giữ CPU ở reset và đầu ra `rst_cpu_no`
+- **Quyết định (người dùng):** thêm thanh ghi giữ CPU ở reset và cổng `rst_cpu_no` cho SYSCTRL (đóng TBD-BOOT-001). Việc cầu JTAG có phát yêu cầu reset hay không (TBD-SOC-010) chốt ở plan mode.
+- **Lý do:** đường nạp qua JTAG (D80, D81) cần giữ CPU ở reset trong lúc ghi SRAM.
+
+## [2026-12-15] D88 — Cầu JTAG → AXI có một bit yêu cầu reset nối tới SYSCTRL
+- **Quyết định (người dùng):** thanh ghi lệnh của cầu JTAG → AXI có **một bit yêu cầu reset hệ thống**, nối tới SYSCTRL (cùng đường với bit `dm`/`ndmreset` đã có). Bit này là xung hoặc mức giữ do chi tiết cầu quyết (chốt khi thiết kế cầu); đóng TBD-SOC-010. Reset TAP (`TRSTn`, 5 × `TMS = 1`) vẫn chỉ reset TAP, không reset SoC.
+- **Lý do:** trên ASIC không có SignalTap; khi bus treo thì ghi thanh ghi SYSCTRL qua cầu không còn tác dụng, nên cần đường reset độc lập với bus.
+- **Đã loại:** cầu không có bit reset (chỉ dựa vào ghi SYSCTRL qua bus).
+
+## [2026-12-15] D89 — Làm DMA trước lần chạy board đầu (đổi thứ tự D44 và D37); chưa tối ưu cluster
+- **Quyết định (người dùng):** viết DMA trước khi ghép SoC chạy board, để có đường B (SDRAM/SRAM → `MEM2STREAM` → cluster) và đo thông lượng cluster trên board. Chưa tối ưu cluster (D45 giữ nguyên: chờ tổng LE của SoC).
+- **Lý do:** đường vào cluster cho lần chạy đầu không dừng ở CPU ghi từng word (đường C).
+- **Đã loại:** chỉ đường C cho lần chạy đầu (đề xuất ban đầu); adapter AXI→AXIS riêng.
+- **Hệ quả:** thứ tự IP mới: `intmap` → crossbar tự viết (D85) → DMA → ghép SoC → lần chạy board đầu; SDRAM controller, MAC+UDP, VGA/SD sau. Phạm vi DMA (kênh, scatter-gather, `MEM2STREAM` trước, `STREAM2MEM`/`MEM2MEM` sau) chốt ở plan mode, ghi vào spec SoC mục 10.6 như hợp đồng, SPEC IP DMA viết riêng. Nguồn dữ liệu của DMA ở lần chạy đầu là SRAM trên chip (chưa có SDRAM).
+
+## [2026-12-15] D90 — INTMAP vào `irq_fast_i`; crossbar tự viết cấu hình hóa hoàn toàn (bật/tắt từng tính năng)
+- **Quyết định (người dùng):** (1) `intmap` nối vào `irq_fast_i[14:0]` của Ibex (không qua `irq_external_i`, nối 0). (2) Crossbar AXI tự viết (D85) **không chốt cứng phạm vi**: số master, số slave, hỗ trợ burst, độ rộng ID, số giao dịch outstanding đều là **tham số elaborate**; mỗi trường hợp chỉ cần bật hoặc tắt bằng tham số, mã nguồn hỗ trợ tất cả. Cấu hình FPGA và ASIC (D59) chỉ khác giá trị tham số.
+- **Lý do:** một mã dùng cho mọi cấu hình, không phải sửa RTL khi đổi số master/slave hay bỏ burst để tiết kiệm LE.
+- **Hệ quả:** DV phải chạy theo nhiều tổ hợp tham số (như cluster: n1/n2/n4/n2s) và `REQ-CFG-001` phải kiểm từ chối tổ hợp sai lúc elaborate; mutation cho từng nhánh tham số; formal SBY cho giao thức ở cấu hình nhỏ nhất và đầy đủ. Mặc định SoC theo spec: 4 master, 6 slave, ID 4 bit, burst INCR bật.
+- **Đã loại:** chốt cứng 4 master × 6 slave, không burst.
+
+## [2026-12-15] D91 — `irq_timer_i` lấy từ TIMER ở chế độ ghép 64 bit (TIMER0 + TIMER1); vendor là dự phòng
+- **Quyết định (người dùng cho hai hướng, chọn mặc định là ghép):** thêm vào TIMER một **chế độ 64 bit** ghép hai bộ đếm 32 bit hiện có (`TIMER0` = nửa thấp, `TIMER1` = nửa cao; `COUNT` và `CMP` mỗi cái ghép từ đúng **hai** thanh ghi 32 bit, không thêm thanh ghi nào khác ngoài bit chọn chế độ). Ở chế độ 64 bit, `irq_timer_o` = (`COUNT64` ≥ `CMP64`), nối `irq_timer_i` của Ibex; ở chế độ thường TIMER chạy như cũ. Phương án dự phòng nếu cơ chế ghép không đạt: kéo mã nguồn mở phù hợp về (theo D57) và ghi quyết định mới.
+- **Lý do:** thỏa yêu cầu `mtime`/`mtimecmp` 64 bit mà không thêm IP và không tốn 64 KB cửa sổ như CLINT; logic thêm nhỏ nên tự viết theo D57.
+- **Hệ quả:** sửa IP TIMER (regs yml, RTL, SPEC lên phiên bản mới, chạy lại `full` và mutation theo quy tắc 6); firmware đặt chế độ 64 bit trước khi bật ngắt; TBD-SOC-016 đóng ở mức kiến trúc, chi tiết thanh ghi chốt ở plan mode TIMER.
+- **Đã loại:** CLINT vendor ngay từ đầu (D86); thêm thanh ghi 64 bit riêng ngoài hai thanh ghi 32 bit.
+
+## [2026-12-15] D92 — Bit reset của cầu JTAG → AXI là xung tự xóa (chi tiết D88)
+- **Quyết định (người dùng):** debugger ghi 1 vào bit yêu cầu reset trong thanh ghi lệnh của khối `dmi → AXI` → khối phát **xung 1 chu kỳ `clk_sys`** tới `ndmreset_i` của SYSCTRL, bit tự về 0. Thanh ghi DMI của khối nằm ở `clk_sys` (CDC đã làm trong `sysdbg_dtm`) nên thỏa ASM-003 của SYSCTRL. Thanh ghi DMI và cờ lỗi chạy trên `rst_por`; FSM phía AXI bị `rst_sys_no` xóa (giao dịch đang treo bị bỏ, đặt cờ "bị reset hủy").
+- **Lý do:** SYSCTRL lấy mẫu mức, 1 chu kỳ là đủ; giữ CPU lâu đã có `rst_cpu_no` (D87) sống qua reset hệ thống; xung không thể làm SoC kẹt trong reset khi debugger mất kết nối.
+- **Đã loại:** mức giữ tới khi debugger ghi 0.
+
+## [2026-12-15] D93 — Crossbar `axi_xbar`: round-robin, một slave mỗi hướng cho mỗi master
+- **Quyết định (người dùng chọn round-robin; quy tắc thứ tự đề xuất trong plan mode và được duyệt):**
+  - Mỗi slave một bộ round-robin cho AW và một cho AR (`prim_arb_rr`). W theo thứ tự AW: FIFO chỉ số master ở mỗi slave, FIFO chỉ số slave ở mỗi master.
+  - R, B về master theo bit ID cao (ID phía slave = `IdWidth + $clog2(NumMasters)`); mỗi master một round-robin giữa các slave; R khóa tới `rlast` (không xen burst).
+  - **Thứ tự:** mỗi master tại một thời điểm chỉ có outstanding tới **một slave cho mỗi hướng** (đọc, ghi); đổi slave thì chờ outstanding về 0. Đúng AXI cho mọi ID, đơn giản hơn bảng theo ID.
+  - `BurstEn = 0` mà `len > 0` → slave lỗi nội bộ nhận hết W, trả `SLVERR`; địa chỉ trống → `DECERR`.
+  - Không diễn giải `AxBURST/AxCACHE/AxPROT` (chuyển tiếp); không exclusive (`AxLOCK` bỏ qua).
+  - IP lõi tên `axi_xbar` (`hw/ip/axi_xbar/`); `axi_interconnect_wrapper` (D83) gọi nó ở mức top.
+- **Đã loại:** ưu tiên cố định (đói master); tham số chọn kiểu phân xử (thêm trục tổ hợp); bảng thứ tự theo từng ID (phức tạp, Ibex/DMA chỉ dùng một ID).
+
+## [2026-12-15] D94 — DMA tối giản cho lần chạy board đầu (thu hẹp D89)
+- **Quyết định (người dùng):** một kênh, chỉ `MEM2STREAM`, không scatter-gather, không descriptor. Thanh ghi: `SRC_ADDR` (căn 4 byte), `LEN` (byte), `TUSER_LO/HI` (53 bit), `CTRL.START` (W1S), `STATUS` (`BUSY`, `DONE`, `ERR`), `BYTES_DONE`, `INTR_STATE/ENABLE` (D55). Burst INCR tối đa `DmaMaxBurst` beat (1…16), không vượt biên 4 KB, một burst outstanding. **Đảo byte mỗi word** (bộ nhớ little-endian, cluster nhận byte đầu ở `tdata[31:24]`); `tkeep` dồn trái ở beat cuối; `tlast` ở cuối `LEN`. `RRESP` lỗi → vẫn đẩy đủ beat để giữ khung message, đặt `ERR`.
+- **Lý do:** đủ cho đường B và đo thông lượng cluster trên board; nhỏ nhất để không kéo dài đường găng.
+- **Đã loại:** SG + `MEM2MEM` ngay; cả ba kiểu chuyển. SG, `MEM2MEM`, `STREAM2MEM`, nhiều kênh để sau (TBD-SOC-018).
+
+## [2026-12-15] D95 — Thanh ghi DMA ở slave AXI S4 (`0x5001_0000`), bên trong dùng reggen qua cầu AXI→APB
+- **Quyết định (người dùng giữ S4 phía AXI; cách hiện thực đề xuất trong plan mode):** cổng S4 → `axi_apb_bridge` (cùng khối dùng cho `apb_interconnect_wrapper`) → `dma_reg_top` APB sinh từ `data/dma_regs.yml`.
+- **Lý do:** giữ bản đồ địa chỉ của spec; vẫn một nguồn thanh ghi (quy tắc 2), đóng TBD-SOC-006 phần DMA.
+- **Đã loại:** khối thanh ghi AXI-Lite viết tay (ngoài reggen); chuyển DMA sang APB.
+
+## [2026-12-15] D96 — BFM AXI cho DV: `cocotbext-axi` 0.1.28
+- **Quyết định:** dùng `cocotbext-axi` 0.1.28 (Alex Forencich, MIT; `AxiMaster`, `AxiRam`, `AxiStreamSink`) làm mô hình bus độc lập cho DV crossbar và DMA; ghim trong `tools/versions.yml`. Nếu không chạy được với cocotb 2.1 thì tự viết `hw/dv/common/axi_bfm.py` và ghi quyết định thay thế.
+- **Lý do:** mô hình viết độc lập với RTL tự viết nên không chia chung hiểu lầm giao thức; đã được dùng rộng rãi.
+- **Đã loại:** tự viết BFM ngay từ đầu.
+
+## [2026-12-15] D97 — Làm FPGA trước; project ASIC tạo sau, các việc ASIC tạm loại khỏi phạm vi
+- **Quyết định (người dùng):** tập trung đưa SoC chạy trên DE2-115; project ASIC (SKY130, `top_asic`, `chip_sky130`, OpenLane2) tạo sau. Mọi việc chỉ phục vụ ASIC (cấu hình CFG-ASIC, TAP JTAG thật 5 chân, khóa JTAG, khởi động SPI/ROM 2 KB, `spi_host`, macro SRAM OpenRAM/DFFRAM, cổng Yosys ASIC, OpenLane2, scan/DFT, power intent, SDC ASIC, config DV `asic` của crossbar, TEST-SOC-009) được ghi lại ở `notes/asic_deferred.md` và đánh dấu "hoãn (D97)" trong spec, không xóa.
+- **Giữ lại vì rẻ:** quy tắc RTL ASIC-friendly (REQ-CFG-002), module bao `prim_*` cho bộ nhớ, tham số hóa IP, `SYSCTRL.TARGET`.
+- **Lý do:** giảm khối lượng trước lần chạy board đầu; D59 (một lõi cho hai đích) vẫn là hướng dài hạn nên không bỏ những thứ rẻ giúp tránh làm lại.
+- **Đã loại:** tiếp tục làm song song FPGA và ASIC; xóa hẳn các mục ASIC khỏi spec.
+- **Hệ quả:** D44 giữ nguyên thứ tự (FPGA → PD); D79 phần ASIC và REQ-SEC-001 hoãn; plan `axi_xbar` bỏ config `asic`.
