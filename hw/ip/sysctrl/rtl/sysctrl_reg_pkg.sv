@@ -14,6 +14,7 @@ package sysctrl_reg_pkg;
   localparam logic [7:0] SYSCTRL_SOFT_RESET_OFFSET = 8'h18;
   localparam logic [7:0] SYSCTRL_SCRATCH0_OFFSET = 8'h20;
   localparam logic [7:0] SYSCTRL_SCRATCH1_OFFSET = 8'h24;
+  localparam logic [7:0] SYSCTRL_CPU_CTRL_OFFSET = 8'h28;
 
   // Phần mềm → phần cứng
   typedef struct packed {
@@ -25,6 +26,7 @@ package sysctrl_reg_pkg;
     logic soft_reset_key_qe;  // SOFT_RESET.key: xung khi được ghi
     logic [31:0] scratch0_data;  // SCRATCH0.data (rw)
     logic [31:0] scratch1_data;  // SCRATCH1.data (rw)
+    logic cpu_ctrl_hold;  // CPU_CTRL.hold (rw)
   } sysctrl_reg2hw_t;
 
   // Phần cứng → phần mềm

@@ -6,6 +6,7 @@
 #   SYSCTRL7  test_scratch_retention            SYSCTRL8  test_boot_pll_sync
 #   SYSCTRL9  test_source_during_reset, test_source_held_and_por_in_reset
 #   SYSCTRL10 test_glitch_on_sources            SYSCTRL11 test_random_vs_model
+#   SYSCTRL12 test_cpu_hold (D87)
 benches:
   sysctrl:
     toplevel: sysctrl

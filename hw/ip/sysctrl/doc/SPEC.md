@@ -4,7 +4,7 @@ doc_type: "Đặc tả thiết kế khối"
 title: "sysctrl"
 subtitle: "Điều khiển hệ thống: nhận dạng SoC, nguyên nhân reset, reset mềm, thanh ghi nháp, bộ điều khiển reset"
 doc_id: "BLK-SYSCTRL-001"
-version: "0.3"
+version: "0.4"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
@@ -27,6 +27,10 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
+  - version: "0.4"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Thêm CPU_CTRL.hold và cổng rst_cpu_no (D87); TEST-SYSCTRL12, mutant M26–M28; đo Quartus"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `sysctrl`.
@@ -119,6 +123,7 @@ revisions:
 | REQ-RST-003 | Nguồn là **mức**: giữ cao `k` clock thì thấp `k − 1 + ResetCycles + 2` clock. Nguồn thứ hai đến sau `d` clock (`1 ≤ d ≤ ResetCycles + 2`) PHẢI tạo một đoạn thấp dài `d + ResetCycles + 2`; `d` lớn hơn tạo hai đoạn riêng; không bao giờ có xung cao một clock giữa hai đoạn khi nguồn đến đúng cạnh `rst_sys_no` sắp lên | D69 | Mọi cấu hình | Mô phỏng, TEST-SYSCTRL3, 9 |
 | REQ-RST-004 | Nhả `rst_sys_no` PHẢI đồng bộ với `clk_i` qua 2 FF; reset PHẢI không glitch (nguồn đến lúc đang nhả ghi đè, không tạo xung cao một clock) | Brief, D69 | Mọi cấu hình | Mô phỏng, TEST-SYSCTRL9, mutant M1, M4, M20 |
 | REQ-RST-005 | Mọi flop của IP (khối thanh ghi, bộ đồng bộ, bộ reset) PHẢI chạy trên `rst_por_ni`; bus APB PHẢI dùng được khi `rst_sys_no` đang thấp; nhiễu giữa hai sườn clock trên `wdt_rst_i`, `ndmreset_i` PHẢI không gây reset | D52, D71 | Mọi cấu hình | Mô phỏng, TEST-SYSCTRL5, 7, 10, mutant M12 |
+| REQ-CPU-001 | Thanh ghi `CPU_CTRL` (offset `0x28`, trường `hold` bit 0, `rw`, reset 0) **PHẢI** được đặt ở miền `rst_por_ni` (sống qua reset hệ thống, xóa bằng reset nguồn); cổng `rst_cpu_no` **PHẢI** bằng `rst_sys_no & ~CPU_CTRL.hold` ở mọi cycle: `hold` = 1 giữ CPU ở reset dù reset hệ thống đã nhả; `hold` = 0 thì `rst_cpu_no` theo `rst_sys_no` (kể cả bất đồng bộ khi `rst_por_ni` thấp). | D87 | Mọi cấu hình | Mô phỏng: TEST-SYSCTRL12, TEST-SYSCTRL11 (scoreboard so `rst_cpu_no` mỗi cycle); mutant M26–M28 |
 | REQ-IF-001 | Giao tiếp APB4: 0 wait state, `PSLVERR` khi địa chỉ không có thanh ghi hoặc ghi với `PSTRB` khác `4'b1111`; truy cập lỗi không đổi trạng thái, đọc ra 0 | REF-001, D33 | Mọi cấu hình | Mô phỏng, TEST-SYSCTRL1, 11 |
 | REQ-CFG-001 | `SocTarget` ∈ {0, 1}; `ResetCycles` ∈ [2, 255]; tham số ngoài dải PHẢI báo lỗi elaboration | D69 | Mọi cấu hình | Elaboration (`$error`), cấu hình n2, n16, n255 |
 | REQ-IMPL-001 | RTL PHẢI qua `make lint` sạch (Verilator `-Wall`, Verible), mọi waiver có lý do; khối AUTO không sửa tay | CLAUDE.md quy tắc 4, 5 | Mọi cấu hình | `make lint IP=sysctrl` |
@@ -172,6 +177,7 @@ revisions:
 | IF-RSTSRC | Yêu cầu reset mức `wdt_rst_i` (TIMER), `ndmreset_i` (SYSDBG) | Sink | Vào | CLK-SYS (đồng bộ, ASM-003) | Bắt buộc | Mọi cấu hình |
 | IF-EXT | `pll_locked_i` (PLL), `boot_sel_i` (`SW[17]`) | Sink | Vào | Không đồng bộ (qua 2 FF) | Bắt buộc | Mọi cấu hình |
 | IF-RSTSYS | `rst_sys_no` | Source | Ra | CLK-SYS | Bắt buộc | Mọi cấu hình |
+| IF-RSTCPU | `rst_cpu_no` | Source | Ra | CLK-SYS | Bắt buộc | Mọi cấu hình |
 
 ## Danh sách cổng đầy đủ
 
@@ -186,6 +192,7 @@ revisions:
 | `pll_locked_i` | vào | 1 | PLL đã khóa | Không đồng bộ | Trạng thái | 0 | Qua 2 FF | Mọi cấu hình |
 | `boot_sel_i` | vào | 1 | `SW[17]`: 1 = UART bootloader | Không đồng bộ | Trạng thái | 0 | Qua 2 FF | Mọi cấu hình |
 | `rst_sys_no` | ra | 1 | Reset hệ thống, tích cực mức thấp, nhả đồng bộ | CLK-SYS | Reset | 0 | Thanh ghi (đầu ra `sync2_q`), không qua logic | Mọi cấu hình |
+| `rst_cpu_no` | ra | 1 | Reset riêng của CPU, tích cực mức thấp: `rst_sys_no & ~CPU_CTRL.hold` (D87) | CLK-SYS | Reset | 0 | AND tổ hợp của hai tín hiệu đồng bộ `clk_i` | Mọi cấu hình |
 
 ## Hành vi giao thức
 
@@ -327,6 +334,7 @@ Nguồn duy nhất: `hw/ip/sysctrl/data/sysctrl_regs.yml` (D25), sinh `rtl/sysct
 | `0x018` | `SOFT_RESET` | Reset mềm: chỉ ghi đúng khóa 0xA5 vào KEY mới kích reset hệ thống; khóa sai bị bỏ qua (không lỗi) |
 | `0x020` | `SCRATCH0` | Thanh ghi nháp 0, giữ giá trị qua reset hệ thống, mất sau reset nguồn |
 | `0x024` | `SCRATCH1` | Thanh ghi nháp 1, giữ giá trị qua reset hệ thống, mất sau reset nguồn |
+| `0x028` | `CPU_CTRL` | Giữ CPU ở reset (D87): dùng khi nạp SRAM qua JTAG; nằm ở miền rst_por nên sống qua reset hệ thống |
 
 | Thanh ghi | Field | Bit | Quyền | Reset | Mô tả |
 |---|---|---|---|---|---|
@@ -349,6 +357,7 @@ Nguồn duy nhất: `hw/ip/sysctrl/data/sysctrl_regs.yml` (D25), sinh `rtl/sysct
 | `SOFT_RESET` | `key` | 7:0 | WO | `0x0` | ghi 0xA5 = kích reset mềm; giá trị khác bị bỏ qua; đọc ra 0 |
 | `SCRATCH0` | `data` | 31:0 | RW | `0x0` | dữ liệu tùy ý của firmware |
 | `SCRATCH1` | `data` | 31:0 | RW | `0x0` | dữ liệu tùy ý của firmware |
+| `CPU_CTRL` | `hold` | 0 | RW | `0x0` | 1 = rst_cpu_no = 0 dù reset hệ thống đã nhả; 0 = rst_cpu_no theo rst_sys_no; xóa về 0 sau reset nguồn |
 <!-- END GENERATED: regs -->
 
 ## Trình tự lập trình
@@ -388,7 +397,7 @@ Nguồn duy nhất: `hw/ip/sysctrl/data/sysctrl_regs.yml` (D25), sinh `rtl/sysct
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
 | PPA-001 | Độ dài reset | `ResetCycles + 2` = 18 clock = 360 ns @ 50 MHz | Cấu hình mặc định | cocotb, phép đo độc lập (TEST-SYSCTRL3) | 18 mẫu (xem `results/sim/sysctrl/summary.csv`) | Cứng |
-| PPA-002 | LE / Fmax (FPGA) | Fmax ≥ 50 MHz (D27); LE nhỏ (khối thanh ghi + vài chục FF) | EP4CE115F29C7, Slow 85C | Quartus (phiên chính) | **Chưa đo** (TBD-001) | Mục tiêu |
+| PPA-002 | LE / Fmax (FPGA) | Fmax ≥ 50 MHz (D27); LE nhỏ (khối thanh ghi + vài chục FF) | EP4CE115F29C7, Slow 85C | Quartus (phiên chính) | 152 LE, 89 FF, 264,90 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `sysctrl`) | Mục tiêu |
 
 Đường tổ hợp dài nhất dự kiến: giải mã địa chỉ APB → `prdata` và `qe & (key == 0xA5)` → `rst_req` → bộ đếm; vài LUT, không phải điểm nghẽn Fmax.
 
@@ -430,6 +439,7 @@ Kiểm chứng bằng hai lớp độc lập (xem mục sau): scoreboard so từ
 | TEST-SYSCTRL9 `test_source_during_reset`, `test_source_held_and_por_in_reset` | REQ-RST-003, 004 | Nguồn thứ hai sau `d` ∈ {1, 2, 3, N/2, N−1, N, N+1, N+2, N+3, N+4} (mọi `d` ≤ N + 5 nếu N ≤ 6); hai chiều wdt/ndm; nguồn giữ cao 7 clock; por đến lúc đang giữ reset | `d + N + 2` (một đoạn) khi `d ≤ N + 2`, hai đoạn `N + 2` khi lớn hơn; không có mẫu cao thừa | Có định hướng, đo độc lập | Cả ba |
 | TEST-SYSCTRL10 `test_glitch_on_sources` | REQ-RST-005 | Xung 1, 3, 8 ns giữa hai sườn trên `wdt_rst_i`, `ndmreset_i`; rồi xung 1 clock | Nhiễu: không reset, cause = 0; xung 1 clock: reset đầy đủ | Có định hướng | Cả ba |
 | TEST-SYSCTRL11 `test_random_vs_model` | Mọi REQ-FUNC, REQ-RST, REQ-IF-001 | 500 truy cập APB ngẫu nhiên (thanh ghi hợp lệ, lỗ trống, ghi một phần, khóa reset mềm), nguồn ngẫu nhiên, nhiễu por 1–3 cycle, đổi chân ngoài (seed cố định `0x5C7`) | Scoreboard khớp mô hình mọi cycle | Ngẫu nhiên có seed | Cả ba |
+| TEST-SYSCTRL12 `test_cpu_hold` | REQ-CPU-001 | `hold` = 1 hạ `rst_cpu_no` không đụng `rst_sys_no`; reset mềm: `hold` sống qua, `rst_cpu_no` vẫn thấp sau khi `rst_sys_no` nhả; `hold` = 0 nhả CPU; reset nguồn xóa `hold` | Đúng giá trị từng bước | Có định hướng | n16 |
 
 Lưu ý: scoreboard lấy mẫu ở sườn xuống nên mọi kích thích đổi ngay sau sườn lên (quy ước lái); nhiễu vắt qua sườn lên không dùng được với mô hình.
 
@@ -448,7 +458,7 @@ INV-001 hiện được kiểm bằng scoreboard (mỗi mẫu), chưa có SVA ri
 
 ## Mutation test
 
-Nguồn: `dv/mutants.yml`; chạy `make mutate IP=sysctrl`. 25 mutant; mỗi mutant chạy bench `sysctrl` (cấu hình `n16`, rồi `n2`), dừng ở test FAIL đầu (D48).
+Nguồn: `dv/mutants.yml`; chạy `make mutate IP=sysctrl`. 28 mutant; mỗi mutant chạy bench `sysctrl` (cấu hình `n16`, rồi `n2`), dừng ở test FAIL đầu (D48).
 
 | Mã | Lỗi cài vào | Test bắt được |
 |---|---|---|
@@ -477,18 +487,22 @@ Nguồn: `dv/mutants.yml`; chạy `make mutate IP=sysctrl`. 25 mutant; mỗi mut
 | MUT-023 (M23) | `VERSION.major` = 0 | n16 |
 | MUT-024 (M24) | Reset nguồn nạp bộ đếm = 0 | n16 |
 | MUT-025 (M25) | `pll_locked_i` đồng bộ sai thứ tự | n16 |
+| MUT-026 (M26) | `rst_cpu_no` bỏ qua `hold` (chỉ theo `rst_sys_no`) | n16 |
+| MUT-027 (M27) | `rst_cpu_no` hold sai cực tính | n16 |
+| MUT-028 (M28) | `rst_cpu_no` dùng OR thay vì AND | n16 |
 
 **Mutant tương đương:** không có (mọi mutant bị bắt, không cần loại). Lần chạy đầu, M14 và M25 chỉ bị bắt ở cấu hình `n2` (bởi test ngẫu nhiên): điểm yếu của test. Đã thêm vào `test_boot_pll_sync` phép kiểm độ trễ chính xác 2 cạnh; nay cả hai bị bắt ở `n16`.
 
 ## Kết quả
 
-Chạy ngày 2026-12-14 trên cây làm việc dựa trên commit `379960a` (chưa commit lúc chạy, `results/sim/sysctrl/summary.csv` ghi `379960a-dirty`); tool: Icarus Verilog 13.0, Verilator 5.054, cocotb 2.1.0.
+Chạy ngày 2026-12-15 (v0.4) trên cây làm việc chưa commit (xem `results/sim/sysctrl/summary.csv`). Tool: Icarus Verilog 13.0, Verilator 5.054, cocotb 2.1.0.
 
 | Lệnh | Kết quả |
 |---|---|
-| `make sim IP=sysctrl SUITE=full` (icarus + verilator × n16, n2, n255) | 6/6 tổ hợp PASS, mỗi tổ hợp 13 test PASS, 0 FAIL |
-| `make mutate IP=sysctrl` | 25/25 mutant bị bắt |
+| `make sim IP=sysctrl SUITE=full` (icarus + verilator × n16, n2, n255) | icarus/n16: 14 PASS, 0 FAIL; icarus/n2: 14 PASS, 0 FAIL; icarus/n255: 14 PASS, 0 FAIL; verilator/n16: 14 PASS, 0 FAIL; verilator/n2: 14 PASS, 0 FAIL; verilator/n255: 14 PASS, 0 FAIL |
+| `make mutate IP=sysctrl` | 28/28 mutant bị bắt (25 mutant cũ đã bắt ở 2026-12-14; M26–M28 bắt ở 2026-12-15) |
 | `make lint IP=sysctrl` | Verilator `-Wall`, Icarus elaborate, Verible lint + format: sạch (waiver trong `lint/sysctrl.vlt`) |
+| Quartus (`fpga/de2-115/synth_ip/run.sh sysctrl`) | 152 LE, 89 FF, 0 M9K, Fmax 264,90 MHz |
 
 # DFT và khả năng kiểm tra
 

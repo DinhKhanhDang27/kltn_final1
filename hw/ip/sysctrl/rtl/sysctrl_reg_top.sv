@@ -137,6 +137,18 @@ module sysctrl_reg_top
   end
   assign reg2hw_o.scratch1_data = scratch1_data_q;
 
+  // ---- CPU_CTRL (0x028): Giữ CPU ở reset (D87): dùng khi nạp SRAM qua JTAG; nằm ở miền rst_por nên sống qua reset hệ thống
+  logic hit_cpu_ctrl;
+  assign hit_cpu_ctrl = (addr == SYSCTRL_CPU_CTRL_OFFSET);
+  logic we_cpu_ctrl;
+  assign we_cpu_ctrl = wr_ok & hit_cpu_ctrl;
+  logic cpu_ctrl_hold_q;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) cpu_ctrl_hold_q <= 1'h0;
+    else if (we_cpu_ctrl) cpu_ctrl_hold_q <= wdata[0];
+  end
+  assign reg2hw_o.cpu_ctrl_hold = cpu_ctrl_hold_q;
+
   assign addr_hit = hit_id |
       hit_version |
       hit_target |
@@ -145,7 +157,8 @@ module sysctrl_reg_top
       hit_reset_cause |
       hit_soft_reset |
       hit_scratch0 |
-      hit_scratch1;
+      hit_scratch1 |
+      hit_cpu_ctrl;
 
   always_comb begin
     rdata = '0;
@@ -184,6 +197,9 @@ module sysctrl_reg_top
       end
       hit_scratch1: begin
         rdata[31:0] = scratch1_data_q;
+      end
+      hit_cpu_ctrl: begin
+        rdata[0] = cpu_ctrl_hold_q;
       end
       default: rdata = '0;
     endcase

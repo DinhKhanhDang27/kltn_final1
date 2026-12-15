@@ -61,3 +61,8 @@ registers:
     desc: "Thanh ghi nháp 1, giữ giá trị qua reset hệ thống, mất sau reset nguồn"
     fields:
       - {name: data, bits: "31:0", access: rw, reset: 0, desc: "dữ liệu tùy ý của firmware"}
+  - name: CPU_CTRL
+    offset: 0x28
+    desc: "Giữ CPU ở reset (D87): dùng khi nạp SRAM qua JTAG; nằm ở miền rst_por nên sống qua reset hệ thống"
+    fields:
+      - {name: hold, bits: "0", access: rw, reset: 0, desc: "1 = rst_cpu_no = 0 dù reset hệ thống đã nhả; 0 = rst_cpu_no theo rst_sys_no; xóa về 0 sau reset nguồn"}

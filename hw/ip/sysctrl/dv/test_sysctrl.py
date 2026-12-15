@@ -25,8 +25,8 @@ N = int(os.environ.get("PARAM_ResetCycles", "16"))
 TARGET = int(os.environ.get("PARAM_SocTarget", "0"))
 
 ID, VERSION, TARGET_R, CLK_STATUS, BOOT_MODE = 0x00, 0x04, 0x08, 0x0C, 0x10
-RESET_CAUSE, SOFT_RESET, SCRATCH0, SCRATCH1 = 0x14, 0x18, 0x20, 0x24
-OFFSETS = {ID, VERSION, TARGET_R, CLK_STATUS, BOOT_MODE, RESET_CAUSE, SOFT_RESET, SCRATCH0, SCRATCH1}
+RESET_CAUSE, SOFT_RESET, SCRATCH0, SCRATCH1, CPU_CTRL = 0x14, 0x18, 0x20, 0x24, 0x28
+OFFSETS = {ID, VERSION, TARGET_R, CLK_STATUS, BOOT_MODE, RESET_CAUSE, SOFT_RESET, SCRATCH0, SCRATCH1, CPU_CTRL}
 C_POR, C_WDT, C_SW, C_DM = 1, 2, 4, 8
 KEY = 0xA5
 LOW = N + 2   # độ dài mức thấp của rst_sys_no (số cạnh xuống) sau một xung nguồn 1 clock (D69)
@@ -43,6 +43,7 @@ class Model:
     def por_reset(self):
         self.cnt, self.s1, self.s2 = self.n, 0, 0
         self.cause, self.scr = C_POR, [0, 0]
+        self.hold = 0                                  # CPU_CTRL.hold (D87), miền rst_por
         self.pll, self.boot = [0, 0], [0, 0]
         self.qe, self.key = 0, 0
 
@@ -63,6 +64,8 @@ class Model:
             return self.scr[0]
         if off == SCRATCH1:
             return self.scr[1]
+        if off == CPU_CTRL:
+            return self.hold
         return 0   # SOFT_RESET: wo, đọc ra 0
 
     def apb(self, i):
@@ -90,6 +93,8 @@ class Model:
             self.scr[0] = i["pwdata"]
         elif wr and off == SCRATCH1:
             self.scr[1] = i["pwdata"]
+        elif wr and off == CPU_CTRL:
+            self.hold = i["pwdata"] & 1
         self.qe = int(wr and off == SOFT_RESET)
         if self.qe:
             self.key = i["pwdata"] & 0xFF
@@ -126,6 +131,9 @@ class Scoreboard:
             self.cycles += 1
             if int(self.dut.rst_sys_no.value) != self.m.s2:
                 self.errors.append(f"cycle {self.cycles}: rst_sys_no = {int(self.dut.rst_sys_no.value)}, mô hình {self.m.s2}")
+            exp_cpu = self.m.s2 & (1 - self.m.hold)
+            if int(self.dut.rst_cpu_no.value) != exp_cpu:
+                self.errors.append(f"cycle {self.cycles}: rst_cpu_no = {int(self.dut.rst_cpu_no.value)}, mô hình {exp_cpu}")
             if not i["por_n"] and int(self.dut.rst_sys_no.value) != 0:
                 self.errors.append(f"cycle {self.cycles}: rst_sys_no phải thấp khi rst_por_ni thấp")
             access, err, rdata, _ = self.m.apb(i)
@@ -266,8 +274,8 @@ async def test_reset_values_and_id(dut):
     await tb.apb.write(VERSION, 0xFFFFFFFF)
     assert await tb.apb.read(ID) == 0x53595343 and await tb.apb.read(VERSION) == 0x00010000
     await tb.apb.read(0x1C, expect_err=True)             # lỗ trống giữa SOFT_RESET và SCRATCH0
-    await tb.apb.read(0x28, expect_err=True)
-    await tb.apb.write(0x2C, 1, expect_err=True)
+    await tb.apb.read(0x2C, expect_err=True)                 # sau CPU_CTRL (0x28)
+    await tb.apb.write(0x30, 1, expect_err=True)
     await tb.apb.write(SCRATCH0, 0x1234, strb=0x3, expect_err=True)   # ghi một phần: lỗi, không đổi
     assert await tb.apb.read(SCRATCH0) == 0
     await tb.apb.write(SOFT_RESET, KEY, strb=0x1, expect_err=True)   # ghi một phần: lỗi, KHÔNG kích reset
@@ -619,7 +627,7 @@ async def test_random_vs_model(dut):
                 dut.rst_por_ni.value = 1
 
     cocotb.start_soon(sources())
-    offs = sorted(OFFSETS) + [0x1C, 0x28, 0x30, 0xFC]
+    offs = sorted(OFFSETS) + [0x1C, 0x2C, 0x30, 0xFC]
     for _ in range(500 if N < 100 else 150):
         off = rng.choice(offs)
         strb = 0xF if rng.random() < 0.85 else rng.choice([0, 1, 3, 7, 0xE])
@@ -640,4 +648,34 @@ async def test_random_vs_model(dut):
     dut.ndmreset_i.value = 0
     dut.rst_por_ni.value = 1
     await tb.idle(2 * N + 8)
+    await tb.finish()
+
+
+# ============================================================================= TEST-SYSCTRL12: giữ CPU ở reset (D87)
+@cocotb.test()
+async def test_cpu_hold(dut):
+    """SYSCTRL12: CPU_CTRL.hold giữ rst_cpu_no thấp dù reset hệ thống đã nhả; sống qua reset hệ thống; xóa bằng reset nguồn."""
+    tb = Tb(dut)
+    await tb.start()
+    await tb.settle()
+    assert await tb.apb.read(CPU_CTRL) == 0
+    assert int(dut.rst_cpu_no.value) == 1
+    await tb.apb.write(CPU_CTRL, 1)
+    await tb.idle(2)
+    await Timer(1, unit="ns")
+    assert int(dut.rst_cpu_no.value) == 0 and int(dut.rst_sys_no.value) == 1, "hold hạ rst_cpu_no, không đụng rst_sys_no"
+    await tb.apb.write(SOFT_RESET, KEY)                 # reset hệ thống: CPU vẫn giữ sau khi nhả
+    await tb.settle()
+    await Timer(1, unit="ns")
+    assert int(dut.rst_sys_no.value) == 1 and int(dut.rst_cpu_no.value) == 0
+    assert await tb.apb.read(CPU_CTRL) == 1, "hold phải sống qua reset hệ thống"
+    await tb.apb.write(CPU_CTRL, 0)                     # nhả CPU
+    await tb.idle(2)
+    await Timer(1, unit="ns")
+    assert int(dut.rst_cpu_no.value) == 1
+    await tb.apb.write(CPU_CTRL, 1)
+    await tb.por_assert()                               # reset nguồn xóa hold
+    await tb.por_release(2)
+    await tb.settle()
+    assert await tb.apb.read(CPU_CTRL) == 0 and int(dut.rst_cpu_no.value) == 1
     await tb.finish()

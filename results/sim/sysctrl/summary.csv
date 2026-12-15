@@ -28,3 +28,14 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T04:57:51,e252d3c-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{ResetCycles: 2, SocTarget: 1}",13,0,PASS,9.6,util/flow/simflow.py sim sysctrl --suite full
 2026-12-15T04:58:00,e252d3c-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n255,"{ResetCycles: 255, SocTarget: 0}",13,0,PASS,10.9,util/flow/simflow.py sim sysctrl --suite full
 2026-12-15T04:58:26,e252d3c-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,25,0,PASS,,util/flow/simflow.py mutate sysctrl
+2026-12-15T16:13:28,6aa05c8-dirty,sysctrl,sysctrl,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,"{ResetCycles: 16, SocTarget: 0}",13,1,FAIL,2.1,util/flow/simflow.py sim sysctrl --suite regress --config n16
+2026-12-15T16:13:37,6aa05c8-dirty,sysctrl,sysctrl,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,"{ResetCycles: 16, SocTarget: 0}",14,0,PASS,2.4,util/flow/simflow.py sim sysctrl --suite regress --config n16
+2026-12-15T16:26:03,6aa05c8-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate sysctrl --id M26
+2026-12-15T16:26:05,6aa05c8-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate sysctrl --id M27
+2026-12-15T16:26:07,6aa05c8-dirty,sysctrl,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate sysctrl --id M28
+2026-12-15T16:29:58,6aa05c8-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n16,"{ResetCycles: 16, SocTarget: 0}",14,0,PASS,1.8,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T16:29:59,6aa05c8-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n2,"{ResetCycles: 2, SocTarget: 1}",14,0,PASS,1.3,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T16:30:01,6aa05c8-dirty,sysctrl,sysctrl,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n255,"{ResetCycles: 255, SocTarget: 0}",14,0,PASS,4.0,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T16:30:05,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n16,"{ResetCycles: 16, SocTarget: 0}",14,0,PASS,16.7,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T16:30:21,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{ResetCycles: 2, SocTarget: 1}",14,0,PASS,14.9,util/flow/simflow.py sim sysctrl --suite full
+2026-12-15T16:30:36,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n255,"{ResetCycles: 255, SocTarget: 0}",14,0,PASS,18.0,util/flow/simflow.py sim sysctrl --suite full

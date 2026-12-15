@@ -67,4 +67,9 @@
 #define SYSCTRL_SCRATCH1_DATA_SHIFT 0u
 #define SYSCTRL_SCRATCH1_DATA_MASK  0xffffffffu
 
+/* CPU_CTRL: Giữ CPU ở reset (D87): dùng khi nạp SRAM qua JTAG; nằm ở miền rst_por nên sống qua reset hệ thống */
+#define SYSCTRL_CPU_CTRL_OFFSET 0x028u
+#define SYSCTRL_CPU_CTRL_HOLD_SHIFT 0u
+#define SYSCTRL_CPU_CTRL_HOLD_MASK  0x00000001u
+
 #endif /* SYSCTRL_REGS_H */

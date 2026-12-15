@@ -31,7 +31,10 @@ module sysctrl
     input logic boot_sel_i,
 
     // Reset hệ thống cho toàn SoC (tích cực mức thấp, nhả đồng bộ)
-    output logic rst_sys_no
+    output logic rst_sys_no,
+
+    // Reset riêng của CPU (D87): rst_sys_no, và giữ thấp khi CPU_CTRL.hold = 1 (sống qua reset hệ thống)
+    output logic rst_cpu_no
 );
 
   if (SocTarget > 1) begin : g_bad_target
@@ -123,5 +126,9 @@ module sysctrl
       .rst_por_ni  (rst_por_ni),
       .rst_req_i  (rst_req)
   );  // Templated
+
+  // rst_cpu_no là AND của hai tín hiệu đồng bộ clk_i (rst_sys_no và bit hold của thanh ghi miền rst_por):
+  // bit hold chỉ đổi sau một lần ghi APB nên không đổi cùng cạnh với rst_sys_no nhả (ASM-005 của SPEC).
+  assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;
 
 endmodule

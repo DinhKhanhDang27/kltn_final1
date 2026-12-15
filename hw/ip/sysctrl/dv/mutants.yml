@@ -7,7 +7,7 @@ benches:
     tests: [test_reset_values_and_id, test_por_hold_and_release, test_wdt_reset, test_ndmreset,
             test_soft_reset_key, test_multi_cause, test_cause_w1c, test_scratch_retention,
             test_boot_pll_sync, test_source_during_reset, test_source_held_and_por_in_reset,
-            test_glitch_on_sources, test_random_vs_model]
+            test_glitch_on_sources, test_random_vs_model, test_cpu_hold]
     configs: [n16, n2]
 mutants:
   - id: M1
@@ -160,3 +160,21 @@ mutants:
     file: hw/ip/sysctrl/rtl/sysctrl.sv
     from: "pll_sync_q  <= {pll_sync_q[0], pll_locked_i};"
     to:   "pll_sync_q  <= {pll_locked_i, pll_sync_q[0]};"
+  - id: M26
+    bench: sysctrl
+    note: "rst_cpu_no bỏ qua hold (chỉ theo rst_sys_no)"
+    file: hw/ip/sysctrl/rtl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no;"
+  - id: M27
+    bench: sysctrl
+    note: "rst_cpu_no hold sai cực tính"
+    file: hw/ip/sysctrl/rtl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no & reg2hw.cpu_ctrl_hold;"
+  - id: M28
+    bench: sysctrl
+    note: "rst_cpu_no dùng OR thay vì AND (CPU không bị reset hệ thống)"
+    file: hw/ip/sysctrl/rtl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no | ~reg2hw.cpu_ctrl_hold;"

@@ -1,5 +1,5 @@
 name: sysctrl
-version: 1.0.0
+version: 0.2.0
 status: draft
 description: >-
   Điều khiển hệ thống (D52, D69): nhận dạng SoC (ID, VERSION, TARGET), trạng thái clock, chế độ boot,
