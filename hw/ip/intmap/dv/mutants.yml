@@ -1,0 +1,24 @@
+# Mutation test cho intmap — chạy: make mutate IP=intmap [ID="I1 I2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  intmap:
+    tests: [test_im1_reset_and_regs, test_im2_masking, test_im3_software_irq, test_im4_apb_errors, test_im5_random]
+    configs: [default]
+mutants:
+  - {id: I1, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "che ngắt bằng OR thay vì AND",
+     from: "assign pending = irq_i & reg2hw.enable_mask;", to: "assign pending = irq_i | reg2hw.enable_mask;"}
+  - {id: I2, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "mặt nạ đảo cực tính",
+     from: "assign pending = irq_i & reg2hw.enable_mask;", to: "assign pending = irq_i & ~reg2hw.enable_mask;"}
+  - {id: I3, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "RAW trả giá trị đã che",
+     from: "assign hw2reg.raw_level = irq_i;", to: "assign hw2reg.raw_level = pending;"}
+  - {id: I4, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "irq_fast_o không qua mặt nạ",
+     from: "assign irq_fast_o = pending;", to: "assign irq_fast_o = irq_i;"}
+  - {id: I5, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "ngắt phần mềm luôn 0",
+     from: "assign irq_software_o = reg2hw.sw_irq_set;", to: "assign irq_software_o = 1'b0;"}
+  - {id: I6, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "STATUS không che",
+     from: "assign hw2reg.status_pending = pending;", to: "assign hw2reg.status_pending = irq_i;"}
+  - {id: I7, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "nguồn 0 luôn được cho phép",
+     from: "assign pending = irq_i & reg2hw.enable_mask;", to: "assign pending = irq_i & {reg2hw.enable_mask[13:0], 1'b1};"}
+  - {id: I8, bench: intmap, file: hw/ip/intmap/rtl/intmap.sv, note: "ngắt phần mềm lấy từ ENABLE.bit0",
+     from: "assign irq_software_o = reg2hw.sw_irq_set;", to: "assign irq_software_o = reg2hw.enable_mask[0];"}

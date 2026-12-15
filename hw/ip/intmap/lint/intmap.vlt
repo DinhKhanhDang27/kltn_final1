@@ -1,0 +1,6 @@
+// Waiver của intmap (quy tắc 5): mỗi dòng có lý do.
+`verilator_config
+// rd_ok do reggen sinh cho mọi khối; chỉ khối có thanh ghi hw_re mới dùng. Trong intmap_reg_top nó không dùng.
+lint_off -rule UNUSEDSIGNAL -file "*/intmap_reg_top.sv" -match "*rd_ok*"
+// Thanh ghi 15 bit: các bit cao của wdata không có trường nào dùng (RAW/STATUS chỉ đọc, ENABLE 15 bit, SW_IRQ 1 bit).
+lint_off -rule UNUSEDSIGNAL -file "*/intmap_reg_top.sv" -match "*'wdata'*"

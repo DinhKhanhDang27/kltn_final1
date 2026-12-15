@@ -1,0 +1,24 @@
+# Nguồn sơ đồ khối của intmap (D82). Sinh hình: make diagrams F=hw/ip/intmap/doc/intmap_block.dgm.yml
+diagram:
+  id: intmap_block
+  title: "Sơ đồ khối intmap"
+  desc: "Mười lăm nguồn ngắt mức đi vào khối che: irq_fast_o bằng irq_i và ENABLE từng bit. Thanh ghi RAW đọc irq_i, STATUS đọc irq_fast_o, ENABLE và SW_IRQ do firmware ghi qua APB. Bit SW_IRQ đi thẳng ra irq_software_o."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "intmap", class: ip}
+nodes:
+  - {id: src, label: "IP nguồn", sub: ["UART, GPIO, TIMER,", "SHA, DMA, …"], class: ext, ports: [{id: i, side: east, label: "irq_i[14:0]"}, {id: j, side: east}]}
+  - {id: reg, label: "intmap_reg_top", sub: ["RAW, ENABLE,", "STATUS, SW_IRQ"], class: logic, group: ip,
+     ports: [{id: a, side: south}, {id: r, side: west, label: "RAW"}, {id: e, side: east, label: "ENABLE"}, {id: s, side: north, label: "SW_IRQ"}]}
+  - {id: msk, label: "Che ngắt", sub: ["irq_i & ENABLE"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: e, side: south}, {id: o, side: east}]}
+  - {id: cpu, label: "Ibex", sub: ["irq_fast_i, irq_software_i"], class: ext, ports: [{id: f, side: west, label: "irq_fast_o"}, {id: s, side: north, label: "irq_software_o"}]}
+  - {id: bus, label: "APB", sub: ["qua axi_apb_bridge"], class: ext, ports: [{id: a, side: north}]}
+edges:
+  - {from: src.i, to: msk.i, class: data}
+  - {from: src.j, to: reg.r, class: data}
+  - {from: reg.e, to: msk.e, class: ctrl}
+  - {from: msk.o, to: cpu.f, class: data}
+  - {from: reg.s, to: cpu.s, class: ctrl}
+  - {from: bus.a, to: reg.a, dir: both, class: data}

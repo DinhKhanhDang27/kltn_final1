@@ -1,0 +1,24 @@
+name: intmap
+version: 0.1.0
+status: draft
+description: >-
+  Gom ngắt mức (D86, D90): 15 nguồn ngắt mức vào irq_fast_o của Ibex qua thanh ghi RAW/ENABLE/STATUS, kèm một bit
+  ngắt phần mềm irq_software_o. Thay PLIC và CLINT (đã bỏ); thanh ghi APB sinh bằng reggen.
+top: intmap
+depends: [apb_pkg]
+rtl:
+  - rtl/intmap_reg_pkg.sv
+  - rtl/intmap_reg_top.sv
+  - rtl/intmap.sv
+parameters:
+  - {name: NumSources, type: int unsigned, default: 15, desc: "Số nguồn ngắt mức; phải bằng 15 (irq_fast_i của Ibex)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp (reset hệ thống rst_sys_no từ SYSCTRL)"}
+interfaces:
+  - {name: apb, protocol: apb, role: subordinate, width: 32, prefix: apb_,
+     desc: "thanh ghi APB4 (apb_pkg::apb_req_t/apb_rsp_t), sinh bởi reggen; base 0x4000_8000"}
+  - {name: irq, protocol: irq, role: sink, prefix: irq_, desc: "15 nguồn ngắt mức vào (irq_i)"}
+  - {name: cpu, protocol: custom, role: source, prefix: irq_, desc: "irq_fast_o[14:0] và irq_software_o tới Ibex"}
+doc: doc/SPEC.md

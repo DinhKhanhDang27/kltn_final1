@@ -1,0 +1,27 @@
+# Thanh ghi của intmap (D86, D90): gom ngắt mức vào irq_fast_i của Ibex và một bit ngắt phần mềm. Base 0x4000_8000.
+# Nguồn duy nhất: sinh rtl/intmap_reg_{pkg,top}.sv, sw/intmap_regs.h và bảng trong doc/SPEC.md.
+name: intmap
+bus: apb4
+addr_width: 4
+desc: "Gom ngắt mức: RAW, ENABLE, STATUS cho 15 nguồn irq_fast và bit ngắt phần mềm"
+registers:
+  - name: RAW
+    offset: 0x0
+    desc: "Mức hiện tại của 15 nguồn ngắt (chỉ đọc, không chốt)"
+    fields:
+      - {name: level, bits: "14:0", access: ro, desc: "bit i = mức nguồn i (bảng nguồn ở SPEC SoC mục 11.1: 0 UART, 1 GPIO, 2 TIMER, 3 SPI, 4 SD, 5 SHA, 6 DMA, 7 MAC RX, 8 VGA vsync, 9 MAC error, 10..14 dự trữ)"}
+  - name: ENABLE
+    offset: 0x4
+    desc: "Mặt nạ: bit i = 1 cho phép nguồn i vào irq_fast_o"
+    fields:
+      - {name: mask, bits: "14:0", access: rw, reset: 0, desc: "cho phép từng nguồn"}
+  - name: STATUS
+    offset: 0x8
+    desc: "Nguồn đang kích hoạt: RAW & ENABLE (chỉ đọc); cũng là giá trị của irq_fast_o"
+    fields:
+      - {name: pending, bits: "14:0", access: ro, desc: "RAW & ENABLE"}
+  - name: SW_IRQ
+    offset: 0xC
+    desc: "Ngắt phần mềm (irq_software_o)"
+    fields:
+      - {name: set, bits: "0", access: rw, reset: 0, desc: "1 = irq_software_o = 1 (mức); firmware ghi 0 để xóa"}

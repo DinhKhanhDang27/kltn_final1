@@ -1,0 +1,15 @@
+# Cấu hình test của intmap — chạy: make sim IP=intmap [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
+benches:
+  intmap:
+    toplevel: intmap
+    module: test_intmap
+    configs:
+      default: {}
+      bad_sources: {NumSources: 8, _expect: elab_fail, _expect_msg: 'NumSources must be 15'}
+suites:
+  smoke:
+    - {bench: intmap, sims: [icarus], configs: [default], tests: [test_im1_reset_and_regs, test_im2_masking]}
+  regress:
+    - {bench: intmap, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: intmap, sims: [icarus, verilator], configs: all, tests: all}
