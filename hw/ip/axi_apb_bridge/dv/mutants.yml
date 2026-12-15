@@ -1,0 +1,39 @@
+# Mutation test cho axi_apb_bridge — chạy: make mutate IP=axi_apb_bridge [ID="B1 B2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  bridge:
+    tests: [test_br1_single_rw, test_br2_byte_strobes, test_br3_slave_error, test_br4_burst_rejected,
+            test_br5_wait_states, test_br6_concurrent_rw, test_br7_axi_backpressure, test_br8_reset_midflight]
+    configs: [id4, id1]
+mutants:
+  - {id: B1, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "B không báo lỗi của pslverr",
+     from: "assign s_bresp_o = (burst_q || err_q) ? RespSlvErr : RespOkay;", to: "assign s_bresp_o = burst_q ? RespSlvErr : RespOkay;"}
+  - {id: B2, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "R không báo lỗi của pslverr",
+     from: "assign s_rresp_o = (burst_q || err_q) ? RespSlvErr : RespOkay;", to: "assign s_rresp_o = burst_q ? RespSlvErr : RespOkay;"}
+  - {id: B3, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "pstrb khác 0 khi đọc",
+     from: "apb_req_o.pstrb   = is_write_q ? strb_q : '0;", to: "apb_req_o.pstrb   = strb_q;"}
+  - {id: B4, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "penable lên ngay ở pha setup",
+     from: "apb_req_o.penable = (state_q == StAccess);", to: "apb_req_o.penable = (state_q == StAccess) || (state_q == StSetup);"}
+  - {id: B5, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "pwdata không được chốt",
+     from: "wdata_q <= s_wdata_i;", to: "wdata_q <= '0;"}
+  - {id: B6, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "pstrb luôn 1111",
+     from: "strb_q  <= s_wstrb_i;", to: "strb_q  <= 4'hf;"}
+  - {id: B7, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "rlast của burst bị lệch một beat",
+     from: "assign r_last = burst_q ? (beat_q == len_q) : 1'b1;", to: "assign r_last = burst_q ? (beat_q + 8'd1 == len_q) : 1'b1;"}
+  - {id: B8, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "burst ghi kết thúc ở beat W đầu (không chờ wlast)",
+     from: "if (s_wlast_i) state_q <= StBResp;", to: "state_q <= StBResp;"}
+  - {id: B9, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "burst ghi bị coi như giao dịch đơn",
+     from: "burst_q          <= (s_awlen_i != 8'd0);", to: "burst_q          <= 1'b0;"}
+  - {id: B10, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "burst đọc trả dữ liệu cũ thay vì 0",
+     from: "assign s_rdata_o = burst_q ? '0 : rdata_q;", to: "assign s_rdata_o = rdata_q;"}
+  - {id: B11, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "pprot của ghi không được chuyển",
+     from: "prot_q           <= s_awprot_i;", to: "prot_q           <= '0;"}
+  - {id: B12, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "ghi luôn được ưu tiên (đọc có thể bị đói)",
+     from: "assign grant_w = s_awvalid_i && (!s_arvalid_i || !last_was_write_q);", to: "assign grant_w = s_awvalid_i;"}
+  - {id: B13, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "ID của đọc không được lưu",
+     from: "id_q             <= s_arid_i;", to: "id_q             <= '0;"}
+  - {id: B14, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "không chờ pready",
+     from: "assign apb_done = (state_q == StAccess) && apb_rsp_i.pready;", to: "assign apb_done = (state_q == StAccess);"}
+  - {id: B15, bench: bridge, file: hw/ip/axi_apb_bridge/rtl/axi_apb_bridge.sv, note: "pslverr bị bỏ qua",
+     from: "err_q   <= apb_rsp_i.pslverr;", to: "err_q   <= 1'b0;"}
