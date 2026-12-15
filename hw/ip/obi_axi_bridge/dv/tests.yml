@@ -1,0 +1,17 @@
+# Cấu hình test của obi_axi_bridge — chạy: make sim IP=obi_axi_bridge [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
+# obi_axi_bridge_tb.sv là wrapper chỉ dùng cho test (cổng OBI rời, AXI theo tiền tố m_axi_*, ép lỗi).
+benches:
+  bridge:
+    toplevel: obi_axi_bridge_tb
+    module: test_obi_axi_bridge
+    extra_rtl: [dv/obi_axi_bridge_tb.sv]
+    configs:
+      id4: {IdWidth: 4}
+      id8: {IdWidth: 8}
+suites:
+  smoke:
+    - {bench: bridge, sims: [icarus], configs: [id4], tests: [test_ob1_single_rw, test_ob4_back_to_back]}
+  regress:
+    - {bench: bridge, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: bridge, sims: [icarus, verilator], configs: all, tests: all}
