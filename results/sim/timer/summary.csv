@@ -10,3 +10,15 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T04:42:47,e252d3c-dirty,timer,timer,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},13,0,PASS,39.5,util/flow/simflow.py sim timer --suite full
 2026-12-15T04:43:27,e252d3c-dirty,timer,timer,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},13,0,PASS,35.3,util/flow/simflow.py sim timer --suite full
 2026-12-15T04:57:16,e252d3c-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,26,0,PASS,,util/flow/simflow.py mutate timer
+2026-12-15T16:12:15,6aa05c8-dirty,timer,timer,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},3,0,PASS,2.7,util/flow/simflow.py sim timer --suite regress --test test_mode64 --test test_reset_and_regs --test test_random
+2026-12-15T16:18:38,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M27
+2026-12-15T16:19:59,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M28
+2026-12-15T16:21:00,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M29
+2026-12-15T16:22:04,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M30
+2026-12-15T16:23:06,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M31
+2026-12-15T16:24:27,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,0,1,FAIL,,util/flow/simflow.py mutate timer --id M32
+2026-12-15T16:25:58,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M33
+2026-12-15T16:27:23,6aa05c8-dirty,timer,timer,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},1,0,PASS,1.4,util/flow/simflow.py sim timer --suite regress --test test_mode64
+2026-12-15T16:28:18,6aa05c8-dirty,timer,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate timer --id M32
+2026-12-15T16:28:24,6aa05c8-dirty,timer,timer,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),default,{},14,0,PASS,47.8,util/flow/simflow.py sim timer --suite full
+2026-12-15T16:29:12,6aa05c8-dirty,timer,timer,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},14,0,PASS,45.5,util/flow/simflow.py sim timer --suite full

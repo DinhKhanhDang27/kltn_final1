@@ -14,6 +14,7 @@ benches:
     - test_wdt_race
     - test_wdt_lock
     - test_wdt_pause
+    - test_mode64
     - test_random
     - test_cmp_corner
     - test_prescale
@@ -176,3 +177,45 @@ mutants:
   file: hw/ip/timer/rtl/timer_wdt.sv
   from: "end else if (pet_good && !rst_q) begin\n      count_d     = '0;\n      bark_seen_d = 1'b0;"
   to: "end else if (pet_good && !rst_q) begin\n      count_d     = '0;"
+- id: M27
+  bench: timer
+  note: "chế độ 64 bit: mức irq_timer_o dùng > thay vì >="
+  file: hw/ip/timer/rtl/timer_count64.sv
+  from: "assign level_o = en_i && (count_q >= cmp_i);"
+  to: "assign level_o = en_i && (count_q > cmp_i);"
+- id: M28
+  bench: timer
+  note: "chế độ 64 bit: bộ đếm không có số nhớ sang nửa cao"
+  file: hw/ip/timer/rtl/timer_count64.sv
+  from: "else if (tick_i) count_q <= count_q + 64'd1;"
+  to: "else if (tick_i) count_q <= {count_q[63:32], count_q[31:0] + 32'd1};"
+- id: M29
+  bench: timer
+  note: "chế độ 64 bit: mức irq_timer_o không xét en"
+  file: hw/ip/timer/rtl/timer_count64.sv
+  from: "assign level_o = en_i && (count_q >= cmp_i);"
+  to: "assign level_o = (count_q >= cmp_i);"
+- id: M30
+  bench: timer
+  note: "chế độ 64 bit: kênh 0 không bị vô hiệu (vẫn đặt INTR_STATE.timer0)"
+  file: hw/ip/timer/rtl/timer.sv
+  from: ".en_i      (reg2hw.timer0_ctrl_en & ~mode64),"
+  to: ".en_i      (reg2hw.timer0_ctrl_en),"
+- id: M31
+  bench: timer
+  note: "chế độ 64 bit: TIMER1_COUNT không đọc nửa cao của COUNT64"
+  file: hw/ip/timer/rtl/timer.sv
+  from: "assign hw2reg.timer1_count_count = mode64 ? count64[63:32] : count1;"
+  to: "assign hw2reg.timer1_count_count = count1;"
+- id: M32
+  bench: timer
+  note: "bộ đếm 64 bit chạy cả khi không ở chế độ 64 bit (irq_timer_o lên ở chế độ 32 bit)"
+  file: hw/ip/timer/rtl/timer.sv
+  from: ".en_i   (reg2hw.timer0_ctrl_en & mode64),"
+  to: ".en_i   (reg2hw.timer0_ctrl_en),"
+- id: M33
+  bench: timer
+  note: "chế độ 64 bit: CMP64 ghép ngược hai nửa"
+  file: hw/ip/timer/rtl/timer.sv
+  from: ".cmp_i  ({reg2hw.timer1_cmp_cmp, reg2hw.timer0_cmp_cmp}),"
+  to: ".cmp_i  ({reg2hw.timer0_cmp_cmp, reg2hw.timer1_cmp_cmp}),"

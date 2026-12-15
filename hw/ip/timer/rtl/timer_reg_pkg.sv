@@ -34,6 +34,7 @@ package timer_reg_pkg;
     logic intr_enable_wdt_badpet;  // INTR_ENABLE.wdt_badpet (rw)
     logic timer0_ctrl_en;  // TIMER0_CTRL.en (rw)
     logic timer0_ctrl_periodic;  // TIMER0_CTRL.periodic (rw)
+    logic timer0_ctrl_mode64;  // TIMER0_CTRL.mode64 (rw)
     logic [31:0] timer0_cmp_cmp;  // TIMER0_CMP.cmp (rw)
     logic timer1_ctrl_en;  // TIMER1_CTRL.en (rw)
     logic timer1_ctrl_periodic;  // TIMER1_CTRL.periodic (rw)

@@ -5,6 +5,7 @@
 #   TIMER4 test_irq                      TIMER5 test_wdt_bark_bite, test_wdt_cfg
 #   TIMER6 test_wdt_pet, test_wdt_race   TIMER7 test_wdt_lock, test_wdt_pause
 #   TIMER8 test_random
+#   TIMER10 test_mode64 (chế độ 64 bit, D91)
 benches:
   timer:
     toplevel: timer

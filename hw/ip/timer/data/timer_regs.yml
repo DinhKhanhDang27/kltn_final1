@@ -32,7 +32,8 @@ registers:
     fields:
       - {name: en,       bits: "0", access: rw, reset: 0, desc: "1 = đếm; 0 = dừng, COUNT về 0 và xóa done"}
       - {name: periodic, bits: "1", access: rw, reset: 0, desc: "1 = chu kỳ (COUNT về 0 khi chạm CMP); 0 = một lần (dừng, done = 1)"}
-      - {name: done,     bits: "8", access: ro, desc: "one-shot đã chạm CMP (xóa bằng en = 0)"}
+      - {name: mode64,   bits: "2", access: rw, reset: 0, desc: "1 = chế độ 64 bit (D91): TIMER0 và TIMER1 ghép thành một bộ đếm tự do 64 bit, COUNT64 = {TIMER1_COUNT, TIMER0_COUNT}, CMP64 = {TIMER1_CMP, TIMER0_CMP}; irq_timer_o = en và COUNT64 >= CMP64 (mức); periodic, done và INTR_STATE.timer0/1 không dùng; en = 0 xóa COUNT64"}
+      - {name: done,     bits: "8", access: ro, desc: "one-shot đã chạm CMP (xóa bằng en = 0); luôn 0 ở chế độ 64 bit"}
   - name: TIMER0_CMP
     offset: 0x14
     desc: "Giá trị so sánh timer 0 (CMP = 0 hành xử như CMP = 1)"

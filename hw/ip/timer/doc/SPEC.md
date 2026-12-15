@@ -4,13 +4,13 @@ doc_type: "Đặc tả thiết kế khối"
 title: "timer"
 subtitle: "Hai timer 32 bit dùng chung bộ chia, watchdog bark/bite với pet magic, một ngắt gộp"
 doc_id: "BLK-TIMER-001"
-version: "0.2"
+version: "0.3"
 date: "2026-12-15"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
 ip_name: "timer (top; APB4 Completer, base 0x4000_2000)"
-ip_version: "0.1.0"
+ip_version: "0.2.0"
 ip_status: "verified"
 manifest: "hw/ip/timer/timer.yml"
 landscape: true
@@ -23,13 +23,17 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Vẽ lại sơ đồ khối bằng util/diagram (D82)"
+  - version: "0.3"
+    date: "2026-12-15"
+    author: "Phạm Chí Đạt"
+    change: "Thêm chế độ 64 bit (D91): TIMER0_CTRL.mode64, timer_count64, cổng irq_timer_o; TEST-TIMER10, mutant M27–M33; đo Quartus; irq_o nối intmap (D86) thay PLIC"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, RTL, kiểm chứng và tích hợp của IP `timer`.
 
 **Từ quy phạm:** **PHẢI** = bắt buộc và kiểm chứng được; **NÊN** = khuyến nghị; **CÓ THỂ** = tùy chọn. Mã định danh: `FEAT` tính năng · `CFG` cấu hình · `REQ` yêu cầu · `INV` bất biến · `OP` thao tác · `ERR` lỗi · `PPA` hiệu năng/diện tích · `TEST-TIMER*` nhóm test · `MUT` mutant · `ASM` giả định · `TBD` chưa quyết · `REF` tài liệu · `Dxx` quyết định trong `notes/decisions.md`.
 
-**Trạng thái tài liệu (v0.1):** RTL đã cài, kiểm chứng đã chạy (mục "Kết quả"); chưa có SVA/coverage chức năng, chưa tổng hợp Quartus (phiên chính làm một lượt cho cả 5 IP, D55), chưa có số ASIC (D44).
+**Trạng thái tài liệu (v0.1):** RTL đã cài, kiểm chứng đã chạy (mục "Kết quả"); chưa có SVA/coverage chức năng, đã tổng hợp Quartus (mục Hiệu năng); v0.3 thêm chế độ 64 bit (D91), chưa có số ASIC (D44).
 
 # Mục đích, phạm vi và bối cảnh sản phẩm
 
@@ -104,7 +108,7 @@ Không có chuẩn chính thức (ISO/IEEE/NIST) cho timer và watchdog. Hành v
 
 | Mã | Yêu cầu (PHẢI / NÊN / CÓ THỂ) | Nguồn | Áp dụng cho | Phương pháp kiểm chứng |
 |---|---|---|---|---|
-| REQ-IF-001 | IP PHẢI là APB4 Completer với cổng `clk_i`, `rst_ni`, `apb_req_i`, `apb_rsp_o`, `wdt_pause_i`, `wdt_rst_o`, `irq_o`; `PREADY` = 1 | REF-001, D51 | Mọi cấu hình | Mô phỏng, TEST-TIMER1 |
+| REQ-IF-001 | IP PHẢI là APB4 Completer với cổng `clk_i`, `rst_ni`, `apb_req_i`, `apb_rsp_o`, `wdt_pause_i`, `wdt_rst_o`, `irq_o`, `irq_timer_o`; `PREADY` = 1 | REF-001, D51 | Mọi cấu hình | Mô phỏng, TEST-TIMER1 |
 | REQ-RST-001 | Sau reset mọi thanh ghi PHẢI về giá trị trong bảng thanh ghi; `irq_o` = 0 và `wdt_rst_o` = 0 | D51, D66 | Mọi cấu hình | Mô phỏng, TEST-TIMER1 |
 | REQ-REG-001 | Trường `rw` PHẢI đọc lại đúng giá trị ghi (che theo độ rộng trường) | D25 | Mọi cấu hình | Mô phỏng, TEST-TIMER1 |
 | REQ-REG-002 | Ghi vào trường `ro` PHẢI bị bỏ qua, không lỗi | D25 | Mọi cấu hình | Mô phỏng, TEST-TIMER1 |
@@ -114,6 +118,7 @@ Không có chuẩn chính thức (ISO/IEEE/NIST) cho timer và watchdog. Hành v
 | REQ-FUNC-003 | Timer chu kỳ PHẢI đặt ngắt và đặt COUNT về 0 mỗi lần chạm `CMP` (chu kỳ `CMP` tick, `CMP` = 0 như 1); hai timer PHẢI độc lập | D51, D66 | Mọi cấu hình | Mô phỏng, TEST-TIMER3 |
 | REQ-FUNC-004 | Điều kiện chạm PHẢI là `COUNT + 1 >= CMP` tính trên 32 bit (CMP lớn hơn 16 bit chạy đúng; hạ `CMP` dưới COUNT thì chạm ở tick kế) | D66 | Mọi cấu hình | Mô phỏng, TEST-TIMER3 |
 | REQ-FUNC-005 | Hành vi toàn khối PHẢI khớp mô hình từng cycle với lưu lượng APB, pause và reset ngẫu nhiên | D51 | Mọi cấu hình | Mô phỏng ngẫu nhiên, TEST-TIMER8 |
+| REQ-FUNC-006 | Khi `TIMER0_CTRL.mode64` = 1, `TIMER0` và `TIMER1` **PHẢI** ghép thành một bộ đếm tự do 64 bit: `COUNT64` = {`TIMER1_COUNT`, `TIMER0_COUNT`} tăng 1 mỗi tick khi `TIMER0_CTRL.en` = 1 và về 0 khi `en` = 0; `CMP64` = {`TIMER1_CMP`, `TIMER0_CMP`}; `irq_timer_o` **PHẢI** bằng (`en` và `COUNT64` >= `CMP64`) ở mức, tổ hợp từ thanh ghi; hai kênh 32 bit **PHẢI** bị vô hiệu (không đặt `INTR_STATE.timer0/1`, `done` = 0); `irq_timer_o` **PHẢI** bằng 0 khi `mode64` = 0; số nhớ **PHẢI** lan từ nửa thấp sang nửa cao và tràn 64 bit quay về 0. | D91 | Mọi cấu hình | Mô phỏng: TEST-TIMER10, TEST-TIMER8 (lockstep); mutant M27–M33 |
 | REQ-IRQ-001 | `INTR_STATE` PHẢI là w1c theo từng bit; ghi 0 không xóa | D25 | Mọi cấu hình | Mô phỏng, TEST-TIMER4 |
 | REQ-IRQ-002 | `irq_o` PHẢI bằng OR của (`INTR_STATE` AND `INTR_ENABLE`), tổ hợp từ thanh ghi | D51 | Mọi cấu hình | Mô phỏng, TEST-TIMER4 |
 | REQ-IRQ-003 | Sự kiện phần cứng đặt cờ PHẢI thắng lệnh xóa w1c cùng cycle | D25 | Mọi cấu hình | Mô phỏng, TEST-TIMER4 |
@@ -127,7 +132,7 @@ Không có chuẩn chính thức (ISO/IEEE/NIST) cho timer và watchdog. Hành v
 | REQ-WDT-008 | Pet và tick cùng cycle PHẢI để pet thắng (không bark, không bite) | D68 | Mọi cấu hình | Mô phỏng, TEST-TIMER6 |
 | REQ-WDT-009 | Khi `lock` được ghi 1 lúc watchdog đang bật, trạng thái bật PHẢI bị chốt tới reset (ghi `en` = 0 không tắt); `lock` ghi lúc watchdog chưa bật PHẢI bị bỏ qua | D66 | Mọi cấu hình | Mô phỏng, TEST-TIMER7 |
 | REQ-WDT-010 | `wdt_pause_i` = 1 PHẢI dừng bộ đếm watchdog (không bark, không bite); không ảnh hưởng timer thường; pet vẫn nhận | D51 | Mọi cấu hình | Mô phỏng, TEST-TIMER7 |
-| REQ-PPA-001 | IP NÊN nhỏ hơn 1% LE của EP4CE115 (1 150 LE) | D51 | FPGA | Quartus (phiên chính); chưa đo |
+| REQ-PPA-001 | IP NÊN nhỏ hơn 1% LE của EP4CE115 (1 150 LE) | D51 | FPGA | Quartus: 1 035 LE (0,9%) — đạt |
 
 # Tính năng và cấu hình
 
@@ -189,7 +194,8 @@ Watchdog với chân `wdt_pause_i`, `wdt_rst_o` được vẽ riêng ở hình s
 | `apb_rsp_o` | ra | 34 | `apb_pkg::apb_rsp_t` (`PREADY` = 1) | CLK-SYS | Dữ liệu | 0 | Tổ hợp từ thanh ghi | Mọi cấu hình |
 | `wdt_pause_i` | vào | 1 | 1 = dừng bộ đếm watchdog (nối debug mode CPU) | CLK-SYS | Mức, đồng bộ | – | Lấy mẫu ở cạnh lên; phải đồng bộ với `clk_i` | Mọi cấu hình |
 | `wdt_rst_o` | ra | 1 | Yêu cầu reset hệ thống: mức, giữ 1 tới reset | CLK-SYS | Mức (flop) | 0 | Từ flop `rst_q` | Mọi cấu hình |
-| `irq_o` | ra | 1 | Ngắt mức gộp tới PLIC nguồn 3 | CLK-SYS | Mức (tổ hợp từ thanh ghi) | 0 | Ổn định sau cạnh lên | Mọi cấu hình |
+| `irq_o` | ra | 1 | Ngắt mức gộp tới `intmap` nguồn 2 (D86) | CLK-SYS | Mức (tổ hợp từ thanh ghi) | 0 | Ổn định sau cạnh lên | Mọi cấu hình |
+| `irq_timer_o` | ra | 1 | Ngắt thời gian mức của chế độ 64 bit, nối `irq_timer_i` của Ibex (D91) | CLK-SYS | Mức (tổ hợp từ thanh ghi) | 0 | Ổn định sau cạnh lên | Mọi cấu hình |
 
 ## Hành vi giao thức
 
@@ -210,7 +216,7 @@ APB4 do `timer_reg_top` (reggen) hiện thực, không wait state, giao dịch h
 | Reset sau bite | Bên tích hợp (SYSCTRL) PHẢI dùng `wdt_rst_o` tạo reset hệ thống và PHẢI reset chính `timer` bằng `rst_ni` trong reset đó (nếu không `wdt_rst_o` vẫn giữ 1) | Đã chốt (D66) |
 | Nguyên nhân reset | SYSCTRL chốt `RESET_CAUSE.wdt` ở cạnh lên đầu tiên của `wdt_rst_o` (mức giữ nên không mất sự kiện) | Đã chốt |
 | `wdt_pause_i` | PHẢI đồng bộ với `clk_i` (debug mode của Ibex cùng `clk_sys`); nếu khác miền thì bên tích hợp thêm bộ đồng bộ 2 FF | Đã chốt |
-| PLIC | `irq_o` nối nguồn 3, ngắt mức | Đã chốt (spec SoC §4.1) |
+| `intmap` | `irq_o` nối nguồn 2 của `intmap`, ngắt mức; `irq_timer_o` nối `irq_timer_i` của Ibex (D86, D91) | Đã chốt |
 | Địa chỉ | Base `0x4000_2000`; offset ở bảng thanh ghi | Đã chốt |
 
 # Clock, reset và nguồn
@@ -367,7 +373,8 @@ Nguồn duy nhất: `hw/ip/timer/data/timer_regs.yml` (D25), sinh `rtl/timer_reg
 | `INTR_ENABLE` | `wdt_bark` | 2 | RW | `0x0` | cho phép ngắt bark |
 | `INTR_ENABLE` | `timer1` | 1 | RW | `0x0` | cho phép ngắt timer 1 |
 | `INTR_ENABLE` | `timer0` | 0 | RW | `0x0` | cho phép ngắt timer 0 |
-| `TIMER0_CTRL` | `done` | 8 | RO | `0x0` | one-shot đã chạm CMP (xóa bằng en = 0) |
+| `TIMER0_CTRL` | `done` | 8 | RO | `0x0` | one-shot đã chạm CMP (xóa bằng en = 0); luôn 0 ở chế độ 64 bit |
+| `TIMER0_CTRL` | `mode64` | 2 | RW | `0x0` | 1 = chế độ 64 bit (D91): TIMER0 và TIMER1 ghép thành một bộ đếm tự do 64 bit, COUNT64 = {TIMER1_COUNT, TIMER0_COUNT}, CMP64 = {TIMER1_CMP, TIMER0_CMP}; irq_timer_o = en và COUNT64 >= CMP64 (mức); periodic, done và INTR_STATE.timer0/1 không dùng; en = 0 xóa COUNT64 |
 | `TIMER0_CTRL` | `periodic` | 1 | RW | `0x0` | 1 = chu kỳ (COUNT về 0 khi chạm CMP); 0 = một lần (dừng, done = 1) |
 | `TIMER0_CTRL` | `en` | 0 | RW | `0x0` | 1 = đếm; 0 = dừng, COUNT về 0 và xóa done |
 | `TIMER0_CMP` | `cmp` | 31:0 | RW | `0xffffffff` | ngắt khi COUNT sau tick đạt hoặc vượt CMP |
@@ -426,7 +433,7 @@ Nguồn duy nhất: `hw/ip/timer/data/timer_regs.yml` (D25), sinh `rtl/timer_reg
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | LE / Fmax (FPGA) | <= 1% LE; Fmax >= 50 MHz | EP4CE115F29C7, Slow 85C | Quartus (phiên chính) | Chưa đo | Mục tiêu |
+| PPA-001 | LE / Fmax (FPGA) | <= 1% LE; Fmax >= 50 MHz | EP4CE115F29C7, Slow 85C | Quartus | 1 035 LE (0,9%), 382 FF, 100,19 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `timer`) | Mục tiêu |
 | PPA-002 | Độ trễ APB | 0 wait state | – | Mô phỏng | `PREADY` = 1 (test TIMER1) | Cứng |
 
 # Hợp đồng hiện thực RTL
@@ -464,6 +471,7 @@ Kiểm chứng bằng mô hình Python viết độc lập với RTL, chạy loc
 | TEST-TIMER6 `test_wdt_pet`, `test_wdt_race` | REQ-WDT-006..008 | Pet đều không bark; pet sai một bit, bit cao, bit 16; pet sai mãi vẫn bite; `BADPET` bão hòa 255; pet sau bite; quét độ trễ pet quanh BITE (16 điểm) và BARK (10 điểm) | Pet thắng khi tới trước hoặc cùng cạnh tick; cả hai nhánh (cứu được, không cứu được) đều xảy ra | Có định hướng | CFG-BASE |
 | TEST-TIMER7 `test_wdt_lock`, `test_wdt_pause` | REQ-WDT-009, 010 | Lock khi chưa active (bỏ qua); lock khi active rồi ghi `en` = 0; pause 200 cycle (timer 0 vẫn chạy); pet trong lúc pause; pause đúng một cycle trước bite; pause từ reset | Active giữ 1; COUNT đứng khi pause; bite trễ đúng một tick | Có định hướng | CFG-BASE |
 | TEST-TIMER8 `test_random` | REQ-FUNC-005 | 1 500 thao tác APB ngẫu nhiên (hạt giống `TIMER_SEED`, mặc định 1) trộn đọc/ghi mọi thanh ghi, giá trị nhỏ để hay chạm sự kiện, pause ngẫu nhiên, reset ngẫu nhiên | Khớp mô hình từng cycle | Ngẫu nhiên có hạt giống | CFG-BASE |
+| TEST-TIMER10 `test_mode64` | REQ-FUNC-006 | Chế độ 64 bit: `CMP64` nhỏ, mức `irq_timer_o` lên đúng lúc; tăng/giảm `CMP` làm mức hạ/lên; `en` = 0 xóa `COUNT64`; tràn nửa thấp sang nửa cao và tràn 64 bit (nạp trực tiếp bộ đếm); quay về chế độ 32 bit (`irq_timer_o` = 0 dù `CMP64` nhỏ); kênh 1 không bị ảnh hưởng; mô hình lockstep so `irq_timer_o` mỗi cycle | Khớp mô hình; mức đúng | Có định hướng + lockstep | CFG-BASE |
 
 ## Mô hình tham chiếu và vector chính thức
 
@@ -505,23 +513,29 @@ Không có chuẩn chính thức và không có vector chính thức cho timer/w
 | MUT-024 (M24) | bark bắn lại sau khi xóa cờ (bỏ bark_seen) | bị bắt (test FAIL ở lần thứ 7 trong 13 test) |
 | MUT-025 (M25) | bộ đếm vẫn chạy sau bite | bị bắt (test FAIL ở lần thứ 7 trong 13 test) |
 | MUT-026 (M26) | pet đúng không xóa bark_seen (bark không bắn lại) | bị bắt (test FAIL ở lần thứ 7 trong 13 test) |
+| MUT-027 (M27) | chế độ 64 bit: mức irq_timer_o dùng > thay vì >= | bị bắt (1/14 test FAIL) |
+| MUT-028 (M28) | chế độ 64 bit: bộ đếm không có số nhớ sang nửa cao | bị bắt (1/14 test FAIL) |
+| MUT-029 (M29) | chế độ 64 bit: mức irq_timer_o không xét en | bị bắt (2/14 test FAIL) |
+| MUT-030 (M30) | chế độ 64 bit: kênh 0 không bị vô hiệu (vẫn đặt INTR_STATE.timer0) | bị bắt (2/14 test FAIL) |
+| MUT-031 (M31) | chế độ 64 bit: TIMER1_COUNT không đọc nửa cao của COUNT64 | bị bắt (1/14 test FAIL) |
+| MUT-032 (M32) | bộ đếm 64 bit chạy cả khi không ở chế độ 64 bit (irq_timer_o lên ở chế độ 32 bit) | bị bắt (1/14 test FAIL) |
+| MUT-033 (M33) | chế độ 64 bit: CMP64 ghép ngược hai nửa | bị bắt (1/14 test FAIL) |
 
-Tổng: 26/26 mutant bị bắt, không có mutant tương đương.
+Tổng: 33/33 mutant bị bắt, không có mutant tương đương. Lần chạy đầu của M32 lọt (bộ đếm 64 bit chạy ở chế độ 32 bit không bị phát hiện vì `CMP64` trong test quá lớn); đã sửa `test_mode64` dùng `CMP64` nhỏ ở chế độ 32 bit rồi M32 bị bắt.
 
 Nguồn: `dv/mutants.yml`; chạy `make mutate IP=timer`.
 
 ## Kết quả
 
-Chạy ngày 2026-12-14 trên nhánh làm việc (HEAD cơ sở `379960a`, cây làm việc có thay đổi chưa commit; commit của IP tạo ở cuối phiên). Công cụ: Icarus Verilog 13.0, Verilator 5.054, cocotb 2.1.0. Dòng chạy nằm ở `results/sim/timer/summary.csv`.
+Chạy ngày 2026-12-15 (v0.3) trên cây làm việc chưa commit (xem `results/sim/timer/summary.csv`). Công cụ: Icarus Verilog 13.0, Verilator 5.054, cocotb 2.1.0.
 
 | Lệnh | Kết quả |
 |---|---|
-| `make sim IP=timer SUITE=full` (icarus) | 13 test PASS, 0 FAIL |
-| `make sim IP=timer SUITE=full` (verilator) | 13 test PASS, 0 FAIL |
-| `make mutate IP=timer` | 26/26 mutant bị bắt |
-| `make lint` | timer: Verilator `-Wall` (waiver `lint/timer.vlt`), Icarus, Verible lint và format đều sạch |
-| `make check` | 49 test của util PASS, file sinh ra khớp manifest |
-
+| `make sim IP=timer SUITE=full` (icarus) | 14 test PASS, 0 FAIL |
+| `make sim IP=timer SUITE=full` (verilator) | 14 test PASS, 0 FAIL |
+| `make mutate IP=timer` | 33/33 mutant bị bắt (26 mutant của v0.1–0.2 đã bắt ở lần chạy 2026-12-14; M27–M33 bắt ở 2026-12-15) |
+| `make lint IP=timer` | Verilator `-Wall` (waiver `lint/timer.vlt`), Icarus, Verible lint và format đều sạch |
+| Quartus (`fpga/de2-115/synth_ip/run.sh timer`) | 1 035 LE, 382 FF, 0 M9K, Fmax 100,19 MHz |
 
 # DFT và khả năng kiểm tra
 
@@ -573,11 +587,12 @@ Chạy ngày 2026-12-14 trên nhánh làm việc (HEAD cơ sở `379960a`, cây 
 | REQ-FUNC-001 | `timer` (bộ chia) | TEST-TIMER2 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-FUNC-002..004 | `timer_chan` | TEST-TIMER3 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-FUNC-005 | toàn khối | TEST-TIMER8 | Mô phỏng ngẫu nhiên | CFG-BASE | PASS (xem mục Kết quả) |
+| REQ-FUNC-006 | `timer_count64`, `timer` | TEST-TIMER10, TEST-TIMER8; M27–M33 | Mô phỏng, lockstep, mutation | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-IRQ-001..003 | `timer_reg_top`, `timer` | TEST-TIMER4 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-WDT-001..005 | `timer_wdt` | TEST-TIMER5 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-WDT-006..008 | `timer_wdt` | TEST-TIMER6 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
 | REQ-WDT-009, 010 | `timer_wdt` | TEST-TIMER7 | Mô phỏng | CFG-BASE | PASS (xem mục Kết quả) |
-| REQ-PPA-001 | toàn khối | – | Quartus | FPGA | Chưa đo |
+| REQ-PPA-001 | toàn khối | PPA-001 | Quartus | FPGA | Đạt: 1 035 LE |
 
 # Giả định, phụ thuộc và quyết định
 

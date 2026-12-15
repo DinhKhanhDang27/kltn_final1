@@ -135,6 +135,12 @@ module timer_reg_top
     else if (we_timer0_ctrl) timer0_ctrl_periodic_q <= wdata[1];
   end
   assign reg2hw_o.timer0_ctrl_periodic = timer0_ctrl_periodic_q;
+  logic timer0_ctrl_mode64_q;
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) timer0_ctrl_mode64_q <= 1'h0;
+    else if (we_timer0_ctrl) timer0_ctrl_mode64_q <= wdata[2];
+  end
+  assign reg2hw_o.timer0_ctrl_mode64 = timer0_ctrl_mode64_q;
 
   // ---- TIMER0_CMP (0x014): Giá trị so sánh timer 0 (CMP = 0 hành xử như CMP = 1)
   logic hit_timer0_cmp;
@@ -292,6 +298,7 @@ module timer_reg_top
       hit_timer0_ctrl: begin
         rdata[0] = timer0_ctrl_en_q;
         rdata[1] = timer0_ctrl_periodic_q;
+        rdata[2] = timer0_ctrl_mode64_q;
         rdata[8] = hw2reg_i.timer0_ctrl_done;
       end
       hit_timer0_cmp: begin

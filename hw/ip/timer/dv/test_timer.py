@@ -45,6 +45,8 @@ class TimerModel:
         self.intr = 0
         self.ie = 0
         self.t = [dict(en=0, per=0, cmp=M32, cnt=0, done=0) for _ in range(2)]
+        self.mode64 = 0   # TIMER0_CTRL.mode64 (D91)
+        self.c64 = 0      # bộ đếm tự do 64 bit
         self.w = dict(en=0, lock=0, bark=0x7FFFFFFF, bite=M32, cnt=0, seen=0, rst=0, lockq=0, enlat=0, bad=0)
         self.pet = None  # giá trị ghi WDT_PET đang chờ áp dụng ở sườn lên kế tiếp (xung qe)
 
@@ -59,6 +61,12 @@ class TimerModel:
     @property
     def irq(self):
         return int((self.intr & self.ie) != 0)
+
+    @property
+    def irq_timer(self):
+        """Ngắt thời gian mức (D91): en, chế độ 64 bit và COUNT64 >= CMP64."""
+        cmp64 = (self.t[1]["cmp"] << 32) | self.t[0]["cmp"]
+        return int(bool(self.t[0]["en"]) and bool(self.mode64) and self.c64 >= cmp64)
 
     @property
     def wdt_rst(self):
@@ -76,10 +84,12 @@ class TimerModel:
         for i in range(2):
             t = self.t[i]
             if addr == T_CTRL[i]:
-                return t["en"] | (t["per"] << 1) | (t["done"] << 8)
+                return t["en"] | (t["per"] << 1) | ((self.mode64 << 2) if i == 0 else 0) | (t["done"] << 8)
             if addr == T_CMP[i]:
                 return t["cmp"]
             if addr == T_COUNT[i]:
+                if self.mode64:
+                    return (self.c64 >> (32 * i)) & M32
                 return t["cnt"]
         if addr == WDT_CTRL:
             return (w["en"] | (w["lock"] << 1) | (int(bool(self.active())) << 8) | (w["lockq"] << 9)
@@ -107,7 +117,7 @@ class TimerModel:
         new_t = []
         for i in range(2):
             t = dict(self.t[i])
-            if not t["en"]:
+            if not t["en"] or self.mode64:     # chế độ 64 bit: hai kênh 32 bit bị vô hiệu
                 t["cnt"], t["done"] = 0, 0
             elif tick and not t["done"]:
                 nxt = (t["cnt"] + 1) & M32
@@ -121,6 +131,13 @@ class TimerModel:
                     if reached:
                         t["done"] = 1
             new_t.append(t)
+
+        # bộ đếm 64 bit
+        new_c64 = self.c64
+        if not (self.t[0]["en"] and self.mode64):
+            new_c64 = 0
+        elif tick:
+            new_c64 = (self.c64 + 1) & ((1 << 64) - 1)
 
         # watchdog
         nw = dict(w)
@@ -170,10 +187,13 @@ class TimerModel:
                 for i in range(2):
                     if addr == T_CTRL[i]:
                         new_t[i]["en"], new_t[i]["per"] = d & 1, (d >> 1) & 1
+                        if i == 0:
+                            self.mode64 = (d >> 2) & 1
                     elif addr == T_CMP[i]:
                         new_t[i]["cmp"] = d
         self.intr = (self.intr & ~intr_clr & 0xF) | set_bits
         self.pre = pre_n
+        self.c64 = new_c64
         self.t = new_t
         self.w = nw
         self.pet = next_pet
@@ -219,6 +239,8 @@ class TimerTb:
             addr, data, strb = (req >> 39) & M32, (req >> 7) & M32, (req >> 3) & 0xF
             pready, prdata, pslverr = (rsp >> 33) & 1, (rsp >> 1) & M32, rsp & 1
             irq, rst = int(d.irq_o.value), int(d.wdt_rst_o.value)
+            it = int(d.irq_timer_o.value)
+            assert it == m.irq_timer, f"mẫu {self.sample}: irq_timer_o = {it}, mô hình = {m.irq_timer} (c64={m.c64:#x})"
             assert irq == m.irq, f"mẫu {self.sample}: irq_o = {irq}, mô hình = {m.irq} (INTR={m.intr:#x} IE={m.ie:#x})"
             assert rst == m.wdt_rst, f"mẫu {self.sample}: wdt_rst_o = {rst}, mô hình = {m.wdt_rst}"
             if irq and not last_irq:
@@ -765,7 +787,9 @@ async def test_random(dut):
             v = rnd.getrandbits(4)
         elif addr == INTR_ENABLE:
             v = rnd.getrandbits(4)
-        elif addr in T_CTRL or addr == WDT_CTRL:
+        elif addr in T_CTRL:
+            v = rnd.getrandbits(2) | (int(rnd.random() < 0.3) << 2) | (rnd.getrandbits(1) << 8)
+        elif addr == WDT_CTRL:
             v = rnd.getrandbits(2) | (rnd.getrandbits(1) << 8)
         elif addr in T_CMP:
             v = rnd.choice([0, 1, 2, 3, 7, 20, rnd.getrandbits(32)])
@@ -777,3 +801,74 @@ async def test_random(dut):
             v = rnd.getrandbits(32)
         await tb.w(addr, v)
     assert tb.intr_cnt > 500
+
+
+# ============================================================================= TEST-TIMER10: chế độ 64 bit (D91)
+def _force_count64(dut, tb, value):
+    """Nạp thẳng bộ đếm 64 bit (RTL và mô hình cùng lúc) để kiểm tràn nửa thấp sang nửa cao. None nếu không truy cập được."""
+    try:
+        dut.u_count64.count_q.value = value
+    except AttributeError:
+        return False
+    tb.model.c64 = value
+    return True
+
+
+@cocotb.test()
+async def test_mode64(dut):
+    """TIMER10: irq_timer_o = en & mode64 & COUNT64 >= CMP64 (mức); COUNT ghép từ hai thanh ghi; en = 0 xóa; tràn 32 → 64; lockstep."""
+    tb = await mk(dut)
+    EN64 = 0b101                                              # en | mode64
+    # 1) đếm tới CMP64 nhỏ
+    await tb.w(T_CMP[1], 0)
+    await tb.w(T_CMP[0], 10)
+    assert int(dut.irq_timer_o.value) == 0
+    await tb.w(T_CTRL[0], EN64)
+    t0 = tb.last_write(T_CTRL[0])
+    await tb.until(lambda: int(dut.irq_timer_o.value) == 1, 40)
+    assert 10 <= tb.sample - t0 <= 13, f"irq_timer_o lên sau {tb.sample - t0} mẫu"
+    assert (await tb.r(T_CTRL[0])) == EN64                    # mode64 đọc lại, done = 0, per = 0
+    assert (await tb.r(T_COUNT[1])) == 0 and (await tb.r(T_COUNT[0])) >= 10
+    assert (await tb.r(INTR_STATE)) == 0, "chế độ 64 bit không đặt INTR_STATE"
+    # 2) mức: tăng CMP thì hạ, giảm CMP thì lên lại
+    await tb.w(T_CMP[0], 1000)
+    await tb.cycles(3)
+    assert int(dut.irq_timer_o.value) == 0
+    await tb.w(T_CMP[0], 5)
+    await tb.cycles(3)
+    assert int(dut.irq_timer_o.value) == 1
+    # 3) en = 0 xóa COUNT64 và hạ mức
+    await tb.w(T_CTRL[0], 0b100)
+    await tb.cycles(3)
+    assert int(dut.irq_timer_o.value) == 0
+    assert (await tb.r(T_COUNT[0])) == 0 and (await tb.r(T_COUNT[1])) == 0
+    # 4) tràn từ nửa thấp sang nửa cao
+    if _force_count64(dut, tb, 0):
+        await tb.w(T_CTRL[0], 0b100)                          # en = 0 (giữ mode64)
+        await tb.w(T_CMP[1], 1)
+        await tb.w(T_CMP[0], 3)                               # CMP64 = 0x1_0000_0003
+        await tb.w(T_CTRL[0], EN64)
+        assert _force_count64(dut, tb, 0x0000_0000_FFFF_FFF8)
+        await tb.cycles(1)
+        assert int(dut.irq_timer_o.value) == 0
+        await tb.until(lambda: int(dut.irq_timer_o.value) == 1, 40)
+        assert (await tb.r(T_COUNT[1])) == 1, "nửa cao phải nhận số nhớ"
+        # tràn 64 bit: về 0 thì mức hạ
+        assert _force_count64(dut, tb, 0xFFFF_FFFF_FFFF_FFF8)
+        await tb.cycles(2)
+        assert int(dut.irq_timer_o.value) == 1
+        await tb.until(lambda: int(dut.irq_timer_o.value) == 0, 40)
+    # 5) quay lại chế độ 32 bit: kênh 32 bit chạy lại bình thường, irq_timer_o = 0
+    await tb.w(T_CTRL[0], 0)
+    await tb.w(T_CMP[0], 6)
+    await tb.w(T_CMP[1], 0)                                   # CMP64 = 6 nhỏ: nếu bộ đếm 64 bit lỡ chạy thì mức sẽ lên
+    await tb.w(T_CTRL[0], 0b001)                              # one-shot, 32 bit
+    await tb.cycles(20)
+    assert int(dut.irq_timer_o.value) == 0
+    assert (await tb.r(INTR_STATE)) & I_T0, "kênh 32 bit phải đặt INTR_STATE.timer0"
+    assert (await tb.r(T_CTRL[0])) & (1 << 8), "done"
+    # 6) kênh 1 không bị ảnh hưởng ở chế độ 32 bit
+    await tb.w(T_CMP[1], M32)
+    await tb.w(T_CTRL[1], 0b011)
+    await tb.cycles(5)
+    assert (await tb.r(T_COUNT[1])) > 0

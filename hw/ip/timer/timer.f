@@ -4,5 +4,6 @@ hw/prim/apb_pkg/rtl/apb_pkg.sv
 hw/ip/timer/rtl/timer_reg_pkg.sv
 hw/ip/timer/rtl/timer_reg_top.sv
 hw/ip/timer/rtl/timer_chan.sv
+hw/ip/timer/rtl/timer_count64.sv
 hw/ip/timer/rtl/timer_wdt.sv
 hw/ip/timer/rtl/timer.sv

@@ -3,7 +3,7 @@
 //
 // Tham chiếu: doc/SPEC.md (BLK-TIMER-001), D51, D66, D67, D68.
 // Bộ chia PRESCALE chạy tự do: tick khi pre_q >= div (rồi pre_q = 0), nên một tick mỗi div+1 clock.
-// Hai kênh timer_chan và timer_wdt dùng chung tick. Ngắt gộp irq_o = |(INTR_STATE & INTR_ENABLE).
+// Hai kênh timer_chan và timer_wdt dùng chung tick. Chế độ 64 bit (D91): timer_count64 thay hai kênh, irq_timer_o là mức. Ngắt gộp irq_o = |(INTR_STATE & INTR_ENABLE).
 // wdt_rst_o là mức, giữ 1 tới khi rst_ni (reset hệ thống do SYSCTRL tạo) xóa.
 // =============================================================================
 module timer
@@ -21,7 +21,10 @@ module timer
     output logic wdt_rst_o,
 
     // Ngắt mức gộp
-    output logic irq_o
+    output logic irq_o,
+
+    // Ngắt thời gian mức của chế độ 64 bit (nối irq_timer_i của Ibex, D91)
+    output logic irq_timer_o
 );
 
   timer_reg2hw_t reg2hw;
@@ -61,16 +64,22 @@ module timer
   // ---------------------------------------------------------------------------
   // Hai kênh timer
   // ---------------------------------------------------------------------------
-  logic hit0, hit1;
+  logic hit0, hit1, mode64;
+  logic [31:0] count0, count1;
+  logic [63:0] count64;
+  logic level64;
+
+  // Chế độ 64 bit (D91): hai kênh 32 bit bị vô hiệu (en = 0), bộ đếm 64 bit dùng TIMER0_CTRL.en và hai thanh ghi CMP
+  assign mode64 = reg2hw.timer0_ctrl_mode64;
 
   timer_chan u_chan0 (
       .clk_i,
       .rst_ni,
       .tick_i    (tick),
-      .en_i      (reg2hw.timer0_ctrl_en),
+      .en_i      (reg2hw.timer0_ctrl_en & ~mode64),
       .periodic_i(reg2hw.timer0_ctrl_periodic),
       .cmp_i     (reg2hw.timer0_cmp_cmp),
-      .count_o   (hw2reg.timer0_count_count),
+      .count_o   (count0),
       .done_o    (hw2reg.timer0_ctrl_done),
       .hit_o     (hit0)
   );
@@ -79,13 +88,27 @@ module timer
       .clk_i,
       .rst_ni,
       .tick_i    (tick),
-      .en_i      (reg2hw.timer1_ctrl_en),
+      .en_i      (reg2hw.timer1_ctrl_en & ~mode64),
       .periodic_i(reg2hw.timer1_ctrl_periodic),
       .cmp_i     (reg2hw.timer1_cmp_cmp),
-      .count_o   (hw2reg.timer1_count_count),
+      .count_o   (count1),
       .done_o    (hw2reg.timer1_ctrl_done),
       .hit_o     (hit1)
   );
+
+  timer_count64 u_count64 (
+      .clk_i,
+      .rst_ni,
+      .tick_i (tick),
+      .en_i   (reg2hw.timer0_ctrl_en & mode64),
+      .cmp_i  ({reg2hw.timer1_cmp_cmp, reg2hw.timer0_cmp_cmp}),
+      .count_o(count64),
+      .level_o(level64)
+  );
+
+  assign hw2reg.timer0_count_count = mode64 ? count64[31:0] : count0;
+  assign hw2reg.timer1_count_count = mode64 ? count64[63:32] : count1;
+  assign irq_timer_o = level64;
 
   // ---------------------------------------------------------------------------
   // Watchdog
