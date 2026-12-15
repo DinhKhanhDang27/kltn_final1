@@ -1,0 +1,26 @@
+# Nguồn sơ đồ của axi_xbar_mux (D82). Sinh hình: make diagrams F=hw/ip/axi_xbar/doc/axi_xbar_mux.dgm.yml
+diagram:
+  id: axi_xbar_mux
+  title: "axi_xbar_mux: gộp các master vào một slave"
+  desc: "Hai bộ round-robin chọn AW và AR. Chỉ số master được gắn vào các bit ID cao và đẩy vào hàng đợi W. Kênh W lấy từ master ở đầu hàng đợi, theo thứ tự AW. B và R từ slave được định tuyến về master theo các bit ID cao."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "axi_xbar_mux", class: ip}
+nodes:
+  - {id: mst, label: "Các master", class: ext, ports: [{id: ax, side: east, label: "AW, AR"}, {id: w, side: east, label: "W"}, {id: br, side: east, label: "B, R"}]}
+  - {id: arb, label: "prim_arb_rr × 2", sub: ["AW và AR riêng"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: g, side: south, label: "chỉ số master"}, {id: o, side: east}]}
+  - {id: wq, label: "Hàng đợi W", sub: ["đẩy khi AW bắt tay", "W của master đầu hàng"], class: memory, group: ip,
+     ports: [{id: p, side: north}, {id: i, side: west, label: "W"}, {id: o, side: east}]}
+  - {id: rt, label: "Định tuyến B, R", sub: ["theo bit ID cao"], class: logic, group: ip,
+     ports: [{id: i, side: east}, {id: o, side: west}]}
+  - {id: slv, label: "Slave", class: ext, ports: [{id: ax, side: west, label: "AW, AR"}, {id: w, side: west, label: "W"}, {id: br, side: west, label: "B, R"}]}
+edges:
+  - {from: mst.ax, to: arb.i, class: data}
+  - {from: arb.g, to: wq.p, class: ctrl}
+  - {from: arb.o, to: slv.ax, class: data}
+  - {from: mst.w, to: wq.i, class: data}
+  - {from: wq.o, to: slv.w, class: data}
+  - {from: slv.br, to: rt.i, class: data}
+  - {from: rt.o, to: mst.br, class: data}

@@ -12,7 +12,7 @@ TB = ROOT / "hw/ip/axi_xbar/dv/axi_xbar_tb.sv"
 
 
 def test_committed_wrapper_matches_generator():
-    assert TB.read_text(encoding="utf-8") == axi_tb_wrap.gen(8, 16), "chạy: util/dvgen/axi_tb_wrap.py --out " + str(TB)
+    assert TB.read_text(encoding="utf-8") == axi_tb_wrap.render(8, 16), "chạy: util/dvgen/axi_tb_wrap.py --out " + str(TB)
 
 
 def test_first_line_is_generated_header():

@@ -1,0 +1,29 @@
+# SBY cho axi_xbar (D93): BMC + cover, hai cấu hình nhỏ. Chạy: make formal IP=axi_xbar  (hoặc bash run_formal.sh)
+# Harness: axi_xbar_formal.v. File axi_xbar_conv.v do run_formal.sh sinh bằng sv2v từ danh sách của manifest.
+[tasks]
+bmc_min bmc min
+bmc_m2s2 bmc m2s2
+cover_min cover min
+cover_m2s2 cover m2s2
+
+[options]
+bmc: mode bmc
+bmc_min: depth 22
+bmc_m2s2: depth 14
+cover: mode cover
+cover: depth 26
+multiclock off
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv axi_xbar_conv.v
+read_verilog -formal -sv axi_xbar_formal.v
+min: chparam -set M 1 -set S 1 -set IW 1 -set BURST 0 -set MO 1 axi_xbar_formal
+m2s2: chparam -set M 2 -set S 2 -set IW 1 -set BURST 1 -set MO 2 axi_xbar_formal
+prep -top axi_xbar_formal
+
+[files]
+axi_xbar_conv.v
+axi_xbar_formal.v

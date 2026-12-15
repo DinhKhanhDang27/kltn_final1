@@ -1,0 +1,56 @@
+# Mutation test cho axi_xbar — chạy: make mutate IP=axi_xbar [ID="X1 X2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  xbar:
+    tests: [test_xb1_decode_decerr, test_xb2_single_all_pairs, test_xb3_burst, test_xb4_round_robin_fair,
+            test_xb5_outstanding_order, test_xb6_backpressure, test_xb7_concurrent_writes,
+            test_xb8_random_scoreboard, test_xb9_reset_midflight]
+    configs: [soc, odd]
+mutants:
+  - {id: X1, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "bỏ quy tắc một slave mỗi hướng (ghi)",
+     from: "((cnt_w_q == '0) || (aw_sel == cur_w_q));", to: "1'b1;"}
+  - {id: X2, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "bỏ quy tắc một slave mỗi hướng (đọc)",
+     from: "((cnt_r_q == '0) || (ar_sel == cur_r_q));", to: "1'b1;"}
+  - {id: X3, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "giới hạn outstanding ghi lệch một",
+     from: "assign aw_ok = (cnt_w_q != CntWidth'(MaxOutstanding))", to: "assign aw_ok = (cnt_w_q != CntWidth'(MaxOutstanding + 1))"}
+  - {id: X4, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "giải mã lệch một bit (nửa trên mỗi vùng không trúng)",
+     from: "return (addr & ~SlaveMask[i*32+:32]) == SlaveBase[i*32+:32];", to: "return (addr & ~(SlaveMask[i*32+:32] >> 1)) == SlaveBase[i*32+:32];"}
+  - {id: X5, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "AW luôn chọn slave 0 khi trúng vùng",
+     from: "if (hit(aw_addr, i)) aw_sel = SelWidth'(i);", to: "if (hit(aw_addr, i)) aw_sel = SelWidth'(0);"}
+  - {id: X6, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "địa chỉ trống trả SLVERR thay vì DECERR (ghi)",
+     from: "    aw_resp = RespDecErr;", to: "    aw_resp = RespSlvErr;"}
+  - {id: X7, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, configs: [nob], note: "BurstEn = 0 vẫn cho burst ghi qua",
+     from: "if (aw_sel != SelWidth'(NumSlaves) && !BurstEn && aw_len != 8'd0) begin", to: "if (aw_sel != SelWidth'(NumSlaves) && 1'b0 && aw_len != 8'd0) begin"}
+  - {id: X8, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, configs: [nob], note: "BurstEn = 0 vẫn cho burst đọc qua",
+     from: "if (ar_sel != SelWidth'(NumSlaves) && !BurstEn && ar_len != 8'd0) begin", to: "if (ar_sel != SelWidth'(NumSlaves) && 1'b0 && ar_len != 8'd0) begin"}
+  - {id: X9, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "W pending giảm mỗi beat thay vì mỗi burst",
+     from: "- CntWidth'(w_hs_last);", to: "- CntWidth'(w_valid_i && w_ready_o);"}
+  - {id: X10, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "slave hiện tại của đường ghi luôn là 0",
+     from: "if (aw_hs) cur_w_q <= aw_sel;", to: "if (aw_hs) cur_w_q <= '0;"}
+  - {id: X11, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "B luôn lấy từ slave 0",
+     from: "assign b_o = b_all[cur_w_q];", to: "assign b_o = b_all[0];"}
+  - {id: X12, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_demux.sv, note: "đếm B không chờ ready (đếm theo valid)",
+     from: "- CntWidth'(b_hs);", to: "- CntWidth'(b_valid_o);"}
+  - {id: X13, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "W luôn lấy từ master 0",
+     from: "assign m_w_o = w_i[wq_head];", to: "assign m_w_o = w_i[0];"}
+  - {id: X14, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "FIFO W lấy ra mỗi beat thay vì mỗi burst",
+     from: ".pop_i      (w_hs_last),", to: ".pop_i      (m_w_valid_o && m_w_ready_i),"}
+  - {id: X15, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "arbiter AW không nhận ack (ưu tiên không tiến)",
+     from: ".ack_i (m_aw_valid_o),", to: ".ack_i (1'b0),"}
+  - {id: X16, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "arbiter AR không nhận ack",
+     from: ".ack_i (m_ar_valid_o),", to: ".ack_i (1'b0),"}
+  - {id: X17, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "B luôn về master 0",
+     from: "assign b_idx = m_b_i[BSlvWidth-1-:MstWidth];", to: "assign b_idx = '0;"}
+  - {id: X18, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "R luôn về master 0",
+     from: "assign r_idx = m_r_i[RSlvWidth-1-:MstWidth];", to: "assign r_idx = '0;"}
+  - {id: X19, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_mux.sv, note: "không gắn chỉ số master vào ID của AW",
+     from: "assign m_aw_o = {aw_idx[MstWidth-1:0], aw_i[aw_idx]};", to: "assign m_aw_o = {{MstWidth{1'b0}}, aw_i[aw_idx]};"}
+  - {id: X20, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_err_slv.sv, configs: [nob], note: "slave lỗi trả B ngay beat W đầu (không chờ wlast)",
+     from: "else if (w_valid_i && w_ready_o && w_last_i) wdone_q <= 1'b1;", to: "else if (w_valid_i && w_ready_o) wdone_q <= 1'b1;"}
+  - {id: X21, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_err_slv.sv, note: "slave lỗi đặt rlast sai (không bao giờ ở beat cuối)",
+     from: "assign r_last_o = (rcnt_q == head_len);", to: "assign r_last_o = (rcnt_q == head_len + 8'd1);"}
+  - {id: X22, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_idxq.sv, note: "con trỏ ghi của FIFO tăng 2",
+     from: "wptr_q <= (wptr_q == PtrWidth'(Depth - 1)) ? '0 : wptr_q + PtrWidth'(1);", to: "wptr_q <= (wptr_q == PtrWidth'(Depth - 1)) ? '0 : wptr_q + PtrWidth'(2);"}
+  - {id: X23, bench: xbar, file: hw/ip/axi_xbar/rtl/axi_xbar_pkg.sv, note: "mã DECERR đổi thành SLVERR",
+     from: "RespDecErr  = 2'b11;", to: "RespDecErr  = 2'b10;"}

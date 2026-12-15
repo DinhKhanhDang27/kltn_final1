@@ -1,0 +1,29 @@
+# Cấu hình test của axi_xbar — chạy: make sim IP=axi_xbar [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
+# Wrapper cổng rời axi_xbar_tb.sv do util/dvgen/axi_tb_wrap.py sinh (tối đa 8 master × 16 slave), MapMode chọn bản đồ.
+benches:
+  xbar:
+    toplevel: axi_xbar_tb
+    module: test_axi_xbar
+    extra_rtl: [dv/axi_xbar_tb.sv]
+    configs:
+      soc:  {NumMasters: 4, NumSlaves: 6, IdWidth: 4, BurstEn: 1, MaxOutstanding: 4}    # cấu hình FPGA
+      min:  {NumMasters: 1, NumSlaves: 1, IdWidth: 1, BurstEn: 0, MaxOutstanding: 1}    # suy biến
+      nob:  {NumMasters: 4, NumSlaves: 6, IdWidth: 4, BurstEn: 0, MaxOutstanding: 1}    # chỉ giao dịch đơn
+      odd:  {NumMasters: 3, NumSlaves: 5, IdWidth: 2, BurstEn: 1, MaxOutstanding: 2}    # kích thước không lũy thừa 2
+      wide: {NumMasters: 8, NumSlaves: 16, IdWidth: 8, BurstEn: 1, MaxOutstanding: 16}  # biên trên
+      # REQ-CFG-001: tham số sai bị từ chối lúc elaborate
+      bad_m0:    {NumMasters: 0, _expect: elab_fail, _expect_msg: 'NumMasters must be in 1\.\.8'}
+      bad_s17:   {NumSlaves: 17, _expect: elab_fail, _expect_msg: 'NumSlaves must be in 1\.\.16'}
+      bad_id0:   {IdWidth: 0, _expect: elab_fail, _expect_msg: 'IdWidth must be in 1\.\.8'}
+      bad_id9:   {IdWidth: 9, _expect: elab_fail, _expect_msg: 'IdWidth must be in 1\.\.8'}
+      bad_mo0:   {MaxOutstanding: 0, _expect: elab_fail, _expect_msg: 'MaxOutstanding must be in 1\.\.16'}
+      bad_overlap: {MapMode: 1, _expect: elab_fail, _expect_msg: 'address regions of two slaves overlap'}
+      bad_align:   {MapMode: 2, _expect: elab_fail, _expect_msg: 'SlaveBase must be aligned'}
+      bad_mask:    {MapMode: 3, _expect: elab_fail, _expect_msg: 'SlaveMask must be of the form'}
+suites:
+  smoke:
+    - {bench: xbar, sims: [icarus], configs: [soc], tests: [test_xb1_decode_decerr, test_xb2_single_all_pairs]}
+  regress:
+    - {bench: xbar, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: xbar, sims: [icarus, verilator], configs: all, tests: all}

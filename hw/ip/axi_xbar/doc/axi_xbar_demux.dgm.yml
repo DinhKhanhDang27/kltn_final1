@@ -1,0 +1,26 @@
+# Nguồn sơ đồ của axi_xbar_demux (D82). Sinh hình: make diagrams F=hw/ip/axi_xbar/doc/axi_xbar_demux.dgm.yml
+diagram:
+  id: axi_xbar_demux
+  title: "axi_xbar_demux: đường yêu cầu và phản hồi của một master"
+  desc: "AW và AR vào khối giải mã; kết quả chọn slave thật hoặc slave lỗi. Bộ đếm outstanding cho phép giao dịch mới khi cùng slave với slave hiện tại hoặc khi không còn giao dịch nào. W đi theo slave hiện tại và chỉ sau khi AW đã được nhận. B và R lấy từ slave hiện tại."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "axi_xbar_demux", class: ip}
+nodes:
+  - {id: mst, label: "Master", class: ext, ports: [{id: ax, side: east, label: "AW, AR"}, {id: w, side: east, label: "W"}, {id: br, side: east, label: "B, R"}]}
+  - {id: dec, label: "Giải mã", sub: ["trúng vùng: slave thật", "không trúng: DECERR", "burst không cho: SLVERR"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: o, side: east}]}
+  - {id: ord, label: "Thứ tự, outstanding", sub: ["cnt ≤ MaxOut", "cùng slave hoặc cnt = 0", "W theo slave hiện tại"], class: logic, group: ip,
+     ports: [{id: i, side: west, label: "slave chọn"}, {id: w, side: west, label: "W"}, {id: o, side: east, label: "valid"}, {id: r, side: east, label: "B, R"}, {id: m, side: west, label: "B, R"}, {id: e, side: north, label: "slave lỗi"}]}
+  - {id: err, label: "axi_xbar_err_slv", sub: ["nhận hết W, trả B", "trả len + 1 beat R"], class: logic, group: ip,
+     ports: [{id: i, side: south}]}
+  - {id: slv, label: "Slave thật", class: ext, ports: [{id: i, side: west, label: "AW, W, AR"}, {id: r, side: west, label: "B, R"}]}
+edges:
+  - {from: ord.e, to: err.i, dir: both, class: data}
+  - {from: mst.ax, to: dec.i, class: data}
+  - {from: dec.o, to: ord.i, class: ctrl}
+  - {from: mst.w, to: ord.w, class: data}
+  - {from: ord.o, to: slv.i, class: data}
+  - {from: slv.r, to: ord.r, class: data}
+  - {from: ord.m, to: mst.br, class: data}

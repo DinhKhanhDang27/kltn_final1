@@ -10,6 +10,8 @@ bộ thừa bị bỏ qua (đầu vào) hoặc tie 0 (đầu ra). Bản đồ đ
 Dùng:  axi_tb_wrap.py [--max-masters 8] [--max-slaves 16] [--out FILE | --check FILE]
 """
 import argparse
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -259,6 +261,20 @@ def gen(max_m: int, max_s: int) -> str:
     return "\n".join(L)
 
 
+def format_sv(text: str) -> str:
+    """Định dạng bằng verible-verilog-format (hook pre-commit đòi mọi .sv của hw/ đã định dạng). Không có tool: giữ nguyên."""
+    vf = shutil.which("verible-verilog-format") or next(iter(sorted(Path.home().glob("tools/verible*/bin/verible-verilog-format"))), None)
+    if not vf:
+        return text
+    r = subprocess.run([str(vf), "-"], input=text, capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 and r.stdout else text
+
+
+def render(max_m: int, max_s: int) -> str:
+    """Nội dung file đầu ra: gen() rồi định dạng."""
+    return format_sv(gen(max_m, max_s))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-masters", type=int, default=8)
@@ -267,7 +283,7 @@ def main() -> int:
     g.add_argument("--out", type=Path)
     g.add_argument("--check", type=Path)
     a = ap.parse_args()
-    text = gen(a.max_masters, a.max_slaves)
+    text = render(a.max_masters, a.max_slaves)
     if a.out:
         a.out.write_text(text, encoding="utf-8")
         print(f"wrote {a.out}")
