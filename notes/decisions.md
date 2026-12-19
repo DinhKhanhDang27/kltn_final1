@@ -684,3 +684,9 @@
   9. Comment `doc/SPEC.md` trong RTL đổi thành `docs/ip/<ip>/<ip>_spec.md` (hoặc `<ip>_spec.md` khi dòng quá dài); chỉ đổi comment. Ghi chú LỊCH SỬ trong `decisions.md` và nhật ký phiên giữ nguyên văn (đường dẫn cũ), cột trên cho biết cách đọc.
 - **Lý do:** gom file cùng loại để tìm và duyệt dễ hơn (mọi RTL ở một nơi, mọi test ở một nơi), tên file duy nhất giúp mở nhiều file cùng lúc trong editor và tìm theo tên; `kind` giữ phân loại ip/prim/top mà không cần thêm cấp thư mục.
 - **Đã loại:** giữ `hw/` và chỉ đổi tên file (vẫn nhiều thư mục `doc/`, `dv/` lồng nhau); thêm cấp thư mục theo loại (`rtl/ip/<ip>`, `rtl/prim/<ip>`) vì `kind` trong manifest đủ; đổi tên `SPEC.md` của mã tham khảo và vendor (khung của chúng khác, CLAUDE.md quy tắc 5 đã gọi tên `SPEC.md`).
+
+## [2026-12-19] D106 — clk_sys của FPGA là 40 MHz (PLL 50 MHz × 4 / 5); firmware dựng theo đúng tần số của bitstream
+- **Quyết định (theo ủy quyền, phiên 08):** `chip_de2115` tạo clk_sys = 40 MHz bằng `altpll` (`ClkMult = 4`, `ClkDiv = 5`) thay vì 50 MHz của D27. `fpga/de2-115/synth_soc/run.sh` dựng firmware bằng `make -C fw SYS_CLK_HZ=<Hz>` theo clock của từng cấu hình rồi nhúng `.hex` vào ROM (NCO của UART tính lúc dịch: 3020 ở 40 MHz).
+- **Lý do:** Ibex small đứng riêng chỉ đạt 45,2 MHz (D100) và toàn SoC 43,87 MHz ở ràng buộc 40 MHz (slack +2,206 ns, Slow 85C); ở 50 MHz nhiều khả năng trượt timing (`soc_50_dev` có trong script nhưng chưa tổng hợp). Cụm SHA-256 và các IP khác đủ nhanh ở 40 MHz.
+- **Hệ quả:** băng thông cụm SHA giảm 20% so với tính toán ở 50 MHz (D27); cần tính lại trong spec nếu số liệu thông lượng dùng 50 MHz. Ảnh nạp qua UART cho bitstream 40 MHz phải dựng cùng `SYS_CLK_HZ=40000000` (`build/fw_40000000hz/selftest.elf`).
+- **Đã loại:** giữ 50 MHz và tối ưu đường găng của Ibex (chưa làm, có thể quay lại: seed Quartus, PHYSICAL_SYNTHESIS, RV32MSingleCycle/Fast tùy chọn).

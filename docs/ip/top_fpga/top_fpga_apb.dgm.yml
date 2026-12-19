@@ -1,0 +1,47 @@
+# Nguồn sơ đồ mạng APB của top_fpga (D82). Sinh hình: make diagrams F=docs/ip/top_fpga/top_fpga_apb.dgm.yml
+diagram:
+  id: top_fpga_apb
+  title: "top_fpga: chín slot APB 4 KB sau cầu AXI → APB"
+  desc: "Slave S3 của axi_xbar đi vào apb_interconnect_wrapper, chia thành chín slot 4 KB. Slot 0 UART, 1 GPIO, 2 TIMER, 6 SYSCTRL, 7 cụm SHA-256, 8 INTMAP; slot 3, 4, 5 chưa có IP và trả pslverr."
+  direction: down
+  fit: {page: landscape}
+groups:
+  - {id: soc, label: "top_fpga (vùng APB 0x4000_0000)", class: ip}
+nodes:
+  - id: xbar
+    label: "axi_xbar, S3"
+    sub: ["0x4000_0000, 1 MB"]
+    class: bus
+    group: soc
+    ports: [{id: s3, side: south}]
+  - id: apb
+    label: "apb_interconnect_wrapper (u_apb)"
+    sub: ["axi_apb_bridge + bộ giải mã offset"]
+    class: bus
+    group: soc
+    bar: true
+    ports:
+      - {id: s, side: north}
+      - {id: p0, side: south}
+      - {id: p1, side: south}
+      - {id: p2, side: south}
+      - {id: p3, side: south}
+      - {id: p6, side: south}
+      - {id: p7, side: south}
+      - {id: p8, side: south}
+  - {id: uart, label: "UART", sub: ["slot 0", "+0x0000"], class: periph, group: soc, ports: [{id: a, side: north}]}
+  - {id: gpio, label: "GPIO", sub: ["slot 1", "+0x1000"], class: periph, group: soc, ports: [{id: a, side: north}]}
+  - {id: timer, label: "TIMER", sub: ["slot 2", "+0x2000"], class: periph, group: soc, ports: [{id: a, side: north}]}
+  - {id: nodev, label: "Chưa có IP", sub: ["slot 3 SPI, 4 SD, 5 VGA", "+0x3000…+0x5FFF", "pslverr = 1"], class: ext, group: soc, ports: [{id: a, side: north}]}
+  - {id: sysc, label: "SYSCTRL", sub: ["slot 6", "+0x6000"], class: periph, group: soc, ports: [{id: a, side: north}]}
+  - {id: cl, label: "sha256_cluster", sub: ["slot 7", "+0x7000"], class: accel, group: soc, ports: [{id: a, side: north}]}
+  - {id: imap, label: "INTMAP", sub: ["slot 8", "+0x8000"], class: periph, group: soc, ports: [{id: a, side: north}]}
+edges:
+  - {from: xbar.s3, to: apb.s, class: bus}
+  - {from: apb.p0, to: uart.a, class: bus}
+  - {from: apb.p1, to: gpio.a, class: bus}
+  - {from: apb.p2, to: timer.a, class: bus}
+  - {from: apb.p3, to: nodev.a, class: bus}
+  - {from: apb.p6, to: sysc.a, class: bus}
+  - {from: apb.p7, to: cl.a, class: bus}
+  - {from: apb.p8, to: imap.a, class: bus}

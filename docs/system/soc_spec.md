@@ -4,15 +4,15 @@ doc_type: "Đặc tả thiết kế khối"
 title: "SoC (top_fpga / top_asic)"
 subtitle: "SoC RISC-V + bộ tăng tốc SHA-256: hai mạng bus AXI4 và APB, ngoại vi, khởi động và debug; một thiết kế cho FPGA DE2-115 và ASIC SKY130"
 doc_id: "BLK-SOC-001"
-version: "0.9"
-date: "2026-12-15"
+version: "0.10"
+date: "2026-12-19"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
-ip_name: "top_fpga, top_asic (chưa có RTL)"
-ip_version: "chưa có"
+ip_name: "top_fpga (đã có RTL), top_asic (chưa có)"
+ip_version: "top_fpga 0.1.0"
 ip_status: "draft"
-manifest: "rtl/top_fpga/top_fpga.yml (chưa có; D59)"
+manifest: "rtl/top_fpga/top_fpga.yml (top_asic chưa có; D59)"
 landscape: true
 revisions:
   - version: "0.1"
@@ -51,6 +51,10 @@ revisions:
     date: "2026-12-15"
     author: "Phạm Chí Đạt"
     change: "Theo D92–D96: bit reset của cầu JTAG là xung tự xóa; crossbar axi_xbar phân xử round-robin và quy tắc một slave mỗi hướng cho mỗi master; DMA tối giản (một kênh, MEM2STREAM, không SG); thanh ghi DMA ở S4 qua cầu AXI→APB và reggen; làm FPGA trước, mọi mục chỉ dành cho ASIC đánh dấu hoãn (D97, notes/asic_deferred.md)"
+  - version: "0.10"
+    date: "2026-12-19"
+    author: "Phạm Chí Đạt"
+    change: "Cập nhật theo RTL thực tế sau D100–D105: axi_xbar, axi_mem, dma, intmap, timer 64 bit, sysctrl rst_cpu_no, ibex_wrapper, top_fpga và chip_de2115 đã có (BLK-TOPFPGA-001, BLK-CHIPDE2115-001); ghi kết quả thật mức SoC: 6 test Verilator PASS, mutation top_fpga 11/11, Quartus toàn SoC 39 670 LE, 111 M9K, Fmax 43,87 MHz ở clk_sys 40 MHz; khối chưa có (SDRAM, MAC + UDP, VGA, SD, SPI0, cầu JTAG → AXI, top_asic) giữ nguyên"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, tích hợp, kiểm chứng và physical design của toàn SoC. Tài liệu này chỉ mô tả mức hệ thống; chi tiết từng khối nằm ở SPEC của khối đó và được trỏ tới, không chép lại.
@@ -59,7 +63,7 @@ revisions:
 
 **Mã định danh dùng trong tài liệu:** `FEAT` tính năng · `CFG` cấu hình · `REQ` yêu cầu · `INV` bất biến · `OP` thao tác · `ERR` lỗi · `PPA` hiệu năng/diện tích · `TEST` test · `ASM` giả định · `DEP` phụ thuộc · `TBD` chưa quyết · `REF` tài liệu · `Dxx` quyết định trong `notes/decisions.md`.
 
-**Trạng thái (v0.9):** các IP đã có RTL và đã gộp vào `main`: `sha256`, `sha256_cluster`, `uart`, `gpio`, `timer`, `sysctrl`, `sysdbg` (bản draft theo D47, cần viết lại theo D80). **Chưa có RTL:** `top_fpga`, `top_asic`, `chip_de2115`, crossbar AXI (tự viết, D85), cầu OBI→AXI, cầu AXI→APB, BootROM, SRAM wrapper, `intmap` (D86), DMA (làm trước lần chạy board đầu, D89), SDRAM controller, MAC + UDP, VGA, SD, SPI0, cầu JTAG→AXI. Vì vậy mọi mục "kết quả" trong tài liệu này ghi **Chưa có**; không có số liệu mức SoC nào được báo.
+**Trạng thái (v0.10, 2026-12-19):** các IP đã có RTL và đã gộp vào `main`: `sha256`, `sha256_cluster`, `uart`, `gpio`, `timer` (có chế độ 64 bit, D91), `sysctrl` (có `rst_cpu_no`, D87), `sysdbg` (bản draft theo D47, cần viết lại theo D80), `axi_xbar`, `axi_mem` (BootROM, SRAM), `axi_apb_bridge`, `obi_axi_bridge`, `ibex_wrapper` (Ibex vendor `small`), `dma` (một kênh `MEM2STREAM`, D94), `intmap`, và hai top: `top_fpga` (lõi SoC) và `chip_de2115` (PLL 50 → 40 MHz, chân board). **Chưa có RTL:** `top_asic`, `chip_sky130`, SDRAM controller, MAC + UDP, VGA, SD, SPI0, cầu JTAG → AXI (khối `dmi → AXI` và TAP thật của `sysdbg`). Slave S2 (SDRAM) là `axi_null_slave` giữ chỗ; slot APB 3, 4, 5 và master M3 là chỗ giữ. **Kết quả thật mức SoC (mục "Kết quả" của phần kiểm chứng):** 6 test Verilator PASS (TS1…TS6), mutation `top_fpga` 11/11 mutant không tương đương bị bắt, Quartus toàn SoC 39 670 LE, 111 M9K, Fmax 43,87 MHz ở `clk_sys` 40 MHz. **Chưa nạp board thật**; ngắt UART/GPIO, watchdog, SDRAM, công suất chưa kiểm hoặc chưa đo.
 
 **Phạm vi hiện tại (D97):** làm FPGA DE2-115 trước cho tới khi SoC chạy trên board. Mọi mục chỉ dành cho ASIC (`top_asic`, `chip_sky130`, CFG-ASIC, TAP JTAG 5 chân, REQ-SEC-001, khởi động SPI, macro SRAM, physical design, scan, power intent) giữ trong tài liệu làm định hướng nhưng **hoãn (D97)**, không phải điều kiện hoàn thành của phiên bản FPGA; danh sách đầy đủ ở `notes/asic_deferred.md`. Quy tắc RTL ASIC-friendly (REQ-CFG-002) vẫn bắt buộc.
 
@@ -139,16 +143,16 @@ Chưa có trong repo (TBD-SOC-001): RISC-V Unprivileged và Privileged ISA (RV32
 1. Chuẩn giao thức bên ngoài (đúng phiên bản đã khai báo ở REF-001 đến REF-006) quy định hành vi giao thức.
 2. Quyết định đã chốt (`notes/decisions.md`) quy định hành vi riêng của sản phẩm.
 3. Tài liệu này là hợp đồng mức SoC và **PHẢI** nhất quán với (1), (2) và guide đặt tên/viết mã (D22). SPEC của từng IP quy định hành vi của IP đó; khi khác nhau, IP SPEC thắng ở mức khối, tài liệu này thắng ở mức tích hợp, và mâu thuẫn được giải bằng một quyết định.
-4. Danh sách file, tham số, clock, reset, giao tiếp của một IP: manifest `rtl/<ip>/<ip>.yml` (D24). Của SoC: manifest `top_*` (chưa có, TBD-SOC-002).
+4. Danh sách file, tham số, clock, reset, giao tiếp của một IP: manifest `rtl/<ip>/<ip>.yml` (D24). Của SoC: manifest `top_*` (`rtl/top_fpga/top_fpga.yml` đã có cho tham số, clock, reset, giao tiếp; `top_asic` chưa có).
 5. Thanh ghi: `rtl/<ip>/<ip>_regs.yml` (D25) của từng IP. Tài liệu này không khai báo offset, trường hay giá trị reset của thanh ghi.
-6. **Bản đồ địa chỉ và bảng ngắt** hiện viết tay trong tài liệu này (mục 11.1). Theo CLAUDE.md quy tắc 2 chúng phải sinh từ `top_*.yml`; chưa có nên đây là ngoại lệ tạm (TBD-SOC-002).
+6. **Bản đồ địa chỉ và bảng ngắt** hiện viết tay trong tài liệu này (mục 11.1). Theo CLAUDE.md quy tắc 2 chúng phải sinh từ `top_*.yml`; `top_fpga.yml` hiện chưa khai báo bản đồ địa chỉ (đang nằm cứng trong `top_fpga.sv`) nên đây vẫn là ngoại lệ tạm (TBD-SOC-002).
 7. Mâu thuẫn được giải quyết bằng một quyết định ghi trong `notes/decisions.md`; không đoán, không nới lỏng yêu cầu.
 
 ## Tuyên bố tuân thủ
 
 | Chuẩn | Phiên bản / profile | Vai trò hiện thực | Tùy chọn | Sai khác |
 |---|---|---|---|---|
-| AMBA AXI4 | IHI0022 Issue H.c | Crossbar tự viết (D85); Ibex qua cầu OBI→AXI tự viết (D84) | ID 4 bit, burst INCR | Chưa có RTL; ghi nhận khi có RTL và formal |
+| AMBA AXI4 | IHI0022 Issue H.c | Crossbar `axi_xbar` tự viết (D85); Ibex qua cầu OBI→AXI tự viết (D84) | ID master 4 bit, ID slave 6 bit, burst INCR | Đã có RTL và chạy mô phỏng mức SoC; chưa có formal; chưa đối chiếu từng điều khoản |
 | AMBA APB4 | IHI0024 Issue E | Cầu AXI→APB (requester), mọi ngoại vi là completer | `PSTRB`, `PSLVERR`; không dùng `PPROT` đặc quyền | UART có địa chỉ ngoài cửa sổ lặp lại, không báo `PSLVERR` (D62) |
 | AMBA AXI4-Stream | IHI0051 Issue B | MAC/DMA là nguồn, cluster là sink | `tuser` 53 bit theo mục 9.1 | Không có |
 
@@ -202,25 +206,25 @@ Ngoại vi board mức C (ENET1, camera D5M, TV decoder, Flash, EEPROM, LCD, SRA
 
 ## Tổng quan và trách nhiệm của các khối
 
-Tên khối theo tên module dự kiến. Cột trạng thái: **có** = IP đã gộp vào `main` (SPEC riêng); **chưa** = chưa có RTL.
+Tên khối theo tên module. Cột trạng thái: **có** = IP đã gộp vào `main` (SPEC riêng); **chưa** = chưa có RTL.
 
 | Khối | Trách nhiệm | Vào / ra | Miền clock/reset | Trạng thái |
 |---|---|---|---|---|
-| `ibex_wrapper` | Ibex RV32IMC (vendor, cấu hình `small`, D26) + hai cầu OBI→AXI tự viết (D84) cho cổng lệnh và cổng dữ liệu; nối ngắt `irq_*`, `boot_addr_i` | AXI master M0, M1; ngắt từ `intmap` | CLK-SYS / `rst_sys_no` | chưa |
-| `axi_interconnect_wrapper` | Bọc crossbar AXI4 tự viết (D85): cấu hình master/slave, bản đồ địa chỉ, ID 4 bit, DECERR | 4 master, các slave của mục 11.1 | CLK-SYS | chưa |
-| `apb_interconnect_wrapper` | Cầu AXI→APB + bộ giải mã APB theo offset (mục 11.1); ngoại vi APB và `intmap` đặt ở `top_*` (D83, D86) | 1 AXI slave (S3); các cổng APB master tới ngoại vi | CLK-SYS | chưa |
+| `ibex_wrapper` | Ibex RV32IMC (vendor, cấu hình `small`, D26; vendor bỏ `prim_fifo_sync` và `ibex_trvk`, D101) + hai cầu OBI→AXI tự viết (D84) cho cổng lệnh và cổng dữ liệu; nối ngắt `irq_*`, `boot_addr_i` | AXI master M0, M1; ngắt từ `intmap` | CLK-SYS / `rst_cpu_no` | có (BLK-IBEXW-001) |
+| `axi_xbar` (`axi_interconnect`) | Crossbar AXI4 tự viết (D85) với bản đồ địa chỉ của SoC: 4 master × 5 slave, ID master 4 bit, DECERR; `top_fpga` khởi tạo trực tiếp, không có wrapper riêng | 4 master, các slave của mục 11.1 | CLK-SYS | có (BLK-AXIXBAR-001) |
+| `apb_interconnect_wrapper` | Cầu AXI→APB (`axi_apb_bridge`) + bộ giải mã APB theo offset (mục 11.1); ngoại vi APB và `intmap` đặt ở `top_*` (D83, D86) | 1 AXI slave (S3); chín cổng APB master | CLK-SYS | có (module trong `rtl/top_fpga/`; `axi_apb_bridge`: BLK-AXIAPB-001) |
 | `sha256_cluster` | Băm FILE/VIDEO theo đoạn, HMAC với keyring, hàng đợi kết quả đúng thứ tự (BLK-SHA256CL-001) | AXIS vào, APB, `irq_o` | CLK-SYS | có |
 | `hash_path_wrapper` (tùy chọn) | Bộ chọn nguồn AXIS (MAC hoặc DMA) vào cluster và bộ chia luồng MAC → cluster + DMA `STREAM2MEM` (D37); gom cluster để `top_*` gọn và đổi cấu hình ASIC bằng tham số | AXIS từ MAC/DMA, tới cluster và DMA | CLK-SYS | chưa (TBD-SOC-007) |
-| `dma` | Scatter-gather: `MEM2MEM`, `MEM2STREAM`, `STREAM2MEM` (mục 10.6); làm trước lần chạy board đầu (D89) | AXI master M2, AXI-Lite slave S4, AXIS | CLK-SYS | chưa |
+| `dma` | Một kênh `MEM2STREAM`, không scatter-gather (D94); `MEM2MEM`, `STREAM2MEM`, scatter-gather để sau (TBD-SOC-018, mục 10.6) | AXI master M2 (chỉ đọc), thanh ghi ở S4 (qua `axi_apb_bridge`, D95), AXIS | CLK-SYS | có (BLK-DMA-001) |
 | `sdram_ctrl` | Điều khiển SDRAM 128 MB; cổng riêng cho VGA scan-out, ưu tiên VGA | AXI slave S2, chân SDRAM | `clk_sdram` + async FIFO | chưa (FPGA) |
 | `eth_mac_udp` | RGMII MAC, parser Ethernet/IPv4/UDP, ARP, header ứng dụng → AXIS + `tuser`, đường gửi (mục 10.7) | AXIS ra, AXI-Lite slave S5, chân RGMII | `clk_eth_*` + async FIFO | chưa (FPGA) |
 | `vga_ctrl`, `sd_host`, `spi_host` | VGA 1280×720@60 (đọc frame buffer SDRAM), SD (SPI mode), SPI0 (flash ASIC) | APB, chân | CLK-SYS / `clk_vga` | chưa (mức B) |
-| `rom`, `sram` | BootROM (khởi tạo từ `.hex`), SRAM; qua module bao `prim_rom`/`prim_ram` (M9K trên FPGA, macro trên ASIC, D59) | AXI slave S0, S1 | CLK-SYS | chưa |
-| `uart`, `gpio`, `timer`, `sysctrl` | Ngoại vi APB (BLK-UART-001, BLK-GPIO-001, BLK-TIMER-001, BLK-SYSCTRL-001) | APB, chân, `irq_o`, `wdt_rst_o`, `rst_sys_no` | CLK-SYS; `sysctrl` ở `rst_por_ni` | có |
-| `intmap` | Gom ngắt mức (tối đa 15 nguồn) thành `irq_fast_i[14:0]` của Ibex: trạng thái thô, mặt nạ, ngắt phần mềm `irq_software_i` (D86); IP tự viết, thanh ghi qua reggen | APB slave, ngắt mức vào, `irq_fast_o[14:0]`, `irq_software_o` | CLK-SYS | chưa |
+| `rom`, `sram` | BootROM (khởi tạo từ `.hex`) và SRAM: hai instance của IP `axi_mem` (M9K trên FPGA; ROM `ReadOnly = 1`); macro SRAM của ASIC hoãn (D97) | AXI slave S0, S1 | CLK-SYS | có (`axi_mem`, BLK-AXIMEM-001) |
+| `uart`, `gpio`, `timer`, `sysctrl` | Ngoại vi APB (BLK-UART-001, BLK-GPIO-001, BLK-TIMER-001, BLK-SYSCTRL-001); TIMER có chế độ 64 bit (D91), SYSCTRL có `rst_cpu_no` (D87) | APB, chân, `irq_o`, `wdt_rst_o`, `irq_timer_o`, `rst_sys_no`, `rst_cpu_no` | CLK-SYS; `sysctrl` ở `rst_por_ni` | có |
+| `intmap` | Gom ngắt mức (tối đa 15 nguồn) thành `irq_fast_i[14:0]` của Ibex: trạng thái thô, mặt nạ, ngắt phần mềm `irq_software_i` (D86); IP tự viết, thanh ghi qua reggen | APB slave, ngắt mức vào, `irq_fast_o[14:0]`, `irq_software_o` | CLK-SYS | có (BLK-INTMAP-001) |
 | `jtag_axi_bridge` (`sysdbg`) | Cầu JTAG → AXI master M3: TAP, DTM (`sysdbg_dtm`), khối `dmi → AXI` (D80) | 5 chân JTAG (ASIC) hoặc `sld_virtual_jtag` (FPGA), AXI master | `clk_tck` + CDC sang CLK-SYS | một phần (`sysdbg_dtm`, `sysdbg_vjtag_altera` có; `dmi → AXI` và TAP thật chưa) |
-| `chip_de2115`, `chip_sky130` | Pad, PLL (FPGA), đồng bộ nút reset, ánh xạ chân board | Chân board | Mọi miền | chưa |
-| `top_fpga`, `top_asic` | Ghép các khối trên, đặt tham số cấu hình | – | – | chưa |
+| `chip_de2115`, `chip_sky130` | Pad, PLL (FPGA), đồng bộ nút reset, ánh xạ chân board | Chân board | Mọi miền | `chip_de2115` có (BLK-CHIPDE2115-001); `chip_sky130` chưa (hoãn, D97) |
+| `top_fpga`, `top_asic` | Ghép các khối trên, đặt tham số cấu hình | – | – | `top_fpga` có (BLK-TOPFPGA-001); `top_asic` chưa (hoãn, D97) |
 
 ## Block diagram
 
@@ -302,7 +306,8 @@ Tất cả là ngắt mức (D55). Chỉ số nguồn theo mục 11.1.
 | Tín hiệu / sự kiện | Cực tính | Điều kiện bật | Điều kiện xóa | Mask / ưu tiên | Đi qua miền clock | Trạng thái reset |
 |---|---|---|---|---|---|---|
 | `irq_o` của UART, GPIO, TIMER, cluster | Mức cao | Theo từng IP (thanh ghi trạng thái và mặt nạ) | Firmware xóa trạng thái trong IP | Mặt nạ trong IP, mặt nạ thứ hai trong `intmap`, `mie` của Ibex | Không (CLK-SYS) | 0 |
-| DMA, MAC RX, MAC error, VGA vsync, SPI, SD | Mức cao | Theo IP (chưa có) | Theo IP | `intmap`, `mie` | MAC/VGA qua bộ đồng bộ | 0 |
+| DMA (nguồn 6) | Mức cao | Theo IP (BLK-DMA-001); đã nối trong `top_fpga` | Firmware xóa trạng thái trong IP | `intmap`, `mie` | Không (CLK-SYS) | 0 |
+| MAC RX, MAC error, VGA vsync, SPI, SD | Mức cao | Theo IP (chưa có) | Theo IP | `intmap`, `mie` | MAC/VGA qua bộ đồng bộ | 0 |
 | `irq_software_o` của `intmap` | Mức cao | Ghi bit phần mềm trong `intmap` | Ghi xóa bit | `mie.MSIE` | Không | 0 |
 
 ## Hợp đồng tích hợp
@@ -310,10 +315,10 @@ Tất cả là ngắt mức (D55). Chỉ số nguồn theo mục 11.1.
 | Mục | Phát biểu | Trạng thái |
 |---|---|---|
 | Reset watchdog | `wdt_rst_o` của TIMER là mức giữ tới `rst_ni`; bên tích hợp **PHẢI** để SYSCTRL reset cả TIMER trong reset do watchdog gây ra, nếu không SoC kẹt trong reset | Đã chốt (ASM-003 của BLK-SYSCTRL-001) |
-| `ndmreset` | Không có Debug Module (D80); đầu vào `ndmreset_i` của SYSCTRL **PHẢI** nối bit yêu cầu reset trong thanh ghi lệnh của cầu JTAG → AXI (REQ-DBG-003); bit này tác dụng cả khi bus treo; nguyên nhân ghi vào `RESET_CAUSE.dm` | Đã chốt (D88); chưa cài |
+| `ndmreset` | Không có Debug Module (D80); đầu vào `ndmreset_i` của SYSCTRL **PHẢI** nối bit yêu cầu reset trong thanh ghi lệnh của cầu JTAG → AXI (REQ-DBG-003); bit này tác dụng cả khi bus treo; nguyên nhân ghi vào `RESET_CAUSE.dm` | Đã chốt (D88); chưa cài (cầu JTAG chưa có; `top_fpga` nối `ndmreset_i = 0`) |
 | `wdt_pause_i` | Ibex không có debug mode (D80), nên `wdt_pause_i` nối 0 trừ khi có nguồn khác; **PHẢI** đồng bộ với `clk_i` nếu có | Đã chốt (ASM-001 của BLK-TIMER-001) |
 | `rst_por_ni` | `chip_<board>` **PHẢI** bảo đảm `rst_por_ni` nhả đồng bộ với `clk_i` | Đã chốt (D70) |
-| CPU giữ ở reset | SYSCTRL **PHẢI** có thanh ghi giữ CPU ở reset cho đường nạp JTAG (REQ-DBG-002) | Đã chốt (D87): thêm thanh ghi giữ CPU và cổng `rst_cpu_no`; chưa sửa IP SYSCTRL (TBD-SOC-011) |
+| CPU giữ ở reset | SYSCTRL **PHẢI** có thanh ghi giữ CPU ở reset cho đường nạp JTAG (REQ-DBG-002) | Đã chốt (D87) và đã cài: SYSCTRL có thanh ghi giữ CPU (`CPU_CTRL.hold`) và cổng `rst_cpu_no`, nối vào `rst_ni` của Ibex trong `top_fpga` (TBD-SOC-011); đường nạp qua JTAG chưa có vì cầu JTAG → AXI chưa có |
 | `boot_sel_i` | Nối chân `SW[17]`, đồng bộ qua 2 FF trong SYSCTRL | Đã chốt |
 
 # Clock, reset và nguồn
@@ -362,7 +367,7 @@ Không áp dụng: một miền nguồn, chưa có power gating hay clock gating
 
 # Tham số và cấu hình elaboration
 
-Nguồn duy nhất sau này: `parameters` trong manifest `top_*` (chưa có, TBD-SOC-002). Tên theo D22.
+Nguồn duy nhất: `parameters` trong manifest `top_*` (`rtl/top_fpga/top_fpga.yml` đã có: `RomWords`, `RomInit`, `SramWords`, `NumCores`, `InFifoDepth`, `SocTarget`; `chip_de2115.yml`: `ClkMult`, `ClkDiv`, `RomWords`, `RomInit`; `top_asic` chưa có). Tên theo D22.
 
 | Tham số | Mục đích | Mặc định | Giá trị hợp lệ | Đơn vị | Phụ thuộc | Ảnh hưởng |
 |---|---|---|---|---|---|---|
@@ -382,7 +387,7 @@ Nguồn duy nhất sau này: `parameters` trong manifest `top_*` (chưa có, TBD
 | `JtagPhy` | Lớp TAP của cầu JTAG | 0 (FPGA) | 0 = `sld_virtual_jtag`, 1 = TAP thật 5 chân | – | `SocTarget` | Chọn file TAP trong danh sách file |
 | `UartBaudNco` | Hằng NCO của UART khi reset | 2416 (115200 @ 50 MHz) | 16 bit | – | – | Baud mặc định của bootloader |
 
-Kiểm tra giá trị hợp lệ lúc elaborate (`$error`) là yêu cầu cho `top_*` khi viết (chưa có).
+Kiểm tra giá trị hợp lệ lúc elaborate (`$error`): `top_fpga` đã có cho `RomWords`, `SramWords` (phải là lũy thừa 2); chưa có test cấu hình sai (BLK-TOPFPGA-001, TBD-006).
 
 # Biểu diễn dữ liệu và số học
 
@@ -476,13 +481,13 @@ Không áp dụng ở mức SoC: waveform thuộc SPEC của từng IP (chưa c�
 
 **Flash khác SRAM:** flash không mất dữ liệu khi tắt nguồn, SRAM thì mất; vì vậy flash không thay bằng macro SRAM khi làm ASIC. Bảng phân loại đầy đủ ở BLK-BOOT-001 (flash NOR của DE2-115 không dùng, D77).
 
-## DMA (tóm tắt; chưa có IP)
+## DMA (tóm tắt; đã có IP, BLK-DMA-001)
 
 **Phạm vi lần chạy board đầu (D89, D94):** một kênh, chỉ `MEM2STREAM`, không scatter-gather, không descriptor. Firmware ghi `SRC_ADDR` (căn 4 byte), `LEN` (byte), `TUSER_LO/HI` (53 bit, mục 9.1) rồi `CTRL.START`; DMA đọc bộ nhớ bằng burst INCR tối đa `DmaMaxBurst` beat (1…16, không vượt biên 4 KB, một burst outstanding) qua master M2 và đẩy AXIS vào cluster.
 
 - **Thứ tự byte:** bộ nhớ little-endian, cluster nhận byte đầu ở `tdata[31:24]`, nên DMA **đảo byte mỗi word**; `tkeep` dồn trái ở beat cuối; `tlast` ở byte cuối của `LEN`; `tuser` giữ suốt message.
 - **Lỗi đọc:** `RRESP` lỗi thì DMA vẫn đẩy đủ số beat để giữ khung message, đặt `STATUS.ERR`; firmware bỏ kết quả tương ứng.
-- **Thanh ghi:** `rtl/dma/dma_regs.yml` (reggen), truy cập qua slave AXI S4 `0x5001_0000` → `axi_apb_bridge` → `dma_reg_top` (D95). Chi tiết ở SPEC IP `dma` (sẽ viết).
+- **Thanh ghi:** `rtl/dma/dma_regs.yml` (reggen), truy cập qua slave AXI S4 `0x5001_0000` → `axi_apb_bridge` → `dma_reg_top` (D95). Chi tiết ở SPEC IP `dma` (BLK-DMA-001).
 - Nguồn ở lần chạy đầu là SRAM trên chip (chưa có SDRAM).
 
 **Để sau (TBD-SOC-018):** nhiều kênh (`DmaChannels`), scatter-gather với descriptor 16 byte dưới đây, `MEM2MEM`, `STREAM2MEM`.
@@ -503,7 +508,7 @@ Không áp dụng ở mức SoC: waveform thuộc SPEC của từng IP (chưa c�
 
 ## Nguồn đặc tả thanh ghi
 
-Mỗi IP có `rtl/<ip>/<ip>_regs.yml` (D25), sinh `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv`, `<ip>_regs.h`. Tài liệu này **không** lặp lại thanh ghi của IP đã có; xem SPEC của IP. Thanh ghi DMA và MAC hiện chỉ có ở mục 11.5 vì chưa có IP (TBD-SOC-006).
+Mỗi IP có `rtl/<ip>/<ip>_regs.yml` (D25), sinh `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv`, `<ip>_regs.h`. Tài liệu này **không** lặp lại thanh ghi của IP đã có; xem SPEC của IP. Thanh ghi DMA nằm ở `rtl/dma/dma_regs.yml` (BLK-DMA-001); thanh ghi MAC hiện chỉ có ở mục 11.5 vì chưa có IP (TBD-SOC-006).
 
 ### Bản đồ địa chỉ (nguồn tạm thời, TBD-SOC-002)
 
@@ -530,11 +535,11 @@ Master M3 (cầu JTAG → AXI) nhìn thấy toàn bản đồ. S6, S7 dự trữ
 | `0x0_5000` | VGA | 8 (vsync) | chưa có |
 | `0x0_6000` | SYSCTRL | không | BLK-SYSCTRL-001 |
 | `0x0_7000` | `sha256_cluster` (cửa sổ 512 byte) | 5 | BLK-SHA256CL-001 |
-| `0x0_8000` | INTMAP (trạng thái thô, mặt nạ, ngắt phần mềm) | `irq_software_i` (đầu ra) | chưa có |
+| `0x0_8000` | INTMAP (trạng thái thô, mặt nạ, ngắt phần mềm) | `irq_software_i` (đầu ra) | BLK-INTMAP-001 |
 
 ### Nguồn ngắt `intmap`
 
-Chỉ số = bit của `irq_fast_i`: 0 UART · 1 GPIO · 2 TIMER · 3 SPI · 4 SD · 5 SHA · 6 DMA · 7 MAC RX · 8 VGA vsync · 9 MAC error · 10…14 dự trữ. Đây là bảng viết tay tạm thời (TBD-SOC-002); sau này sinh từ `top_*.yml`.
+Chỉ số = bit của `irq_fast_i`: 0 UART · 1 GPIO · 2 TIMER · 3 SPI · 4 SD · 5 SHA · 6 DMA · 7 MAC RX · 8 VGA vsync · 9 MAC error · 10…14 dự trữ. Đây là bảng viết tay tạm thời (TBD-SOC-002); sau này sinh từ `top_*.yml`. `top_fpga` hiện thực nguồn 0 UART, 1 GPIO, 2 TIMER, 5 SHA, 6 DMA; các nguồn còn lại nối 0.
 
 ## Trình tự lập trình
 
@@ -578,15 +583,15 @@ Lỗi giải mã (`DECERR`) khi truy cập địa chỉ không có slave. Cầu 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
 | PPA-001 | LE của cluster `NumCores = 4` (D45) | ≤ 25% LE EP4CE115 (≤ 28 620) | FPGA, Quartus 24.1 | `fpga/de2-115/synth_cluster/run.sh` | 26 893 LE (23,5%), 29 M9K (`results/syn_fpga/cluster_summary.csv`, commit `b456f41-dirty`) | Cứng |
-| PPA-002 | Fmax `clk_sys` | ≥ 50 MHz (D27), Slow 85C | FPGA | Quartus STA | Cluster n4 70,82 MHz (cùng nguồn). Mức SoC: chưa có | Cứng |
-| PPA-003 | Tổng LE và M9K của SoC FPGA | Trong ngân sách TBD-SOC-003 | FPGA | Quartus | Chưa có | Mục tiêu |
+| PPA-002 | Fmax `clk_sys` | ≥ 50 MHz (D27), Slow 85C | FPGA | Quartus STA | Cluster n4 70,82 MHz. Toàn SoC (`soc_40_dev`, `soc_40_demo`, `clk_sys` 40 MHz): **43,87 MHz**, slack setup +2,206 ns (`results/syn_fpga/soc_summary.csv`, commit `96d02b4-dirty`, Quartus 24.1std.0 Build 1077). **Chưa đạt 50 MHz**: Ibex độc lập 45,2 MHz (D100); cấu hình 50 MHz chưa chạy | Cứng (D27), chưa đạt |
+| PPA-003 | Tổng LE và M9K của SoC FPGA | Trong ngân sách TBD-SOC-003 | FPGA | Quartus | **39 670 LE (34,65% của 114 480), 19 339 FF, 111 M9K, 2 MULT9** cả `soc_40_dev` và `soc_40_demo` (`results/syn_fpga/soc_summary.csv`, `soc_40_demo_hier.txt`); cụm SHA-256 chiếm 26 422 LE, 29 M9K | Mục tiêu |
 | PPA-004 | Thông lượng hash cluster | `NumCores = 4` ≥ 3,5× `NumCores = 1` (64 đoạn) | Mô phỏng | cocotb (BLK-SHA256CL-001) | 3,806× (`results/sim/sha256_cluster/perf.csv`) | Cứng (IP) |
 | PPA-005 | Thông lượng đường A, 720p30 và 1080p30 | Không mất gói (≥ 55 MB/s và ≥ 93 MB/s) | Board + PC | Bench và `sha_soc.py` | Chưa có | Mục tiêu |
-| PPA-006 | Tăng tốc so với SHA phần mềm trên Ibex | Báo cáo cùng điều kiện (D15) | FPGA, Ibex `small` | `mcycle` so `PERF_CYCLES` | Engine: 6355 cycle/block phần mềm so 65 cycle/block phần cứng (97,8×; `results/`, D20); mức SoC chưa có | Mục tiêu |
+| PPA-006 | Tăng tốc so với SHA phần mềm trên Ibex | Báo cáo cùng điều kiện (D15) | FPGA, Ibex `small` | `mcycle` so `PERF_CYCLES` | Engine: 6355 cycle/block phần mềm so 65 cycle/block phần cứng (97,8×; `results/`, D20); mức SoC chưa đo (cần board) | Mục tiêu |
 | PPA-007 | Băng thông SDRAM | ≤ ≈ 203 / 260 MB/s | 100 MHz × 32 bit | Mô hình tính (mục 10.4) | Chưa đo | Mục tiêu |
 | PPA-008 | Diện tích ASIC (µm²), công suất | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo: hoãn sang physical design (D44) | – |
 
-Các IP lẻ (UART, GPIO, TIMER, SYSCTRL, SYSDBG) chưa được tổng hợp Quartus (TBD-SOC-003).
+Các IP lẻ (UART, GPIO, TIMER, SYSCTRL, SYSDBG, `axi_xbar`, `axi_apb_bridge`, `dma`, `intmap`, `obi_axi_bridge`, `ibex_wrapper`, `axi_mem`) đã được tổng hợp Quartus riêng (`results/syn_fpga/ip_summary.csv`), và toàn SoC đã tổng hợp (`soc_summary.csv`). Timing chỉ ở góc Slow 1200mV 85C. Công suất chưa đo.
 
 # Hợp đồng hiện thực RTL
 
@@ -601,14 +606,14 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). `make l
 | `chip_de2115` / `chip_sky130` | Pad, PLL (FPGA), đồng bộ reset, ánh xạ chân | – (đỉnh) | Mọi miền | Chân board |
 | `top_fpga` / `top_asic` | Ghép lõi theo tham số cấu hình | `chip_*` / `u_top` | CLK-SYS | Cổng lõi |
 | `ibex_wrapper` | Ibex + cầu OBI→AXI | `top_*` / `u_ibex` | CLK-SYS | AXI master M0, M1 |
-| `axi_interconnect_wrapper` | Crossbar AXI4 tự viết (D85) | `top_*` / `u_xbar` | CLK-SYS | AXI |
+| `axi_xbar` | Crossbar AXI4 tự viết (D85) | `top_*` / `u_xbar` | CLK-SYS | AXI |
 | `apb_interconnect_wrapper` | Cầu AXI→APB và bộ giải mã (D83) | `top_*` / `u_apb` | CLK-SYS | AXI slave, APB master |
 | `intmap` | Gom ngắt (D86) | `top_*` / `u_intmap` | CLK-SYS | APB, ngắt mức vào, `irq_fast_o` |
-| `sha256_cluster`, `uart`, `gpio`, `timer`, `sysctrl` | Các IP đã có | `top_*` | CLK-SYS | APB, AXIS |
+| `sha256_cluster`, `uart`, `gpio`, `timer`, `sysctrl`, `dma`, `axi_mem` (ROM, SRAM) | Các IP đã có | `top_*` | CLK-SYS | APB, AXIS, AXI |
 | `hash_path_wrapper` | Chọn nguồn và chia luồng AXIS (TBD-SOC-007) | `top_*` | CLK-SYS | AXIS |
-| `dma`, `eth_mac_udp`, `sdram_ctrl`, `vga_ctrl`, `sd_host`, `spi_host` | IP chưa có | `top_*` | Xem mục 7 | AXI, AXIS, APB |
+| `eth_mac_udp`, `sdram_ctrl`, `vga_ctrl`, `sd_host`, `spi_host` | IP chưa có | `top_*` | Xem mục 7 | AXI, AXIS, APB |
 | `sysdbg` (cầu JTAG → AXI) | DTM + `dmi → AXI` + lớp TAP | `top_*` / `u_jtag` | `clk_tck` + CLK-SYS | JTAG, AXI master M3 |
-| `prim_rom`, `prim_ram`, `prim_fifo_sync`, `apb_pkg` | Linh kiện dùng chung | Nhiều nơi | CLK-SYS | – |
+| `prim_fifo_sync`, `prim_arb_rr`, `apb_pkg` | Linh kiện dùng chung (bộ nhớ dùng IP `axi_mem`, không còn `prim_rom`/`prim_ram`) | Nhiều nơi | CLK-SYS | – |
 
 ## Giả định tổng hợp
 
@@ -627,7 +632,7 @@ Theo D59: không dùng primitive riêng của Intel trong lõi (chỉ suy ra b�
 | FPGA | SignalTap, UART, bộ đếm hiệu năng | Bring-up từng khối |
 | ASIC | OpenLane2 | STA nhiều corner, DRC/LVS, antenna (sau D44) |
 
-Các test mức SoC (chưa chạy, chưa có RTL):
+Các test mức SoC kế hoạch (TEST-SOC-*) ở dưới. Bộ test đã chạy thật của `top_fpga` là TEST-TS1…TS6 (BLK-TOPFPGA-001, mục 15) và chỉ phủ một phần: TEST-SOC-001 (truy cập ROM, SRAM, APB bằng Ibex; chưa quét M3 và vùng trống), TEST-SOC-003 (ngắt phần mềm, timer, nguồn 2 và 6; chưa quét mọi nguồn), TEST-SOC-006 (đường B: DMA từ SRAM, không có đường A). Các test còn lại chưa chạy:
 
 | Mã test | Yêu cầu | Kịch bản / kích thích | Kết quả mong đợi | Loại test | Cấu hình |
 |---|---|---|---|---|---|
@@ -660,11 +665,21 @@ Chưa có SVA và coverage nào (TBD-SOC-013).
 
 ## Mutation test
 
-Không áp dụng ở mức SoC: mutation thực hiện ở mức IP (`make mutate IP=<ip>`, mỗi IP đã có 100% mutant bị bắt theo báo cáo của IP đó). Mutation của wrapper ghép nối sẽ cân nhắc khi có RTL (TBD-SOC-014).
+Mutation thực hiện ở mức IP (`make mutate IP=<ip>`, mỗi IP đã có 100% mutant bị bắt theo báo cáo của IP đó). Mutation của phần ghép nối `top_fpga` đã làm (12 mutant S1…S12, 11 không tương đương đều bị bắt; xem BLK-TOPFPGA-001 và mục Kết quả bên dưới, TBD-SOC-014).
 
 ## Kết quả
 
-Chưa có (chưa có RTL SoC). Kết quả mức IP nằm ở `results/sim/<ip>/summary.csv`.
+Nguồn: `results/sim/top_fpga/summary.csv` (Verilator 5.054, cấu hình n4 `NumCores = 4`, commit ghi trong file `96d02b4-dirty`, ngày 2026-12-19), chi tiết ở BLK-TOPFPGA-001 mục 15. Kết quả mức IP nằm ở `results/sim/<ip>/summary.csv`.
+
+| Nội dung | Kết quả | Nguồn |
+|---|---|---|
+| Test mức SoC, bench `dev` (ROM chỉ bootloader): TS1 banner, TS2 nạp selftest qua UART, TS3 khối hỏng bị NAK, TS4 header sai magic | 4/4 PASS | `results/sim/top_fpga/summary.csv` (regress, 09:34:24) |
+| Test mức SoC, bench `demo` (ROM có selftest nhúng): TS5 ứng dụng nhúng chạy selftest đầy đủ (DMA ba độ dài, ngắt phần mềm/timer 64 bit/nguồn 2/nguồn 6, GPIO) → `SELFTEST PASS`; TS6 `SW[17] = 1` ở lại bộ nạp | 2/2 PASS | như trên (regress, 09:44:04) |
+| Mutation `top_fpga` (nối dây, bản đồ địa chỉ, slot APB, ngắt, reset/boot) | 11/11 mutant không tương đương bị bắt; S10 (DMA `arlen = 0`) là mutant tương đương ở mức SoC, đã gỡ | `summary.csv` (mutation, 10:56 và 10:57); `dv/top_fpga/top_fpga_mutants.yml` |
+| Quartus toàn SoC (`chip_de2115`, `clk_sys` 40 MHz) | 39 670 LE, 19 339 FF, 111 M9K, 2 MULT9; Fmax 43,87 MHz (Slow 85C), slack +2,206 ns | `results/syn_fpga/soc_summary.csv`, `soc_40_*_hier.txt` |
+| Lint `make lint IP=top_fpga`, `IP=chip_de2115` (chạy 2026-12-19, commit `128e21f`) | Sạch (Verilator `-Wall`, Verible; waiver có lý do) | Chạy lại khi soạn tài liệu, không ghi `results/` |
+
+**Chưa kiểm chứng / chưa có:** chưa nạp board thật (ROM mô phỏng dựng với `BAUD = 1 562 500`, ROM bitstream dựng với `SYS_CLK_HZ` 40 MHz); ngắt UART và GPIO, `gpio_in`, watchdog reset, truy cập SDRAM giữ chỗ và slot APB 3…5 chưa có test mức SoC; SDRAM, MAC + UDP, VGA, SD, cầu JTAG → AXI chưa có RTL; công suất chưa đo; timing chỉ ở góc Slow 85C; chưa đo thông lượng hash mức SoC; chưa chạy cấu hình 50 MHz.
 
 # DFT và khả năng kiểm tra
 
@@ -681,19 +696,19 @@ Chưa có (chưa có RTL SoC). Kết quả mức IP nằm ở `results/sim/<ip>/
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz) | TBD | Đồng bộ | `.sdc` của `top_*` (chưa có) |
+| CLK-SYS | `clk_i` (nhánh PLL của `chip_de2115`) | Sinh ra (`derive_pll_clocks`) từ `CLOCK_50` 20 ns | 25 ns (40 MHz đã đo; 50 MHz danh định D27 chưa đạt) | `derive_clock_uncertainty` | Đồng bộ | SDC sinh trong `fpga/de2-115/synth_soc/run.sh` (BLK-CHIPDE2115-001) |
 | `clk_eth_rx` | `enet_rx_clk` | Chính (từ PHY) | 8 ns (125 MHz) | TBD | Bất đồng bộ với CLK-SYS | Chưa có |
 | `clk_tck` | TCK hoặc `sld_virtual_jtag` | Chính hoặc sinh ra | Chậm | TBD | Bất đồng bộ | Chưa có |
 
 ## Ngân sách timing giao tiếp
 
-Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi ở biên).
+Bản FPGA: mọi chân ngoài (`KEY`, `SW`, `UART_RXD` vào; `LEDR`, `LEDG`, `UART_TXD` ra) dùng `set_false_path`, không có input/output delay (BLK-CHIPDE2115-001); chưa phân tích đường tới hạn của lõi.
 
 ## Danh mục timing exception
 
 | Mã | Loại / lệnh SDC | Từ | Qua | Tới | Giá trị | Chế độ | Lý do kỹ thuật |
 |---|---|---|---|---|---|---|---|
-| Chưa có | | | | | | | CDC giữa các miền (mục 7) sẽ khai báo `set_clock_groups` hoặc `set_false_path` khi có SDC (TBD-SOC-015) |
+| EXC-001, EXC-002 (FPGA) | `set_false_path` | `KEY[*]`, `SW[*]`, `UART_RXD` (vào); mọi (ra) | – | Mọi; `LEDR[*]`, `LEDG[*]`, `UART_TXD` | – | Mọi | Đầu vào bất đồng bộ được đồng bộ bên trong; đầu ra không có ràng buộc ngoài. CDC của MAC/VGA/SDRAM sẽ khai báo khi có IP (TBD-SOC-015) |
 
 ## Giả định vật lý
 
@@ -717,33 +732,33 @@ Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi �
 
 | Mã yêu cầu | Module / vị trí RTL | Test / property | Phương pháp | Cấu hình | Trạng thái (từ `results/`) |
 |---|---|---|---|---|---|
-| REQ-FUNC-001 | `sha256_cluster`, `hash_path_wrapper`, `dma`, `eth_mac_udp` | TEST-SOC-005, TEST-SOC-006 | Mô phỏng | CFG-FPGA, CFG-ASIC (đường C) | Mức cluster PASS (BLK-SHA256CL-001); mức SoC chưa chạy |
+| REQ-FUNC-001 | `sha256_cluster`, `hash_path_wrapper`, `dma`, `eth_mac_udp` | TEST-SOC-005, TEST-SOC-006 | Mô phỏng | CFG-FPGA, CFG-ASIC (đường C) | Mức cluster PASS (BLK-SHA256CL-001). Mức SoC: selftest (TEST-TS5, PASS) so digest với `hashlib` qua cụm và DMA (đường B từ SRAM); chưa theo vector NIST đầy đủ, chưa có đường A (MAC) |
 | REQ-FUNC-002 | `sha256_cluster`, firmware | TEST-SOC-007 | Mô phỏng | CFG-FPGA | Mức cluster PASS; mức SoC chưa chạy |
 | REQ-FUNC-003 | firmware, `eth_mac_udp`, `sha_soc.py` | TEST-SOC-007 | Mô phỏng + board | CFG-FPGA | Chưa chạy |
 | REQ-FUNC-004 | keyring trong `sha256_cluster` | TEST-SOC-011 | Mô phỏng, rà soát | Mọi | Mức cluster PASS; mức SoC chưa chạy |
 | REQ-FUNC-005 | firmware, `eth_mac_udp` | TEST-SOC-007 | Mô phỏng | CFG-FPGA | Chưa chạy |
-| REQ-BUS-001 | `axi_interconnect_wrapper` | TEST-SOC-001, TEST-SOC-012, SVA-001 | Mô phỏng, formal | Mọi | Chưa có RTL |
-| REQ-BUS-002 | `apb_interconnect_wrapper` | TEST-SOC-001, TEST-SOC-002, SVA-002 | Mô phỏng, formal | Mọi | Chưa có RTL |
-| REQ-BUS-003 | `ibex_wrapper`, `axi_interconnect_wrapper` | TEST-SOC-001 | Mô phỏng | Mọi | Chưa có RTL |
+| REQ-BUS-001 | `axi_xbar` (`u_xbar` trong `top_fpga`) | TEST-SOC-001, TEST-SOC-012, SVA-001 | Mô phỏng, formal | Mọi | RTL có (BLK-AXIXBAR-001, PASS mức IP); mức SoC: TEST-TS1…TS6 PASS; formal và quét tham số (TEST-SOC-012) chưa |
+| REQ-BUS-002 | `apb_interconnect_wrapper` | TEST-SOC-001, TEST-SOC-002, SVA-002 | Mô phỏng, formal | Mọi | RTL có; mức SoC: slot 0, 1, 2, 6, 7, 8 truy cập đúng (TEST-TS1…TS5, mutant S5, S6 bị bắt); `PSTRB` thiếu byte (TEST-SOC-002) và slot 3…5 chưa kiểm; formal chưa |
+| REQ-BUS-003 | `ibex_wrapper`, `axi_xbar` | TEST-SOC-001 | Mô phỏng | Mọi | PASS: lấy lệnh từ ROM qua M0 (TEST-TS1…TS6) |
 | REQ-BUS-004 | `hash_path_wrapper`, `sha256_cluster` | TEST-SOC-005, TEST-SOC-006 | Mô phỏng | Mọi | Chưa chạy |
-| REQ-MEM-001 | `axi_interconnect_wrapper`, `top_*` | TEST-SOC-001, TEST-SOC-009 | Mô phỏng | Cả hai | Chưa có RTL |
-| REQ-MEM-002 | `prim_rom`, `prim_ram` | TEST-SOC-001 | Mô phỏng | Mọi | Chưa có RTL |
-| REQ-CLK-001 | `top_*`, `chip_*` | Rà soát, STA | Phân tích tĩnh | Mọi | Chưa có RTL |
-| REQ-RST-001 | `sysctrl` | TEST-SOC-004 | Mô phỏng | Mọi | Mức IP PASS (BLK-SYSCTRL-001); mức SoC chưa chạy |
-| REQ-IRQ-001 | `intmap`, `ibex_wrapper`, các ngoại vi nguồn ngắt | TEST-SOC-003 | Mô phỏng | Mọi | Chưa có RTL |
+| REQ-MEM-001 | `axi_xbar`, `top_*` | TEST-SOC-001, TEST-SOC-009 | Mô phỏng | Cả hai | Bản đồ FPGA có và PASS (mutant S1, S2, S9 bị bắt); vùng vắng mặt trả `DECERR`/`SLVERR`: chưa test mức SoC; ASIC hoãn |
+| REQ-MEM-002 | `axi_mem` (ROM, SRAM) | TEST-SOC-001 | Mô phỏng | Mọi | PASS: ROM 16 KB ở `0x0`, SRAM 64 KB ở `0x1000_0000` (TEST-TS1…TS6); ASIC (ROM 2 KB, SRAM 8 KB) hoãn |
+| REQ-CLK-001 | `top_*`, `chip_*` | Rà soát, STA | Phân tích tĩnh | Mọi | Một miền `clk_sys` trong lõi; STA: Fmax 43,87 MHz ở 40 MHz (`results/syn_fpga/soc_summary.csv`); 50 MHz chưa đạt (D100) |
+| REQ-RST-001 | `sysctrl` | TEST-SOC-004 | Mô phỏng | Mọi | Mức IP PASS (BLK-SYSCTRL-001); mức SoC: reset nguồn → banner (TEST-TS1) PASS; watchdog, reset mềm chưa kiểm ở mức SoC |
+| REQ-IRQ-001 | `intmap`, `ibex_wrapper`, các ngoại vi nguồn ngắt | TEST-SOC-003 | Mô phỏng | Mọi | RTL có (BLK-INTMAP-001); mức SoC: ngắt phần mềm, timer 64 bit, nguồn 2 và 6 PASS trong TEST-TS5 (mutant S7, S8, S11, S12 bị bắt); UART, GPIO chưa kiểm |
 | REQ-PERF-001 | `sha256_cluster`, `eth_mac_udp` | TEST-SOC-010, PPA-005 | Đo | CFG-FPGA | Mức cluster PASS (3,806×); mức SoC chưa đo |
 | REQ-PERF-002 | toàn hệ thống | TEST-SOC-010, PPA-005 | Đo | CFG-FPGA | Chưa đo |
 | REQ-PERF-003 | Ibex, cluster | TEST-SOC-010, PPA-006 | Đo | CFG-FPGA | Mức engine đã đo; mức SoC chưa |
-| REQ-CFG-001 | `top_*` | TEST-SOC-009 | Rà soát + mô phỏng | Cả hai | Chưa có RTL |
-| REQ-CFG-002 | RTL lõi | `make lint`; cổng Yosys (TBD-SOC-004) | Lint, tổng hợp | Mọi | Lint PASS mức IP; mức SoC chưa có |
+| REQ-CFG-001 | `top_*` | TEST-SOC-009 | Rà soát + mô phỏng | Cả hai | `top_fpga` có; `top_asic` chưa (hoãn, D97) |
+| REQ-CFG-002 | RTL lõi | `make lint`; cổng Yosys (TBD-SOC-004) | Lint, tổng hợp | Mọi | Lint PASS mức IP và mức SoC (`top_fpga`, `chip_de2115`, chạy 2026-12-19); cổng Yosys chưa có |
 | REQ-DBG-001 | `sysdbg` (cầu JTAG → AXI) | TEST-SOC-008 | Mô phỏng | Mọi | `sysdbg_dtm` PASS mức IP; `dmi → AXI` chưa có |
-| REQ-DBG-002 | `sysdbg`, `sysctrl` | TEST-SOC-008 | Mô phỏng | Mọi | Chưa có RTL (cần sửa SYSCTRL) |
-| REQ-DBG-003 | `sysdbg`, `sysctrl` | TEST-SOC-008 | Mô phỏng | Mọi | Chưa có RTL (D88) |
-| REQ-BOOT-001 | BootROM, bootloader | TEST-BOOT-* (BLK-BOOT-001) | Mô phỏng | Mọi | Chưa có RTL |
-| REQ-PPA-001 | `sha256_cluster` | PPA-001 | Quartus | CFG-FPGA | 26 893 LE đạt ≤ 25% (cluster); tổng SoC chưa đo |
-| REQ-PPA-002 | `top_fpga` | PPA-002 | Quartus STA | CFG-FPGA | Cluster 70,82 MHz; SoC chưa đo |
+| REQ-DBG-002 | `sysdbg`, `sysctrl` | TEST-SOC-008 | Mô phỏng | Mọi | `rst_cpu_no` và thanh ghi giữ CPU đã có trong SYSCTRL; cầu JTAG → AXI chưa có nên chưa kiểm nạp qua JTAG |
+| REQ-DBG-003 | `sysdbg`, `sysctrl` | TEST-SOC-008 | Mô phỏng | Mọi | Chưa có RTL cầu JTAG (D88); `top_fpga` nối `ndmreset_i = 0` |
+| REQ-BOOT-001 | BootROM, bootloader | TEST-BOOT-* (BLK-BOOT-001); TEST-TS1…TS6 | Mô phỏng | Mọi | Mức SoC PASS: banner, nạp UART, NAK, header sai, ứng dụng nhúng, `SW[17]` (BLK-TOPFPGA-001, `results/sim/top_fpga/summary.csv`); mutant S4 bị bắt |
+| REQ-PPA-001 | `sha256_cluster`, `top_fpga` | PPA-001, PPA-003 | Quartus | CFG-FPGA | Cluster 26 893 LE đạt ≤ 25% (cluster độc lập); toàn SoC 39 670 LE (34,65%), 111 M9K (`results/syn_fpga/soc_summary.csv`) |
+| REQ-PPA-002 | `top_fpga` | PPA-002 | Quartus STA | CFG-FPGA | **Chưa đạt 50 MHz**: SoC 43,87 MHz (đạt ở 40 MHz, slack +2,206 ns); Ibex độc lập 45,2 MHz; cluster 70,82 MHz |
 | REQ-SEC-001 | `sysdbg`, `chip_sky130` | TBD-SOC-005 | Chưa quyết | CFG-ASIC | Chưa có |
-| REQ-VER-001 | Mọi IP, bench SoC | TEST-SOC-009 | Rà soát + mô phỏng | Cả hai | 7 IP có bộ file và mutation; bench SoC chưa có |
+| REQ-VER-001 | Mọi IP, bench SoC | TEST-SOC-009 | Rà soát + mô phỏng | Cả hai | Bench SoC `top_fpga` có (6 test, mutation 11/11); `top_asic` hoãn; IP có bộ file và mutation theo từng SPEC |
 | REQ-VER-002 | `results/` | Rà soát | Rà soát | Mọi | Áp dụng liên tục |
 
 # Giả định, phụ thuộc và quyết định
@@ -754,7 +769,7 @@ Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi �
 | ASM-002 | Giả định | `rst_por_ni` nhả đồng bộ (do `chip_*` bảo đảm) | Reset | Đã chốt (D70) |
 | ASM-003 | Giả định | Nguồn reset (`wdt_rst_i`, yêu cầu reset của cầu JTAG) tự hạ khi bị reset | Không kẹt reset | Cần kiểm khi ghép (BLK-SYSCTRL-001) |
 | DEP-001 | Phụ thuộc | Không còn: crossbar và cầu AXI→APB tự viết (D85) | REQ-BUS-001 | Tự viết; cần formal giao thức AXI |
-| DEP-002 | Phụ thuộc | Ibex (vendor); `intmap` tự viết (D86) | FEAT-001, REQ-IRQ-001 | Ibex có; `intmap` chưa |
+| DEP-002 | Phụ thuộc | Ibex (vendor); `intmap` tự viết (D86) | FEAT-001, REQ-IRQ-001 | Ibex có; `intmap` có (BLK-INTMAP-001) |
 | DEP-003 | Phụ thuộc | Quartus 24.1, Verilator 5.054, Icarus 13.0, cocotb, pandoc + typst (`tools/versions.yml`) | Mọi | Đã cố định (D23) |
 | D7, D13 | Quyết định | Board DE2-115; PDK SKY130 | Công nghệ | Đã chốt |
 | D8, D10, D14–D17 | Quyết định | MAC + UDP tự viết; ba chế độ dữ liệu; phân loại ngoại vi; chỉ SHA-256; CLI; webcam | Phạm vi ứng dụng | Đã chốt |
@@ -784,23 +799,23 @@ Chưa có; sẽ xác định khi có `chip_*` (đường vào/ra có thanh ghi �
 | D92–D96 | Quyết định | Reset JTAG xung tự xóa; crossbar round-robin + một slave mỗi hướng; DMA tối giản; thanh ghi DMA ở S4 qua reggen; BFM `cocotbext-axi` | Debug, bus, DMA, DV | Đã chốt |
 | D79, D80 | Quyết định | ASIC có 5 chân JTAG; debug bằng cầu JTAG → AXI master, không Debug Module | Debug | Đã chốt |
 | TBD-SOC-001 | Chưa quyết | Tải RISC-V ISA (unprivileged, privileged) và Cyclone IV Device Handbook vào `docs/references/` | Tài liệu chuẩn | Trước khi viết `intmap` và firmware |
-| TBD-SOC-002 | Chưa quyết | Manifest `rtl/top_fpga/top_fpga.yml` và sinh bản đồ địa chỉ, bảng ngắt, bảng cổng từ `top_*.yml` (CLAUDE.md quy tắc 2) | Một nguồn duy nhất | Khi ghép SoC |
-| TBD-SOC-003 | Chưa quyết | Ngân sách LE và M9K của toàn SoC; tổng hợp Quartus 5 IP đã gộp | PPA | Sau tổng hợp |
+| TBD-SOC-002 | Một phần | Manifest `rtl/top_fpga/top_fpga.yml` đã có (tham số, clock, reset, giao tiếp). Còn lại: sinh bản đồ địa chỉ, bảng ngắt, bảng cổng từ `top_*.yml` (hiện nằm cứng trong `top_fpga.sv` và `fw/common/soc_map.h`, CLAUDE.md quy tắc 2) | Một nguồn duy nhất | Khi có generator |
+| TBD-SOC-003 | Một phần | Đã tổng hợp toàn SoC: 39 670 LE, 111 M9K (PPA-003). Còn lại: chốt ngân sách LE/M9K (có thể giảm GPIO `gpio_filter` 1 382 LE, cụm SHA-256) | PPA | Khi cần giảm LE |
 | TBD-SOC-004 | Chưa quyết | Cổng kiểm tra Yosys "sẵn sàng cho ASIC" (đề xuất trong D59) | REQ-CFG-002 | Chờ người dùng |
 | TBD-SOC-005 | Chưa quyết | Cơ chế khóa cổng JTAG trên ASIC | REQ-SEC-001 | Khi làm ASIC |
 | TBD-SOC-006 | Một phần (D95) | DMA: thanh ghi ở `rtl/dma/dma_regs.yml` qua reggen, cổng S4 qua `axi_apb_bridge`; MAC: `rtl/mac/mac_regs.yml` khi viết IP | Một nguồn duy nhất | Khi làm MAC |
 | TBD-SOC-007 | Chưa quyết | Có tách `hash_path_wrapper` không | Kiến trúc | Plan mode ghép SoC |
-| TBD-SOC-009 | Chưa quyết | Số yêu cầu chờ tối đa của cầu OBI→AXI; độ trễ đọc ROM và SRAM | Hiệu năng Ibex | Khi viết `ibex_wrapper` |
+| TBD-SOC-009 | Chưa quyết | Số yêu cầu chờ tối đa của cầu OBI→AXI (hiện một giao dịch outstanding, D84); độ trễ đọc ROM và SRAM đo ở mức SoC | Hiệu năng Ibex | Khi đo hiệu năng trên board |
 | TBD-SOC-010 | Đã chốt (D88, D92) | Cầu JTAG có một bit yêu cầu reset nối `ndmreset_i` (REQ-DBG-003), xung tự xóa 1 chu kỳ `clk_sys` | SYSCTRL | Khi làm cầu |
-| TBD-SOC-011 | Đã chốt (D87), chưa cài | Sửa SYSCTRL: thanh ghi giữ CPU ở reset và cổng `rst_cpu_no` (cho nạp qua JTAG) | REQ-DBG-002 | Khi ghép SoC |
+| TBD-SOC-011 | Đã cài (D87) | SYSCTRL có thanh ghi giữ CPU ở reset và cổng `rst_cpu_no` (nối vào Ibex trong `top_fpga`); chưa kiểm nạp qua JTAG vì chưa có cầu | REQ-DBG-002 | – |
 | TBD-SOC-012 | Chưa quyết | Đo tốc độ gửi UDP của Python (≈ 40 000 gói/s) | PERF | Sớm |
-| TBD-SOC-013 | Chưa quyết | SVA và coverage mức SoC | Kiểm chứng | Khi có RTL |
-| TBD-SOC-014 | Chưa quyết | Mutation cho wrapper ghép nối | Kiểm chứng | Khi có RTL |
-| TBD-SOC-015 | Chưa quyết | Ràng buộc SDC và danh mục exception CDC | Timing | Khi có `chip_*` |
-| TBD-SOC-016 | Đã chốt (D91), chưa cài | TIMER thêm chế độ 64 bit ghép `TIMER0` (thấp) và `TIMER1` (cao), tối đa hai thanh ghi 32 bit cho `COUNT` và `CMP`, cổng `irq_timer_o`; sửa IP TIMER, chạy lại regress và mutation; phương án dự phòng: vendor mã mở | Ngắt | Plan mode TIMER |
-| TBD-SOC-017 | Đã chốt (D90), chưa cài | Crossbar tự viết cấu hình hóa bằng tham số (số master/slave, burst, ID, outstanding); round-robin và quy tắc thứ tự (D93); tổ hợp DV và formal theo SPEC IP `axi_xbar` | Bus | Plan mode crossbar |
+| TBD-SOC-013 | Chưa quyết | SVA và coverage mức SoC | Kiểm chứng | Nếu cần |
+| TBD-SOC-014 | Đã làm cho `top_fpga` | Mutation cho phần ghép nối: 12 mutant, 11 bị bắt, S10 tương đương (BLK-TOPFPGA-001) | Kiểm chứng | – |
+| TBD-SOC-015 | Một phần | SDC FPGA sinh trong `run.sh` (một clock, `set_false_path` chân ngoài). Còn lại: exception CDC của MAC/VGA/SDRAM khi có IP; SDC ASIC | Timing | Khi có IP mới |
+| TBD-SOC-016 | Đã cài (D91) | TIMER có chế độ 64 bit ghép `TIMER0` (thấp) và `TIMER1` (cao), cổng `irq_timer_o` nối `irq_timer_i` của Ibex; đã kiểm trong TEST-TS5 (timer 64 bit) | Ngắt | – |
+| TBD-SOC-017 | Đã cài (D90) | Crossbar `axi_xbar` cấu hình hóa bằng tham số (số master/slave, burst, ID, outstanding); round-robin và quy tắc thứ tự (D93); BLK-AXIXBAR-001 | Bus | – |
 | TBD-SOC-018 | Một phần (D94) | Lần chạy đầu: một kênh, `MEM2STREAM`, không SG. Còn mở: nhiều kênh, scatter-gather, `MEM2MEM`, `STREAM2MEM` | DMA | Sau lần chạy board đầu |
-| TBD-SOC-019 | Chưa quyết | Ngân sách LE/M9K toàn SoC; có tối ưu cluster hay không (D45 giữ nguyên, chờ số đo) | PPA | Sau khi tổng hợp SoC |
+| TBD-SOC-019 | Một phần | Đã có số đo toàn SoC (39 670 LE, 34,65% EP4CE115); chưa quyết có tối ưu cluster hay không (D45 giữ nguyên) | PPA | Khi cần giảm LE |
 
 # Thuật ngữ
 

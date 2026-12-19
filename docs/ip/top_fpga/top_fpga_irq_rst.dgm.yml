@@ -1,0 +1,73 @@
+# Nguồn sơ đồ ngắt và reset của top_fpga (D82). Sinh hình: make diagrams F=docs/ip/top_fpga/top_fpga_irq_rst.dgm.yml
+diagram:
+  id: top_fpga_irq_rst
+  title: "top_fpga: đường ngắt và đường reset"
+  desc: "Năm nguồn ngắt mức (UART 0, GPIO 1, TIMER 2, cụm SHA-256 5, DMA 6) vào intmap, intmap cấp irq_fast_i và irq_software_i cho Ibex; TIMER cấp thêm irq_timer_i. SYSCTRL nhận reset nguồn, PLL locked, boot_sel và wdt_rst của TIMER, rồi cấp rst_sys_no cho toàn SoC và rst_cpu_no cho Ibex."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: soc, label: "top_fpga", class: ip}
+nodes:
+  - id: chip
+    label: "chip_de2115"
+    sub: ["rst_por_ni, pll_locked", "boot_sel = SW[17]"]
+    class: ext
+    ports: [{id: o, side: east}]
+  - id: sysc
+    label: "SYSCTRL (u_sysctrl)"
+    sub: ["reset hệ thống, CPU"]
+    class: periph
+    group: soc
+    ports:
+      - {id: in, side: west}
+      - {id: wdt, side: south}
+      - {id: sys, side: east, label: "rst_sys_no"}
+      - {id: cpu, side: east, label: "rst_cpu_no"}
+  - id: timer
+    label: "TIMER (u_timer)"
+    sub: ["watchdog, 64 bit"]
+    class: periph
+    group: soc
+    ports:
+      - {id: wdt, side: north}
+      - {id: ev, side: east, label: "irq_o (2)"}
+      - {id: tm, side: east, label: "irq_timer"}
+  - id: src
+    label: "UART, GPIO, SHA, DMA"
+    sub: ["nguồn 0, 1, 5, 6"]
+    class: logic
+    group: soc
+    ports: [{id: irq, side: east, label: "irq_o"}]
+  - id: imap
+    label: "INTMAP (u_intmap)"
+    sub: ["gom ngắt mức"]
+    class: periph
+    group: soc
+    ports:
+      - {id: i0, side: west}
+      - {id: i1, side: west}
+      - {id: o, side: east, label: "irq_fast, soft"}
+  - id: ibex
+    label: "Ibex (u_ibex)"
+    sub: ["ngắt và reset vào"]
+    class: cpu
+    group: soc
+    ports:
+      - {id: irq, side: west, label: "irq_fast, soft"}
+      - {id: tm, side: west, label: "irq_timer"}
+      - {id: rst, side: west, label: "rst_ni"}
+  - id: rest
+    label: "Mọi khối còn lại"
+    sub: ["bus, bộ nhớ, ngoại vi"]
+    class: logic
+    group: soc
+    ports: [{id: rst, side: west}]
+edges:
+  - {from: chip.o, to: sysc.in, class: rst}
+  - {from: timer.wdt, to: sysc.wdt, label: "wdt_rst", class: rst}
+  - {from: src.irq, to: imap.i0, class: irq}
+  - {from: timer.ev, to: imap.i1, class: irq}
+  - {from: imap.o, to: ibex.irq, class: irq}
+  - {from: timer.tm, to: ibex.tm, class: irq}
+  - {from: sysc.cpu, to: ibex.rst, class: rst}
+  - {from: sysc.sys, to: rest.rst, class: rst}

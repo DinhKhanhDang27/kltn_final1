@@ -1,0 +1,68 @@
+# Nguồn sơ đồ khối của chip_de2115 (D82). Sinh hình: make diagrams F=docs/ip/chip_de2115/chip_de2115_block.dgm.yml
+diagram:
+  id: chip_de2115_block
+  title: "chip_de2115: PLL, đồng bộ reset và ánh xạ chân board vào top_fpga"
+  desc: "CLOCK_50 vào PLL (altpll, nhân 4 chia 5) tạo clk_sys 40 MHz. KEY[0] và PLL locked tạo reset nguồn bất đồng bộ đặt, nhả đồng bộ qua hai flip-flop. SW, KEY, LEDR, LEDG, UART_RXD, UART_TXD nối với cổng của top_fpga; SW[17] là boot_sel."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - id: chip
+    label: "chip_de2115"
+    class: ip
+    pins:
+      - {id: osc, side: west, label: "CLOCK_50"}
+      - {id: key0, side: west, label: "KEY[0]"}
+      - {id: sw, side: west, label: "SW, KEY[3:1]"}
+      - {id: urx, side: west, label: "UART_RXD"}
+      - {id: led, side: east, label: "LEDR, LEDG"}
+      - {id: utx, side: east, label: "UART_TXD"}
+nodes:
+  - id: pll
+    label: "chip_pll (u_pll)"
+    sub: ["altpll × 4 / 5", "clk_sys 40 MHz"]
+    class: clock
+    group: chip
+    ports:
+      - {id: i, side: west}
+      - {id: clk, side: east, label: "clk_sys"}
+  - id: rst
+    label: "Reset nguồn"
+    sub: ["KEY[0], PLL locked: đặt", "2 FF: nhả đồng bộ"]
+    class: logic
+    group: chip
+    ports:
+      - {id: k, side: west}
+      - {id: o, side: east}
+  - id: map
+    label: "Ánh xạ GPIO"
+    sub: ["gpio_in: SW, ~KEY[3:1]", "LED ← gpio_out, rst_sys"]
+    class: logic
+    group: chip
+    ports:
+      - {id: i, side: west}
+      - {id: gi, side: east}
+      - {id: go, side: east}
+      - {id: led, side: south}
+  - id: top
+    label: "top_fpga (u_top)"
+    sub: ["boot_sel_i = SW[17]"]
+    class: cpu
+    group: chip
+    ports:
+      - {id: clk, side: west, label: "clk_i"}
+      - {id: rst, side: west, label: "rst_por_ni"}
+      - {id: gi, side: west, label: "gpio_in_i"}
+      - {id: go, side: west, label: "gpio_out_o"}
+      - {id: ur, side: west, label: "uart_rx_i"}
+      - {id: ut, side: east, label: "uart_tx_o"}
+edges:
+  - {from: chip.osc, to: pll.i, class: clk}
+  - {from: chip.key0, to: rst.k, class: rst}
+  - {from: pll.clk, to: top.clk, class: clk}
+  - {from: rst.o, to: top.rst, class: rst}
+  - {from: chip.sw, to: map.i, class: pin}
+  - {from: map.gi, to: top.gi, class: data}
+  - {from: top.go, to: map.go, class: data}
+  - {from: map.led, to: chip.led, class: pin}
+  - {from: chip.urx, to: top.ur, class: pin}
+  - {from: top.ut, to: chip.utx, class: pin}

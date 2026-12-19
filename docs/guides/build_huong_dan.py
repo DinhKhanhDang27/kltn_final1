@@ -7,7 +7,7 @@ Phụ thuộc: python-docx (pip install python-docx), PyYAML, LibreOffice (soffi
 Đầu ra (sinh tự động, không sửa tay): huong_dan_nap_va_su_dung_fpga.docx và .pdf cạnh script này.
 
 Nội dung viết ngay trong file này. Số liệu lấy từ repo lúc dựng: bảng thanh ghi từ rtl/*/*_regs.yml,
-kết quả tổng hợp SoC từ results/syn_fpga/soc_summary.csv (chưa có dòng soc_40_* thì ghi chỗ trống, marker TODO-SYNTH).
+kết quả tổng hợp SoC từ results/syn_fpga/soc_summary.csv (đọc lúc dựng; thiếu dòng thì ghi "chưa có dòng trong CSV").
 Mục lục là bảng tĩnh: số trang lấy từ PDF do LibreOffice dựng (dựng nhiều lượt), Word có thể lệch vài trang.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ OUT_PDF = HERE / "huong_dan_nap_va_su_dung_fpga.pdf"
 
 AUTHOR = "Phạm Chí Đạt"
 DATE = "2026-12-19"
-VERSION = "0.1"
+VERSION = "0.2"
 TITLE = "Hướng dẫn nạp FPGA và sử dụng"
 
 FONT = "Noto Sans"
@@ -421,7 +421,7 @@ def content(b: Builder):
     # =================================================================================================================
     b.h1("Cách đọc tài liệu", R, numbered=False)
     b.p("Tài liệu viết cho người dùng cuối muốn nạp SoC lên board DE2-115 và dùng nó. Tại thời điểm viết (2026-12-19) "
-        "**chưa có lần nạp nào trên board thật**: bitstream đang được tổng hợp, firmware chỉ mới chạy trên mô phỏng RTL "
+        "**chưa có lần nạp nào trên board thật**: bitstream đã tổng hợp xong (`soc_40_dev`, `soc_40_demo`) nhưng chưa nạp; firmware chỉ mới chạy trên mô phỏng RTL "
         "(Verilator) và trên máy chủ. Vì vậy mọi mục đều được gắn nhãn để phân biệt điều đã có bằng chứng với điều mới là mô tả theo thiết kế.")
     b.table(["Nhãn", "Ý nghĩa", "Cách đọc"], [
         [f"**[{V}]**", "Có kết quả thật trong `results/` hoặc log mô phỏng, trích đúng nguồn.", "Hành vi đã thấy trên mô phỏng RTL; chưa chứng minh trên board."],
@@ -443,14 +443,14 @@ def content(b: Builder):
         "để báo VERIFIED hoặc TAMPERED (nguồn: `docs/system/soc_spec.md`, `notes/00_overview.md`, quyết định D77–D104 trong `notes/decisions.md`). "
         "Công việc chia hai giai đoạn.")
     b.table(["", "Giai đoạn 1 — SoC tối thiểu chạy được", "Giai đoạn 2 — ứng dụng xác thực video"], [
-        ["Trạng thái", "RTL đã có và đã ghép; chạy được trên mô phỏng; đang tổng hợp để nạp board", "**Chưa có IP** (RTL) và chưa có ứng dụng PC"],
+        ["Trạng thái", "RTL đã có và đã ghép; chạy được trên mô phỏng; đã tổng hợp bitstream, chưa nạp board", "**Chưa có IP** (RTL) và chưa có ứng dụng PC"],
         ["Thành phần", "Ibex; ROM bootloader; SRAM 64 KB; UART; GPIO; TIMER (2 timer + watchdog); SYSCTRL; INTMAP; DMA 1 kênh; cụm SHA-256 4 lõi",
          "SDRAM 128 MB; GbE MAC + UDP; VGA overlay; thẻ SD; cầu JTAG→AXI trên board; ứng dụng PC (menu CLI Python, webcam)"],
         ["Người dùng làm gì", "Nạp bitstream, xem console UART, nạp và chạy chương trình thử/chương trình riêng, dùng bộ tăng tốc từ firmware", "Chạy `sha_soc.py` trên PC, gửi video qua UDP, xem VERIFIED/TAMPERED trên VGA"],
         ["Tài liệu này", "Mục 2 đến 9, 11", "Mục 10 (kế hoạch)"],
     ], [2.6, 7.2, 6.8], size=9)
     b.note("info", "Clock hệ thống của bitstream giai đoạn 1 là **40 MHz** (PLL 50 MHz × 4 / 5), không phải 50 MHz như SPEC SoC (REQ-CLK-001): "
-           "Ibex mới đạt Fmax 45,2 MHz khi tổng hợp riêng (D100, `results/syn_fpga/ip_summary.csv`). Cấu hình 50 MHz vẫn có (`soc_50_dev`) nhưng chưa rõ có đạt timing.")
+           "Ibex mới đạt Fmax 45,2 MHz khi tổng hợp riêng (D100, `results/syn_fpga/ip_summary.csv`). Cấu hình 50 MHz vẫn có (`soc_50_dev`) nhưng chưa tổng hợp; Fmax của cả SoC ở 40 MHz là 43,87 MHz (mục 3.4), thấp hơn 50 MHz nên nhiều khả năng không đạt timing.")
 
     b.h2("Các khối của SoC giai đoạn 1", R)
     b.table(["Khối", "Vai trò", "Địa chỉ cơ sở"], [
@@ -526,9 +526,13 @@ ls -l /dev/ttyUSB*                      # cổng USB-RS232 xuất hiện sau khi
     b.h1("Dựng bitstream", R)
     b.p("Quy trình đi từ mã nguồn trong repo tới tệp `.sof`. Firmware bootloader được nhúng vào ROM của bitstream, nên phải dựng firmware trước.")
     b.h2("Dựng firmware (ảnh ROM)", R)
+    b.p("`run.sh` tự dựng firmware đúng tần số `clk_sys` của từng cấu hình (D100–D105): `make -C fw OUT=build/fw_<Hz>hz SYS_CLK_HZ=<Hz>`, rồi nhúng `rom_dev.hex` hoặc `rom_demo.hex` của thư mục đó vào ROM. "
+        "Với cấu hình 40 MHz ảnh nằm ở `build/fw_40000000hz/` (NCO của UART tính lúc dịch từ `SYS_CLK_HZ`, nên baud trên board đúng 115 200). Người dùng không cần chạy `make fw` trước khi tổng hợp. "
+        "Chỉ khi muốn tự dựng riêng (ví dụ để nạp qua UART):")
     b.code('''source env.sh
-make fw                      # dựng build/fw/: boot.elf, selftest.elf, rom_dev.hex, rom_demo.hex, selftest.img''')
-    b.p("Kết quả dựng đã lưu ở `results/fw/summary.csv` (commit 96d02b4-dirty, riscv-none-elf-gcc 15.2.0, cấu hình FPGA: ROM 16 KB, BootMax 4 KB, SRAM 64 KB, **sysclk = 50 MHz**, baud 115200):")
+make -C fw OUT=$PWD/build/fw_40000000hz SYS_CLK_HZ=40000000   # boot.elf, selftest.elf, selftest.img, rom_dev.hex, rom_demo.hex''')
+    b.p("Số liệu dựng đã lưu ở `results/fw/summary.csv` (commit 96d02b4-dirty, riscv-none-elf-gcc 15.2.0, cấu hình FPGA: ROM 16 KB, BootMax 4 KB, SRAM 64 KB, baud 115200). "
+        "Lần ghi đó dựng cho **sysclk = 50 MHz** bằng `make fw` mặc định, trước khi mở rộng `selftest` (D103):")
     b.table(["Tệp", "Kích thước", "Ghi chú"], [
         ["`boot.elf`", "1928 byte mã+dữ liệu, 256 byte `.bss`", "Giới hạn 4096 byte (BootMax)"],
         ["`selftest.elf` (chạy từ SRAM)", "4796 byte mã+dữ liệu, 4116 byte `.bss`", "Ảnh nạp `selftest.img` 4796 byte, vừa cửa sổ nạp 63 488 byte"],
@@ -536,30 +540,36 @@ make fw                      # dựng build/fw/: boot.elf, selftest.elf, rom_dev
         ["`rom_dev.hex`", "4096 từ 32 bit", "Chỉ bootloader"],
         ["`rom_demo.hex`", "4096 từ 32 bit", "Bootloader + ứng dụng selftest nhúng"],
     ], [4.6, 6.2, 5.8], size=9)
-    b.p("Số liệu trên ghi **trước** khi mở rộng `selftest` (D103); `selftest.elf` dựng lại hiện lớn hơn (khoảng 7,6 KB theo `build/fw_sim`). Chạy lại `make fw` để có số mới; `results/fw/summary.csv` chưa cập nhật.", size=9)
-    b.note("warn", "`make fw` mặc định dựng cho **SYS_CLK_HZ = 50 000 000**. Bitstream `soc_40_*` chạy 40 MHz. Nếu dùng `soc_40_*` mà không dựng lại firmware bằng "
-           "`make fw SYS_CLK_HZ=40000000` thì baud UART lệch 20 % (khoảng 92 kbit/s thay vì 115 200) và terminal hiện ký tự rác. Xem mục 3.3 và \"Điểm cần xác nhận\".")
+    b.p("`results/fw/summary.csv` chưa được ghi lại sau D103 và chưa có dòng cho bản 40 MHz. Bản dựng hiện có ở `build/fw_40000000hz/` (không nằm trong `results/`): `riscv-none-elf-size selftest.elf` cho 4804 byte mã, 4116 byte `.bss`, `selftest.img` 4804 byte; "
+        "`config.stamp` ghi `-DSYS_CLK_HZ=40000000 -DBAUD=115200`.", size=9)
+    b.note("warn", "Firmware dựng bằng `make fw` mặc định dùng **SYS_CLK_HZ = 50 000 000**. Nạp ảnh đó (qua UART) vào bitstream `soc_40_*` thì baud UART lệch 20 % (khoảng 92 kbit/s thay vì 115 200) và terminal hiện ký tự rác. "
+           "Ảnh `selftest` để nạp qua UART cho bitstream 40 MHz phải là bản dựng với `SYS_CLK_HZ=40000000`: `build/fw_40000000hz/selftest.elf`.")
 
     b.h2("Các cấu hình bitstream", R)
     b.p("`fpga/de2-115/synth_soc/run.sh` khai báo ba cấu hình (đọc trực tiếp từ script):")
     b.table(["Cấu hình", "PLL (`ClkMult`/`ClkDiv`)", "`clk_sys`", "Ảnh ROM", "Dùng khi"], [
         ["`soc_40_dev`", "4 / 5", "40 MHz", "`rom_dev.hex` (chỉ bootloader)", "Phát triển: nạp chương trình qua UART"],
         ["`soc_40_demo`", "4 / 5", "40 MHz", "`rom_demo.hex` (bootloader + selftest)", "Demo chạy thẳng không cần PC (SW[17] = 0)"],
-        ["`soc_50_dev`", "1 / 1", "50 MHz", "`rom_dev.hex`", "Thử 50 MHz (Ibex mới đạt 45,2 MHz, có thể trượt timing)"],
+        ["`soc_50_dev`", "1 / 1", "50 MHz", "`rom_dev.hex`", "Thử 50 MHz; chưa tổng hợp, Fmax SoC đo ở 40 MHz là 43,87 MHz nên có thể trượt timing"],
     ], [2.8, 3.4, 2.0, 4.8, 3.6], size=9)
     b.h2("Chạy tổng hợp", R)
     b.steps([
         "Nạp môi trường: `source env.sh` (cần `quartus_sh`, `sv2v` trong `PATH`).",
-        "Dựng firmware đúng clock (xem cảnh báo bên dưới): với cấu hình 40 MHz dùng `make fw SYS_CLK_HZ=40000000`.",
-        "Chạy script, có thể chỉ định một hoặc nhiều cấu hình; không chỉ định thì chạy cả ba.",
-        "Chờ Quartus chạy xong (chưa có số đo thời gian thật cho cả SoC). Log ở `fpga/de2-115/synth_soc/out_<cấu hình>.log`.",
+        "Chạy script với một cấu hình (không chỉ định thì chạy cả ba). Script tự dựng firmware đúng clock rồi chạy Quartus.",
+        "Chờ Quartus chạy xong. Log ở `fpga/de2-115/synth_soc/out_<cấu hình>.log`, log dựng firmware ở `out_fw_<cấu hình>.log`.",
+        "Lấy `.sof` ở `fpga/de2-115/synth_soc/out_<cấu hình>/<cấu hình>.sof`.",
     ])
-    b.code('''make fw SYS_CLK_HZ=40000000
-bash fpga/de2-115/synth_soc/run.sh soc_40_dev       # hoặc soc_40_demo, soc_50_dev''')
-    b.p("Đầu ra: `fpga/de2-115/synth_soc/out_<cấu hình>/<cấu hình>.sof`, thống kê vào `results/syn_fpga/soc_summary.csv` và `results/syn_fpga/<cấu hình>_hier.txt`.")
-    b.note("warn", "Script `run.sh` lấy ảnh ROM từ `build/fw/rom_*.hex` **như đang có**, không tự dựng lại và không kiểm SYS_CLK_HZ. "
-           "Dựng nhầm firmware 50 MHz rồi nhúng vào bitstream 40 MHz là lỗi dễ mắc nhất. Sau khi đổi tham số clock, luôn chạy lại `make fw` rồi `run.sh`.")
-    b.note("tbc", "Khuyến nghị kiểm trước khi chạy `run.sh soc_40_*`: `cat build/fw/config.stamp` phải chứa `-DSYS_CLK_HZ=40000000` (tệp do `fw/Makefile` ghi).")
+    b.code('''source env.sh
+bash fpga/de2-115/synth_soc/run.sh soc_40_dev       # hoặc soc_40_demo''')
+    b.p("Đầu ra: `.sof` như trên, thống kê vào `results/syn_fpga/soc_summary.csv` và `results/syn_fpga/<cấu hình>_hier.txt`.")
+    sof_dev = ROOT / "fpga/de2-115/synth_soc/out_soc_40_dev/soc_40_dev.sof"
+    sof_demo = ROOT / "fpga/de2-115/synth_soc/out_soc_40_demo/soc_40_demo.sof"
+    if sof_dev.exists() and sof_demo.exists():
+        b.p("Khi dựng tài liệu này, hai tệp `.sof` của `soc_40_dev` và `soc_40_demo` đã tồn tại trong `fpga/de2-115/synth_soc/`.", size=9)
+    else:
+        b.p("Khi dựng tài liệu này, thư mục `out_soc_40_*` **chưa có trong cây làm việc** (đã dọn; không commit file build), nên chưa có `.sof` sẵn: "
+            "chạy lệnh trên để tạo lại (số liệu tổng hợp vẫn còn trong `results/syn_fpga/`).", size=9)
+    b.note("info", "Số liệu tổng hợp dưới đây giống nhau cho `soc_40_dev` và `soc_40_demo`: chỉ khác nội dung ROM, không khác cấu trúc logic.")
 
     b.h2("Kết quả tổng hợp", R)
     rows = synth_rows()
@@ -567,14 +577,17 @@ bash fpga/de2-115/synth_soc/run.sh soc_40_dev       # hoặc soc_40_demo, soc_50
     for name in ("soc_40_dev", "soc_40_demo", "soc_50_dev"):
         r = rows.get(name)
         if r:
-            out.append([f"`{name}`", r["clk_sys_mhz"], r["le"], r["registers"], r["m9k"], r["fmax_clk_sys_slow85c_mhz"], r["setup_slack_slow85c_ns"], r["commit"]])
+            out.append([f"`{name}`", r["clk_sys_mhz"], r["le"], r["registers"], r["m9k"], r["mult9"], r["fmax_clk_sys_slow85c_mhz"], r["setup_slack_slow85c_ns"]])
         else:
-            # TODO-SYNTH: điền khi results/syn_fpga/soc_summary.csv có dòng cho cấu hình này (script tự đọc khi chạy lại build_huong_dan.py)
-            out.append([f"`{name}`", "—", "đang chạy, điền khi có", "—", "—", "—", "—", "—"])
-    b.table(["Cấu hình", "clk (MHz)", "LE", "FF", "M9K", "Fmax Slow 85C (MHz)", "Slack (ns)", "Commit"], out,
-            [2.6, 1.5, 3.0, 1.4, 1.2, 2.5, 1.7, 2.7], size=8.5)
-    if not any(rows.get(n) for n in ("soc_40_dev", "soc_40_demo")):
-        b.p("**TODO-SYNTH:** chưa có dòng `soc_40_*` trong `results/syn_fpga/soc_summary.csv` khi dựng tài liệu này; chạy lại `python3 docs/guides/build_huong_dan.py` sau khi tổng hợp xong để bảng tự điền.", size=9)
+            out.append([f"`{name}`", "—", "chưa có dòng trong CSV", "—", "—", "—", "—", "—"])
+    b.table(["Cấu hình", "clk (MHz)", "LE", "FF", "M9K", "MULT9", "Fmax Slow 85C (MHz)", "Slack (ns)"], out,
+            [2.6, 1.5, 3.0, 1.4, 1.2, 1.7, 2.8, 2.2], size=8.5)
+    ref = rows.get("soc_40_dev")
+    if ref:
+        mem_bits = f"{int(ref['memory_bits']):,}".replace(",", " ")
+        b.p(f"Nguồn: `results/syn_fpga/soc_summary.csv` (dòng mới nhất của mỗi cấu hình). Commit `{ref['commit']}`, {ref['device']}, Quartus Prime {ref['quartus']}, "
+            f"tham số `{ref['params']}` (ROM theo từng cấu hình), lệnh `{ref['cmd']}`. Bộ nhớ trên chip: {mem_bits} bit"
+            ". Fmax là của miền `clk_sys` ở góc Slow 85C; slack dương nghĩa là đạt ràng buộc 40 MHz.", size=9)
     b.p("Số liệu đã có từ các IP lẻ (cùng Quartus 24.1, EP4CE115F29C7, `results/syn_fpga/ip_summary.csv`): Ibex + cầu 5354 LE, 2009 FF, 0 M9K, **Fmax 45,2 MHz** (ràng buộc 50 MHz); "
         "`axi_mem` làm SRAM 64 KB: 151 LE, 64 M9K, Fmax 141,5 MHz; `axi_mem` làm ROM: 106 LE, Fmax 320 MHz. Đây là số của từng khối, không phải của cả SoC.", size=9)
 
@@ -585,7 +598,7 @@ bash fpga/de2-115/synth_soc/run.sh soc_40_dev       # hoặc soc_40_demo, soc_50
     b.steps([
         "Cắm nguồn 12 V, cắm cáp USB A → mini-USB từ PC vào cổng USB-Blaster của board.",
         "Bật công tắc nguồn của board. Đặt công tắc RUN/PROG ở vị trí RUN (nạp JTAG); tra DE2-115 User Manual để xác định đúng công tắc, repo không ghi lại.",
-        "Đặt SW[17] theo mục đích (xem mục 7.1): **1** khi muốn vào bộ nạp UART để nạp chương trình qua PC; **0** khi dùng ROM demo.",
+        "Đặt SW[17] theo mục đích (xem mục 7.1): **1** ở lại bộ nạp UART để nạp chương trình qua PC; **0** chạy ứng dụng nhúng nếu ROM có ứng dụng hợp lệ (bitstream `soc_40_demo`); nếu không có thì vẫn vào bộ nạp.",
         "Kiểm tra cáp: chạy `jtagconfig`; phải thấy USB-Blaster và EP4CE115.",
     ])
     b.h2("Bằng Quartus Programmer (giao diện)", D)
@@ -632,7 +645,6 @@ quartus_pgm -c USB-Blaster -m JTAG -o "p;fpga/de2-115/synth_soc/out_soc_40_dev/s
     b.p("Chân `UART_CTS`/`UART_RTS` có trong bảng chân nhưng SoC không dùng: **không flow control**. HEX, LCD, VGA, Ethernet, SD, SDRAM chưa được dùng ở giai đoạn 1; "
         "các chân không dùng được đặt là đầu vào ba trạng thái có pull-up yếu (`RESERVE_ALL_UNUSED_PINS` trong `synth_soc/run.sh`).")
     b.note("warn", "SW[17] vừa là bit `gpio_in[17]` vừa chọn khởi động. Bootloader chỉ đọc nó **một lần lúc reset**; đổi SW[17] sau đó không có tác dụng cho tới lần reset sau (nhấn KEY[0]).")
-    b.note("tbc", "Chú thích đầu `chip_de2115.sv` ghi \"SW[17]: 0 = vào bộ nạp UART, 1 = chạy ứng dụng nhúng\" — ngược với bootloader (`fw/boot/bootloader.c`) và test (`boot_sel=1` vào bộ nạp). Tài liệu này theo bootloader và test; xem \"Điểm cần xác nhận\".")
 
     # =================================================================================================================
     b.h1("Console UART", R)
@@ -646,16 +658,16 @@ screen /dev/ttyUSB0 115200                           # thoát: Ctrl-A rồi K
 python3 -m serial.tools.miniterm /dev/ttyUSB0 115200 # thoát: Ctrl-]''')
     b.note("warn", "Chỉ một chương trình giữ cổng nối tiếp một lúc. Đóng terminal trước khi chạy `boot_tool.py`, và ngược lại.")
     b.h2("Banner khởi động", V)
-    b.p("Bootloader (`fw/boot/bootloader.c`) in ba dòng rồi bắt đầu gửi ký tự `C`. Văn bản dưới đây là nội dung ở đầu ra UART trong mô phỏng SoC "
-        "(bench `top_fpga`, test `test_ts1_banner`, SW[17] = 1, ROM `rom_dev.hex`); mô phỏng dùng baud cao hơn (1 562 500) cho nhanh, nội dung giống:")
+    b.p("Bootloader (`fw/boot/bootloader.c`) in ba dòng rồi bắt đầu gửi ký tự `C`. Văn bản dưới đây là nội dung đã quan sát ở đầu ra UART trong mô phỏng SoC "
+        "(bench `top_fpga`, `dev`, test `test_ts1_banner`, SW[17] = 1, ROM `rom_dev.hex`); mô phỏng dùng baud cao hơn (1 562 500) cho nhanh, nội dung văn bản giống; trên board thật là 115 200 8N1 ở clk 40 MHz:")
     b.code(r'''\r\nsvp-boot 1\r\nreset: por\r\nuart\r\nC''', "Nội dung byte (\\r\\n là xuống dòng)")
     b.code('''
 svp-boot 1
 reset: por
 uart
 C''', "Cách hiện trên terminal")
-    b.p("Test chỉ khẳng định có chuỗi `svp-boot 1` và byte `C` (`results/sim/top_fpga/summary.csv`: bench dev, 4 test PASS). "
-        "Nội dung đầy đủ trên lấy từ log mô phỏng của `test_ts1_banner` và khớp với mã bootloader; log đó không được lưu vào `results/` (xem Điểm cần xác nhận).", size=9)
+    b.p("Test chỉ khẳng định có chuỗi `svp-boot 1` và byte `C`; các dòng còn lại lấy từ log mô phỏng đã quan sát (ghi trong nhật ký phiên 08, không lưu vào `results/`) và khớp với mã bootloader. "
+        "Với ROM demo và SW[17] = 0 banner kết thúc bằng `app` thay vì `uart` (xem mục 7.3).", size=9)
     b.p(f"**[{D}]** Việc thấy đúng các dòng này trên terminal thật chưa được kiểm; nếu baud lệch (mục 11) sẽ thấy ký tự rác.")
     b.h2("Ý nghĩa từng dòng và ký tự 'C'", R)
     b.table(["Dòng", "Ý nghĩa"], [
@@ -681,7 +693,7 @@ C''', "Cách hiện trên terminal")
 
     b.h2("Chế độ (a): bộ nạp UART (SW[17] = 1)", V)
     b.p("Dùng khi phát triển: nạp một chương trình từ PC vào SRAM rồi chạy. Mô phỏng SoC đã chứng minh luồng này (Phụ lục B): "
-        "bench `dev` test `test_ts2_load_selftest` nạp `selftest.elf` bằng đúng giao thức và thấy `SELFTEST PASS`; `test_ts3_block_nak_retry` làm hỏng một khối, board NAK rồi nhận lại; "
+        "bench `dev` test `test_ts2_load_selftest` nạp `selftest.elf` bản mở rộng bằng đúng giao thức và thấy `SELFTEST PASS`; `test_ts3_block_nak_retry` làm hỏng một khối, board NAK rồi nhận lại; "
         "`test_ts4_bad_magic` gửi header sai magic, board trả CAN. **Chưa thử với cổng UART thật.**")
     b.steps([
         "Đặt **SW[17] = 1**, nhấn rồi nhả **KEY[0]** (reset). Đóng mọi terminal đang mở cổng UART.",
@@ -690,7 +702,8 @@ C''', "Cách hiện trên terminal")
         "Công cụ gửi header, các khối 256 byte, END; thanh tiến độ `N/M byte` chạy; khi xong in `xong: ...` và ứng dụng bắt đầu chạy.",
         "Muốn xem đầu ra của ứng dụng ngay, thêm `--monitor <giây>`; hoặc mở picocom sau khi nạp xong.",
     ])
-    b.code('''python3 sw/pc_app/boot_tool.py load build/fw/selftest.elf --port /dev/ttyUSB0 --monitor 5''')
+    b.p("Với bitstream `soc_40_dev` dùng ảnh dựng cùng `SYS_CLK_HZ=40000000` (xem mục 3.1):")
+    b.code('''python3 sw/pc_app/boot_tool.py load build/fw_40000000hz/selftest.elf --port /dev/ttyUSB0 --monitor 5''')
     b.table(["Tùy chọn", "Mặc định", "Ý nghĩa"], [
         ["`image`", "(bắt buộc)", "`.elf` (lấy địa chỉ nạp và entry từ ELF) hoặc `.bin`"],
         ["`--port`", "(bắt buộc)", "Cổng nối tiếp, ví dụ `/dev/ttyUSB0`"],
@@ -733,13 +746,14 @@ sysctrl_id: ok
 
     b.h2("Chế độ (b): ứng dụng nhúng trong ROM (SW[17] = 0)", V)
     b.p("Dùng bitstream `soc_40_demo` (ROM dựng từ `rom_demo.hex`: bootloader + ứng dụng `selftest` nhúng). Không cần PC ngoài một terminal để xem kết quả. "
-        "Bench `demo` đã chạy hai test: `test_ts5_embedded_app` (SW[17] = 0 chạy thẳng ứng dụng nhúng và thấy `SELFTEST PASS`, không có `FAIL`) và "
+        "Bench `demo` đã chạy hai test PASS: `test_ts5_embedded_app` (SW[17] = 0 chạy thẳng ứng dụng nhúng, in toàn bộ selftest mở rộng và `SELFTEST PASS`, không có `FAIL`) và "
         "`test_ts6_sw17_stays_in_loader` (SW[17] = 1 vẫn ở bộ nạp, không chạy `selftest`).")
     b.steps([
         "Nạp `soc_40_demo.sof` (mục 4).",
         "Đặt SW[17] = 0, nhấn KEY[0] để reset.",
         "Mở terminal 115200 8N1: thấy banner (với dòng `app`), rồi ngay sau đó đầu ra selftest và `SELFTEST PASS`.",
     ])
+    b.code(r'''\r\nsvp-boot 1\r\nreset: por\r\napp\r\n''', "Banner quan sát trong mô phỏng với ứng dụng nhúng (\\r\\n là xuống dòng); sau đó là đầu ra selftest ở mục 7.5")
     b.code('''
 svp-boot 1
 reset: por
@@ -747,8 +761,8 @@ app
 
 selftest start
 ...
-SELFTEST PASS''', "Đầu ra dự kiến trên terminal (dòng `app` theo mã bootloader; giữa còn các dòng mục kiểm, xem 7.5)")
-    b.note("tbc", "Lần chạy `test_ts5` PASS trong `results/sim/top_fpga/summary.csv` dùng ROM demo dựng trước khi mở rộng `selftest` (D103); hai lần chạy lại sau đó cho FAIL với 0 test (có vẻ do lọc `--test` ở bench dev không chứa ts5, chưa xác nhận). Xem Phụ lục B.")
+SELFTEST PASS''', "Cách hiện trên terminal (giữa là các dòng mục kiểm, xem 7.5)")
+    b.p("Nếu ROM không có ứng dụng hợp lệ (bitstream `soc_40_dev`) thì với SW[17] = 0 banner có `no app` rồi `uart`: vẫn vào bộ nạp.", size=9)
 
     b.h2("Chế độ (c): bàn giao JTAG và STAY_LOADER", R)
     b.p("Hai cơ chế dành cho công cụ debug: (1) **STAY_LOADER**: phần mềm ghi `0x4C4F4144` vào `SYSCTRL.SCRATCH0` rồi reset mềm; lần khởi động sau bootloader ở lại bộ nạp UART dù SW[17] = 0 (hữu ích để thoát khỏi ứng dụng nhúng mà không đổi công tắc). "
@@ -759,22 +773,24 @@ SELFTEST PASS''', "Đầu ra dự kiến trên terminal (dòng `app` theo mã bo
     b.p("`selftest` (`fw/apps/selftest/main.c`) in một dòng `<tên>: ok` hoặc `<tên>: FAIL` cho mỗi mục, cuối cùng `SELFTEST PASS` chỉ khi mọi mục `ok`, sau đó CPU dừng ở `wfi`. "
         "Chạy được từ SRAM (nạp qua UART) hoặc nhúng ROM.")
     b.table(["Mục", "Kiểm gì", "Trạng thái"], [
-        ["`sysctrl_id`", "`SYSCTRL.ID` = `0x53595343` (\"SYSC\"); in `id`, `version`, `target`, `boot_mode`", "Mô phỏng"],
-        ["`sram`", "Mẫu 0, 1, AA, 55, địa chỉ-trong-địa chỉ trên 4 KB SRAM; bit chạy; ghi byte và nửa word", "Mô phỏng"],
-        ["`timer`", "Một lần đếm 1000 tick 1 µs = 1 ms đo bằng `mcycle`, sai số ±10 %; in `1ms: cycles=.. expect~..`", "Mô phỏng"],
-        ["`cluster_id`", "`SHA256_CLUSTER.ID` = `0x53484132` (\"SHA2\")", "Mô phỏng"],
-        ["`sha256_abc`", "SHA-256(\"abc\") đường CPU = `ba7816bf…f20015ad` (NIST FIPS 180-4)", "Mô phỏng"],
-        ["`sha256_448bit`", "Chuỗi 56 byte NIST hai block = `248d6a61…19db06c1`", "Mô phỏng"],
-        ["`dma_abc`, `dma_301`, `dma_1001`", "DMA đọc SRAM đẩy vào cụm SHA-256, độ dài 3, 301, 1001 byte; kiểm cờ, BYTES_DONE, digest khớp `hashlib`", "Dự kiến"],
-        ["`dma_irq`", "Như `dma_abc` nhưng chờ bằng ngắt (INTMAP nguồn 6, `mcause` = 0x80000016)", "Dự kiến"],
-        ["`irq_soft`", "Ngắt phần mềm qua `INTMAP.SW_IRQ`, `mcause` = 0x80000003", "Dự kiến"],
-        ["`irq_timer64`", "Ngắt timer 64 bit, `mcause` = 0x80000007", "Dự kiến"],
-        ["`irq_intmap_timer`", "Ngắt TIMER0 qua INTMAP nguồn 2, `mcause` = 0x80000012", "Dự kiến"],
-        ["`gpio`", "Ghi `DATA_OUT`, `OUT_SET/CLR/TGL`, đọc lại `DATA_OUT_RB`; **không kiểm gpio_in**; in `gpio_num_out`", "Dự kiến"],
+        ["`sysctrl_id`", "`SYSCTRL.ID` = `0x53595343` (\"SYSC\"); in `id`, `version`, `target`, `boot_mode`", "Mô phỏng SoC"],
+        ["`sram`", "Mẫu 0, 1, AA, 55, địa chỉ-trong-địa chỉ trên 4 KB SRAM; bit chạy; ghi byte và nửa word", "Mô phỏng SoC"],
+        ["`timer`", "Một lần đếm 1000 tick 1 µs = 1 ms đo bằng `mcycle`, sai số ±10 %; in `1ms: cycles=.. expect~..`", "Mô phỏng SoC"],
+        ["`cluster_id`", "`SHA256_CLUSTER.ID` = `0x53484132` (\"SHA2\"); in `cluster_cfg`", "Mô phỏng SoC"],
+        ["`sha256_abc`", "SHA-256(\"abc\") đường CPU = `ba7816bf…f20015ad` (NIST FIPS 180-4)", "Mô phỏng SoC"],
+        ["`sha256_448bit`", "Chuỗi 56 byte NIST hai block = `248d6a61…19db06c1`", "Mô phỏng SoC"],
+        ["`dma_abc`, `dma_301`, `dma_1001`", "DMA đọc SRAM đẩy vào cụm SHA-256, độ dài 3, 301, 1001 byte; kiểm cờ, BYTES_DONE, digest khớp `hashlib`", "Mô phỏng SoC"],
+        ["`dma_irq`", "Như `dma_abc` nhưng chờ bằng ngắt (INTMAP nguồn 6, `mcause` = 0x80000016)", "Mô phỏng SoC"],
+        ["`irq_soft`", "Ngắt phần mềm qua `INTMAP.SW_IRQ`, `mcause` = 0x80000003", "Mô phỏng SoC"],
+        ["`irq_timer64`", "Ngắt timer 64 bit, `mcause` = 0x80000007", "Mô phỏng SoC"],
+        ["`irq_intmap_timer`", "Ngắt TIMER0 qua INTMAP nguồn 2, `mcause` = 0x80000012", "Mô phỏng SoC"],
+        ["`gpio`", "Ghi `DATA_OUT`, `OUT_SET/CLR/TGL`, đọc lại `DATA_OUT_RB`; **không kiểm gpio_in**; in `gpio_num_out`", "Mô phỏng SoC"],
     ], [3.8, 9.8, 3.0], size=8.5)
-    b.note("tbc", "Cột trạng thái: \"Mô phỏng\" nghĩa là mục thuộc phiên bản `selftest` cũ đã PASS trong mô phỏng SoC (`SELFTEST PASS` và không có `FAIL` ở `test_ts2` và `test_ts5`); lần chạy đó trước khi D103 mở rộng `selftest`. "
-           "\"Dự kiến\": mục DMA, ngắt, GPIO **chưa có kết quả mức SoC** (`docs/system/boot_spec.md` v0.4 mục 15). Việc mục nào thuộc bản cũ suy từ SPEC và mã, không từ log lưu trữ.")
-    b.p("Đầu ra dự kiến của bản `selftest` hiện tại khi chạy ở 40 MHz (giá trị trong `<>` phụ thuộc phần cứng; chỉ dòng `SELFTEST PASS` ở cuối đã thấy trong mô phỏng với bản cũ; định dạng từng dòng theo mã nguồn):", keep=True)
+    b.note("info", "Cột trạng thái: toàn bộ 12 mục của bản `selftest` mở rộng (D103) đã in `ok` và kết thúc bằng `SELFTEST PASS` trên SoC mô phỏng "
+           "(test `test_ts2_load_selftest` nạp qua UART và `test_ts5_embedded_app` nhúng ROM; `results/sim/top_fpga/summary.csv`: bench `dev` 4 PASS, bench `demo` 2 PASS). "
+           "Đây là mô phỏng RTL, không phải board: các số đo thời gian (mục `timer`) và baud khác trên board.")
+    b.p("Đầu ra đã quan sát trong mô phỏng SoC (các dòng `<tên>: ok` và dòng số liệu thật; mô phỏng chạy clk 50 MHz nên `1ms: cycles=50016`; trên board 40 MHz dự kiến khoảng 40 000; "
+        "bốn dòng `id/version/target/boot_mode` in giá trị theo phần cứng, chưa ghi lại nên để `<..>`):", keep=True)
     b.code('''
 selftest start
   id=0x53595343
@@ -783,10 +799,10 @@ selftest start
   boot_mode=0x<..>
 sysctrl_id: ok
 sram: ok
-  1ms: cycles=<~40000> expect~40000 count=<>=1000>
+  1ms: cycles=50016 expect~50000 count=1000
 timer: ok
   cluster_id=0x53484132
-  cluster_cfg=0x<..>
+  cluster_cfg=0x0a030404
 cluster_id: ok
 sha256_abc: ok
 sha256_448bit: ok
@@ -797,9 +813,9 @@ dma_irq: ok
 irq_soft: ok
 irq_timer64: ok
 irq_intmap_timer: ok
-  gpio_num_out=0x<..>
+  gpio_num_out=0x00000020
 gpio: ok
-SELFTEST PASS''', "Đầu ra dự kiến của selftest (minh họa theo mã nguồn)")
+SELFTEST PASS''', "Đầu ra selftest quan sát trong mô phỏng SoC (nhật ký phiên 08); dòng <..> chưa ghi lại")
     b.p("Dòng `FAIL` kèm các dòng thụt lề cung cấp giá trị thanh ghi để chẩn đoán (ví dụ `meta`, `len`, `digest`, `dma_status`). Cuối cùng là `SELFTEST FAIL`.")
 
     # =================================================================================================================
@@ -807,7 +823,7 @@ SELFTEST PASS''', "Đầu ra dự kiến của selftest (minh họa theo mã ngu
     b.p("Hai đường đưa dữ liệu vào cụm SHA-256 từ firmware người dùng; ví dụ lấy từ `fw/apps/selftest/main.c`. Offset thanh ghi: Phụ lục A, định nghĩa trong `sw/include/sha256_cluster_regs.h`; "
         "địa chỉ cơ sở trong `fw/common/soc_map.h`.")
     b.h2("Đường CPU (cửa sổ cluster `0x4000_7000`)", V)
-    b.p("CPU ghi từng word vào `CPU_DATA` kèm `CPU_MSG_CTRL` (SOF, LAST, số byte hợp lệ ở word cuối), rồi đọc kết quả từ FIFO kết quả. Mục `sha256_abc` và `sha256_448bit` dùng đường này và đã chạy trong mô phỏng SoC (bản cũ).")
+    b.p("CPU ghi từng word vào `CPU_DATA` kèm `CPU_MSG_CTRL` (SOF, LAST, số byte hợp lệ ở word cuối), rồi đọc kết quả từ FIFO kết quả. Mục `sha256_abc` và `sha256_448bit` dùng đường này và đã chạy trong mô phỏng SoC.")
     b.code('''#include "sha256_cluster_regs.h"
 #include "soc_map.h"
 #include "mmio.h"
@@ -830,9 +846,9 @@ uint32_t meta = rd32(CL(SHA256_CLUSTER_RES_META_OFFSET));
 for (int i = 0; i < 8; i++)
   dig[i] = rd32(CL(SHA256_CLUSTER_RES_DIGEST0_OFFSET) + 4u * i);''', "Trích và rút gọn từ sha_cpu và sha_result trong fw/apps/selftest/main.c")
     b.p("Digest đọc ra là 8 word, word 0 là 4 byte đầu của digest (big-endian). Với \"abc\": `ba7816bf 8f01cfea 414140de 5dae2223 b00361a3 96177a9c b410ff61 f20015ad`.")
-    b.h2("Đường DMA (thanh ghi `0x5001_0000`)", D)
+    b.h2("Đường DMA (thanh ghi `0x5001_0000`)", V)
     b.p("DMA đọc message trong bộ nhớ (SRAM) và đẩy vào cụm SHA-256 qua AXI4-Stream (cụm đặt `src_sel = 0`). Kết quả vẫn lấy từ FIFO kết quả của cụm. "
-        "Mục `dma_*` của selftest dùng đường này; **chưa có kết quả mức SoC** cho phiên bản hiện tại.")
+        "Mục `dma_abc`, `dma_301`, `dma_1001`, `dma_irq` của selftest dùng đường này và đã PASS trong mô phỏng SoC (chưa chạy trên board).")
     b.code('''#define DMA(off) (DMA_BASE + (off))        /* 0x5001_0000 */
 wr32(CL(SHA256_CLUSTER_CTRL_OFFSET), SHA256_CLUSTER_CTRL_SOFT_RST_MASK);
 wr32(CL(SHA256_CLUSTER_CTRL_OFFSET), SHA256_CLUSTER_CTRL_EN_MASK);   /* nguồn AXIS */
@@ -862,8 +878,8 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
     b.steps([
         "Tạo thư mục ứng dụng, ví dụ `fw/apps/hello/main.c`, với `main()` gọi `uart_init()` rồi `uart_puts(\"hello\\r\\n\")`; dùng `#include \"uart.h\"` và `\"soc_map.h\"`.",
         "Thêm quy tắc dựng cho ứng dụng vào `fw/Makefile` theo mẫu `selftest.elf` (cùng `COMMON`, `link_sram.ld`, `CFLAGS`). Lưu ý: tệp này hiện chưa có quy tắc tổng quát cho ứng dụng thứ hai.",
-        "Dựng: `make fw SYS_CLK_HZ=40000000` (cùng giá trị clock với bitstream đã nạp). Kết quả ở `build/fw/`.",
-        "Nạp ở chế độ bộ nạp UART (SW[17] = 1): `python3 sw/pc_app/boot_tool.py load build/fw/<ứng dụng>.elf --port /dev/ttyUSB0 --monitor 5`.",
+        "Dựng: `make -C fw OUT=$PWD/build/fw_40000000hz SYS_CLK_HZ=40000000` (cùng giá trị clock với bitstream đã nạp). Kết quả ở `build/fw_40000000hz/`.",
+        "Nạp ở chế độ bộ nạp UART (SW[17] = 1): `python3 sw/pc_app/boot_tool.py load build/fw_40000000hz/<ứng dụng>.elf --port /dev/ttyUSB0 --monitor 5`.",
     ])
     b.note("warn", "Ảnh phải nằm trong SRAM ở dải nạp được (`0x1000_0000` đến trước vùng BootRam 2 KB cuối SRAM) và entry căn 4 byte. Vượt dải sẽ bị bộ nạp từ chối với mã `ERR_RANGE`.")
     b.p("Mọi chương trình nạp qua UART mất khi reset hoặc tắt nguồn; nhúng vào ROM đòi dựng lại bitstream (`rom_demo.hex` là mẫu, chưa có quy trình tổng quát).")
@@ -920,8 +936,8 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
          "Kiểm tên tệp và đường dẫn; `jtagconfig` thấy EP4CE115; chỉ định thiết bị trong chuỗi khi có nhiều thiết bị"],
         ["Terminal trắng", "Sai cổng `/dev/ttyUSB*`; TX/RX ngược hoặc cáp cần đảo; SoC đang reset (LEDG[8] tắt); cáp USB–RS232 lỗi",
          "Nhấn KEY[0] khi terminal đang mở và quan sát LEDG[8]; thử `/dev/ttyUSB1`; thử cáp hoặc bộ chuyển khác; kiểm KEY[0] không bị kẹt"],
-        ["Ký tự lạ (rác) trên terminal", "Baud thực của board khác 115200 do firmware dựng cho clock khác với bitstream: **firmware 50 MHz trên bitstream 40 MHz cho khoảng 92 kbit/s**",
-         "Dựng lại `make fw SYS_CLK_HZ=40000000` và tổng hợp lại bitstream `soc_40_*`; kiểm `config.stamp`. Bitstream 50 MHz dùng firmware mặc định"],
+        ["Ký tự lạ (rác) trên terminal", "Baud thực của board khác 115200 do ảnh nạp qua UART dựng cho clock khác với bitstream: **ảnh 50 MHz trên bitstream 40 MHz cho khoảng 92 kbit/s**",
+         "Ảnh nạp qua UART phải là `build/fw_40000000hz/selftest.elf` (dựng `SYS_CLK_HZ=40000000`); kiểm `build/fw_40000000hz/config.stamp`. ROM nhúng trong `soc_40_*` do `run.sh` tự dựng đúng clock. Bitstream 50 MHz dùng firmware mặc định"],
         ["Chỉ thấy `C` lặp mãi, nạp không bắt đầu", "Bình thường nếu chưa chạy `boot_tool.py`; nếu đã chạy mà `C` vẫn lặp: terminal khác giữ cổng, hoặc `--baud` sai",
          "Đóng terminal; chạy `boot_tool.py` đúng `--port`; tăng `--ready-timeout`; nhấn KEY[0] trong lúc công cụ đang chờ"],
         ["`board không gửi 'C'`", "SW[17] = 0 và ROM có ứng dụng hợp lệ nên board đã chạy ứng dụng (banner có dòng `app`); chưa nhấn reset; sai dây",
@@ -930,25 +946,22 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
         ["`CAN 3` (ERR_RANGE) hoặc `CAN 5` (ERR_ENTRY)", "ELF không liên kết bằng `link_sram.ld`, entry lệch", "Dựng bằng `fw/Makefile`; xem địa chỉ nạp công cụ in ra (phải `0x10000000`)"],
         ["Board không phản hồi sau khi đổi SW[17]", "Bootloader chỉ đọc SW[17] lúc reset", "Nhấn KEY[0] sau khi đặt công tắc"],
         ["Vào bộ nạp dù SW[17] = 0", "ROM là `rom_dev.hex` (không có ứng dụng, banner có `no app`), hoặc cờ STAY_LOADER", "Dùng bitstream `soc_40_demo`; nếu vẫn vậy, nhấn KEY[0] hoặc cắt nguồn (cờ chỉ dùng một lần)"],
-        ["`SELFTEST FAIL` kèm `meta=`, `digest=` hoặc `dma_*`", "Lỗi thật trong khối tương ứng hoặc chưa kiểm trước đó (DMA, ngắt, GPIO chưa có kết quả mức SoC)", "Chụp toàn bộ đầu ra; chạy lại sau reset; tra tên mục trong 7.5 và lệnh `make sim` tương ứng"],
+        ["`SELFTEST FAIL` kèm `meta=`, `digest=` hoặc `dma_*`", "Lỗi thật trong khối tương ứng, hoặc khác biệt giữa board và mô phỏng (mọi mục đã PASS trên SoC mô phỏng; GPIO đầu vào và thời gian thật chưa kiểm)", "Chụp toàn bộ đầu ra; chạy lại sau reset; tra tên mục trong 7.5 và lệnh `make sim` tương ứng"],
     ], [3.9, 6.0, 6.7], size=8.5)
 
     # =================================================================================================================
     b.h1("Điểm cần xác nhận", R)
     b.p("Chỗ repo mâu thuẫn hoặc chưa rõ, ghi lại thay vì đoán.")
     b.table(["#", "Điểm", "Chi tiết và nguồn", "Cần làm"], [
-        ["1", "Firmware 50 MHz và bitstream 40 MHz", "`fw/Makefile` mặc định `SYS_CLK_HZ = 50000000` và NCO UART tính lúc dịch (`fw/lib/uart.h`: 2^20 · BAUD / SYS_CLK_HZ = 2416 ở 50 MHz). "
-         "`synth_soc/run.sh` chỉ copy `build/fw/rom_*.hex`, không đặt `SYS_CLK_HZ` và không kiểm. Với `soc_40_*` mà dùng firmware mặc định, baud thực ≈ 2416 · 40 MHz / 2^20 ≈ 92 163, lệch 20 %.",
-         "Quy trình ở tài liệu này là `make fw SYS_CLK_HZ=40000000` rồi `run.sh soc_40_*`. Cần chốt: bổ sung tham số vào `run.sh` hoặc ghi vào quyết định."],
-        ["2", "SW[17] ngược nhau giữa chú thích và mã", "`chip_de2115.sv` dòng 8: \"0 = vào bộ nạp UART, 1 = chạy ứng dụng nhúng\". `bootloader.c` (`!boot_sel` thì tìm ứng dụng) và test (`boot_sel=1` vào bộ nạp; `boot_sel=0` chạy ứng dụng) cho chiều ngược lại. Tài liệu này theo mã và test.",
-         "Sửa chú thích trong RTL (ngoài phạm vi tài liệu này)"],
-        ["3", "Baud và clock trong mô phỏng", "Mô phỏng dựng firmware với `BAUD=1562500` (`dv/top_fpga/top_fpga_tests.yml`), clock mô phỏng 50 MHz; nội dung UART giống nhưng tốc độ khác board. Mô phỏng không bao quát lỗi baud do clock 40 MHz.",
-         "Thêm test mức SoC với clock 40 MHz"],
-        ["4", "Phạm vi kết quả mô phỏng SoC", "`results/sim/top_fpga/summary.csv`: lần chạy PASS (dev 4 test, demo 2 test) ở commit `96d02b4-dirty` dùng `selftest` dựng trước D103 (thời điểm sửa `main.c` và dựng `build/fw_sim/selftest.elf` là 08:05, sau lần PASS); hai lần chạy `--test test_ts5_embedded_app` sau đó FAIL với 0 test.",
-         "Chạy lại suite đầy đủ trên firmware hiện tại và ghi kết quả vào `results/`"],
-        ["5", "Banner chi tiết", "`results/` không lưu nội dung UART; các dòng `reset: por`, `uart` lấy từ log mô phỏng do người dùng cung cấp và khớp mã bootloader. Test chỉ khẳng định `svp-boot 1` và byte `C`.", "Lưu log UART trong kết quả bench"],
-        ["6", "Công tắc RUN/PROG, cáp RS-232, tên nút Programmer", "Không có trong repo; theo hiểu biết chung về DE2-115 và Quartus", "Đối chiếu DE2-115 User Manual và giao diện Quartus 24.1 khi nạp lần đầu"],
-        ["7", "Kết quả tổng hợp SoC", "`results/syn_fpga/soc_summary.csv` chưa có dòng `soc_40_*` khi dựng tài liệu (marker `TODO-SYNTH`)", "Chạy lại `build_huong_dan.py` sau khi tổng hợp xong"],
+        ["1", "Baud và clock trong mô phỏng", "Mô phỏng dựng firmware với `BAUD=1562500` (`dv/top_fpga/top_fpga_tests.yml`), clock mô phỏng 50 MHz; nội dung UART giống nhưng tốc độ khác board. Mô phỏng không bao quát lỗi baud do clock 40 MHz.",
+         "Thêm test mức SoC với clock 40 MHz và baud 115 200"],
+        ["2", "Nội dung UART không lưu trong `results/`", "`results/sim/top_fpga/summary.csv` chỉ ghi PASS/FAIL. Các dòng banner và đầu ra selftest trong tài liệu này lấy từ log mô phỏng đã quan sát (nhật ký phiên 08); test chỉ khẳng định vài chuỗi (`svp-boot 1`, `C`, `SELFTEST PASS`, không có `FAIL`).",
+         "Lưu log UART trong kết quả bench"],
+        ["3", "Mô phỏng `top_fpga` chạy ở commit `96d02b4-dirty`", "Các dòng PASS (dev 4 test, demo 2 test) và mutation ghi `96d02b4-dirty`, nghĩa là cây làm việc có thay đổi chưa commit lúc chạy. Dòng mutation cho S7–S12 có 5 bắt và 1 không (S10, mutant tương đương: DMA `arlen` = 0 chỉ chậm hơn, digest vẫn đúng ở mức SoC), ghi chú ở `dv/top_fpga/top_fpga_mutants.yml`.",
+         "Chạy lại và ghi kết quả sau khi commit"],
+        ["4", "`results/fw/summary.csv` chưa cập nhật", "Số liệu kích thước firmware trong mục 3.1 là bản 50 MHz trước D103; bản 40 MHz hiện có chỉ nằm ở `build/fw_40000000hz/` (không phải `results/`).", "Chạy `make fw` và ghi lại kết quả"],
+        ["5", "Công tắc RUN/PROG, cáp RS-232, tên nút Programmer", "Không có trong repo; theo hiểu biết chung về DE2-115 và Quartus", "Đối chiếu DE2-115 User Manual và giao diện Quartus 24.1 khi nạp lần đầu"],
+        ["6", "Timing SoC ở 50 MHz", "`soc_50_dev` chưa tổng hợp; Fmax của SoC ở 40 MHz là 43,87 MHz, nên nhiều khả năng không đạt 50 MHz.", "Tổng hợp `soc_50_dev` nếu cần dùng 50 MHz"],
     ], [0.7, 3.5, 8.0, 4.4], size=8.5)
 
     # =================================================================================================================
@@ -964,34 +977,38 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
     b.p("Danh sách trung thực: cái gì đã có kết quả thật, ở đâu, bằng lệnh nào; và cái gì chưa chạy trên board.")
     b.h2("Đã kiểm chứng (mô phỏng và máy chủ)", V)
     b.table(["Việc", "Kết quả", "Lệnh", "Nơi lưu"], [
-        ["Mô phỏng SoC, bench `dev`, 4 test (banner; nạp `selftest` qua UART và `SELFTEST PASS`; NAK/gửi lại; magic sai bị CAN)", "4 PASS, 0 FAIL (Verilator 5.054, `NumCores=4`, commit `96d02b4-dirty`)",
+        ["Mô phỏng SoC, bench `dev`, 4 test (TS1 banner; TS2 nạp `selftest` mở rộng qua UART và `SELFTEST PASS`; TS3 khối hỏng bị NAK rồi nhận lại; TS4 header sai magic bị CAN)", "4 PASS, 0 FAIL (Verilator 5.054, `NumCores=4`, commit `96d02b4-dirty`)",
          "`make sim IP=top_fpga SIM=verilator CONFIG=n4` (suite `regress`); cần `make -C fw OUT=$PWD/build/fw_sim BAUD=1562500` trước", "`results/sim/top_fpga/summary.csv`"],
-        ["Mô phỏng SoC, bench `demo`, 2 test (ứng dụng nhúng chạy thẳng; SW[17] = 1 ở lại bộ nạp)", "2 PASS, 0 FAIL", "như trên", "như trên"],
+        ["Mô phỏng SoC, bench `demo`, 2 test (TS5 ứng dụng nhúng chạy `selftest` đầy đủ và `SELFTEST PASS`; TS6 SW[17] = 1 ở lại bộ nạp)", "2 PASS, 0 FAIL", "như trên", "như trên"],
+        ["`selftest` mở rộng trên SoC mô phỏng: `sysctrl_id`, `sram`, `timer`, `cluster_id`, `sha256_abc`, `sha256_448bit`, `dma_abc`, `dma_301`, `dma_1001`, `dma_irq`, `irq_soft`, `irq_timer64`, `irq_intmap_timer`, `gpio`", "mọi mục `ok`, `SELFTEST PASS`", "TS2 và TS5", "log mô phỏng; nhật ký phiên 08 (`notes/sessions/2026-12-19_session08.md`)"],
+        ["Mutation `top_fpga`", "11/11 mutant không tương đương bị bắt; 1 mutant tương đương (S10) gỡ ra", "`util/flow/simflow.py mutate top_fpga`", "`results/sim/top_fpga/summary.csv`; `dv/top_fpga/top_fpga_mutants.yml`"],
         ["Mô phỏng SoC, bench `dbg`", "PASS (nhiều lần, kiểm gỡ lỗi)", "`--suite dbg`", "như trên"],
         ["`pytest` boot_tool, bootloader C trên máy chủ, mô hình Python", "135 PASS, 0 FAIL", "`make fw-test`", "`results/fw/tests.csv`"],
         ["`pytest` romgen, bootprotogen", "27 PASS và 8 PASS", "`make fw-test`", "`results/fw/tests.csv`"],
         ["Mutation test bootloader", "18 trong 19 mutant bị bắt; M13 sống vì tương đương", "`make fw-mutate`", "`results/fw/mutation.csv`"],
-        ["Dựng firmware, kích thước", "`boot.elf` 1928 byte, trong giới hạn 4096", "`make fw`", "`results/fw/summary.csv`"],
+        ["Dựng firmware, kích thước (bản 50 MHz, trước D103)", "`boot.elf` 1928 byte, trong giới hạn 4096", "`make fw`", "`results/fw/summary.csv`"],
         ["Tổng hợp IP lẻ: Ibex, `axi_mem`", "Ibex 5354 LE, Fmax 45,2 MHz; SRAM 64 M9K", "`fpga/de2-115/synth_ip/run.sh`", "`results/syn_fpga/ip_summary.csv`"],
+        ["Tổng hợp cả SoC (`soc_40_dev`, `soc_40_demo`)", "39 670 LE, 19 339 FF, 111 M9K, 2 MULT9; Fmax 43,87 MHz ở `clk_sys` 40 MHz, slack setup +2,206 ns (Slow 85C)", "`bash fpga/de2-115/synth_soc/run.sh soc_40_dev`", "`results/syn_fpga/soc_summary.csv`"],
     ], [5.2, 4.4, 4.0, 3.0], size=8)
+    b.p("Tổng hợp đạt ràng buộc timing ở 40 MHz theo STA của Quartus (slack dương); đó là kết quả công cụ, không phải chứng minh trên board.", size=9)
     b.h2("Chưa chạy trên board và chưa có kết quả", D)
     b.bullets([
         "Mọi thao tác nạp: Programmer GUI, `quartus_pgm`, EPCS/`.pof`.",
         "Console UART thật: banner, baud, cáp USB–RS232, `boot_tool.py` với cổng thật, ứng dụng nhúng chạy từ ROM trên board.",
         "LED, công tắc, nút bấm: ý nghĩa nêu theo RTL và bảng chân, chưa nhìn bằng mắt.",
-        "Các mục `selftest` DMA, ngắt, GPIO mức SoC; GPIO đầu vào.",
-        "Tổng hợp cả SoC (LE, M9K, Fmax của `soc_40_*`) và đạt timing ở 40 MHz.",
+        "GPIO đầu vào (SW, KEY): `selftest` không kiểm; số đo `timer` thật ở 40 MHz.",
+        "Tổng hợp `soc_50_dev` (50 MHz).",
         "Công cụ JTAG phía PC và cầu JTAG→AXI; mọi thứ ở giai đoạn 2.",
     ])
     b.h1("Phụ lục C. Danh sách lệnh", R, numbered=False)
     b.table(["Việc", "Lệnh"], [
         ["Nạp môi trường", "`source env.sh`"],
-        ["Dựng firmware (40 MHz)", "`make fw SYS_CLK_HZ=40000000`"],
+        ["Tổng hợp bitstream (tự dựng firmware 40 MHz)", "`bash fpga/de2-115/synth_soc/run.sh soc_40_dev` (hoặc `soc_40_demo`)"],
+        ["Dựng firmware 40 MHz riêng", "`make -C fw OUT=$PWD/build/fw_40000000hz SYS_CLK_HZ=40000000`"],
         ["Dựng firmware (50 MHz, mặc định)", "`make fw`"],
-        ["Tổng hợp bitstream", "`bash fpga/de2-115/synth_soc/run.sh soc_40_dev`"],
         ["Liệt kê cáp / chuỗi JTAG", "`quartus_pgm -l` ; `jtagconfig`"],
         ["Nạp `.sof`", "`quartus_pgm -c USB-Blaster -m JTAG -o \"p;<tệp>.sof\"`"],
-        ["Nạp chương trình qua UART", "`python3 sw/pc_app/boot_tool.py load build/fw/selftest.elf --port /dev/ttyUSB0 --monitor 5`"],
+        ["Nạp chương trình qua UART", "`python3 sw/pc_app/boot_tool.py load build/fw_40000000hz/selftest.elf --port /dev/ttyUSB0 --monitor 5`"],
         ["Xem console", "`picocom -b 115200 /dev/ttyUSB0`"],
         ["Test firmware trên máy chủ", "`make fw-test`"],
         ["Mutation bootloader", "`make fw-mutate`"],
@@ -1018,7 +1035,9 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
     ], [4.2, 12.4], size=8.5)
     b.h1("Phụ lục E. Lịch sử phiên bản", R, numbered=False)
     b.table(["Phiên bản", "Ngày", "Người soạn", "Thay đổi"], [
-        ["0.1", DATE, AUTHOR, "Bản nháp đầu: chưa nạp board; nhãn trạng thái cho từng mục; liệt kê điểm cần xác nhận"],
+        ["0.1", "2026-12-19", AUTHOR, "Bản nháp đầu: chưa nạp board; nhãn trạng thái cho từng mục; liệt kê điểm cần xác nhận"],
+        ["0.2", DATE, AUTHOR, "Điền kết quả tổng hợp SoC (39 670 LE, Fmax 43,87 MHz); `run.sh` tự dựng firmware đúng clock; selftest mở rộng và 6 test SoC PASS trên mô phỏng; "
+         "bỏ hai điểm cần xác nhận (clock firmware, chiều SW[17]); đường dẫn theo cây thư mục mới (D105)"],
     ], [2.2, 2.6, 3.6, 8.2], size=9)
 
 
