@@ -39,7 +39,17 @@ for c in "${CFGS[@]}"; do
   if [ -n "$extra" ]; then files="$ROOT/$extra"; else files=$($IPGEN $ip | tr '\n' ' '); fi
   # thư mục include (mã vendor dùng `include "prim_assert.sv"`) lấy từ ipgen
   incs=$($IPGEN --format json $ip | python3 -c "import json,sys; print(' '.join('-I' + p for p in json.load(sys.stdin)['incdirs']))")
-  sv2v --top=$top $incs $files > conv/$name.v
+  # Ibex vendor (TBD-007): sv2v 0.0.13 lỗi cú pháp ở macro ASSERT của prim_sync_reqack.sv (chỉ dùng cho lockstep/cheriot,
+  # không có trong cấu hình small); định nghĩa SYNTHESIS để tắt phần mô phỏng; bỏ hai file không dùng khi tổng hợp.
+  defs=""
+  if [ "$ip" = ibex_wrapper ]; then
+    defs="-DSYNTHESIS"
+    files=$(echo $files | tr ' ' '\n' | grep -vE 'prim_sync_reqack|prim_cdc_rand_delay' | tr '\n' ' ')
+  fi
+  sv2v --top=$top $defs $incs $files > conv/$name.v
+  # Quartus không nhận khởi tạo không hằng ở khai báo biến (ibex_top gen_noscramble: unused_scramble_inputs); biến chỉ để
+  # tránh cảnh báo "unused", bỏ phần khởi tạo trên bản đã chuyển (không sửa mã vendor).
+  [ "$ip" = ibex_wrapper ] && sed -i -E 's/^(\s*reg unused_scramble_inputs) = .*;$/\1;/' conv/$name.v
   {
     echo "set_global_assignment -name FAMILY \"Cyclone IV E\""
     echo "set_global_assignment -name DEVICE EP4CE115F29C7"

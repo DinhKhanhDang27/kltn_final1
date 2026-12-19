@@ -13,3 +13,4 @@ time,commit,design,top,params,device,quartus,clk_constraint_mhz,le,registers,mem
 2026-12-15T16:26:23+07:00,6aa05c8-dirty,sysctrl,sysctrl,"",EP4CE115F29C7,24.1std.0 Build 1077,50,152,89,0,0,264.9,fpga/de2-115/synth_ip/run.sh
 2026-12-15T16:27:14+07:00,6aa05c8-dirty,intmap,intmap,"",EP4CE115F29C7,24.1std.0 Build 1077,50,57,16,0,0,1223.99,fpga/de2-115/synth_ip/run.sh
 2026-12-15T16:28:06+07:00,6aa05c8-dirty,obi_axi_bridge,obi_axi_bridge,"",EP4CE115F29C7,24.1std.0 Build 1077,50,118,74,0,0,350.63,fpga/de2-115/synth_ip/run.sh
+2026-12-19T07:27:19+07:00,31d00a6,ibex_wrapper,ibex_wrapper,"",EP4CE115F29C7,24.1std.0 Build 1077,50,5354,2009,0,0,45.2,fpga/de2-115/synth_ip/run.sh

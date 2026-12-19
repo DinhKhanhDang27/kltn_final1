@@ -618,3 +618,9 @@
 - **`intmap` (D86, D90):** 15 nguồn ngắt mức, thanh ghi `RAW` (ro), `ENABLE` (rw 15 bit), `STATUS` (ro, = RAW & ENABLE), `SW_IRQ` (rw 1 bit); `irq_fast_o = RAW & ENABLE` tổ hợp, không chốt (IP nguồn giữ mức tới khi firmware xóa cờ ở đó); `irq_software_o = SW_IRQ.set`. Base dự kiến 0x4000_8000, cửa sổ 16 byte. `irq_external_i` của Ibex nối 0.
 - **Cầu OBI→AXI (D84):** một giao dịch outstanding, `gnt` tổ hợp khi rảnh, phản hồi OBI tổ hợp ngay cycle R/B bắt tay; hai instance (lệnh `AxProt = 3'b100`, dữ liệu `3'b000`). Đã loại: nhiều outstanding (chưa cần; hiệu năng ghi ở TBD-001 của SPEC cầu).
 - **Chưa làm trong phiên 07:** `ibex_wrapper` (cần danh sách file vendor Ibex do fusesoc sinh, hơn 100 file) và `top_fpga`.
+
+## [2026-12-19] D100 — Đường tổng hợp Ibex vendor cho Quartus (đóng TBD-007); Ibex chưa đạt 50 MHz
+- **Quyết định (theo ủy quyền của người dùng, phiên 08):** tổng hợp `ibex_wrapper` bằng sv2v 0.0.13 với `-DSYNTHESIS`, bỏ hai file không dùng ở cấu hình small (`prim_sync_reqack.sv` gây lỗi cú pháp `[->` trong macro ASSERT; `prim_cdc_rand_delay.sv`), và sửa bản đã chuyển (không sửa mã vendor) bằng `sed` để bỏ khởi tạo không hằng của `unused_scramble_inputs` (Quartus báo lỗi 10748). Cả ba bước nằm trong `fpga/de2-115/synth_ip/run.sh`.
+- **Kết quả (Quartus 24.1, EP4CE115F29C7, ràng buộc 50 MHz, `results/syn_fpga/ip_summary.csv`):** 5354 LE, 2009 FF, 0 M9K, Fmax 45,2 MHz (Slow 1200mV 85C). **Chưa đạt 50 MHz của clk_sys (D27).**
+- **Việc tiếp:** quyết định hạ clk_sys hay tối ưu đường găng của Ibex (xem khi ghép `top_fpga`, ngân sách LE/Fmax toàn SoC).
+- **Đã loại:** sửa mã vendor; đọc SystemVerilog trực tiếp bằng Quartus (không dùng được package/macro của Ibex ổn định).
