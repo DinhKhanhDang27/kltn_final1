@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import axi_tb_wrap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-TB = ROOT / "hw/ip/axi_xbar/dv/axi_xbar_tb.sv"
+TB = ROOT / "dv/axi_xbar/axi_xbar_tb.sv"
 
 
 def test_committed_wrapper_matches_generator():

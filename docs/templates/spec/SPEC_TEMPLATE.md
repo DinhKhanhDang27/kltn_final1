@@ -1,8 +1,8 @@
 ---
 # ====================================================================
-# KHUNG ĐẶC TẢ CHUẨN — chép file này thành SPEC.md rồi điền.
+# KHUNG ĐẶC TẢ CHUẨN — chép file này thành <tên>_spec.md (IP/hệ thống) hoặc SPEC.md (mã tham khảo, vendor) rồi điền.
 # Trường để trống (xóa dòng) sẽ không hiện trên bìa.
-# Sinh PDF: bash docs/templates/spec/build_pdf.sh «thư mục»/SPEC.md
+# Sinh PDF: bash docs/templates/spec/build_pdf.sh «thư mục»/«tên»_spec.md
 # ====================================================================
 project: "Secure Video Provenance SoC — RISC-V + SHA-256"
 doc_type: "Đặc tả mã nguồn tham khảo"        # hoặc: "Đặc tả mã vendor", "Đặc tả khối thiết kế"
@@ -81,7 +81,7 @@ revisions:
 
 ## Block diagram
 
-*Hình sinh từ `doc/<tên>.dgm.yml` bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
+*Hình sinh từ `<tên>.dgm.yml` (cạnh spec) bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
 
 *Hình của upstream: dùng hình gốc và ghi nguồn. Hình vẽ lại: sinh bằng công cụ trên và ghi "vẽ lại".*
 

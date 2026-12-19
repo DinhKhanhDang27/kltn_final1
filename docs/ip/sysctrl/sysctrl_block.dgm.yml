@@ -1,0 +1,33 @@
+# Nguồn sơ đồ khối của sysctrl (D82). Sinh hình: make diagrams F=docs/ip/sysctrl/sysctrl_block.dgm.yml
+diagram:
+  id: sysctrl_block
+  title: "Sơ đồ khối sysctrl"
+  desc: "Cầu APB truy cập khối thanh ghi u_reg_top. Hai chân pll_locked_i và boot_sel_i qua bộ đồng bộ 2 FF vào thanh ghi trạng thái. Khối gộp yêu cầu nhận wdt_rst_i, ndmreset_i và yêu cầu reset mềm từ thanh ghi, đặt bit nguyên nhân reset và đưa rst_req tới u_rstctrl; u_rstctrl xuất rst_sys_no. Mọi flop dùng clk_i và rst_por_ni."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "sysctrl (một clock clk_i, miền reset rst_por_ni)", class: ip}
+nodes:
+  - {id: apb, label: "Cầu AXI → APB", class: bus, ports: [{id: m, side: east, label: "APB4"}]}
+  - {id: pins, label: "Chân vào", sub: ["pll_locked_i", "boot_sel_i"], mono: true, class: ext,
+     ports: [{id: o, side: east}]}
+  - {id: srcs, label: "Nguồn reset", sub: ["wdt_rst_i", "ndmreset_i"], mono: true, class: ext,
+     ports: [{id: o, side: east}]}
+  - {id: reg, label: "u_reg_top", sub: ["(reggen)", "ID, VERSION, TARGET,", "CLK_STATUS, BOOT_MODE,", "RESET_CAUSE (w1c),", "SOFT_RESET, SCRATCH"], class: logic, group: ip,
+     ports: [{id: apb, side: west, label: "apb"}, {id: sts, side: west, label: "hw2reg"}, {id: sw, side: east, label: "qe, key"}, {id: set, side: north, label: "đặt bit cause"}]}
+  - {id: sync, label: "Bộ đồng bộ", sub: ["2 FF mỗi tín hiệu"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: o, side: east, label: "hw2reg"}]}
+  - {id: merge, label: "Gộp yêu cầu reset", sub: ["sw = qe & (key == 0xA5)", "rst_req = wdt | ndm | sw"], class: logic, group: ip,
+     ports: [{id: sw, side: west, label: "qe, key"}, {id: src, side: west}, {id: set, side: north}, {id: rq, side: east, label: "rst_req"}]}
+  - {id: rc, label: "u_rstctrl", sub: ["sysctrl_rstctrl", "bộ đếm lùi ResetCycles", "đồng bộ nhả 2 FF"], class: logic, group: ip,
+     ports: [{id: rq, side: west}, {id: out, side: east, label: "rst_sys_no"}]}
+  - {id: sys, label: "Reset hệ thống", sub: ["rst_sys_no"], mono: true, class: ext, ports: [{id: i, side: west}]}
+edges:
+  - {from: apb.m, to: reg.apb, label: "APB4", class: bus}
+  - {from: pins.o, to: sync.i, class: pin}
+  - {from: sync.o, to: reg.sts, class: ctrl}
+  - {from: reg.sw, to: merge.sw, class: ctrl}
+  - {from: srcs.o, to: merge.src, class: ctrl}
+  - {from: merge.set, to: reg.set, class: ctrl}
+  - {from: merge.rq, to: rc.rq, class: ctrl}
+  - {from: rc.out, to: sys.i, class: data}

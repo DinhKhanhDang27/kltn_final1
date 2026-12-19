@@ -53,10 +53,10 @@ def test_elab_fail_end_to_end(tmp_path, sim):
     """prim_fifo_sync với Depth = 3 phải bị từ chối ở cả hai simulator; Depth = 4 thì không."""
     import shutil
     root = Path(__file__).resolve().parents[2]
-    ip = tmp_path / "hw" / "prim" / "prim_fifo_sync"
-    shutil.copytree(root / "hw" / "prim" / "prim_fifo_sync", ip,
-                    ignore=shutil.ignore_patterns("doc", "__pycache__"))
-    (ip / "dv" / "tests.yml").write_text(
+    for d in ("rtl", "dv"):
+        shutil.copytree(root / d / "prim_fifo_sync", tmp_path / d / "prim_fifo_sync",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+    (tmp_path / "dv" / "prim_fifo_sync" / "prim_fifo_sync_tests.yml").write_text(
         "benches:\n  fifo:\n    toplevel: prim_fifo_sync\n    module: test_prim_fifo_sync\n    configs:\n"
         "      bad: {Depth: 3, _expect: elab_fail, _expect_msg: 'power of 2'}\n"
         "      good_but_expected_bad: {Depth: 4, _expect: elab_fail, _expect_msg: 'power of 2'}\n"

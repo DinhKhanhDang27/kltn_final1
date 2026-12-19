@@ -1,0 +1,18 @@
+# Cấu hình test của axi_apb_bridge — chạy: make sim IP=axi_apb_bridge [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
+# axi_apb_bridge_tb.sv là wrapper chỉ dùng cho test (cổng AXI theo tiền tố s_axi_*, tách struct APB).
+benches:
+  bridge:
+    toplevel: axi_apb_bridge_tb
+    module: test_axi_apb_bridge
+    extra_rtl: [axi_apb_bridge_tb.sv]
+    configs:
+      id4: {IdWidth: 4}
+      id1: {IdWidth: 1}
+      id8: {IdWidth: 8}
+suites:
+  smoke:
+    - {bench: bridge, sims: [icarus], configs: [id4], tests: [test_br1_single_rw, test_br4_burst_rejected]}
+  regress:
+    - {bench: bridge, sims: [icarus], configs: all, tests: all}
+  full:
+    - {bench: bridge, sims: [icarus, verilator], configs: all, tests: all}

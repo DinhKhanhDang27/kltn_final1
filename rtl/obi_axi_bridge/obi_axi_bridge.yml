@@ -1,0 +1,21 @@
+name: obi_axi_bridge
+version: 0.1.0
+status: draft
+description: >-
+  Cầu OBI (giao diện bộ nhớ của Ibex) → AXI4 master, một giao dịch mỗi lúc, giao dịch đơn 32 bit. Dùng hai bản cho
+  cổng lệnh (chỉ đọc) và cổng dữ liệu của Ibex trong ibex_wrapper (D84).
+top: obi_axi_bridge
+rtl:
+  - obi_axi_bridge.sv
+parameters:
+  - {name: IdWidth, type: int unsigned, default: 4, desc: "Độ rộng ID AXI"}
+  - {name: AxiId, type: "logic [IdWidth-1:0]", default: "'0", desc: "ID cố định của mọi giao dịch"}
+  - {name: AxProt, type: "logic [2:0]", default: "3'b000", desc: "AxPROT cố định (cổng lệnh 3'b100, cổng dữ liệu 3'b000)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp (rst_cpu_no, D87)"}
+interfaces:
+  - {name: obi, protocol: custom, role: subordinate, prefix: "", desc: "OBI của Ibex: req_i, gnt_o, addr_i, we_i, be_i, wdata_i, rvalid_o, rdata_o, err_o"}
+  - {name: m, protocol: axi4, role: source, prefix: m_, desc: "AXI4 master 32 bit, giao dịch đơn"}
+doc: docs/ip/obi_axi_bridge/obi_axi_bridge_spec.md

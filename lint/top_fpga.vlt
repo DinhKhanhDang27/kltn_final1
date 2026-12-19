@@ -1,0 +1,32 @@
+// Waiver của top_fpga (CLAUDE.md quy tắc 5).
+`verilator_config
+// Mã vendor Ibex giữ nguyên của upstream (D57, D84): bỏ qua mọi cảnh báo trong vendor.
+lint_off -file "*/vendor/*"
+// IP và prim của đồ án (rtl/<ip>, trừ hai top) đã lint sạch riêng với waiver trong lint/ của từng IP; khi ghép chung, phần tín hiệu
+// không dùng của IP (cổng/trường thanh ghi không nối) khác theo cách ghép nên không lặp lại waiver ở đây.
+lint_off -file "*/rtl/apb_pkg/*"
+lint_off -file "*/rtl/axi_apb_bridge/*"
+lint_off -file "*/rtl/axi_mem/*"
+lint_off -file "*/rtl/axi_xbar/*"
+lint_off -file "*/rtl/dma/*"
+lint_off -file "*/rtl/gpio/*"
+lint_off -file "*/rtl/ibex_wrapper/*"
+lint_off -file "*/rtl/intmap/*"
+lint_off -file "*/rtl/obi_axi_bridge/*"
+lint_off -file "*/rtl/prim_arb_rr/*"
+lint_off -file "*/rtl/prim_fifo_sync/*"
+lint_off -file "*/rtl/sha256/*"
+lint_off -file "*/rtl/sha256_cluster/*"
+lint_off -file "*/rtl/sysctrl/*"
+lint_off -file "*/rtl/sysdbg/*"
+lint_off -file "*/rtl/timer/*"
+lint_off -file "*/rtl/uart/*"
+// Đầu ra không dùng của ibex_top và ibex_wrapper để hở có chủ đích (cấu hình small, SPEC ibex_wrapper).
+lint_off -rule PINCONNECTEMPTY -file "*/top_fpga.sv"
+// Mảng bus xs_*/xm_* khai báo đủ mọi kênh và mọi master/slave của axi_xbar; phần không dùng: master M3 dự trữ, các
+// trường phản hồi của master chỉ-đọc (DMA) và các trường AxSIZE/AxBURST/AxLOCK/AxCACHE mà slave không đọc.
+lint_off -rule UNUSEDSIGNAL -file "*/rtl/top_fpga/top_fpga.sv"
+// Mảng apb_req/apb_rsp rộng NumApbSlots: slot 3, 4, 5 chưa có IP (trả pslverr).
+// UNOPTFLAT là cảnh báo hiệu năng mô phỏng trong mã vendor (vòng tổ hợp giả theo từng bit của một vector).
+lint_off -rule UNOPTFLAT -file "*/vendor/ibex/rtl/ibex_id_stage.sv"
+lint_off -rule UNOPTFLAT -file "*/vendor/ibex/rtl/ibex_controller.sv"

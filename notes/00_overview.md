@@ -22,7 +22,7 @@
 - **Hai cấu hình:** FPGA (đầy đủ) và ASIC (Ibex + bus + SHA cluster + DMA + SRAM + UART/SPI/QSPI).
 - **Toolchain:** Quartus Prime Lite 24.1 (Cyclone IV, ~/altera_lite/24.1std) + Questa Starter, Verilator, Icarus, cocotb, Yosys + slang, SBY, OpenLane2 2.3.10 (Nix) + PDK sky130A, riscv-none-elf-gcc 15.2, Spike, sv2v 0.0.13 (~/tools/sv2v).
 - **FPGA pin map:** `fpga/de2-115/DE2_115_pins.qsf` (+ `.csv`), 518 tín hiệu trích từ manual v2.3; blink test compile OK.
-- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/spec/soc/SPEC.md` (BLK-SOC-001 v0.5) và `docs/spec/boot/SPEC.md`.
+- **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/system/soc_spec.md` (BLK-SOC-001 v0.5) và `docs/system/boot_spec.md`.
 
 ## Trạng thái hiện tại
 - [x] Brainstorm (session 01)
@@ -43,7 +43,7 @@
 - [x] D18: tối ưu engine (session 02): DB=1 2987 LE / 88,7 MHz / 65 cycle (−26,5% LE so với bản cũ; so với OpenTitan −4% LE, +40% thông lượng); DB=0 2462 LE / 81 cycle. Mutation 9/9.
 - [x] D19: crossbar dùng pulp-platform/axi, SDRAM controller tự viết
 - [x] Ibex hello world (Simple System, Verilator) · SHA-256 phần mềm trên Ibex (D20): 6355 cycle/block (small -O2) → engine nhanh hơn 97,8×; tốt nhất 4207 (maxperf+Zbb -O3) → 64,7×
-- [x] P0 hạ tầng (D22–D25): hw/ip/<ip>/, manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
+- [x] P0 hạ tầng (D22–D25): rtl/<ip>/ (nay; trước D105 là hw/ip/<ip>/), manifest + ipgen, Emacs AUTO, lint 4 bước, Makefile + simflow, tools/versions.yml, results/, hook; sha256 đổi tên theo lowRISC, chạy lại toàn bộ kiểm chứng PASS
 - [x] SPEC theo template + PDF: secworks, OpenTitan, Ibex; template BLK cho IP của đồ án (D29)
 - [x] IP sha256 gộp (D30) + SPEC BLK-SHA256-001 (PDF), 16/16 mutant; spec AMBA đúng bản (D31)
 - [x] Generator thanh ghi (D33, D38): reggen + apb_pkg, nối ipgen, mutation 15/15 mutant, test RTL chạy trên mọi regs.yml thật
@@ -58,11 +58,12 @@
 - [x] D47: đưa SYSDBG (riscv-dbg + JTAG ảo qua USB-Blaster) vào phạm vi SoC FPGA · D48: mutation dừng ở test FAIL đầu · quy tắc 12 CLAUDE.md (test lỗi chạy lại đúng nhóm)
 - [x] 5 ngoại vi gộp vào `main` (phiên 05): UART, GPIO, TIMER, SYSCTRL (mutation 100%) và SYSDBG draft; chưa tổng hợp Quartus, chưa chạy lại `full` sau gộp
 - [x] D56–D59, D77–D80: tên `*_wrapper`, vendor hay tự viết, một SoC cho FPGA và ASIC, bỏ flash NOR, hai mạng bus AXI + APB, debug bằng cầu JTAG → AXI master
-- [x] Hai spec (D81, 2026-12-15): `docs/spec/soc/SPEC.md` (BLK-SOC-001) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001), có PDF; chưa có RTL SoC nên chưa có kết quả mức SoC
+- [x] Hai spec (D81, 2026-12-15): `docs/system/soc_spec.md` (BLK-SOC-001) và `docs/system/boot_spec.md` (BLK-BOOT-001), có PDF; chưa có RTL SoC nên chưa có kết quả mức SoC
 - [x] Phiên 05 phần 4 (2026-12-15): gỡ `hw_re` giả, `full` + mutation 124/124 và Quartus cho 5 IP; công cụ `util/diagram` (D82, quy tắc 13) + 23 hình sinh từ mã; spec SoC v0.6, boot v0.2 có hình (chưa commit)
 - [x] Phiên 05 phần 5 (2026-12-15): D83 (tên `axi_interconnect`, `apb_interconnect`); 33/33 mutant `util/diagram`; `make check lint` sạch; commit phần 4 thành 6 nhóm (`d5386e2`…`d9385a6`)
 - [x] Phiên 06 (2026-12-15): D84–D91 (Ibex + cầu OBI→AXI tự viết, crossbar tự viết cấu hình hóa, bỏ PLIC/CLINT dùng `intmap` vào `irq_fast_i`, TIMER ghép 64 bit, SYSCTRL `rst_cpu_no`, bit reset của cầu JTAG, DMA làm trước); spec SoC v0.8 + PDF
 - [x] Phiên 06 phần 2: D92–D97, spec SoC v0.9, `cocotbext-axi` 0.1.28; **làm FPGA trước, ASIC hoãn** (`notes/asic_deferred.md`)
 - [x] Phiên 07 (2026-12-15): `prim_arb_rr`, `axi_xbar`, `axi_apb_bridge`, `dma`, TIMER 64 bit, SYSCTRL `rst_cpu_no`, `intmap`, `obi_axi_bridge`, `ibex_wrapper` (D98, D99); chi tiết ở `notes/sessions/2026-12-15_session07.md`
-- [ ] **Việc tiếp theo:** `make check` sau `ibex_wrapper`; Quartus cho Ibex (TBD-007); `axi_interconnect_wrapper`, `apb_interconnect_wrapper`, SRAM/BootROM → `top_fpga` chạy board
+- [x] Phiên 08 (2026-12-19): D100–D105: Ibex tổng hợp được, `top_fpga` + `chip_de2115`, `axi_mem`, firmware bootloader + selftest, test SoC 6/6 và mutation 11/11, Quartus 39 670 LE / 111 M9K / 43,9 MHz ở 40 MHz, cây thư mục mới `rtl/ dv/ docs/`. Chi tiết `notes/sessions/2026-12-19_session08.md`
+- [ ] **Việc tiếp theo:** SPEC `top_fpga`/`chip_de2115`; cập nhật hướng dẫn nạp với số liệu thật; nạp board thật (udev USB-Blaster, cáp UART); sau đó giai đoạn 2: SDRAM, MAC+UDP, VGA, SD, ứng dụng video
 - [ ] IP kế tiếp theo D44 (sau lần chạy board đầu): vendor `pulp-platform/axi` → DMA → SDRAM controller → MAC+UDP → VGA/SD

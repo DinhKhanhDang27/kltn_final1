@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mutation test cho generator reggen. Mỗi mutant trong mutants.yml được áp vào BẢN SAO của util/reggen
-và hw/prim, rồi chạy lại bộ test; mutant "bị bắt" khi pytest báo FAIL. Không đụng vào repo thật.
+và rtl/apb_pkg, rồi chạy lại bộ test; mutant "bị bắt" khi pytest báo FAIL. Không đụng vào repo thật.
 
 Dùng: python util/reggen/mutate.py [--id R1 ...]     (exit 0 khi mọi mutant bị bắt)
 """
@@ -32,7 +32,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory(prefix=f"mut_reggen_{m['id']}_") as td:
             t = Path(td)
             shutil.copytree(HERE, t / "util" / "reggen", ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-            shutil.copytree(REPO / "hw" / "prim", t / "hw" / "prim")
+            shutil.copytree(REPO / "rtl" / "apb_pkg", t / "rtl" / "apb_pkg")
             tgt = t / spec["file"]
             src = tgt.read_text(encoding="utf-8")
             if src.count(m["from"]) != 1:

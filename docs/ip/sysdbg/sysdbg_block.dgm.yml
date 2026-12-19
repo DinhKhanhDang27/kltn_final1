@@ -1,0 +1,27 @@
+# Nguồn sơ đồ khối của sysdbg (D82). Sinh hình: make diagrams F=docs/ip/sysdbg/sysdbg_block.dgm.yml
+diagram:
+  id: sysdbg_block
+  title: "Sơ đồ khối sysdbg"
+  desc: "Máy chủ debug nối cáp USB-Blaster tới primitive sld_virtual_jtag và bộ bọc sysdbg_vjtag_altera (chỉ FPGA). Bộ bọc cấp giao diện quét cho sysdbg_dtm; DTM trao đổi yêu cầu và phản hồi DMI với dm_top của riscv-dbg. dm_top xuất debug_req, ndmreset, dmactive về CPU và SYSCTRL, có cổng slave cho debug ROM và RAM và cổng SBA master; hai cổng này chưa nối vào crossbar."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: top, label: "sysdbg (top; DmBaseAddr = 0x1A11_0000)", class: ip}
+nodes:
+  - {id: wrap, label: "sysdbg_vjtag_altera", sub: ["sld_virtual_jtag,", "USB-Blaster,", "chỉ FPGA"], class: logic,
+     ports: [{id: i, side: west, label: "JTAG"}, {id: o, side: east, label: "scan"}]}
+  - {id: dtm, label: "u_dtm", sub: ["sysdbg_dtm", "IDCODE, DTMCS,", "DMI, CDC"], class: logic, group: top,
+     ports: [{id: scan, side: west}, {id: req, side: east, label: "req"}, {id: rsp, side: east, label: "resp"}]}
+  - {id: dm, label: "u_dm", sub: ["dm_top, vendor", "(riscv-dbg)"], class: periph, group: top,
+     ports: [{id: req, side: west, label: "DMI req"}, {id: rsp, side: west, label: "DMI resp"},
+             {id: dbg, side: east}, {id: slv, side: east, label: "slave"}, {id: sba, side: east, label: "SBA"}]}
+  - {id: cpu, label: "CPU, SYSCTRL", sub: ["debug_req, ndmreset,", "dmactive"], mono: true, class: cpu, ports: [{id: i, side: west}]}
+  - {id: xb, label: "Crossbar AXI", sub: ["dự kiến, chưa nối (D54)"], class: ext,
+     ports: [{id: s, side: west, label: "slave"}, {id: m, side: west, label: "SBA"}]}
+edges:
+  - {from: wrap.o, to: dtm.scan, class: data}
+  - {from: dtm.req, to: dm.req, class: data}
+  - {from: dm.rsp, to: dtm.rsp, class: data}
+  - {from: dm.dbg, to: cpu.i, class: ctrl}
+  - {from: dm.slv, to: xb.s, class: bus, dir: both}
+  - {from: dm.sba, to: xb.m, class: bus, dir: both}

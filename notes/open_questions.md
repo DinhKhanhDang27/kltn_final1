@@ -58,7 +58,7 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] Thứ tự IP tiếp theo (D44): vendor `pulp-platform/axi` → DMA → SDRAM controller → ghép SoC → MAC+UDP → VGA/SD → nạp board.
 - [ ] SYSDBG (D47): vendor `pulp-platform/riscv-dbg`, chốt giao diện virtual JTAG ↔ DTM, bridge OpenOCD, thêm master vào crossbar và memory map debug trong spec SoC. (Opus — plan mode)
 - [ ] Làm song song UART, GPIO, Timer, SYSCTRL (APB slave dùng reggen): plan mode chốt bản đồ thanh ghi, IRQ, địa chỉ, dải số quyết định; sau đó 4 subagent Sonnet trong worktree riêng. (Opus — plan mode, rồi Sonnet)
-- [x] **Hai spec** (2026-12-15, D81): `docs/spec/soc/SPEC.md` (BLK-SOC-001 v0.5, 40 trang) và `docs/spec/boot/SPEC.md` (BLK-BOOT-001 v0.1, 29 trang), có PDF. Chưa có RTL SoC nên mọi mục kết quả ghi "Chưa có".
+- [x] **Hai spec** (2026-12-15, D81): `docs/system/soc_spec.md` (BLK-SOC-001 v0.5, 40 trang) và `docs/system/boot_spec.md` (BLK-BOOT-001 v0.1, 29 trang), có PDF. Chưa có RTL SoC nên mọi mục kết quả ghi "Chưa có".
 - [x] (đã xong 2026-12-15) Gỡ `hw_re` giả của TIMER (`WDT_BADPET`) và SYSCTRL (`ID`) + waiver lint; chạy lại regress (quy tắc 6).
 - [ ] Sau gộp chưa chạy: `make sim SUITE=full`, `make mutate` cho UART/GPIO/TIMER/SYSCTRL/SYSDBG; tổng hợp Quartus (LE/Fmax) cho 5 IP; chốt `status` trong manifest (TIMER ghi `verified`, SYSDBG `draft`).
 - [ ] SYSDBG theo D80: thiết kế `dmi → AXI`, TAP thật cho ASIC, giữ CPU ở reset để nạp qua JTAG, công cụ Python phía PC, thử qua `sld_virtual_jtag` trên board; quyết định số phận mã vendor riscv-dbg và bench DM (hiện giữ làm tùy chọn); hạ tầng `util/ipgen`, `lint`, `simflow` cho file vendor và file chỉ-FPGA nếu còn dùng.
@@ -86,3 +86,4 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] (phiên 07) Tổng hợp Quartus cho `ibex_wrapper`: `sv2v` lỗi trên mã vendor Ibex (TBD-007 của SPEC).
 - [ ] (phiên 07) `fpga/de2-115/synth_ip/` có file build (kể cả `.sof`) bị commit nhầm từ trước; cân nhắc `git rm --cached`.
 - [ ] (phiên 07) Cập nhật spec SoC theo thực tế RTL mới (intmap, TIMER 64 bit, SYSCTRL `CPU_CTRL`, xbar, DMA).
+- [ ] **Giao cuối (người dùng yêu cầu 2026-12-19):** tài liệu hướng dẫn nạp FPGA và sử dụng (docx + pdf, chi tiết): cách nạp `.sof` bằng Quartus Programmer/USB-Blaster, giao diện (LED, SW, KEY, UART console, menu bộ nạp, ứng dụng PC), cách dùng từng chế độ (nạp qua UART / chạy ứng dụng nhúng / selftest / băm video), kết quả mong đợi. Phần chưa chạy trên board phải ghi rõ là "dự kiến (expected)", không ghi như đã kiểm chứng; tác giả Phạm Chí Đạt. Viết sau khi firmware và test mức SoC xong. (Sonnet)

@@ -1,0 +1,20 @@
+time,commit,mutant,status,first_failing_test,cmd
+2026-12-19T07:45:37,96d02b4-dirty,M1,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_header_rejected[c-load_overlaps_bootram],util/fw_mutate.py
+2026-12-19T07:45:38,96d02b4-dirty,M2,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_header_rejected[c-load_wraps],util/fw_mutate.py
+2026-12-19T07:45:39,96d02b4-dirty,M3,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_header_rejected[c-hdr_crc],util/fw_mutate.py
+2026-12-19T07:45:40,96d02b4-dirty,M4,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_header_rejected[c-length0],util/fw_mutate.py
+2026-12-19T07:45:41,96d02b4-dirty,M5,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_wrong_seq_is_nak_and_good_block_then_accepted[c],util/fw_mutate.py
+2026-12-19T07:45:42,96d02b4-dirty,M6,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_duplicate_block_is_acked_not_rewritten[c],util/fw_mutate.py
+2026-12-19T07:45:42,96d02b4-dirty,M7,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_eight_consecutive_bad_blocks_cancel_session_with_err_seq[c],util/fw_mutate.py
+2026-12-19T07:45:43,96d02b4-dirty,M8,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_image_crc[c],util/fw_mutate.py
+2026-12-19T07:45:45,96d02b4-dirty,M9,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_bootloader_pets_watchdog_while_waiting_for_blocks,util/fw_mutate.py
+2026-12-19T07:45:46,96d02b4-dirty,M10,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_stay_loader_overrides_valid_app_and_is_one_shot,util/fw_mutate.py
+2026-12-19T07:45:47,96d02b4-dirty,M11,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_jtag_handoff_beats_boot_sel,util/fw_mutate.py
+2026-12-19T07:45:48,96d02b4-dirty,M12,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_only_printed_cause_bits_cleared,util/fw_mutate.py
+2026-12-19T07:45:49,96d02b4-dirty,M13,SỐNG (tương đương),,util/fw_mutate.py
+2026-12-19T07:45:50,96d02b4-dirty,M14,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_invalid_block_length_nak_and_resync[c-0],util/fw_mutate.py
+2026-12-19T07:45:51,96d02b4-dirty,M15,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_invalid_app_falls_back_to_loader[crc],util/fw_mutate.py
+2026-12-19T07:45:52,96d02b4-dirty,M16,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_stay_loader_overrides_valid_app_and_is_one_shot,util/fw_mutate.py
+2026-12-19T07:45:54,96d02b4-dirty,M17,BỊ BẮT,sw/pc_app/test_bootloader_select.py::test_jtag_handoff_bad_entry_goes_to_uart_loader[0],util/fw_mutate.py
+2026-12-19T07:45:55,96d02b4-dirty,M18,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_partial_header_times_out[c],util/fw_mutate.py
+2026-12-19T07:45:55,96d02b4-dirty,M19,BỊ BẮT,sw/pc_app/test_boot_tool.py::test_bad_header_rejected[c-entry_before],util/fw_mutate.py

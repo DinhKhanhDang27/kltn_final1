@@ -1,5 +1,5 @@
 # Điểm vào duy nhất của dự án (notes/infra_plan.md P0.6). Gõ `make help`.
-# Mọi lệnh đọc manifest hw/<loại>/<ip>/<ip>.yml qua util/ipgen (D24) — không liệt kê file ở đây.
+# Mọi lệnh đọc manifest rtl/<ip>/<ip>.yml qua util/ipgen (D24) — không liệt kê file ở đây.
 SHELL  := /bin/bash
 ENV    := source env.sh >/dev/null &&
 PY     := python3
@@ -10,7 +10,7 @@ CONFIG ?=
 FIX    ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help ips gen check lint sim regress mutate test-util mutate-reggen mutate-diagram diagrams tools syn-fpga docs hooks clean
+.PHONY: help ips gen check lint sim regress mutate test-util mutate-reggen mutate-diagram diagrams tools syn-fpga docs hooks clean fw fw-gen fw-test fw-mutate
 
 help:  ## In danh sách lệnh
 	@echo "Dùng: make <lệnh> [IP=<ip>] [SUITE=smoke|regress|full] [SIM=icarus|verilator] [CONFIG=<cfg>]"
@@ -34,7 +34,7 @@ sim:  ## Mô phỏng một IP: make sim IP=sha256_engine [SUITE=..] [SIM=..] [CO
 	@test -n "$(IP)" || { echo "cần IP=<ip>"; exit 2; }
 	@$(ENV) $(PY) util/flow/simflow.py sim $(IP) --suite $(SUITE) $(if $(SIM),--sim $(SIM)) $(if $(CONFIG),--config $(CONFIG)) $(foreach t,$(TEST),--test $(t))
 
-regress:  ## Chạy SUITE (mặc định regress) cho mọi IP có dv/tests.yml
+regress:  ## Chạy SUITE (mặc định regress) cho mọi IP có dv/<ip>/<ip>_tests.yml
 	@$(ENV) $(PY) util/flow/simflow.py regress --suite $(SUITE)
 
 mutate:  ## Mutation test: make mutate IP=sha256_engine [ID="M1 M2"] [NOFF=1: chạy hết test, không dừng sớm]
@@ -56,8 +56,20 @@ tools:  ## Kiểm phiên bản tool so với tools/versions.yml
 syn-fpga:  ## Tổng hợp Quartus so sánh cùng điều kiện (fpga/de2-115/synth_compare)
 	@$(ENV) bash fpga/de2-115/synth_compare/run.sh
 
-docs:  ## Sinh lại mọi SPEC.pdf từ SPEC.md
-	@$(ENV) find docs hw -name SPEC.md -not -path '*/vendor/*/*/*' -print0 | xargs -0 -r bash docs/templates/spec/build_pdf.sh
+fw-gen:  ## Sinh lại hằng số giao thức nạp UART (fw/common/boot_proto.h, sw/pc_app/boot_proto.py) từ boot_proto.yml
+	@$(ENV) $(PY) util/bootprotogen.py gen
+
+fw:  ## Dựng firmware (bootloader, selftest, rom_dev.hex, rom_demo.hex) vào build/fw; tham số: SYS_CLK_HZ= ROM_BYTES= ...
+	@$(ENV) $(PY) util/bootprotogen.py check && $(MAKE) --no-print-directory -C fw
+
+fw-test:  ## pytest của firmware: romgen, bootprotogen, boot_tool trên mô hình Python và bootloader C chạy trên máy chủ
+	@$(ENV) $(PY) -m pytest -q -p no:cacheprovider util/test_romgen.py util/test_bootprotogen.py sw/pc_app
+
+fw-mutate:  ## Mutation test cho bootloader (fw/boot/test/mutants.yml): make fw-mutate [ID="M1 M2"]
+	@$(ENV) $(PY) util/fw_mutate.py $(foreach i,$(ID),--id $(i))
+
+docs:  ## Sinh lại mọi *_spec.pdf từ *_spec.md
+	@$(ENV) find docs vendor \( -name SPEC.md -o -name '*_spec.md' \) -not -path '*/vendor/*/*/*' -print0 | xargs -0 -r bash docs/templates/spec/build_pdf.sh
 
 hooks:  ## Cài git pre-commit hook
 	@bash util/install_hooks.sh

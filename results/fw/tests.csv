@@ -1,0 +1,4 @@
+time,commit,suite,pass,fail,tools,cmd
+2026-12-19T07:46:21,96d02b4-dirty,util/test_romgen.py,27,0,Python 3.12.16; pytest 9.2.0; gcc máy chủ: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0,python3 -m pytest -q -p no:cacheprovider util/test_romgen.py
+2026-12-19T07:46:21,96d02b4-dirty,util/test_bootprotogen.py,8,0,Python 3.12.16; pytest 9.2.0; gcc máy chủ: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0,python3 -m pytest -q -p no:cacheprovider util/test_bootprotogen.py
+2026-12-19T07:46:21,96d02b4-dirty,sw/pc_app (boot_tool trên mô hình Python và bootloader C trên máy chủ),135,0,Python 3.12.16; pytest 9.2.0; gcc máy chủ: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0,python3 -m pytest -q -p no:cacheprovider sw/pc_app

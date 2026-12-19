@@ -1,0 +1,27 @@
+# Nguồn sơ đồ khối của axi_mem (D82). Sinh hình: make diagrams F=docs/ip/axi_mem/axi_mem_block.dgm.yml
+diagram:
+  id: axi_mem_block
+  title: "Sơ đồ khối axi_mem"
+  desc: "Hai đường độc lập chia sẻ một mảng nhớ đồng bộ. Đường ghi chốt AW, nhận W từng beat, ghi mảng nhớ theo byte enable và trả B. Đường đọc chốt AR, tiến địa chỉ mỗi cycle khi thanh ghi R rảnh hoặc rready lên, và trả R từ thanh ghi đầu ra."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "axi_mem", class: ip}
+nodes:
+  - {id: req, label: "Master AXI4", sub: ["kênh yêu cầu AW, W, AR", "xbar, cổng s_*"], class: ext,
+     ports: [{id: w, side: east, label: "AW, W"}, {id: r, side: east, label: "AR"}]}
+  - {id: wr, label: "Đường ghi", sub: ["chốt AW, đếm beat, kiểm vùng", "ReadOnly, burst lạ: SLVERR", "ngoài vùng: DECERR, B tích lỗi"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: m, side: east}, {id: b, side: east, label: "B"}]}
+  - {id: rd, label: "Đường đọc", sub: ["chốt AR, tiến địa chỉ mỗi cycle", "thanh ghi R: id, resp, last", "tiến khi R rảnh hoặc rready"], class: logic, group: ip,
+     ports: [{id: i, side: west}, {id: m, side: east}, {id: r, side: east, label: "R"}]}
+  - {id: mem, label: "Mảng nhớ", sub: ["DepthWords × 32 bit, M9K", "ghi byte enable, đọc đồng bộ", "InitFile qua $readmemh"], class: memory, group: ip,
+     ports: [{id: w, side: west}, {id: rd, side: west}]}
+  - {id: rsp, label: "Master AXI4", sub: ["kênh phản hồi B, R", "cùng master với bên trái"], class: ext,
+     ports: [{id: b, side: west, label: "B"}, {id: r, side: west, label: "R"}]}
+edges:
+  - {from: req.w, to: wr.i, class: data}
+  - {from: req.r, to: rd.i, class: data}
+  - {from: wr.m, to: mem.w, class: data}
+  - {from: rd.m, to: mem.rd, class: data}
+  - {from: wr.b, to: rsp.b, class: data}
+  - {from: rd.r, to: rsp.r, class: data}

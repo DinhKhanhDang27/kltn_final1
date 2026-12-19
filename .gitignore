@@ -45,8 +45,8 @@ fpga/de2-115/synth_compare/*.qpf
 # P0 (2026-12-14)
 .vauto_*.sv
 *.vauto.log
-hw/dv/ref/*/results.xml
-hw/dv/ref/*/sim_build*
+dv/ref/*/results.xml
+dv/ref/*/sim_build*
 .pytest_cache/
 # bản tạm của lần chạy cuối; nguồn chính: results/syn_fpga/summary.csv
 fpga/de2-115/synth_compare/results.csv
@@ -83,3 +83,13 @@ fpga/de2-115/synth_ip/*.qsf
 fpga/de2-115/synth_ip/*.sdc
 fpga/de2-115/synth_ip/*.log
 fpga/de2-115/synth_ip/conv/
+# Quartus synth_soc: sản phẩm build sinh ra bởi fpga/de2-115/synth_soc/run.sh (quy tắc 10: không commit file build).
+fpga/de2-115/synth_soc/out_*/
+fpga/de2-115/synth_soc/db/
+fpga/de2-115/synth_soc/incremental_db/
+fpga/de2-115/synth_soc/*.qpf
+fpga/de2-115/synth_soc/*.qsf
+fpga/de2-115/synth_soc/*.sdc
+fpga/de2-115/synth_soc/*.log
+fpga/de2-115/synth_soc/conv/
+fpga/de2-115/synth_soc/out_fw_*.log

@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 ROOT=../../..
 IPGEN="python3 $ROOT/util/ipgen/ipgen.py files --abs"
 mkdir -p conv
-REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- hw ':(exclude)hw/*/*/doc' | grep -q . && echo -dirty || true)
+REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- rtl dv lint vendor | grep -q . && echo -dirty || true)
 QV=$(quartus_sh --version | grep -oE "[0-9.]+std[.0-9]* Build [0-9]+" | head -1)
 
 # tên | IP | top | tham số HDL | clock (clk_i[,clk_tck_i]) | file ngoài manifest (tùy chọn, đường dẫn từ gốc repo)
@@ -20,7 +20,7 @@ CFGS=(
   "timer|timer|timer||clk_i|"
   "sysctrl|sysctrl|sysctrl||clk_i|"
   "sysdbg_dtm|sysdbg|sysdbg_dtm||clk_i,clk_tck_i|"
-  "sysdbg_vjtag|sysdbg|sysdbg_vjtag_altera||none|hw/ip/sysdbg/fpga/sysdbg_vjtag_altera.sv"
+  "sysdbg_vjtag|sysdbg|sysdbg_vjtag_altera||none|rtl/sysdbg/sysdbg_vjtag_altera.sv"
   "axi_xbar_soc|axi_xbar|axi_xbar||clk_i|"
   "axi_xbar_nob|axi_xbar|axi_xbar|BurstEn=0,MaxOutstanding=1|clk_i|"
   "axi_apb_bridge|axi_apb_bridge|axi_apb_bridge||clk_i|"
@@ -28,6 +28,8 @@ CFGS=(
   "intmap|intmap|intmap||clk_i|"
   "obi_axi_bridge|obi_axi_bridge|obi_axi_bridge||clk_i|"
   "ibex_wrapper|ibex_wrapper|ibex_wrapper||clk_i|"
+  "axi_mem_sram|axi_mem|axi_mem|DepthWords=16384,ReadOnly=0|clk_i|"
+  "axi_mem_rom|axi_mem|axi_mem|DepthWords=2048,ReadOnly=1|clk_i|"
 )
 SEL=("$@")
 

@@ -1,0 +1,35 @@
+# Mutation test cho obi_axi_bridge — chạy: make mutate IP=obi_axi_bridge [ID="O1 O2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  bridge:
+    tests: [test_ob1_single_rw, test_ob2_byte_enables, test_ob3_axi_error, test_ob4_back_to_back, test_ob5_slow_axi,
+            test_ob6_reset_midflight, test_ob7_fixed_fields]
+    configs: [id4]
+mutants:
+  - {id: O1, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "gnt khi còn giao dịch outstanding",
+     from: "assign gnt_o = req_i && (state_q == StIdle);", to: "assign gnt_o = req_i;"}
+  - {id: O2, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "wstrb luôn 1111",
+     from: "assign m_wstrb_o = be_q;", to: "assign m_wstrb_o = 4'hf;"}
+  - {id: O3, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "err_o không báo lỗi của R",
+     from: "assign err_o = r_hs ? (m_rresp_i != 2'b00) : (b_hs && (m_bresp_i != 2'b00));", to: "assign err_o = r_hs ? 1'b0 : (b_hs && (m_bresp_i != 2'b00));"}
+  - {id: O4, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "err_o không báo lỗi của B",
+     from: "assign err_o = r_hs ? (m_rresp_i != 2'b00) : (b_hs && (m_bresp_i != 2'b00));", to: "assign err_o = r_hs ? (m_rresp_i != 2'b00) : 1'b0;"}
+  - {id: O5, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "awprot không theo tham số",
+     from: "assign m_awprot_o = AxProt;", to: "assign m_awprot_o = 3'b000;"}
+  - {id: O6, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "arsize sai",
+     from: "assign m_arsize_o = 3'd2;", to: "assign m_arsize_o = 3'd1;"}
+  - {id: O7, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "wlast = 0",
+     from: "assign m_wlast_o = 1'b1;", to: "assign m_wlast_o = 1'b0;"}
+  - {id: O8, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "đảo hướng đọc/ghi",
+     from: "if (we_i) state_q <= StWrite;", to: "if (!we_i) state_q <= StWrite;"}
+  - {id: O9, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "rdata_o luôn 0",
+     from: "assign rdata_o = r_hs ? m_rdata_i : 32'd0;", to: "assign rdata_o = 32'd0;"}
+  - {id: O10, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "ghi không bao giờ báo rvalid",
+     from: "assign rvalid_o = r_hs || b_hs;", to: "assign rvalid_o = r_hs;"}
+  - {id: O11, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "W phát lặp (w_done không được đặt)",
+     from: "if (m_wvalid_o && m_wready_i) w_done_q <= 1'b1;", to: "if (m_wvalid_o && m_wready_i) w_done_q <= 1'b0;"}
+  - {id: O12, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "địa chỉ không được chốt",
+     from: "addr_q    <= addr_i;", to: "addr_q    <= '0;"}
+  - {id: O13, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "awid không theo tham số",
+     from: "assign m_awid_o = AxiId;", to: "assign m_awid_o = '0;"}

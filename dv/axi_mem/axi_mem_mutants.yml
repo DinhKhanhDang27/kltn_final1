@@ -1,0 +1,63 @@
+# Mutation test cho axi_mem — chạy: make mutate IP=axi_mem [ID="M1 M2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  ram:
+    tests: [test_mem1_single_rw, test_mem2_byte_strobes, test_mem3_write_burst, test_mem4_read_burst,
+            test_mem5_concurrent_rw, test_mem6_ids_outstanding, test_mem7_out_of_range, test_mem8_unsupported_burst,
+            test_mem9_backpressure, test_mem10_reset_midflight, test_mem11_w_aw_order_and_b_stall]
+    configs: [w1024id6, w1000id1]
+  rom:
+    tests: [test_rom1_init_read, test_rom2_write_slverr, test_rom3_out_of_range, test_rom4_backpressure_unsupported]
+    configs: [rom256]
+mutants:
+  - {id: M1, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "wstrb byte 2 bị bỏ qua, luôn ghi",
+     from: "if (s_wstrb_i[2]) mem2[waddr_q", to: "if (1'b1) mem2[waddr_q"}
+  - {id: M2, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "địa chỉ ghi không tăng giữa các beat",
+     from: "waddr_q <= waddr_q + 22'd1;", to: "waddr_q <= waddr_q;"}
+  - {id: M3, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "địa chỉ đọc không tăng giữa các beat",
+     from: "raddr_q <= raddr_q + 22'd1;", to: "raddr_q <= raddr_q;"}
+  - {id: M4, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "rlast lệch một beat",
+     from: "rlast_q <= (rcnt_q == 8'd0);", to: "rlast_q <= (rcnt_q == 8'd1);"}
+  - {id: M5, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "rid không được giữ",
+     from: "rid_q   <= rid_issue_q;", to: "rid_q   <= '0;"}
+  - {id: M6, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "bid không được giữ",
+     from: "bid_q       <= s_awid_i;", to: "bid_q       <= '0;"}
+  - {id: M7, bench: rom, file: rtl/axi_mem/axi_mem.sv, note: "ROM không trả SLVERR khi ghi",
+     from: "w_err_q     <= (ReadOnly || w_unsupported) ? RespSlvErr : RespOkay;", to: "w_err_q     <= w_unsupported ? RespSlvErr : RespOkay;"}
+  - {id: M8, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "ghi ngoài vùng trả SLVERR thay vì DECERR",
+     from: "else if (!w_in_range) w_beat_resp = RespDecErr;", to: "else if (!w_in_range) w_beat_resp = RespSlvErr;"}
+  - {id: M9, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "đọc ngoài vùng trả OKAY",
+     from: "else if (!r_in_range) r_beat_resp = RespDecErr;", to: "else if (!r_in_range) r_beat_resp = RespOkay;"}
+  - {id: M10, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "kiểm vùng ghi lệch một word (<=)",
+     from: "assign w_in_range = ({1'b0, waddr_q} < (IdxBits + 1)'(DepthWords));", to: "assign w_in_range = ({1'b0, waddr_q} <= (IdxBits + 1)'(DepthWords));"}
+  - {id: M11, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "kiểm vùng đọc lệch một word (<=)",
+     from: "assign r_in_range = ({1'b0, raddr_q} < (IdxBits + 1)'(DepthWords));", to: "assign r_in_range = ({1'b0, raddr_q} <= (IdxBits + 1)'(DepthWords));"}
+  - {id: M12, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "đọc FIXED/WRAP không bị từ chối",
+     from: "assign r_unsupported = (s_arburst_i != BurstIncr) || (s_arsize_i != SizeWord);", to: "assign r_unsupported = (s_arsize_i != SizeWord);"}
+  - {id: M13, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "ghi size khác 4 byte không bị từ chối",
+     from: "assign w_unsupported = (s_awburst_i != BurstIncr) || (s_awsize_i != SizeWord);", to: "assign w_unsupported = (s_awburst_i != BurstIncr);"}
+  - {id: M14, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "dữ liệu beat lỗi không bị che về 0",
+     from: "assign s_rdata_o = rerr_q ? 32'd0 : rdata_q;", to: "assign s_rdata_o = rdata_q;"}
+  - {id: M15, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "beat ghi ngoài vùng vẫn ghi mảng nhớ",
+     from: "assign mem_we = w_hs && (w_beat_resp == RespOkay);", to: "assign mem_we = w_hs;"}
+  - {id: M16, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "nhận AW khi B còn treo (ghi đè bid, bresp)",
+     from: "assign s_awready_o = !wr_active_q && !bvalid_q;", to: "assign s_awready_o = !wr_active_q;"}
+  - {id: M17, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "mảng nhớ tiến khi rready thấp (mất dữ liệu R)",
+     from: "assign rd_adv = !rvalid_q || s_rready_i;", to: "assign rd_adv = 1'b1;"}
+  - {id: M18, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "burst đọc mất thông lượng (tiến chỉ khi R rảnh)",
+     from: "assign rd_adv = !rvalid_q || s_rready_i;", to: "assign rd_adv = !rvalid_q;"}
+  - {id: M19, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "nhận AR khi đường đọc còn bận",
+     from: "assign s_arready_o = !rd_active_q;", to: "assign s_arready_o = 1'b1;"}
+  - {id: M20, bench: rom, file: rtl/axi_mem/axi_mem.sv, note: "InitFile không được chép vào mảng nhớ",
+     from: "{mem3[i], mem2[i], mem1[i], mem0[i]} = init_words[i];", to: "{mem3[i], mem2[i], mem1[i], mem0[i]} = 32'd0;"}
+  - {id: M21, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "B không tích lỗi đầu tiên (chỉ báo OKAY)",
+     from: "if (bresp_q == RespOkay) bresp_q <= w_beat_resp;", to: "bresp_q <= RespOkay;"}
+  - {id: M22, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "đọc FIXED/WRAP không báo lỗi trên mã trả về",
+     from: "r_err_q     <= r_unsupported ? RespSlvErr : RespOkay;", to: "r_err_q     <= RespOkay;"}
+  - {id: M23, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "burst ghi kết thúc sớm một beat",
+     from: "if (wcnt_q == 8'd0) begin", to: "if (wcnt_q == 8'd1) begin"}
+  - {id: M24, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "byte 3 ghi nhầm dữ liệu của byte 2",
+     from: "mem3[waddr_q[AddrBits-1:0]] <= s_wdata_i[31:24];", to: "mem3[waddr_q[AddrBits-1:0]] <= s_wdata_i[23:16];"}
+  - {id: M25, bench: rom, file: rtl/axi_mem/axi_mem.sv, note: "InitFile bị đảo thứ tự byte khi chép",
+     from: "{mem3[i], mem2[i], mem1[i], mem0[i]} = init_words[i];", to: "{mem0[i], mem1[i], mem2[i], mem3[i]} = init_words[i];"}

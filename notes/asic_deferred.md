@@ -48,5 +48,5 @@
 
 ## 3. Nguồn tham chiếu khi mở lại
 - Quyết định: D13 (SKY130), D27 (`NumCores` ASIC = 2), D28 (SRAM ASIC), D44 (FPGA trước, PD sau), D59 (một SoC hai đích), D79, D80 (JTAG ASIC), D97 (file này).
-- Spec: `docs/spec/soc/SPEC.md` (CFG-ASIC, mục Power intent, Giả định vật lý, các dòng "ASIC"), `docs/spec/boot/SPEC.md` (phần ASIC).
+- Spec: `docs/system/soc_spec.md` (CFG-ASIC, mục Power intent, Giả định vật lý, các dòng "ASIC"), `docs/system/boot_spec.md` (phần ASIC).
 - Đánh dấu trong spec: các mục ASIC ghi "hoãn (D97)", không xóa.

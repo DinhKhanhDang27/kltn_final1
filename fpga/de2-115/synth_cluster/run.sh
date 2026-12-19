@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 ROOT=../../..
 IPGEN="python3 $ROOT/util/ipgen/ipgen.py files --abs"
 mkdir -p conv
-REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- hw ':(exclude)hw/*/*/doc' | grep -q . && echo -dirty || true)
+REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- rtl dv lint vendor | grep -q . && echo -dirty || true)
 QV=$(quartus_sh --version | grep -oE "[0-9.]+std[.0-9]* Build [0-9]+" | head -1)
 TOP=sha256_cluster
 

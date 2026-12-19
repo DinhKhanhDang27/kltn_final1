@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""simflow — chạy mô phỏng cocotb và mutation test cho IP, đọc cấu hình từ dv/tests.yml, dv/mutants.yml.
+"""simflow — chạy mô phỏng cocotb và mutation test cho IP, đọc cấu hình từ dv/<ip>/<ip>_tests.yml, dv/<ip>/<ip>_mutants.yml (D105).
 
 Danh sách file nguồn luôn lấy từ manifest qua ipgen (D24), không liệt kê lại ở đây.
 Một IP có thể có nhiều bench (testbench cho từng khối con và cho top), ví dụ sha256: core, engine (D30).
 
   simflow.py sim <ip> [--suite S] [--bench B] [--sim icarus|verilator] [--config C] [--test T ...] [--seed N]
-  simflow.py regress [--suite S]           chạy suite S cho mọi IP có dv/tests.yml
+  simflow.py regress [--suite S]           chạy suite S cho mọi IP có dv/<ip>/<ip>_tests.yml
   simflow.py mutate <ip> [--id M ...] [--no-fail-fast]
                                            chạy mutation test; exit 1 nếu có mutant lọt. Mặc định dừng ở test FAIL
                                            đầu tiên của mỗi mutant (COCOTB_MAX_FAILURES = 1)
 
-dv/tests.yml:
+dv/<ip>/<ip>_tests.yml:
   benches:
     <bench>: {toplevel: <module>, module: <python test module>,
               verilator_args: [<cờ>],                            # (tùy chọn) thay cho mặc định ['-Wall'] khi build Verilator (mã vendor)
               extra_ips: [<ip>],                                 # (tùy chọn) IP khác cùng biên dịch (test tích hợp); file lấy từ manifest của chúng
-              extra_rtl: [<file>],                               # (tùy chọn) file chỉ dùng cho test, tính từ thư mục IP,
+              extra_rtl: [<file>],                               # (tùy chọn) file chỉ dùng cho test, tính từ thư mục dv/<ip>/,
                                                                  # biên dịch sau file của manifest (ví dụ wrapper cổng rời)
               configs: {<cfg>: {<Tham số HDL>: <giá trị>}}}      # tham số cũng xuất ra env PARAM_<tên>
     Khóa bắt đầu bằng '_' trong một config không phải tham số HDL:
@@ -24,10 +24,13 @@ dv/tests.yml:
       _expect_msg: <regex>    bắt buộc khi _expect = elab_fail; tìm trong build.log (tránh tính nhầm lỗi khác)
   suites:
     <suite>: [ {bench: <bench>, sims: [...], configs: [...] | all, tests: [...] | all, env: {...}}, ... ]
-dv/mutants.yml:
+dv/<ip>/<ip>_mutants.yml:
   sim: icarus
+  copy: [<thư mục>]                                    # (tùy chọn) thư mục từ gốc repo chép thêm vào bản sao tạm của mỗi mutant
   benches: {<bench>: {tests: [...], configs: [...]}}   # test + cấu hình dùng để bắt mutant của bench
   mutants: [{id, bench, file, from, to, configs?, note?}]   # file tính từ gốc repo, 'from' khớp đúng 1 lần
+
+Layout (D105): RTL ở rtl/<ip>/, test ở dv/<ip>/, waiver ở lint/. Mutation chép rtl/, dv/, lint/ và symlink vendor/.
 
 Kết quả: build/sim/<ip>/<bench>/... (log, results.xml) và một dòng / lần chạy trong
 results/sim/<ip>/summary.csv (commit, phiên bản simulator, lệnh).
@@ -52,7 +55,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "util" / "ipgen"))
 import ipgen  # noqa: E402
 
-DV_COMMON = REPO / "hw" / "dv" / "common"
+DV_COMMON = REPO / "dv" / "common"
 
 
 # ----------------------------------------------------------------------------- tiện ích
@@ -61,8 +64,8 @@ def git_rev() -> str:
         rev = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"],
                              capture_output=True, text=True, check=True).stdout.strip()
         # chỉ tính file ảnh hưởng tới kết quả: bỏ qua tài liệu (doc/) và git hook
-        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "hw", "util",
-                                ":(exclude)hw/*/*/doc", ":(exclude)util/hooks"],
+        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "rtl", "dv", "lint", "vendor",
+                                "util", ":(exclude)util/hooks"],
                                capture_output=True, text=True).stdout.strip()
         return rev + ("-dirty" if dirty else "")
     except Exception:
@@ -77,8 +80,13 @@ def tool_version(sim: str) -> str:
         return "unknown"
 
 
+def dv_dir(ip: ipgen.Ip) -> Path:
+    """Thư mục test của IP: dv/<ip>/ (cùng gốc với rtl/<ip>/, dù gốc là repo thật hay bản sao mutation)."""
+    return ip.dir.parents[1] / "dv" / ip.name
+
+
 def load_tests_yml(ip: ipgen.Ip) -> dict:
-    p = ip.dir / "dv" / "tests.yml"
+    p = dv_dir(ip) / f"{ip.name}_tests.yml"
     if not p.is_file():
         raise SystemExit(f"{ip.name}: thiếu {p.relative_to(REPO)}")
     cfg = yaml.safe_load(p.read_text(encoding="utf-8"))
@@ -126,9 +134,9 @@ def merge_ip_sources(files: list[Path], incs: list[Path], more_files: list[Path]
     return out_f, out_i
 
 
-def bench_sources(ip_dir: Path, files: list[Path], bc: dict) -> list[Path]:
+def bench_sources(dv_path: Path, files: list[Path], bc: dict) -> list[Path]:
     """Danh sách file biên dịch của một bench: file manifest + extra_rtl (file chỉ dùng cho test)."""
-    extra = [ip_dir / f for f in bc.get("extra_rtl", [])]
+    extra = [dv_path / f for f in bc.get("extra_rtl", [])]
     for f in extra:
         if not f.is_file():
             raise SystemExit(f"extra_rtl: không có file {f}")
@@ -176,13 +184,13 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
     for dep in bc.get("extra_ips", []):
         more_f, more_i = ipgen.sources(dep, ips, root)
         files, incs = merge_ip_sources(files, incs, more_f, more_i)
-    files = bench_sources(ip.dir, files, bc)
+    files = bench_sources(dv_dir(ip), files, bc)
     bdir = (build_root or REPO / "build" / "sim" / ip_name) / bench / f"{sim}_{config}"
     env = {f"PARAM_{k}": str(v) for k, v in params.items()}
     env.update({k: str(v) for k, v in (extra_env or {}).items()})
-    os.environ["PYTHONPATH"] = os.pathsep.join([str(ip.dir / "dv"), str(DV_COMMON),
+    os.environ["PYTHONPATH"] = os.pathsep.join([str(dv_dir(ip)), str(DV_COMMON),
                                                 os.environ.get("PYTHONPATH", "")])
-    sys.path[:0] = [str(ip.dir / "dv"), str(DV_COMMON)]
+    sys.path[:0] = [str(dv_dir(ip)), str(DV_COMMON)]
     runner = get_runner(sim)
     build_args = list(bc.get("verilator_args", ["-Wall"])) if sim == "verilator" else []
     if ctrl.get("_expect") == "elab_fail":
@@ -256,8 +264,8 @@ def cmd_sim(a) -> int:
 def cmd_regress(a) -> int:
     rc = 0
     for name, ip in sorted(ipgen.discover().items()):
-        if not (ip.dir / "dv" / "tests.yml").is_file():
-            print(f"[SKIP] {name}: chưa có dv/tests.yml")
+        if not (dv_dir(ip) / f"{name}_tests.yml").is_file():
+            print(f"[SKIP] {name}: chưa có dv/{name}/{name}_tests.yml")
             continue
         if a.suite not in load_tests_yml(ip)["suites"]:
             print(f"[SKIP] {name}: không có suite '{a.suite}'")
@@ -277,7 +285,7 @@ def mutation_extra_env(no_fail_fast: bool) -> dict:
 def cmd_mutate(a) -> int:
     ips = ipgen.discover()
     ip = ips[a.ip]
-    spec = yaml.safe_load((ip.dir / "dv" / "mutants.yml").read_text(encoding="utf-8"))
+    spec = yaml.safe_load((dv_dir(ip) / f"{ip.name}_mutants.yml").read_text(encoding="utf-8"))
     mutants = [m for m in spec["mutants"] if not a.id or m["id"] in a.id]
     sim = a.sim or spec.get("sim", "icarus")
     caught = 0
@@ -285,7 +293,11 @@ def cmd_mutate(a) -> int:
         bspec = spec["benches"][m["bench"]]
         with tempfile.TemporaryDirectory(prefix=f"mut_{a.ip}_{m['id']}_") as td:
             troot = Path(td)
-            shutil.copytree(REPO / "hw", troot / "hw", ignore=shutil.ignore_patterns("vendor", "__pycache__"))
+            for d in ("rtl", "dv", "lint"):
+                shutil.copytree(REPO / d, troot / d, ignore=shutil.ignore_patterns("__pycache__"))
+            (troot / "vendor").symlink_to(REPO / "vendor")      # mã vendor không đổi, không chép
+            for extra in spec.get("copy", []):      # thư mục khác mà test cần (ví dụ ảnh ROM của test mức SoC)
+                shutil.copytree(REPO / extra, troot / extra, ignore=shutil.ignore_patterns("__pycache__"))
             tgt = troot / m["file"]
             src = tgt.read_text(encoding="utf-8")
             if src.count(m["from"]) != 1:
@@ -293,13 +305,20 @@ def cmd_mutate(a) -> int:
                 continue
             tgt.write_text(src.replace(m["from"], m["to"]), encoding="utf-8")
             res = []
+            build_err = False
             for c in m.get("configs", bspec["configs"]):
-                ok, bad, _ = run_one(a.ip, m["bench"], sim, c, bspec["tests"], root=troot,
-                                     build_root=troot / "build", quiet=True,
-                                     extra_env=mutation_extra_env(a.no_fail_fast))
+                ok, bad, fails = run_one(a.ip, m["bench"], sim, c, bspec["tests"], root=troot,
+                                         build_root=troot / "build" / "sim" / a.ip, quiet=True,   # cùng độ sâu thư mục như chạy thường (đường dẫn tương đối của InitFile)
+                                         extra_env=mutation_extra_env(a.no_fail_fast))
                 res.append(f"{c}:{ok}P/{bad}F")
+                if any("build lỗi" in str(f) for f in fails):
+                    build_err = True                # build hỏng KHÔNG phải là test bắt được mutant
+                    break
                 if bad:
                     break                           # đã bắt được, không cần chạy cấu hình còn lại
+            if build_err:
+                print(f"[ERR     ] {m['id']} [{m['bench']}] build mutant lỗi (không tính là bắt được): {m.get('note', '')}")
+                continue
             hit = any(not r.endswith("/0F") for r in res)
             caught += hit
             verdict = "BẮT ĐƯỢC" if hit else "LỌT"

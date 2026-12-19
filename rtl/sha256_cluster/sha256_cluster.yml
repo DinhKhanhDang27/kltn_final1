@@ -1,0 +1,52 @@
+name: sha256_cluster
+version: 0.3.0
+status: draft
+description: >-
+  Cụm SHA-256 (D35, D39): nhận message qua AXI4-Stream hoặc CPU, chia frame video thành đoạn 4 KB
+  (leaf "SVPL" || chunk_idx, D32) phân cho NumCores engine theo vòng tròn, HMAC với keyring 4 slot
+  (ipad/opad tự tính bằng chế độ RAW của engine, bước ngoài tự động, D34), trả kết quả đúng thứ tự
+  qua FIFO kết quả và thanh ghi APB (D33). RTL P4 (D41): ingress, lane, keyring, collect, top; lệnh key thực hiện ngay, không hoãn (D46); đã kiểm chứng (P5).
+top: sha256_cluster
+depends: [apb_pkg, sha256, prim_fifo_sync]
+rtl:
+  - sha256_cluster_pkg.sv
+  - sha256_cluster_reg_pkg.sv
+  - sha256_cluster_reg_top.sv
+  - sha256_cluster_keyring.sv
+  - sha256_cluster_collect.sv
+  - sha256_cluster_ingress.sv
+  - sha256_cluster_lane.sv
+  - sha256_cluster.sv
+parameters:
+  - {name: NumCores, type: int, default: 4, values: [1, 2, 4, 8],
+     desc: "số lane (engine) song song, 1..8 (D27, D39)"}
+  - {name: InFifoDepth, type: int, default: 1024, values: [16, 1024],
+     desc: "độ sâu FIFO vào của mỗi lane (word 36 bit); 1024 = 1 đoạn 4 KB (4 M9K trên FPGA); ASIC đặt nhỏ hơn (TBD-001)"}
+  - {name: ResFifoDepth, type: int, default: 16, values: [4, 16],
+     desc: "độ sâu FIFO kết quả (phần tử res_entry_t)"}
+  - {name: CpuFifoDepth, type: int, default: 16, values: [4, 16],
+     desc: "độ sâu FIFO đường CPU (word + siêu dữ liệu, D41)"}
+  - {name: DoubleBuf, type: bit, default: 1, values: [0, 1],
+     desc: "chuyển cho sha256_engine (D18)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27), dùng chung cho toàn cụm"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: msg, protocol: axis, role: sink, width: 32, prefix: msg_,
+     desc: "message AXI4-Stream 32 bit + msg_tuser_i (frame_id, stream_id, mode, hmac, keyslot) lấy ở beat đầu"}
+  - {name: apb, protocol: apb, role: subordinate, width: 32, prefix: apb_,
+     desc: "thanh ghi APB4 (apb_pkg::apb_req_t/apb_rsp_t), sinh bởi reggen"}
+  - {name: irq, protocol: irq, role: source, prefix: irq_, desc: "ngắt mức: có kết quả hoặc có lỗi"}
+references:
+  - docs/references/standards/NIST.FIPS.180-4.pdf
+  - docs/references/standards/NIST.FIPS.198-1.pdf
+  - docs/references/standards/rfc4231.txt
+  - docs/references/specs/IHI0051B_amba_axi_stream_protocol_spec.pdf
+  - docs/references/specs/IHI0024E_amba_apb_architecture_spec.pdf
+doc: docs/ip/sha256_cluster/sha256_cluster_spec.md
+notes: >-
+  Tạm thời (P3) top là khối thanh ghi sinh tự động sha256_cluster_reg_top vì chưa có top sha256_cluster.
+  Khi làm P4: đổi top thành sha256_cluster; khai báo lại parameters (NumCores 4, InFifoDepth 1024,
+  ResFifoDepth 16, CpuFifoDepth 16, DoubleBuf 1; xem SPEC mục Tham số); depends thêm sha256 và
+  prim_fifo_sync khi chúng được instance; thêm các file rtl của ingress, lane, keyring, collect.

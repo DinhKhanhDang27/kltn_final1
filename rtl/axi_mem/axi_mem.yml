@@ -1,0 +1,22 @@
+name: axi_mem
+version: 0.1.0
+status: draft
+description: >-
+  Bộ nhớ trên chip làm slave AXI4 32 bit: BootROM (ReadOnly = 1) và SRAM (ReadOnly = 0) của SoC. Burst INCR 1…256 beat,
+  đọc và ghi độc lập, thông lượng 1 word/cycle mỗi hướng; WSTRB theo byte; mảng nhớ suy ra M9K trên Cyclone IV E.
+  Ghi vào ROM, burst không phải INCR/size 4 byte trả SLVERR; địa chỉ ngoài vùng trả DECERR.
+top: axi_mem
+rtl:
+  - axi_mem.sv
+parameters:
+  - {name: DepthWords, type: int unsigned, default: 2048, desc: "Số word 32 bit của bộ nhớ, 1…2^22 (kích thước vùng = 4 × DepthWords byte)"}
+  - {name: IdWidth, type: int unsigned, default: 4, desc: "Độ rộng ID AXI; khi nối sau axi_xbar là IdWidth + $clog2(NumMasters) (6 trong SoC)"}
+  - {name: ReadOnly, type: bit, default: 0, desc: "1: ROM, ghi trả SLVERR (vẫn bắt tay đủ AW/W/B) và không có cổng ghi mảng nhớ"}
+  - {name: InitFile, type: string, default: '""', desc: "File hex khởi tạo ($readmemh, một word 32 bit mỗi dòng); rỗng = không khởi tạo"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp; nội dung mảng nhớ không bị reset"}
+interfaces:
+  - {name: s, protocol: axi4, role: sink, prefix: s, desc: "AXI4 slave, địa chỉ và dữ liệu 32 bit"}
+doc: docs/ip/axi_mem/axi_mem_spec.md

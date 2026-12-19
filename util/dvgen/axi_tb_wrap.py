@@ -262,7 +262,7 @@ def gen(max_m: int, max_s: int) -> str:
 
 
 def format_sv(text: str) -> str:
-    """Định dạng bằng verible-verilog-format (hook pre-commit đòi mọi .sv của hw/ đã định dạng). Không có tool: giữ nguyên."""
+    """Định dạng bằng verible-verilog-format (hook pre-commit đòi mọi .sv của rtl/ và dv/ đã định dạng). Không có tool: giữ nguyên."""
     vf = shutil.which("verible-verilog-format") or next(iter(sorted(Path.home().glob("tools/verible*/bin/verible-verilog-format"))), None)
     if not vf:
         return text

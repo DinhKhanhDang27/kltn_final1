@@ -1,0 +1,39 @@
+name: sysctrl
+version: 0.2.0
+status: draft
+description: >-
+  Điều khiển hệ thống (D52, D69): nhận dạng SoC (ID, VERSION, TARGET), trạng thái clock, chế độ boot,
+  nguyên nhân reset, thanh ghi nháp sống qua reset hệ thống, và bộ điều khiển reset gộp bốn nguồn
+  (reset nguồn, watchdog bite, ndmreset của debugger, reset mềm khóa 0xA5), giữ rst_sys_no tối thiểu
+  ResetCycles clock rồi nhả đồng bộ. APB slave, thanh ghi sinh bởi reggen, không có ngắt.
+top: sysctrl
+depends: [apb_pkg]
+rtl:
+  - sysctrl_reg_pkg.sv
+  - sysctrl_reg_top.sv
+  - sysctrl_rstctrl.sv
+  - sysctrl.sv
+parameters:
+  - {name: SocTarget, type: int, default: 0, values: [0, 1],
+     desc: "mục tiêu hiện thực, đọc ở TARGET.target: 0 = FPGA, 1 = ASIC"}
+  - {name: ResetCycles, type: int, default: 16, values: [2, 16, 255],
+     desc: "số clock tối thiểu giữ reset trước bộ đồng bộ nhả; rst_sys_no thấp ResetCycles + 2 clock kể từ cạnh lấy mẫu nguồn cuối (D69); hợp lệ 2..255"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_por_ni, clock: clk_i,
+     desc: "reset nguồn, tích cực mức thấp, bất đồng bộ đặt; nhả PHẢI đồng bộ với clk_i (chip top đồng bộ, ASM-002). Toàn bộ khối thanh ghi và bộ reset chạy trên reset này (D52, D69); reggen sinh cổng rst_ni, nối với rst_por_ni"}
+interfaces:
+  - {name: apb, protocol: apb, role: subordinate, width: 32, prefix: apb_,
+     desc: "thanh ghi APB4 (apb_pkg::apb_req_t/apb_rsp_t), sinh bởi reggen; base 0x4000_6000"}
+  - {name: rst_src, protocol: custom, role: sink,
+     desc: "yêu cầu reset mức: wdt_rst_i (TIMER), ndmreset_i (SYSDBG), cùng clk_i; pll_locked_i, boot_sel_i không đồng bộ (qua 2 FF)"}
+  - {name: rst_sys, protocol: custom, role: source,
+     desc: "rst_sys_no: reset hệ thống tích cực mức thấp cho toàn SoC, nhả đồng bộ với clk_i"}
+references:
+  - docs/references/opensource/opentitan_rstmgr/SPEC.md
+  - docs/references/specs/IHI0024E_amba_apb_architecture_spec.pdf
+doc: docs/ip/sysctrl/sysctrl_spec.md
+notes: >-
+  Không có chuẩn chính thức cho bộ điều khiển reset; kiểm chứng bằng mô hình Python độc lập theo cycle
+  (dv/test_sysctrl.py) và đối chiếu khái niệm với OpenTitan rstmgr (REF-OTRSTMGR-001).

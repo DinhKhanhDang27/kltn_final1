@@ -1,0 +1,41 @@
+# Mutation test cho dma — chạy: make mutate IP=dma [ID="D1 D2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
+sim: icarus
+benches:
+  dma:
+    tests: [test_dm1_basic, test_dm2_partial_last_word, test_dm3_burst_split, test_dm4_backpressure, test_dm5_read_error,
+            test_dm6_zero_len, test_dm7_start_busy_and_irq, test_dm8_registers, test_dm9_reset_midflight]
+    configs: [b16, b5]
+mutants:
+  - {id: D1, bench: dma, file: rtl/dma/dma_engine.sv, note: "không đảo byte",
+     from: "assign msg_tdata_o = {m_rdata_i[7:0], m_rdata_i[15:8], m_rdata_i[23:16], m_rdata_i[31:24]};", to: "assign msg_tdata_o = m_rdata_i;"}
+  - {id: D2, bench: dma, file: rtl/dma/dma_engine.sv, note: "tlast không xét beat cuối của message (đặt ở rlast của mỗi burst)",
+     from: "assign msg_tlast_o = last_msg_beat && m_rlast_i;", to: "assign msg_tlast_o = m_rlast_i;"}
+  - {id: D3, bench: dma, file: rtl/dma/dma_engine.sv, note: "tkeep beat cuối 1 byte sai",
+     from: "2'd1: msg_tkeep_o = 4'b1100;", to: "2'd1: msg_tkeep_o = 4'b0011;"}
+  - {id: D4, bench: dma, file: rtl/dma/dma_engine.sv, note: "độ dài word làm tròn xuống (mất word cuối)",
+     from: "beats_left_q <= (len_i >> 2) + {31'd0, (len_i[1:0] != 2'b00)};", to: "beats_left_q <= (len_i >> 2);"}
+  - {id: D5, bench: dma, file: rtl/dma/dma_engine.sv, note: "last_bytes_q không trừ 1 (tkeep lệch)",
+     from: "last_bytes_q <= len_i[1:0] - 2'd1;", to: "last_bytes_q <= len_i[1:0];"}
+  - {id: D6, bench: dma, file: rtl/dma/dma_engine.sv, note: "burst không giới hạn bởi biên 4 KB",
+     from: "    if (to_4k < n) n = to_4k;\n", to: "    // bỏ giới hạn 4 KB\n"}
+  - {id: D7, bench: dma, file: rtl/dma/dma_engine.sv, note: "burst không giới hạn bởi DmaMaxBurst",
+     from: "    n = 32'(DmaMaxBurst);\n", to: "    n = 32'd16;\n"}
+  - {id: D8, bench: dma, file: rtl/dma/dma_engine.sv, note: "burst không giới hạn bởi số beat còn lại",
+     from: "    if (left < n) n = left;\n", to: "    // bỏ giới hạn số beat còn lại\n"}
+  - {id: D9, bench: dma, file: rtl/dma/dma_engine.sv, note: "RRESP lỗi không đặt err",
+     from: "if (m_rresp_i != 2'b00) err_q <= 1'b1;", to: "if (1'b0) err_q <= 1'b1;"}
+  - {id: D10, bench: dma, file: rtl/dma/dma_engine.sv, note: "địa chỉ burst kế không tăng",
+     from: "addr_q       <= addr_q + 32'd4;", to: "addr_q       <= addr_q;"}
+  - {id: D11, bench: dma, file: rtl/dma/dma_engine.sv, note: "BYTES_DONE đếm sai ở beat cuối",
+     from: "bytes_q      <= bytes_q + ((last_msg_beat) ? 32'(last_bytes_q) + 32'd1 : 32'd4);", to: "bytes_q      <= bytes_q + 32'd4;"}
+  - {id: D12, bench: dma, file: rtl/dma/dma_engine.sv, note: "R không chờ tready (rready không phụ thuộc ready)",
+     from: "assign m_rready_o = (state_q == StData) && msg_tready_i;", to: "assign m_rready_o = (state_q == StData);"}
+  - {id: D13, bench: dma, file: rtl/dma/dma_engine.sv, note: "LEN = 0 không đặt err",
+     from: "              err_q  <= 1'b1;\n", to: "              err_q  <= 1'b0;\n"}
+  - {id: D14, bench: dma, file: rtl/dma/dma_engine.sv, note: "không chờ arready",
+     from: "if (m_arready_i) state_q <= StData;", to: "state_q <= StData;"}
+  - {id: D15, bench: dma, file: rtl/dma/dma_engine.sv, note: "tuser không được chốt",
+     from: "tuser_q <= tuser_i;", to: "tuser_q <= '0;"}
+  - {id: D16, bench: dma, file: rtl/dma/dma.sv, note: "irq không xét INTR_ENABLE",
+     from: "assign irq_o = reg2hw.intr_state_done & reg2hw.intr_enable_done;", to: "assign irq_o = reg2hw.intr_state_done;"}

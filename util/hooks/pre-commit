@@ -11,7 +11,7 @@ while read -r f; do
   [ -z "$f" ] && continue
   case "$f" in build/*|*/sim_build*|*.vvp|*/output_files/*|*/db/*|*/incremental_db/*)
     echo "[hook] không commit file build: $f"; fail=1;; esac
-  if [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 5000000 ] && [[ "$f" != hw/vendor/* ]]; then
+  if [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 5000000 ] && [[ "$f" != vendor/* ]]; then
     echo "[hook] file > 5 MB: $f"; fail=1; fi
 done <<< "$staged"
 
@@ -20,14 +20,14 @@ python3 util/ipgen/ipgen.py check >/dev/null || { python3 util/ipgen/ipgen.py ch
 
 # 3. RTL của đồ án: định dạng Verible + AUTO đã mở rộng
 VF=$(command -v verible-verilog-format || ls "$HOME"/tools/verible*/bin/verible-verilog-format | head -1)
-for f in $(grep -E '^hw/(ip|top|chip|prim)/.*\.(sv|svh)$' <<< "$staged"); do
+for f in $(grep -E '^(rtl|dv)/.*\.(sv|svh)$' <<< "$staged"); do
   [ -f "$f" ] || continue
   "$VF" --verify "$f" >/dev/null 2>&1 || { echo "[hook] chưa định dạng: $f (make lint FIX=1)"; fail=1; }
   if grep -q '/\*AUTO' "$f"; then util/vauto.sh --check "$f" >/dev/null || { echo "[hook] AUTO chưa mở rộng: $f (util/vauto.sh $f)"; fail=1; }; fi
 done
 
-# 4. SPEC.md đổi thì SPEC.pdf phải được sinh lại trong cùng commit
-for f in $(grep -E '(^|/)SPEC\.md$' <<< "$staged"); do
+# 4. <tên>_spec.md (hoặc SPEC.md) đổi thì file .pdf cùng tên phải được sinh lại trong cùng commit
+for f in $(grep -E '(^|/)(SPEC|[a-z0-9_]+_spec)\.md$' <<< "$staged"); do
   grep -qx "${f%.md}.pdf" <<< "$staged" || { echo "[hook] $f đổi nhưng ${f%.md}.pdf chưa sinh lại (make docs)"; fail=1; }
 done
 

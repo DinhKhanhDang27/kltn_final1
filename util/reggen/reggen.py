@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""reggen — sinh khối thanh ghi từ data/<ip>_regs.yml (D25, D33). Mọi đầu ra đều được SINH RA, không sửa tay.
+"""reggen — sinh khối thanh ghi từ rtl/<ip>/<ip>_regs.yml (D25, D33, D105). Mọi đầu ra đều được SINH RA, không sửa tay.
 
-Đầu ra (trong thư mục IP):
-  rtl/<ip>_reg_pkg.sv   kiểu <ip>_reg2hw_t / <ip>_hw2reg_t, hằng offset
-  rtl/<ip>_reg_top.sv   APB4 Completer (apb_pkg::apb_req_t/apb_rsp_t), 0 wait state
-  sw/<ip>_regs.h        offset, mask, shift cho firmware
-  doc/SPEC.md           bảng thanh ghi được ghi vào giữa hai dấu mốc
+Đầu ra (RTL cạnh file nguồn, phần còn lại dưới gốc repo hoặc --outdir):
+  rtl/<ip>/<ip>_reg_pkg.sv   kiểu <ip>_reg2hw_t / <ip>_hw2reg_t, hằng offset
+  rtl/<ip>/<ip>_reg_top.sv   APB4 Completer (apb_pkg::apb_req_t/apb_rsp_t), 0 wait state
+  sw/include/<ip>_regs.h     offset, mask, shift cho firmware
+  docs/ip/<ip>/<ip>_spec.md  bảng thanh ghi được ghi vào giữa hai dấu mốc
                         <!-- BEGIN GENERATED: regs --> … <!-- END GENERATED: regs -->
 
 Hành vi APB của <ip>_reg_top:
@@ -22,7 +22,7 @@ Hành vi APB của <ip>_reg_top:
   - hw_re: xung reg2hw.<reg>_re 1 cycle sau lần đọc hợp lệ (dữ liệu đọc là giá trị TRƯỚC xung, vd. pop FIFO).
 
 Dùng:
-  reggen.py gen  <regs.yml> [--outdir DIR]    sinh file
+  reggen.py gen  <regs.yml> [--outdir ROOT]   sinh file (ROOT thay gốc repo cho header C và spec)
   reggen.py tbw  <regs.yml> --outdir DIR      sinh thêm wrapper cổng phẳng + layout JSON (chỉ cho testbench)
 """
 from __future__ import annotations
@@ -428,7 +428,7 @@ def gen_header(m: Model) -> str:
 
 def gen_md(m: Model) -> str:
     acc = {"rw": "RW", "ro": "RO", "wo": "WO", "w1c": "W1C", "w1p": "W1P"}
-    out = [BEGIN, f"*Bảng sinh tự động từ `data/{m.name}_regs.yml` bởi `util/reggen/reggen.py` — không sửa tay.*", "",
+    out = [BEGIN, f"*Bảng sinh tự động từ `rtl/{m.name}/{m.name}_regs.yml` bởi `util/reggen/reggen.py` — không sửa tay.*", "",
            "| Offset | Thanh ghi | Mô tả |", "|---|---|---|"]
     out += [f"| `0x{r.offset:03x}` | `{r.name}` | {r.desc}{' (đọc tạo xung `_re`)' if r.hw_re else ''} |" for r in m.regs]
     out += ["", "| Thanh ghi | Field | Bit | Quyền | Reset | Mô tả |", "|---|---|---|---|---|---|"]
@@ -442,7 +442,7 @@ def gen_md(m: Model) -> str:
 
 def splice_md(text: str, table: str) -> str:
     if BEGIN not in text or END not in text:
-        raise ReggenError(f"SPEC.md thiếu dấu mốc {BEGIN} … {END}")
+        raise ReggenError(f"file spec thiếu dấu mốc {BEGIN} … {END}")
     a, rest = text.split(BEGIN, 1)
     _, b = rest.split(END, 1)
     return a + table + b
@@ -460,14 +460,16 @@ def verible_format(sv: str) -> str:
     return r.stdout
 
 
-def outputs(regs_yml: Path, ipdir: Path | None = None) -> dict[Path, str]:
-    """Mọi file sinh ra cho một IP: {đường dẫn: nội dung}."""
+def outputs(regs_yml: Path, root: Path | None = None) -> dict[Path, str]:
+    """Mọi file sinh ra cho một IP: {đường dẫn: nội dung}. File RTL nằm cạnh regs_yml; header C và bảng trong
+    spec nằm dưới `root` (gốc repo): sw/include/<ip>_regs.h, docs/ip/<ip>/<ip>_spec.md."""
     m = load(regs_yml)
-    ipdir = ipdir or Path(regs_yml).resolve().parent.parent
-    out = {ipdir / "rtl" / f"{m.name}_reg_pkg.sv": verible_format(gen_pkg(m)),
-           ipdir / "rtl" / f"{m.name}_reg_top.sv": verible_format(gen_top(m)),
-           ipdir / "sw" / f"{m.name}_regs.h": gen_header(m)}
-    spec = ipdir / "doc" / "SPEC.md"
+    rtl = Path(regs_yml).resolve().parent
+    root = Path(root) if root else REPO
+    out = {rtl / f"{m.name}_reg_pkg.sv": verible_format(gen_pkg(m)),
+           rtl / f"{m.name}_reg_top.sv": verible_format(gen_top(m)),
+           root / "sw" / "include" / f"{m.name}_regs.h": gen_header(m)}
+    spec = root / "docs" / "ip" / m.name / f"{m.name}_spec.md"
     if spec.is_file() and BEGIN in spec.read_text(encoding="utf-8"):
         out[spec] = splice_md(spec.read_text(encoding="utf-8"), gen_md(m))
     return out

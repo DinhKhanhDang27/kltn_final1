@@ -1,0 +1,19 @@
+name: prim_arb_rr
+version: 0.1.0
+status: draft
+kind: prim
+description: >-
+  Bộ phân xử round-robin N bên, đầu ra tổ hợp, có khóa quyền (lock) và xác nhận (ack). Dùng cho AW/AR của
+  từng slave và R/B của từng master trong axi_xbar (D93); DMA và intmap có thể dùng lại.
+top: prim_arb_rr
+rtl:
+  - prim_arb_rr.sv
+parameters:
+  - {name: N, type: int unsigned, default: 4, desc: "Số bên yêu cầu, 1…64"}
+clocks:
+  - {name: clk_i, desc: "clock đồng bộ duy nhất"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp (chỉ con trỏ last_q)"}
+interfaces:
+  - {name: arb, protocol: custom, role: sink, prefix: req, desc: "req_i/lock_i/ack_i vào; gnt_o/idx_o/vld_o ra"}
+doc: docs/ip/prim_arb_rr/prim_arb_rr_spec.md

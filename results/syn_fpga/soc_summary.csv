@@ -1,0 +1,4 @@
+time,commit,design,top,params,device,quartus,clk_sys_mhz,le,registers,memory_bits,m9k,mult9,fmax_clk_sys_slow85c_mhz,setup_slack_slow85c_ns,cmd
+2026-12-19T09:29:43+07:00,96d02b4-dirty,soc_40_dev,chip_de2115,"ClkMult=4,ClkDiv=5,rom=rom_dev.hex",EP4CE115F29C7,24.1std.0 Build 1077,40.0,39670,19339,810240,111,2,43.87,2.206,fpga/de2-115/synth_soc/run.sh
+2026-12-19T09:43:18+07:00,96d02b4-dirty,soc_40_dev,chip_de2115,"ClkMult=4,ClkDiv=5,rom=rom_dev.hex",EP4CE115F29C7,24.1std.0 Build 1077,40.0,39670,19339,810240,111,2,43.87,2.206,fpga/de2-115/synth_soc/run.sh
+2026-12-19T09:57:34+07:00,96d02b4-dirty,soc_40_demo,chip_de2115,"ClkMult=4,ClkDiv=5,rom=rom_demo.hex",EP4CE115F29C7,24.1std.0 Build 1077,40.0,39670,19339,810240,111,2,43.87,2.206,fpga/de2-115/synth_soc/run.sh

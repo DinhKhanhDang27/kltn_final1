@@ -1,0 +1,21 @@
+name: prim_fifo_sync
+version: 0.1.0
+status: verified
+kind: prim
+description: >-
+  FIFO đồng bộ một clock, first-word-fall-through, valid/ready, xóa đồng bộ. Bộ nhớ có địa chỉ đọc
+  đăng ký để Quartus suy ra khối M9K. Dùng làm FIFO vào của lane sha256_cluster và FIFO kết quả (D39).
+top: prim_fifo_sync
+rtl:
+  - prim_fifo_sync.sv
+parameters:
+  - {name: Width, type: int unsigned, default: 32, desc: "Độ rộng một phần tử (bit)"}
+  - {name: Depth, type: int unsigned, default: 16, desc: "Số phần tử; lũy thừa của 2, >= 2"}
+clocks:
+  - {name: clk_i, desc: "clock đồng bộ duy nhất"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp (chỉ các con trỏ)"}
+interfaces:
+  - {name: w, protocol: custom, role: sink, prefix: w, desc: "ghi valid/ready (wvalid_i, wready_o, wdata_i)"}
+  - {name: r, protocol: custom, role: source, prefix: r, desc: "đọc valid/ready FWFT (rvalid_o, rready_i, rdata_o)"}
+doc: docs/ip/prim_fifo_sync/prim_fifo_sync_spec.md

@@ -1,0 +1,180 @@
+# Mutation test cho IP sysctrl (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sysctrl
+# Mỗi mutant phải làm ít nhất một test FAIL (cấu hình n16 trước, rồi n2/n255 nếu chưa bắt được).
+# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
+sim: icarus
+benches:
+  sysctrl:
+    tests: [test_reset_values_and_id, test_por_hold_and_release, test_wdt_reset, test_ndmreset,
+            test_soft_reset_key, test_multi_cause, test_cause_w1c, test_scratch_retention,
+            test_boot_pll_sync, test_source_during_reset, test_source_held_and_por_in_reset,
+            test_glitch_on_sources, test_random_vs_model, test_cpu_hold]
+    configs: [n16, n2]
+mutants:
+  - id: M1
+    bench: sysctrl
+    note: "bỏ một tầng đồng bộ nhả (sync2 lấy thẳng cnt==0): rst_sys_no nhả sớm 1 clock"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "sync2_d = sync1_q;"
+    to:   "sync2_d = (cnt_q == '0);"
+  - id: M2
+    bench: sysctrl
+    note: "nạp bộ đếm ResetCycles - 1: reset ngắn đi 1 clock"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "localparam logic [CntW-1:0] CntInit = CntW'(ResetCycles);"
+    to:   "localparam logic [CntW-1:0] CntInit = CntW'(ResetCycles - 1);"
+  - id: M3
+    bench: sysctrl
+    note: "nguồn đến lúc đang giữ reset (bộ đếm khác 0) bị bỏ qua, không nạp lại"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "if (rst_req_i) begin"
+    to:   "if (rst_req_i && cnt_q == '0) begin"
+  - id: M4
+    bench: sysctrl
+    note: "yêu cầu không xóa sync2: nguồn đến khi rst_sys_no đang cao không hạ được reset"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "      cnt_d = CntInit;\n    end else begin"
+    to:   "      cnt_d = CntInit;\n      sync2_d = sync2_q;\n    end else begin"
+  - id: M5
+    bench: sysctrl
+    note: "cause wdt đặt bởi ndmreset_i thay vì wdt_rst_i"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.reset_cause_wdt_set   = wdt_rst_i;"
+    to:   "hw2reg.reset_cause_wdt_set   = ndmreset_i;"
+  - id: M6
+    bench: sysctrl
+    note: "so khóa reset mềm chỉ 4 bit thấp"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "(reg2hw.soft_reset_key == SoftResetKey)"
+    to:   "(reg2hw.soft_reset_key[3:0] == SoftResetKey[3:0])"
+  - id: M7
+    bench: sysctrl
+    note: "bỏ xung qe: khóa 0xA5 lưu trong thanh ghi kích reset mãi"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "reg2hw.soft_reset_key_qe && (reg2hw.soft_reset_key == SoftResetKey)"
+    to:   "(reg2hw.soft_reset_key == SoftResetKey)"
+  - id: M8
+    bench: sysctrl
+    note: "wdt_rst_i không nằm trong yêu cầu reset (cause vẫn đặt)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "assign rst_req = wdt_rst_i | ndmreset_i | sw_rst_req;"
+    to:   "assign rst_req = ndmreset_i | sw_rst_req;"
+  - id: M9
+    bench: sysctrl
+    note: "ndmreset_i không đặt bit cause dm"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.reset_cause_dm_set    = ndmreset_i;"
+    to:   "hw2reg.reset_cause_dm_set    = 1'b0;"
+  - id: M10
+    bench: sysctrl
+    note: "reset mềm không đặt bit cause sw"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.reset_cause_sw_set    = sw_rst_req;"
+    to:   "hw2reg.reset_cause_sw_set    = 1'b0;"
+  - id: M11
+    bench: sysctrl
+    note: "bit por của RESET_CAUSE có giá trị reset 0"
+    file: rtl/sysctrl/sysctrl_reg_top.sv
+    from: "if (!rst_ni) reset_cause_por_q <= 1'h1;"
+    to:   "if (!rst_ni) reset_cause_por_q <= 1'h0;"
+  - id: M12
+    bench: sysctrl
+    note: "khối thanh ghi chạy trên rst_sys_no thay vì rst_por_ni: cause và scratch mất sau reset hệ thống"
+    file: rtl/sysctrl/sysctrl.sv
+    from: ".rst_ni(rst_por_ni),"
+    to:   ".rst_ni(rst_sys_no),"
+  - id: M13
+    bench: sysctrl
+    note: "boot_sel_i chỉ qua 1 FF"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "boot_sync_q <= {boot_sync_q[0], boot_sel_i};"
+    to:   "boot_sync_q <= {boot_sel_i, boot_sel_i};"
+  - id: M14
+    bench: sysctrl
+    note: "CLK_STATUS lấy tầng đồng bộ đầu (sớm 1 clock)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.clk_status_pll_locked = pll_sync_q[1];"
+    to:   "hw2reg.clk_status_pll_locked = pll_sync_q[0];"
+  - id: M15
+    bench: sysctrl
+    note: "bộ đồng bộ nhả có giá trị reset 1: rst_sys_no cao khi rst_por_ni thấp"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "      sync2_q <= 1'b0;\n    end else begin"
+    to:   "      sync2_q <= 1'b1;\n    end else begin"
+  - id: M16
+    bench: sysctrl
+    note: "TARGET.target đảo"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.target_target         = 1'(SocTarget);"
+    to:   "hw2reg.target_target         = 1'(!SocTarget);"
+  - id: M17
+    bench: sysctrl
+    note: "ID sai một chữ số"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "32'h5359_5343;"
+    to:   "32'h5359_5344;"
+  - id: M18
+    bench: sysctrl
+    note: "TARGET.reset_cycles báo ResetCycles - 1"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.target_reset_cycles   = 8'(ResetCycles);"
+    to:   "hw2reg.target_reset_cycles   = 8'(ResetCycles - 1);"
+  - id: M19
+    bench: sysctrl
+    note: "bộ đếm kẹt ở 1: không bao giờ nhả"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "if (cnt_q != '0) cnt_d = cnt_q - CntW'(1);"
+    to:   "if (cnt_q > CntW'(1)) cnt_d = cnt_q - CntW'(1);"
+  - id: M20
+    bench: sysctrl
+    note: "tầng đồng bộ 1 lên sớm 1 clock (dùng cnt_d)"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "sync1_d = (cnt_q == '0);"
+    to:   "sync1_d = (cnt_d == '0);"
+  - id: M21
+    bench: sysctrl
+    note: "ndmreset_i không nằm trong yêu cầu reset (cause vẫn đặt)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "assign rst_req = wdt_rst_i | ndmreset_i | sw_rst_req;"
+    to:   "assign rst_req = wdt_rst_i | sw_rst_req;"
+  - id: M22
+    bench: sysctrl
+    note: "khóa sai cũng đặt cause sw (dùng qe thay vì sw_rst_req)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "hw2reg.reset_cause_sw_set    = sw_rst_req;"
+    to:   "hw2reg.reset_cause_sw_set    = reg2hw.soft_reset_key_qe;"
+  - id: M23
+    bench: sysctrl
+    note: "VERSION.major = 0"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "localparam logic [7:0] VerMajor = 8'd1;"
+    to:   "localparam logic [7:0] VerMajor = 8'd0;"
+  - id: M24
+    bench: sysctrl
+    note: "por không nạp bộ đếm (reset về 0): sau reset nguồn nhả sớm"
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: "      cnt_q   <= CntInit;\n"
+    to:   "      cnt_q   <= '0;\n"
+  - id: M25
+    bench: sysctrl
+    note: "pll_locked_i đồng bộ sai thứ tự (tầng 2 lấy chân)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "pll_sync_q  <= {pll_sync_q[0], pll_locked_i};"
+    to:   "pll_sync_q  <= {pll_locked_i, pll_sync_q[0]};"
+  - id: M26
+    bench: sysctrl
+    note: "rst_cpu_no bỏ qua hold (chỉ theo rst_sys_no)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no;"
+  - id: M27
+    bench: sysctrl
+    note: "rst_cpu_no hold sai cực tính"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no & reg2hw.cpu_ctrl_hold;"
+  - id: M28
+    bench: sysctrl
+    note: "rst_cpu_no dùng OR thay vì AND (CPU không bị reset hệ thống)"
+    file: rtl/sysctrl/sysctrl.sv
+    from: "assign rst_cpu_no = rst_sys_no & ~reg2hw.cpu_ctrl_hold;"
+    to:   "assign rst_cpu_no = rst_sys_no | ~reg2hw.cpu_ctrl_hold;"

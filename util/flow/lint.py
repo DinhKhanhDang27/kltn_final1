@@ -5,9 +5,9 @@
 
 Với mỗi IP (mặc định: mọi IP có manifest):
   1. Verilator --lint-only -Wall trên danh sách file đã resolve (ipgen), top = module top trong manifest.
-     Waiver: hw/<loại>/<ip>/lint/<ip>.vlt (file cấu hình Verilator, mỗi dòng waiver phải có comment lý do).
+     Waiver: lint/<ip>.vlt (file cấu hình Verilator, mỗi dòng waiver phải có comment lý do).
      1b. iverilog -g2012 elaborate (bắt lỗi Verilator bỏ qua, vd. dùng tín hiệu trước khi khai báo).
-  2. Verible lint (luật lowRISC: hw/vendor/ibex/vendor/lowrisc_ip/lint/tools/veriblelint/
+  2. Verible lint (luật lowRISC: vendor/ibex/vendor/lowrisc_ip/lint/tools/veriblelint/
      lowrisc-styleguide.rules.verible_lint) trên file RTL của chính IP. Waiver: lint/<ip>.vbw.
   3. Định dạng: verible-verilog-format --verify (mặc định, giống lowRISC). --fix-format để sửa tại chỗ.
 Exit 1 nếu có cảnh báo/lỗi chưa được waive.
@@ -25,7 +25,11 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "util" / "ipgen"))
 import ipgen  # noqa: E402
 
-RULES = REPO / "hw/vendor/ibex/vendor/lowrisc_ip/lint/tools/veriblelint/lowrisc-styleguide.rules.verible_lint"
+RULES = REPO / "vendor/ibex/vendor/lowrisc_ip/lint/tools/veriblelint/lowrisc-styleguide.rules.verible_lint"
+
+
+LINT_DIR = REPO / "lint"
+VENDOR = REPO / "vendor"
 
 
 def verible(tool: str) -> str:
@@ -45,7 +49,7 @@ def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
     own = [ip.dir / f for f in ip.data["rtl"]]
     ok = True
     # 1. Verilator
-    vlt = sorted((ip.dir / "lint").glob("*.vlt"))
+    vlt = sorted(LINT_DIR.glob(f"{ip.name}.vlt"))
     cmd = ["verilator", "--lint-only", "-Wall", "--top-module", ip.data["top"]]
     cmd += [f"-I{p}" for p in incs] + [str(p) for p in vlt] + [str(p) for p in files]
     rc, out = run(cmd)
@@ -58,7 +62,7 @@ def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
     if is_pkg:
         # Icarus cần ít nhất một module; package được kiểm khi IP dùng nó elaborate
         print("  [SKIP] iverilog elaborate (IP chỉ gồm package)")
-    elif ip.data.get("vendor_f"):
+    elif ip.data.get("vendor_f") or any(VENDOR in p.parents for p in files):
         # Mã vendor (Ibex) dùng cú pháp SystemVerilog mà Icarus không hỗ trợ (D84); Verilator đã elaborate đủ
         print("  [SKIP] iverilog elaborate (IP có mã vendor dùng SystemVerilog Icarus không hỗ trợ)")
     else:
@@ -69,7 +73,7 @@ def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
         if rc:
             ok = False; print("    " + "\n    ".join(errs or out.splitlines()[-5:]))
     # 2. Verible lint
-    vbw = sorted((ip.dir / "lint").glob("*.vbw"))
+    vbw = sorted(LINT_DIR.glob(f"{ip.name}.vbw"))
     cmd = [verible("verible-verilog-lint"), f"--rules_config={RULES}"]
     if vbw:
         cmd.append("--waiver_files=" + ",".join(str(p) for p in vbw))

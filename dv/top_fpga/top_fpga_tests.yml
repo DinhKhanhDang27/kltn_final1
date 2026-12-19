@@ -1,0 +1,34 @@
+# Cấu hình test mức SoC của top_fpga — chạy: make sim IP=top_fpga [SUITE=smoke|regress|full] [TEST="..."]
+# Chỉ Verilator (Ibex vendor không chạy trên Icarus). Firmware mô phỏng dựng trước bằng
+#   make -C fw OUT=$PWD/build/fw_sim BAUD=1562500   (NCO = 32768: 32 chu kỳ clk mỗi bit UART)
+# InitFile là đường dẫn tương đối so với thư mục chạy của simflow (build/sim/top_fpga/<bench>/<sim>_<cfg>).
+benches:
+  dev:
+    toplevel: top_fpga
+    module: test_top_dev
+    verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
+    configs:
+      n4: {RomInit: '"../../../../../build/fw_sim/rom_dev.hex"', NumCores: 4}
+  dbg:
+    toplevel: top_fpga
+    module: test_dbg
+    verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
+    configs:
+      n4: {RomInit: '"../../../../../build/fw_sim/rom_dev.hex"', NumCores: 1}
+  demo:
+    toplevel: top_fpga
+    module: test_top_demo
+    verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
+    configs:
+      n4: {RomInit: '"../../../../../build/fw_sim/rom_demo.hex"', NumCores: 4}
+suites:
+  dbg:
+    - {bench: dbg, sims: [verilator], configs: all, tests: all}
+  smoke:
+    - {bench: dev, sims: [verilator], configs: [n4], tests: [test_ts1_banner]}
+  regress:
+    - {bench: dev, sims: [verilator], configs: all, tests: all}
+    - {bench: demo, sims: [verilator], configs: all, tests: all}
+  full:
+    - {bench: dev, sims: [verilator], configs: all, tests: all}
+    - {bench: demo, sims: [verilator], configs: all, tests: all}

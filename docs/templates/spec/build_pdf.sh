@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sinh SPEC.pdf từ SPEC.md theo template chuẩn của đồ án (Pandoc → Typst).
-# Dùng: bash docs/templates/spec/build_pdf.sh <đường/dẫn/SPEC.md> [...]
-#   → tạo <đường/dẫn/SPEC.pdf> ngay cạnh file .md (cùng tên, đuôi .pdf)
+# Sinh <tên>_spec.pdf từ <tên>_spec.md (hoặc SPEC.pdf từ SPEC.md của mã tham khảo/vendor) theo template chuẩn của đồ án (Pandoc → Typst).
+# Dùng: bash docs/templates/spec/build_pdf.sh <đường/dẫn/<tên>_spec.md> [...]
+#   → tạo <đường/dẫn/<tên>_spec.pdf> ngay cạnh file .md (cùng tên, đuôi .pdf)
 # Yêu cầu: pandoc + typst trong env soc (source env.sh). Ảnh trong .md dùng đường dẫn
 # tương đối so với file .md (SVG/PNG/JPG đều được).
 set -euo pipefail

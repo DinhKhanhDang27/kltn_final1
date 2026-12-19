@@ -1,0 +1,22 @@
+name: chip_de2115
+version: 0.1.0
+status: draft
+kind: top
+description: >-
+  Top theo board DE2-115 (D59): PLL clk_sys từ CLOCK_50, đồng bộ reset nguồn từ KEY[0] và PLL locked, ánh xạ UART,
+  GPIO (SW, KEY, LEDR, LEDG) và boot_sel (SW[17]) vào top_fpga. Chỉ dùng cho FPGA.
+top: chip_de2115
+depends: [top_fpga]
+rtl:
+  - chip_pll.sv
+  - chip_de2115.sv
+parameters:
+  - {name: ClkMult, type: int unsigned, default: 4, desc: "Hệ số nhân PLL (clk_sys = 50 MHz × ClkMult / ClkDiv)"}
+  - {name: ClkDiv, type: int unsigned, default: 5, desc: "Hệ số chia PLL"}
+  - {name: RomWords, type: int unsigned, default: 4096, desc: "Số word BootROM"}
+  - {name: RomInit, type: string, default: '""', desc: "File hex khởi tạo BootROM"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "CLOCK_50 của board (tên cổng thật là CLOCK_50, theo manual)"}
+interfaces:
+  - {name: board, protocol: custom, role: custom, desc: "Chân board DE2-115: CLOCK_50, KEY, SW, LEDR, LEDG, UART_RXD, UART_TXD"}
+doc: docs/ip/chip_de2115/chip_de2115_spec.md

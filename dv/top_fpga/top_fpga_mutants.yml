@@ -1,0 +1,37 @@
+# Mutation test cho top_fpga (phần nối dây của đồ án: bản đồ địa chỉ, slot APB, ngắt, reset/boot) — make mutate IP=top_fpga
+# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6). Chỉ Verilator (Ibex không dùng được với Icarus).
+# Test chọn theo bench: dev = ROM chỉ có bootloader (nạp qua UART), demo = ROM có selftest nhúng.
+sim: verilator
+copy: [build/fw_sim, sw/pc_app]   # ảnh ROM (RomInit tương đối so với thư mục chạy) và thư viện giao thức nạp của test
+benches:
+  dev:
+    tests: [test_ts1_banner, test_ts4_bad_magic]
+    configs: [n4]
+  demo:
+    tests: [test_ts5_embedded_app, test_ts6_sw17_stays_in_loader]
+    configs: [n4]
+mutants:
+  - {id: S1, bench: dev, file: rtl/top_fpga/top_fpga.sv, note: "vùng APB đặt sai chỗ (0x4100_0000)",
+     from: "    32'h4000_0000,  // S3 APB\n", to: "    32'h4100_0000,  // S3 APB\n"}
+  - {id: S2, bench: dev, file: rtl/top_fpga/top_fpga.sv, note: "SRAM đặt sai chỗ (0x1100_0000): ngăn xếp bootloader mất",
+     from: "    32'h1000_0000,  // S1 SRAM\n", to: "    32'h1100_0000,  // S1 SRAM\n"}
+  - {id: S3, bench: dev, file: rtl/top_fpga/top_fpga.sv, note: "uart_rx không nối (luôn 1)",
+     from: "      .uart_rx_i  (uart_rx_i)\n", to: "      .uart_rx_i  (1'b1)\n"}
+  - {id: S4, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "boot_sel_i không nối (luôn 0)",
+     from: "      .boot_sel_i  (boot_sel_i)\n", to: "      .boot_sel_i  (1'b0)\n"}
+  - {id: S5, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "cluster nối nhầm slot APB 6 (trùng SYSCTRL)",
+     from: "      .apb_req_i  (apb_req[7])\n", to: "      .apb_req_i  (apb_req[6])\n"}
+  - {id: S6, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "TIMER nối nhầm slot APB 3",
+     from: "      .apb_req_i  (apb_req[2]),   // Templated\n", to: "      .apb_req_i  (apb_req[3]),   // Templated\n"}
+  - {id: S7, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "ngắt DMA và SHA đổi chỗ trong intmap",
+     from: "{8'b0, irq_dma, irq_sha, 2'b0,", to: "{8'b0, irq_sha, irq_dma, 2'b0,"}
+  - {id: S8, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "ngắt TIMER không vào intmap",
+     from: "2'b0, irq_timer_ev, irq_gpio, irq_uart}", to: "2'b0, 1'b0, irq_gpio, irq_uart}"}
+  - {id: S9, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "thanh ghi DMA đặt sai chỗ (0x5002_0000)",
+     from: "    32'h5001_0000,  // S4 DMA\n", to: "    32'h5002_0000,  // S4 DMA\n"}
+  # S10 (DMA đọc luôn burst 1 beat: arlen = 0) đã thử: LỌT. Mutant tương đương về chức năng ở mức SoC (chỉ chậm hơn, digest
+  # vẫn đúng); độ dài burst của DMA được kiểm ở dv/mutants.yml của IP dma, không kiểm ở mức SoC.
+  - {id: S11, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "irq_software của Ibex không nối (dòng AUTOINST)",
+     from: "      .irq_software_i  (irq_software),   // Templated", to: "      .irq_software_i  (1'b0),   // Templated"}
+  - {id: S12, bench: demo, file: rtl/top_fpga/top_fpga.sv, note: "irq_timer của Ibex không nối",
+     from: "      .irq_timer_i  (irq_timer),   // Templated", to: "      .irq_timer_i  (1'b0),   // Templated"}

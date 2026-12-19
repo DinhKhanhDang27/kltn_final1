@@ -19,15 +19,19 @@ make hooks             # cài pre-commit hook
 
 | Thư mục | Nội dung |
 |---|---|
-| `hw/ip/<ip>/` | Một IP là một thư mục: `<ip>.yml` (manifest, **nguồn duy nhất**), `<ip>.f` (sinh tự động), `rtl/`, `dv/` (test, `tests.yml`, `mutants.yml`), `lint/`, `syn/`, `doc/`, `data/` |
-| `hw/dv/` | Thành phần kiểm chứng dùng chung (`common/`: mô hình SHA-256, đọc vector NIST) và bộ đo cho mã tham khảo (`ref/`) |
-| `hw/vendor/` | Mã của bên thứ ba, giữ nguyên upstream (Ibex), mỗi thư mục có `SPEC.md` |
-| `sw/` | Phần mềm bare-metal (baseline SHA-256 trên Ibex) |
+| `rtl/<ip>/` | RTL của một IP (mọi loại: ip, prim, top; trường `kind` trong manifest): `<ip>.yml` (manifest, **nguồn duy nhất**), `<ip>.f` (sinh tự động), các `*.sv` phẳng, `<ip>_regs.yml` (nguồn thanh ghi) và `<ip>_reg_{pkg,top}.sv` (sinh) |
+| `dv/<ip>/` | Kiểm chứng của IP: `<ip>_tests.yml`, `<ip>_mutants.yml`, `test_*.py`, testbench, dữ liệu test |
+| `dv/common/`, `dv/ref/` | Thành phần kiểm chứng dùng chung (mô hình SHA-256, đọc vector NIST) và bộ đo cho mã tham khảo |
+| `lint/` | Waiver lint, mỗi file tên theo IP (`<ip>.vlt`, `<ip>.vbw`) |
+| `docs/ip/<ip>/` | Đặc tả khối `<ip>_spec.md` + `.pdf` và các sơ đồ `<ip>_*.dgm.yml` (kèm `.svg`, `.drawio`, `.png` sinh ra) |
+| `docs/system/` | Đặc tả mức SoC và boot: `soc_spec.md/.pdf`, `boot_spec.md/.pdf`, sơ đồ `soc_*`, `boot_*` |
+| `vendor/` | Mã của bên thứ ba, giữ nguyên upstream (Ibex), mỗi thư mục có `SPEC.md` |
+| `sw/` | Phần mềm: `include/<ip>_regs.h` (sinh bởi reggen), ứng dụng PC, baseline SHA-256 trên Ibex |
 | `fpga/de2-115/` | Bảng chân DE2-115, flow Quartus, so sánh tổng hợp cùng điều kiện |
 | `results/` | Kết quả đo (mô phỏng, tổng hợp) kèm commit, phiên bản tool, lệnh |
 | `util/` | `ipgen/` (manifest → `.f`, `.dir-locals.el`), `flow/` (sim, lint, mutation), `vauto.sh` (Emacs AUTO), hook |
 | `tools/versions.yml` | Phiên bản tool được cố định |
-| `docs/` | Spec SoC, guideline, template, tài liệu tham khảo, đề xuất |
+| `docs/` | Đặc tả (`ip/`, `system/`), guideline, template, tài liệu tham khảo, đề xuất |
 | `notes/` | Nhật ký dự án: tổng quan, quyết định (D1…), câu hỏi mở, biên bản từng phiên |
 
 ## Quy tắc

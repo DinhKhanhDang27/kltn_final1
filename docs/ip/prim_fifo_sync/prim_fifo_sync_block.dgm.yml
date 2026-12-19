@@ -1,0 +1,28 @@
+# Nguồn sơ đồ khối của prim_fifo_sync (D82). Sinh hình: make diagrams F=docs/ip/prim_fifo_sync/prim_fifo_sync_block.dgm.yml
+diagram:
+  id: prim_fifo_sync_block
+  title: "Sơ đồ khối prim_fifo_sync"
+  desc: "Bên ghi đưa wdata_i vào bộ nhớ mem_q và wvalid_i vào bộ con trỏ; bộ con trỏ đánh địa chỉ ghi và đọc cho mem_q, tạo wready_o và depth_o. wptr_vis_q là con trỏ ghi trễ một cycle; so sánh với con trỏ đọc cho rvalid_o. mem_q cho rdata_o qua thanh ghi đầu ra. Tín hiệu clr_i xóa mọi con trỏ."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "prim_fifo_sync (Width, Depth)", class: ip}
+nodes:
+  - {id: wr, label: "Bên ghi", class: ext, ports: [{id: v, side: east, label: "wvalid_i"}, {id: d, side: east, label: "wdata_i"}, {id: rdy, side: east, label: "wready_o"}]}
+  - {id: clr, label: "clr_i", sub: ["xóa đồng bộ"], class: ext, ports: [{id: o, side: east}]}
+  - {id: ptr, label: "Con trỏ", sub: ["wptr_q, rptr_q", "depth_o = wptr − rptr"], class: logic, group: ip,
+     ports: [{id: v, side: west, label: "wr_en"}, {id: clr, side: west, label: "clr"}, {id: rdy, side: south, label: "wready"}, {id: addr, side: east, label: "wptr, rptr_d"}, {id: st, side: east, label: "wptr_q, rptr_q"}]}
+  - {id: mem, label: "mem_q", sub: ["Depth × Width", "FPGA: M9K"], class: memory, group: ip,
+     ports: [{id: d, side: west, label: "wdata"}, {id: a, side: west, label: "addr"}, {id: q, side: east}]}
+  - {id: rv, label: "Cờ đọc hợp lệ", sub: ["wptr_vis_q = wptr_q trễ 1 cycle", "rvalid_o = rptr_q ≠ wptr_vis_q"], class: logic, group: ip,
+     ports: [{id: i, side: west, label: "wptr_q, rptr_q"}, {id: o, side: east}]}
+  - {id: rd, label: "Bên đọc", class: ext, ports: [{id: v, side: west, label: "rvalid_o"}, {id: d, side: west, label: "rdata_o"}]}
+edges:
+  - {from: wr.v, to: ptr.v, class: data}
+  - {from: wr.d, to: mem.d, class: data}
+  - {from: ptr.rdy, to: wr.rdy, class: ctrl}
+  - {from: clr.o, to: ptr.clr, class: ctrl}
+  - {from: ptr.addr, to: mem.a, class: ctrl}
+  - {from: ptr.st, to: rv.i, class: ctrl}
+  - {from: rv.o, to: rd.v, class: data}
+  - {from: mem.q, to: rd.d, class: data}

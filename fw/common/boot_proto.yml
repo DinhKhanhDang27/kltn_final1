@@ -1,0 +1,42 @@
+# Hằng số giao thức nạp UART và bố cục ứng dụng nhúng (BLK-BOOT-001 mục 9, D81).
+# Nguồn duy nhất: sinh fw/common/boot_proto.h và sw/pc_app/boot_proto.py bằng util/bootprotogen.py
+# (TBD-BOOT-005). Tác giả: Phạm Chí Đạt.
+#
+# Số nhiều byte trên dây là little-endian. BOOT_MAGIC gửi theo thứ tự byte 'S' 'V' 'B' 'T'
+# (đọc được khi soi đường UART), nên giá trị word little-endian là 0x54425653.
+words:
+  - {name: BOOT_MAGIC,   value: 0x54425653, desc: "magic của header ảnh nạp; trên dây là chữ SVBT"}
+  - {name: APP_MAGIC,    value: 0x53564150, desc: "magic của header ứng dụng nhúng trong ROM (SVAP)"}
+  - {name: STAY_LOADER,  value: 0x4C4F4144, desc: "ghi vào SCRATCH0: lần reset sau ở lại bộ nạp (LOAD)"}
+  - {name: JTAG_HANDOFF, value: 0x4A544147, desc: "ghi vào SCRATCH0: ảnh đã nạp qua JTAG, SCRATCH1 là entry (JTAG)"}
+sizes:
+  - {name: HDR_BYTES,        value: 24,  desc: "độ dài header ảnh nạp"}
+  - {name: HDR_OFF_MAGIC,    value: 0,   desc: "offset magic"}
+  - {name: HDR_OFF_LOAD,     value: 4,   desc: "offset load_addr"}
+  - {name: HDR_OFF_ENTRY,    value: 8,   desc: "offset entry"}
+  - {name: HDR_OFF_LENGTH,   value: 12,  desc: "offset length"}
+  - {name: HDR_OFF_IMG_CRC,  value: 16,  desc: "offset image_crc32"}
+  - {name: HDR_OFF_HDR_CRC,  value: 20,  desc: "offset header_crc32 (CRC của 20 byte đầu)"}
+  - {name: BLOCK_MAX,        value: 256, desc: "số byte dữ liệu tối đa của một khối"}
+  - {name: APP_HDR_BYTES,    value: 16,  desc: "độ dài header ứng dụng nhúng: APP_MAGIC, entry, length, crc32"}
+  - {name: APP_CODE_GAP,     value: 256, desc: "mã ứng dụng nhúng bắt đầu ở AppOffset + APP_CODE_GAP (mtvec phải căn 256 byte)"}
+  - {name: RETRY_MAX,        value: 8,   desc: "số NAK liên tiếp tối đa trước khi hủy phiên"}
+  - {name: READY_PERIOD_MS,  value: 250, desc: "chu kỳ gửi ký tự sẵn sàng"}
+  - {name: BYTE_TIMEOUT_MS,  value: 2000, desc: "thời gian chờ tối đa giữa hai byte trong một phiên"}
+  - {name: DRAIN_QUIET_MS,   value: 5,   desc: "sau khối có len sai, xả đầu vào tới khi im lặng chừng này"}
+ctl:
+  - {name: CTL_READY, value: 0x43, desc: "board gửi 'C' mỗi READY_PERIOD_MS khi chờ header; văn bản của board KHÔNG được chứa byte này"}
+  - {name: CTL_STX,   value: 0x02, desc: "đầu khối dữ liệu"}
+  - {name: CTL_END,   value: 0x04, desc: "PC báo hết ảnh"}
+  - {name: CTL_ACK,   value: 0x06, desc: "xác nhận (kèm seq ở phản hồi khối)"}
+  - {name: CTL_NAK,   value: 0x15, desc: "từ chối khối (kèm seq)"}
+  - {name: CTL_CAN,   value: 0x18, desc: "hủy/từ chối (kèm mã lỗi)"}
+err:
+  - {name: ERR_MAGIC,   value: 1, desc: "magic sai"}
+  - {name: ERR_HDR_CRC, value: 2, desc: "CRC header sai"}
+  - {name: ERR_RANGE,   value: 3, desc: "đoạn nạp ngoài cửa sổ hoặc chồng BootRam hoặc load_addr không căn 4"}
+  - {name: ERR_LENGTH,  value: 4, desc: "length bằng 0 hoặc lớn hơn cửa sổ lớn nhất"}
+  - {name: ERR_ENTRY,   value: 5, desc: "entry ngoài ảnh hoặc không căn 4"}
+  - {name: ERR_IMG_CRC, value: 6, desc: "CRC toàn ảnh sai"}
+  - {name: ERR_TIMEOUT, value: 7, desc: "hết thời gian chờ byte"}
+  - {name: ERR_SEQ,     value: 8, desc: "quá RETRY_MAX khối lỗi liên tiếp (sai CRC khối hoặc sai số thứ tự)"}

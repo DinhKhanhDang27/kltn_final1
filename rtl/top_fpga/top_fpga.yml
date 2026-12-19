@@ -1,0 +1,28 @@
+name: top_fpga
+version: 0.1.0
+status: draft
+kind: top
+description: >-
+  SoC cho FPGA (D59, D78, D97): Ibex + axi_interconnect (axi_xbar) + BootROM + SRAM + mạng APB + UART, GPIO, TIMER,
+  SYSCTRL, INTMAP + DMA + cụm SHA-256. Chỗ giữ cho SDRAM (axi_null_slave). Pad, PLL và chân board ở chip_de2115.
+top: top_fpga
+depends: [apb_pkg, axi_xbar, axi_apb_bridge, axi_mem, ibex_wrapper, dma, uart, gpio, timer, sysctrl, sha256_cluster, intmap]
+rtl:
+  - axi_null_slave.sv
+  - apb_interconnect_wrapper.sv
+  - top_fpga.sv
+parameters:
+  - {name: RomWords, type: int unsigned, default: 4096, desc: "Số word của BootROM (lũy thừa 2)"}
+  - {name: RomInit, type: string, default: '""', desc: "File hex khởi tạo BootROM (util/romgen.py)"}
+  - {name: SramWords, type: int unsigned, default: 16384, desc: "Số word của SRAM (lũy thừa 2); 16384 = 64 KB"}
+  - {name: NumCores, type: int unsigned, default: 4, desc: "Số lõi SHA-256 của cụm"}
+  - {name: InFifoDepth, type: int unsigned, default: 1024, desc: "Độ sâu FIFO vào mỗi lane của cụm"}
+  - {name: SocTarget, type: int unsigned, default: 0, desc: "Giá trị thanh ghi SYSCTRL.TARGET (0 = FPGA)"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_por_ni, clock: clk_i, desc: "reset nguồn, nhả đồng bộ với clk_i (do chip_de2115 bảo đảm)"}
+interfaces:
+  - {name: uart, protocol: custom, role: custom, prefix: uart_, desc: "UART0 rx/tx"}
+  - {name: gpio, protocol: custom, role: custom, prefix: gpio_, desc: "GPIO 32 vào / 32 ra"}
+doc: docs/ip/top_fpga/top_fpga_spec.md

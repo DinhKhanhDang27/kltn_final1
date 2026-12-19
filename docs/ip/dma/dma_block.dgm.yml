@@ -1,0 +1,24 @@
+# Nguồn sơ đồ khối của dma (D82). Sinh hình: make diagrams F=docs/ip/dma/dma_block.dgm.yml
+diagram:
+  id: dma_block
+  title: "Sơ đồ khối dma"
+  desc: "Cổng thanh ghi AXI slave đi qua cầu AXI sang APB vào khối thanh ghi do reggen sinh. Lõi đọc bộ nhớ qua AXI master (chỉ kênh đọc) bằng burst INCR, đảo byte mỗi word và đẩy AXI4-Stream tới cụm SHA-256. Ngắt mức irq_o lấy từ INTR_STATE và INTR_ENABLE."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "dma", class: ip}
+nodes:
+  - {id: cpu, label: "Ibex", sub: ["crossbar S4"], class: ext, ports: [{id: r, side: east, label: "s_* (AXI4)"}]}
+  - {id: br, label: "axi_apb_bridge", class: logic, group: ip, ports: [{id: s, side: west}, {id: a, side: east}]}
+  - {id: reg, label: "dma_reg_top", sub: ["thanh ghi reggen"], class: logic, group: ip,
+     ports: [{id: a, side: west}, {id: c, side: east, label: "reg2hw"}]}
+  - {id: eng, label: "dma_engine", sub: ["burst INCR, ≤ 4 KB", "đảo byte, tkeep"], class: logic, group: ip,
+     ports: [{id: c, side: west}, {id: m, side: north}, {id: s, side: east}]}
+  - {id: mem, label: "Bộ nhớ", sub: ["crossbar M2"], class: ext, ports: [{id: m, side: south, label: "m_* (AR, R)"}]}
+  - {id: sha, label: "sha256_cluster", sub: ["AXI4-Stream"], class: ext, ports: [{id: s, side: west, label: "msg_*"}]}
+edges:
+  - {from: cpu.r, to: br.s, dir: both, class: data}
+  - {from: br.a, to: reg.a, dir: both, class: data}
+  - {from: reg.c, to: eng.c, dir: both, class: ctrl}
+  - {from: eng.m, to: mem.m, dir: both, class: data}
+  - {from: eng.s, to: sha.s, class: data}

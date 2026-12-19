@@ -1,7 +1,7 @@
 ---
 # ====================================================================
 # KHUNG ĐẶC TẢ THIẾT KẾ KHỐI (BLK) — dùng cho IP CỦA ĐỒ ÁN (mã tài liệu BLK-*).
-# Chép thành hw/ip/<ip>/doc/SPEC.md rồi điền. Sinh PDF: make docs
+# Chép thành docs/ip/<ip>/<ip>_spec.md rồi điền. Sinh PDF: make docs
 # Quy ước theo quyết định của đồ án: D22 (đặt tên), D24 (manifest), D25 (thanh ghi).
 # Placeholder dùng «...». Trường để trống (xóa dòng) sẽ không hiện trên bìa.
 # ====================================================================
@@ -18,7 +18,7 @@ author:
 ip_name: "«module top»"
 ip_version: "«version trong manifest»"
 ip_status: "«status trong manifest: draft / rtl_done / verified / signoff»"
-manifest: "hw/ip/«ip»/«ip».yml"
+manifest: "rtl/«ip»/«ip».yml"
 landscape: true                        # khổ ngang: bảng cổng/yêu cầu rất rộng
 revisions:
   - version: "0.1"
@@ -76,8 +76,8 @@ revisions:
 1. Chuẩn giao thức bên ngoài (đúng phiên bản đã khai báo) quy định hành vi giao thức.
 2. Quyết định đã chốt (`notes/decisions.md`) quy định hành vi riêng của sản phẩm.
 3. Tài liệu này là hợp đồng của IP và **PHẢI** nhất quán với (1), (2) và guide đặt tên/viết mã (D22).
-4. Danh sách file, tham số, clock, reset, giao tiếp: nguồn duy nhất là manifest `hw/ip/<ip>/<ip>.yml` (D24). Bảng trong tài liệu phải khớp manifest.
-5. Thanh ghi: nguồn duy nhất là `data/<ip>_regs.yml` (D25). Không khai báo lại offset, trường, quyền truy cập hay giá trị reset trong tài liệu này.
+4. Danh sách file, tham số, clock, reset, giao tiếp: nguồn duy nhất là manifest `rtl/<ip>/<ip>.yml` (D24). Bảng trong tài liệu phải khớp manifest.
+5. Thanh ghi: nguồn duy nhất là `rtl/<ip>/<ip>_regs.yml` (D25). Không khai báo lại offset, trường, quyền truy cập hay giá trị reset trong tài liệu này.
 6. Mâu thuẫn được giải quyết bằng một quyết định ghi trong `notes/decisions.md`; không đoán, không nới lỏng yêu cầu.
 
 ## Tuyên bố tuân thủ
@@ -108,9 +108,9 @@ revisions:
 
 ## Block diagram
 
-*Hình sinh từ `doc/<tên>.dgm.yml` bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
+*Hình sinh từ `<tên>.dgm.yml` (cạnh spec, docs/ip/<ip>/) bằng `make diagrams` (khung: `docs/templates/diagram/diagram_template.dgm.yml`, ràng buộc: `docs/templates/diagram/STYLE.md`, D82); nhúng bản SVG với đúng `{width=NN%}` do công cụ in ra. Không vẽ tay.*
 
-![*Tên hình — nguồn (vẽ cho đồ án; file nguồn SVG trong doc/)*](../spec/diagram_placeholder.svg){width=75%}
+![*Tên hình — nguồn (vẽ cho đồ án; nguồn `.dgm.yml` cạnh spec)*](../spec/diagram_placeholder.svg){width=75%}
 
 ## Giao dịch và luồng dữ liệu
 
@@ -204,11 +204,11 @@ Nguồn duy nhất: mục `parameters` trong manifest (D24). Tên tham số `Upp
 
 ## Hành vi theo cycle
 
-Waveform viết bằng WaveDrom (JSON trong `doc/wf/`), sinh SVG để chèn vào tài liệu.
+Waveform viết bằng WaveDrom (JSON trong `docs/ip/<ip>/wf/`), sinh SVG để chèn vào tài liệu.
 
 | Mã waveform | Chức năng / thao tác | Kịch bản (thành công / lỗi / biên) | Tín hiệu | Hình |
 |---|---|---|---|---|
-| WF-001 | *OP-001* | *thành công* | *…* | *`doc/wf/wf001.svg`* |
+| WF-001 | *OP-001* | *thành công* | *…* | *`docs/ip/<ip>/wf/wf001.svg`* |
 
 ## Phân xử, đệm và thông lượng
 
@@ -224,7 +224,7 @@ Waveform viết bằng WaveDrom (JSON trong `doc/wf/`), sinh SVG để chèn và
 
 ## Nguồn đặc tả thanh ghi
 
-*`data/<ip>_regs.yml` (D25), sinh `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv`, `<ip>_regs.h`. Hoặc: "Không áp dụng: IP không có thanh ghi; được cấu hình qua …".*
+*`rtl/<ip>/<ip>_regs.yml` (D25), sinh `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv`, `<ip>_regs.h`. Hoặc: "Không áp dụng: IP không có thanh ghi; được cấu hình qua …".*
 
 ## Trình tự lập trình
 
@@ -277,7 +277,7 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). `make l
 
 ## Mô hình tham chiếu và vector chính thức
 
-*Mô hình (`hw/dv/common/…`) và vector (NIST CAVP, RFC…) dùng để đối chiếu (CLAUDE.md, rule 6).*
+*Mô hình (`dv/common/…`) và vector (NIST CAVP, RFC…) dùng để đối chiếu (CLAUDE.md, rule 6).*
 
 ## Assertion và coverage
 
@@ -291,7 +291,7 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). `make l
 |---|---|---|
 | MUT-001 | *…* | *TEST-…* |
 
-Nguồn: `dv/mutants.yml`; chạy `make mutate IP=<ip>`.
+Nguồn: `dv/<ip>/<ip>_mutants.yml`; chạy `make mutate IP=<ip>`.
 
 ## Kết quả
 

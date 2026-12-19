@@ -1,0 +1,35 @@
+name: sysdbg
+version: 0.1.0
+status: draft
+description: >-
+  Debug CPU qua JTAG (D47, D53, D54): DTM của đồ án (sysdbg_dtm, Debug Spec 0.13.2 mục 6.1) nhận giao diện
+  quét di động và đưa yêu cầu DMI qua CDC sang Debug Module của pulp-platform/riscv-dbg (vendor,
+  vendor/riscv_dbg). Top sysdbg (DTM + dm_top) và bộ bọc sld_virtual_jtag nằm ngoài manifest vì
+  ipgen/lint chưa hỗ trợ mã vendor và mã chỉ-FPGA (xem SPEC mục Giả định và TBD-001, TBD-002).
+top: sysdbg_dtm
+rtl:
+  - sysdbg_dtm.sv
+parameters:
+  - {name: AbitsWidth, type: int, default: 7, values: [5, 7],
+     desc: "độ rộng địa chỉ DMI (dtmcs.abits); DM của upstream dùng 7"}
+  - {name: IdcodeValue, type: "logic [31:0]", default: "32'h15D17DB3",
+     desc: "giá trị IDCODE (bit 0 phải bằng 1)"}
+  - {name: IdleCycles, type: int, default: 1, values: [0, 1, 2, 7],
+     desc: "gợi ý dtmcs.idle: số chu kỳ Run-Test/Idle tối thiểu sau mỗi lần quét DMI"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clk_sys (D27), miền Debug Module"}
+  - {name: clk_tck_i, desc: "TCK của bộ quét (virtual JTAG hoặc mô hình), chậm hơn clk_i"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset nguồn của miền Debug Module (không phải reset hệ thống)"}
+  - {name: rst_tck_ni, clock: clk_tck_i, desc: "reset miền quét; đặt cùng lúc với rst_ni khi bật nguồn"}
+interfaces:
+  - {name: scan, protocol: custom, role: sink, prefix: "",
+     desc: "giao diện quét di động: ir_i[4:0], capture_i, shift_i, update_i, tdi_i, tdo_o (miền clk_tck_i)"}
+  - {name: dmi, protocol: custom, role: manager, prefix: dmi_,
+     desc: "yêu cầu/phản hồi DMI dạng valid/ready, địa chỉ AbitsWidth bit, dữ liệu 32 bit (miền clk_i)"}
+references:
+  - docs/references/specs/riscv-debug-spec-0.13.2.pdf
+doc: docs/ip/sysdbg/sysdbg_spec.md
+notes: >-
+  Đợt đầu (D54) chỉ có DTM trong manifest. Khi ipgen/lint hỗ trợ file vendor và file chỉ-FPGA, đổi top
+  thành sysdbg, thêm rtl/sysdbg.sv, thêm các file vendor và bench dm (xem dv/README trong SPEC).

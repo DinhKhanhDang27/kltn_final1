@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE))
 import reggen  # noqa: E402
 
 DEMO = HERE / "tests" / "demo_regs.yml"
-APB_PKG = HERE.parents[1] / "hw" / "prim" / "apb_pkg" / "rtl" / "apb_pkg.sv"
+APB_PKG = HERE.parents[1] / "rtl" / "apb_pkg" / "apb_pkg.sv"
 
 
 def write_yml(tmp_path, regs, **top):
@@ -82,7 +82,7 @@ def test_layout_positions_cover_struct():
 
 
 # Mẫu + mọi file thanh ghi thật của các IP trong repo (đầu ra sinh tự động của IP thật cũng phải được kiểm)
-REAL_YMLS = sorted((HERE.parents[1] / "hw").glob("*/*/data/*_regs.yml"))
+REAL_YMLS = sorted((HERE.parents[1] / "rtl").glob("*/*_regs.yml"))
 
 
 @pytest.mark.parametrize("yml", [DEMO] + REAL_YMLS, ids=lambda p: p.stem)

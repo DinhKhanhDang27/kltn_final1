@@ -23,7 +23,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | Package | `<ip>_pkg`; package thanh ghi (sinh tự động) `<ip>_reg_pkg` | `sha256_pkg`, `top_fpga_pkg` | [LR §Package Dependencies] |
 | Khối thanh ghi (sinh tự động) | `<ip>_reg_top` | `sha256_cluster_reg_top` | [ĐA] giống OpenTitan |
 | Interface SV | `<tên>_if` (chỉ dùng trong DV, RTL tổng hợp không dùng interface) | `axis_if` | [ĐA] verilog-mode, sv2v và Quartus Lite đều xử lý interface kém |
-| Manifest IP | `hw/ip/<ip>/<ip>.yml`, khóa `name` trùng tên thư mục, `version` theo semver | `sha256_engine.yml`, `version: 0.2.0` | [ĐA] D24 |
+| Manifest IP | `rtl/<ip>/<ip>.yml`, khóa `name` trùng tên thư mục, `version` theo semver | `sha256_engine.yml`, `version: 0.2.0` | [ĐA] D24 |
 
 ## 2. File
 
@@ -32,9 +32,9 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | Mỗi file `.sv` chứa **một** module hoặc package; tên file trùng tên module (`sha256_core.sv` chứa `module sha256_core`). | [LR §File Extensions] |
 | `.sv` = đơn vị biên dịch; `.svh` = file chỉ để `` `include ``. Không dùng `.v` cho mã mới. | [LR §File Extensions] |
 | UTF-8 cho comment tiếng Việt, xuống dòng kiểu POSIX, không có tab, không có khoảng trắng cuối dòng, tối đa **100 ký tự/dòng**. | [LR §General File Appearance] |
-| Script: `lower_snake_case.{sh,py}`; manifest `<ip>.yml`; file danh sách nguồn (sinh tự động) `<ip>.f`; mô tả thanh ghi `data/<ip>_regs.yml`; khóa trong YAML viết `lower_snake_case`. | [ĐA] D24, D25 |
+| Script: `lower_snake_case.{sh,py}`; manifest `<ip>.yml`; file danh sách nguồn (sinh tự động) `<ip>.f`; mô tả thanh ghi `rtl/<ip>/<ip>_regs.yml`; khóa trong YAML viết `lower_snake_case`. | [ĐA] D24, D25 |
 | Testbench cocotb: `dv/<ip>/test_<ip>.py`, top HDL (nếu cần) `tb_<ip>.sv`; mô hình tham chiếu `<thuật toán>_model.py`. | [ĐA] |
-| Sơ đồ: nguồn `<tên>.dgm.yml` (chữ thường, gạch dưới, `diagram.id` trùng tên file) đặt cạnh tài liệu dùng nó, ví dụ `hw/ip/<ip>/doc/<ip>_block.dgm.yml`; file sinh `<tên>.svg`, `.drawio`, `.png` cùng thư mục, không sửa tay. | [ĐA] D82 |
+| Sơ đồ: nguồn `<tên>.dgm.yml` (chữ thường, gạch dưới, `diagram.id` trùng tên file) đặt cạnh tài liệu dùng nó, ví dụ `docs/ip/<ip>/<ip>_block.dgm.yml`; file sinh `<tên>.svg`, `.drawio`, `.png` cùng thư mục, không sửa tay. | [ĐA] D82 |
 | Ràng buộc: `<top>.sdc` (timing, dùng chung Quartus/OpenROAD), `<top>.qsf` (pin, Quartus), `config.yaml` (OpenLane). | [ĐA] |
 
 ## 3. Cổng và tín hiệu
@@ -89,7 +89,7 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 - Mọi hằng số ghi rõ độ rộng (`8'd0`, không viết `0`), trừ `'0`/`'1`. [LR §Signal Widths]
 - Không để sinh latch; `case` phải có `default`; dùng `unique case` khi đầy đủ. [LR §Case Statements]
 - Thụt lề 2 khoảng trắng; `begin` nằm cùng dòng. [LR §Indentation]
-- Mỗi file mở đầu bằng khối comment: chức năng, tài liệu tham chiếu (FIPS..., spec mục...), tóm tắt giao tiếp và timing. [ĐA] (đã áp dụng trong `hw/ip/sha256/rtl/*.sv`)
+- Mỗi file mở đầu bằng khối comment: chức năng, tài liệu tham chiếu (FIPS..., spec mục...), tóm tắt giao tiếp và timing. [ĐA] (đã áp dụng trong `rtl/sha256/*.sv`)
 
 ## 7. Wrapper và top: viết bằng Emacs verilog-mode AUTO [ĐA]
 
@@ -104,8 +104,8 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | Đối tượng | Quy tắc | Ví dụ |
 |---|---|---|
 | Tên test cocotb | `test_<tính năng>` | `test_nist_cavp_short_long`, `test_result_stall` |
-| Danh sách test | `dv/<ip>/tests.yml`: tên test, simulator, seed, timeout, tham số (ví dụ `DoubleBuf`) | |
-| Mutant | `dv/<ip>/mutants.yml`: id `M<n>`, file, chuỗi gốc, chuỗi thay thế, test cần bắt được | |
+| Danh sách test | `dv/<ip>/<ip>_tests.yml`: tên test, simulator, seed, timeout, tham số (ví dụ `DoubleBuf`) | |
+| Mutant | `dv/<ip>/<ip>_mutants.yml`: id `M<n>`, file, chuỗi gốc, chuỗi thay thế, test cần bắt được | |
 | Mô hình tham chiếu | Python, độc lập với RTL, đối chiếu với `hashlib`/vector chính thức | `sha256_model.py` |
 
 ## 9. Git, tài liệu, kết quả [ĐA]
@@ -127,4 +127,4 @@ Ký hiệu nguồn: **[LR §x]** = lấy từ lowRISC guide, mục x (đã đố
 | `rtl/sha/*.sv` (cũ) | Trạng thái `S_IDLE`, `S_ROUND`; enum `INIT_IV` | `StIdle`, `StRound`; `InitIv` |
 | `rtl/sha/*.sv` (cũ) | Tham số `DOUBLE_BUF`, `LOAD_WORDS` | `DoubleBuf`, `LoadWords` |
 | `sha256_core`, `sha256_padder` | FSM gộp trong 1 `always_ff` | 2 process (`_d`/`_q`) |
-| Thư mục | `rtl/sha`, `tb/sha` tách rời | `hw/ip/sha256/` (D23, gộp một IP theo D30) |
+| Thư mục | `rtl/sha`, `tb/sha` tách rời | `rtl/sha256` (D23, gộp một IP theo D30) |

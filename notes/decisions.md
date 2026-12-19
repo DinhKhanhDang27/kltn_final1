@@ -624,3 +624,63 @@
 - **Kết quả (Quartus 24.1, EP4CE115F29C7, ràng buộc 50 MHz, `results/syn_fpga/ip_summary.csv`):** 5354 LE, 2009 FF, 0 M9K, Fmax 45,2 MHz (Slow 1200mV 85C). **Chưa đạt 50 MHz của clk_sys (D27).**
 - **Việc tiếp:** quyết định hạ clk_sys hay tối ưu đường găng của Ibex (xem khi ghép `top_fpga`, ngân sách LE/Fmax toàn SoC).
 - **Đã loại:** sửa mã vendor; đọc SystemVerilog trực tiếp bằng Quartus (không dùng được package/macro của Ibex ổn định).
+
+## [2026-12-19] D101 — Ghép SoC: `top_fpga` (lõi) + `chip_de2115` (board); loại `prim_fifo_sync` và `ibex_trvk` của vendor khỏi danh sách Ibex
+- **Quyết định (theo ủy quyền, phiên 08):** (1) `hw/top/top_fpga/` chứa `axi_null_slave`, `apb_interconnect_wrapper` (cầu AXI→APB + giải mã 4 KB, D83) và `top_fpga` (Ibex, `axi_xbar` 4 master × 5 slave, ROM, SRAM, DMA, ngoại vi, cụm SHA-256, `intmap`). Bản đồ: S0 ROM 0x0, S1 SRAM 0x1000_0000, S2 SDRAM 0x8000_0000 (chỗ giữ `axi_null_slave`, trả SLVERR), S3 APB 0x4000_0000 (1 MB), S4 DMA 0x5001_0000; M3 (cầu JTAG) dự trữ nối 0. (2) `hw/top/chip_de2115/` chứa PLL (`altpll` khi `SYNTHESIS_QUARTUS`, mô hình hành vi khi mô phỏng), đồng bộ reset nguồn và ánh xạ chân (SW, KEY, LEDR, LEDG, UART). (3) `util/vendor/ibex_filelist.py` thêm `EXCLUDE = {prim_fifo_sync.sv, ibex_trvk.sv}` và `ibex_wrapper` phụ thuộc `prim_fifo_sync` của đồ án.
+- **Lý do:** vendor `prim_fifo_sync` trùng tên module (khác cổng) với `hw/prim/prim_fifo_sync` (D39) mà cụm SHA-256 dùng; chỉ `ibex_trvk` (CHERIoT, nhánh generate tắt) dùng bản vendor, nên bỏ cả hai file thì Ibex small không đổi. `util/flow/lint.py` nay bỏ bước Icarus cho mọi IP có file dưới `hw/vendor/`.
+- **Đã loại:** đổi tên `prim_fifo_sync` của đồ án (đụng cụm, SPEC, mutant); sửa mã vendor.
+
+## [2026-12-19] D102 — Firmware khởi động: bố cục `fw/`, quy ước giao thức nạp UART khi cài đặt, kiểm trên máy chủ (theo ủy quyền của người dùng)
+- **Quyết định:**
+  1. **Bố cục `fw/`** theo BLK-BOOT-001: `fw/common` (`crt0.S`, `link_rom.ld`, `link_app_rom.ld`, `link_sram.ld`, `soc_map.h`, `boot_proto.yml`), `fw/lib` (`uart`, `crc32`, `timer`, `trap`, `mmio.h`), `fw/boot/bootloader.c`, `fw/apps/selftest`. Tham số cấu hình (`SYS_CLK_HZ`, `BAUD`, `ROM_BYTES`, `BOOT_MAX_BYTES`, `SRAM_BYTES`, `BOOTRAM_BYTES`) chỉ khai báo trong `fw/Makefile` và truyền bằng `-D` cho C, assembly và script liên kết (cpp tiền xử lý `*.ld`). Offset thanh ghi lấy từ `hw/ip/*/sw/*_regs.h`. `soc_map.h` (địa chỉ cơ sở) viết tay tạm thời theo BLK-SOC-001 (TBD-BOOT-011, cùng TBD-SOC-002).
+  2. **Hằng số giao thức** sinh từ `fw/common/boot_proto.yml` bằng `util/bootprotogen.py` (đóng TBD-BOOT-005). **`BOOT_MAGIC` = word `0x54425653`**, trên dây là các byte `S` `V` `B` `T`: v0.1 của SPEC ghi `0x5356_4254` kèm "byte đầu S trên dây", hai điều đó mâu thuẫn với quy ước little-endian; chọn thứ tự byte trên dây vì đọc được khi soi UART.
+  3. **Quy ước cài đặt giao thức** (ghi ở SPEC mục 9.3): `C` gửi ngay khi vào bộ nạp rồi mỗi 250 ms và văn bản của board không chứa byte `0x43`; thứ tự kiểm header magic, CRC, length (mã 4), cửa sổ (3), entry (5); header lỗi thì xả đầu vào 5 ms rồi báo CAN; lần lỗi khối thứ 8 liên tiếp thì gửi `CAN 8` thay NAK; khối trùng seq trước đó được ACK lại không ghi lại; `END` sớm là `CAN 4`; CRC toàn ảnh tính lại trên bộ nhớ.
+  4. **Ứng dụng nhúng:** header 16 byte ở `AppOffset`, mã bắt đầu ở `AppOffset + 0x100` (`APP_CODE_GAP`), vì bảng vector căn 256 byte (`mtvec` của Ibex ghi được; crt0 đặt `mtvec` về bảng của mỗi ảnh). Ảnh SRAM: bảng vector ở `load_addr`, `entry = load_addr + 0x80`.
+  5. **Trễ và đo thời gian bằng `mcycle`** của Ibex (crt0 xóa `mcountinhibit`); `fence.i` viết bằng mã máy `0x0000100f` vì `-march=rv32imc_zicsr` không có `zifencei`; CRC32 tính từng bit không bảng để vừa ROM.
+  6. **Kiểm trên máy chủ khi chưa có SoC:** bootloader C thật chạy với mô hình thanh ghi mềm và thời gian ảo (`fw/boot/test/host_harness.c`, `sw/pc_app/host_board.py`), cùng bộ test với mô hình Python độc lập (`sw/pc_app/boot_model.py`); mutation bằng `util/fw_mutate.py` (đóng một phần TBD-BOOT-010). Không thêm tool mới (gcc máy chủ, pytest, pyyaml đã có; pyserial chỉ cần khi chạy với board thật, không dùng trong test).
+- **Lý do:** giữ một nguồn cho hằng số và tham số; bắt lỗi logic giao thức trước khi có mô phỏng SoC; mô phỏng SoC sẽ dùng chính ảnh `make fw` tạo ra.
+- **Đã loại:** hằng giao thức viết tay hai nơi; ghi `.data` ứng dụng nhúng ngay sau header 16 byte (làm lệch căn 256 byte của bảng vector); ghi thẳng khối vào đích trước khi kiểm CRC khối (mất ACK sẽ làm hỏng ảnh); ngắt bằng bộ đếm TIMER cho độ trễ của bootloader (bootloader không đụng TIMER ngoài việc pet watchdog đang bật).
+
+## [2026-12-19] D103 — Mở rộng `selftest`: kiểm DMA, ngắt và GPIO bằng ứng dụng SRAM (theo yêu cầu của người dùng)
+- **Quyết định:** `fw/apps/selftest` thêm (1) DMA MEM2STREAM → cluster với message trong vùng scratch SRAM, độ dài 3 ("abc"), 301 và 1001 byte (byte i = 7i+3 mod 256), so digest, `len`, `frame_id`, `stream_id`, `mode` với `hashlib`; thêm một lần chạy chờ bằng ngắt (intmap nguồn 6, `mie[22]`); (2) ngắt: `irq_software` qua `INTMAP.SW_IRQ`, `irq_timer` qua TIMER 64 bit (D91), nguồn intmap 2 qua TIMER0 one-shot; mỗi mục yêu cầu đúng một lần vào trình xử lý với đúng `mcause` và cờ nguồn xóa được, trình xử lý tắt `mie` nếu vào quá 4 lần (chống bão ngắt làm treo kiểm thử); (3) GPIO ghi và đọc lại `DATA_OUT_RB` (mặt nạ theo `CFG.num_out`), không kiểm `gpio_in`. Trình xử lý là hàm C `__attribute__((interrupt))` đè lên mục vector yếu của crt0 (`isr_msoft`, `isr_mtimer`, `isr_fast2`, `isr_fast6`).
+- **Lý do:** các đường phần cứng này chưa có test mức SoC; ảnh vẫn nhỏ (4796 byte, vừa cửa sổ nạp).
+- **Đã loại:** sửa RTL khi gặp sai lệch (chỉ ghi lại hiện tượng); kiểm `gpio_in` (không có đường vòng).
+
+## [2026-12-19] D104 — IP `axi_mem` (BootROM/SRAM): hành vi AXI và kiểu viết mảng nhớ cho Quartus
+- **Quyết định (agent cài đặt, người dùng ủy quyền):** slave AXI4 chỉ hỗ trợ INCR, size 4 byte, len 0..255; FIXED/WRAP/size khác trả SLVERR; địa chỉ ngoài vùng trả DECERR; ROM (`ReadOnly=1`) ghi trả SLVERR sau khi nhận đủ AW/W; một giao dịch mỗi hướng, đọc và ghi song song, trễ AR→R đầu 2 cycle rồi 1 beat/cycle. Mảng nhớ viết thành **bốn mảng 8 bit** (một mảng mỗi byte): dạng một mảng 32 bit với ghi lát cắt byte làm `quartus_map` chạy quá 13 phút với 64 KB. Mảng không reset; `InitFile` ≤ 5000 word trên Quartus.
+- **Kết quả (SPEC BLK-AXIMEM-001, `results/syn_fpga/ip_summary.csv`):** SRAM 64 KB = 151 LE, 64 M9K, 141,5 MHz; 25/25 mutant bị bắt; test PASS Icarus + Verilator. ROM không InitFile bị Quartus loại bỏ (0 M9K) nên số M9K thật của ROM đo ở mức SoC.
+- **Đã loại:** wrapper DV cổng rời (Icarus 13 không chuyển tham số string); hỗ trợ WRAP/FIXED (không cần).
+
+## [2026-12-19] D105 — Tổ chức lại cây thư mục: mỗi loại một thư mục gốc, mọi file đặt tên theo IP (theo yêu cầu của người dùng)
+- **Quyết định:** bỏ `hw/`. Mỗi loại file có một thư mục gốc, bên trong liệt kê thẳng từng IP, và **mọi file mang tên IP** (không còn nhiều file cùng tên `SPEC.md`, `tests.yml`, `mutants.yml`). Loại khối (ip/prim/top) thành trường `kind: ip|prim|top` trong manifest (tùy chọn, mặc định `ip`; `prim` cho `apb_pkg`, `prim_arb_rr`, `prim_fifo_sync`; `top` cho `top_fpga`, `chip_de2115`). Hành vi RTL, test và công cụ không đổi: `.f` sinh ra tương đương bản cũ (chỉ khác tiền tố đường dẫn), `make sim` smoke và mutation cho mẫu IP cho kết quả như trước, lint sạch 19/19.
+- **Bảng ánh xạ cũ → mới** (`<ip>` là tên IP; file `rtl/` phẳng vì không IP nào có thư mục con):
+
+| Cũ | Mới |
+|---|---|
+| `hw/{ip,prim,top}/<ip>/<ip>.yml`, `<ip>.f`, `ibex_vendor.f` | `rtl/<ip>/<ip>.yml`, `<ip>.f`, `ibex_vendor.f` |
+| `hw/*/<ip>/rtl/*.sv` | `rtl/<ip>/*.sv` (manifest: `rtl:` là tên file phẳng) |
+| `hw/*/<ip>/data/<ip>_regs.yml` | `rtl/<ip>/<ip>_regs.yml`; `<ip>_reg_pkg.sv`, `<ip>_reg_top.sv` (sinh) cạnh nó |
+| `hw/ip/sysdbg/fpga/*.sv` (ngoài manifest) | `rtl/sysdbg/*.sv` (giữ nguyên tên) |
+| `hw/*/<ip>/sw/<ip>_regs.h` | `sw/include/<ip>_regs.h` (reggen sinh) |
+| `hw/*/<ip>/dv/tests.yml`, `mutants.yml` | `dv/<ip>/<ip>_tests.yml`, `dv/<ip>/<ip>_mutants.yml` |
+| `hw/*/<ip>/dv/*` (test, tb, `formal/`, `init.hex`, `*.f`) | `dv/<ip>/*` |
+| `hw/dv/common`, `hw/dv/ref` | `dv/common`, `dv/ref` |
+| `hw/*/<ip>/lint/*` | `lint/*` (một thư mục phẳng: `<ip>.vlt`, `<ip>.vbw`) |
+| `hw/*/<ip>/doc/SPEC.md`, `SPEC.pdf` | `docs/ip/<ip>/<ip>_spec.md`, `<ip>_spec.pdf` |
+| `hw/*/<ip>/doc/<tên>.dgm.yml` (+ `.svg .drawio .png`) | `docs/ip/<ip>/<tên>.dgm.yml` (+ sinh) |
+| `docs/spec/soc/SPEC.md`, `SPEC.pdf`, `soc_*` | `docs/system/soc_spec.md`, `soc_spec.pdf`, `soc_*` |
+| `docs/spec/boot/SPEC.md`, `SPEC.pdf`, `boot_*` | `docs/system/boot_spec.md`, `boot_spec.pdf`, `boot_*` |
+| `hw/vendor/{ibex,riscv_dbg}` | `vendor/{ibex,riscv_dbg}` |
+
+- **Tự chốt khi cài đặt (ngoài mô tả của người dùng):**
+  1. `doc:` trong manifest là đường dẫn từ gốc repo (`docs/ip/<ip>/<ip>_spec.md`); `rtl:` là tên file phẳng (schema: `^[A-Za-z0-9_]+\.(sv|svh|v)$`). `vendor_f` giữ tính từ thư mục IP.
+  2. `extra_rtl` trong `<ip>_tests.yml` tính từ `dv/<ip>/` (ví dụ `dma_tb.sv`); `InitFile`/`RomInit` giữ nguyên dạng tương đối so với `build/sim/<ip>/<bench>/<sim>_<cfg>` (sâu 5 cấp), chỉ đổi phần đuôi (`../../../../../dv/axi_mem/init.hex`).
+  3. `reggen.outputs(regs_yml, root)`: RTL ghi cạnh file nguồn; header C và bảng trong spec ghi dưới `root` (mặc định gốc repo) vào `sw/include/` và `docs/ip/<ip>/<ip>_spec.md`.
+  4. `.dir-locals.el`: thư mục thư viện verilog-mode là `"../<ip>"` (các thư mục RTL nằm cạnh nhau).
+  5. Mutation chép `rtl/`, `dv/`, `lint/` và đặt symlink `vendor/`; vẫn dùng `build_root = <tmp>/build/sim/<ip>`, lỗi build không tính là bắt mutant.
+  6. `lint/top_fpga.vlt`, `lint/chip_de2115.vlt`: waiver `*/hw/ip/*` và `*/hw/prim/*` thành danh sách `*/rtl/<ip>/*` cho từng IP và prim (không dùng `*/rtl/*` để không waive luôn top).
+  7. `make docs` sinh PDF cho `*_spec.md` và `SPEC.md` của mã tham khảo/vendor (giữ tên `SPEC.md` ở `docs/references/opensource/*` và `vendor/*`, theo CLAUDE.md quy tắc 5). Hook pre-commit nhận cả `*_spec.md`.
+  8. `top_fpga_spec.md` và `chip_de2115_spec.md` vẫn là file giữ chỗ (`# placeholder`), chưa sinh PDF.
+  9. Comment `doc/SPEC.md` trong RTL đổi thành `docs/ip/<ip>/<ip>_spec.md` (hoặc `<ip>_spec.md` khi dòng quá dài); chỉ đổi comment. Ghi chú LỊCH SỬ trong `decisions.md` và nhật ký phiên giữ nguyên văn (đường dẫn cũ), cột trên cho biết cách đọc.
+- **Lý do:** gom file cùng loại để tìm và duyệt dễ hơn (mọi RTL ở một nơi, mọi test ở một nơi), tên file duy nhất giúp mở nhiều file cùng lúc trong editor và tìm theo tên; `kind` giữ phân loại ip/prim/top mà không cần thêm cấp thư mục.
+- **Đã loại:** giữ `hw/` và chỉ đổi tên file (vẫn nhiều thư mục `doc/`, `dv/` lồng nhau); thêm cấp thư mục theo loại (`rtl/ip/<ip>`, `rtl/prim/<ip>`) vì `kind` trong manifest đủ; đổi tên `SPEC.md` của mã tham khảo và vendor (khung của chúng khác, CLAUDE.md quy tắc 5 đã gọi tên `SPEC.md`).

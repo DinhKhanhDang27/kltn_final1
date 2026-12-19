@@ -428,7 +428,7 @@ def test_gen_refuses_to_write_on_errors(tmp_path):
 
 
 def test_repo_diagrams_are_up_to_date():
-    """Mọi .dgm.yml trong repo sinh không lỗi và khớp file đã commit (kèm kiểm {width=NN%} trong SPEC.md)."""
+    """Mọi .dgm.yml trong repo sinh không lỗi và khớp file đã commit (kèm kiểm {width=NN%} trong *_spec.md)."""
     files = dgm.find_sources()
     assert dgm.cmd_check(files) == 0
 

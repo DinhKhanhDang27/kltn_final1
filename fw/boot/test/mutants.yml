@@ -1,0 +1,82 @@
+# Mutant cho bootloader (fw/boot/bootloader.c), chạy bằng util/fw_mutate.py (make fw-mutate). TBD-BOOT-010.
+# Mỗi mutant thay đúng một lần xuất hiện của `old` bằng `new` trong bản sao của bootloader.c rồi chạy lại bộ test
+# sw/pc_app trên harness máy chủ. Mutant tương đương (không đổi hành vi quan sát được) ghi equivalent: true.
+# Tác giả: Phạm Chí Đạt.
+mutants:
+  - id: M1
+    desc: "cửa sổ rộng thêm 8 byte"
+    old: "end <= WINDOW_END;"
+    new: "end <= WINDOW_END + 8;"
+  - id: M2
+    desc: "bỏ kiểm tràn số học"
+    old: "return end >= addr && addr >= WINDOW_BASE"
+    new: "return addr >= WINDOW_BASE"
+  - id: M3
+    desc: "bỏ kiểm CRC header"
+    old: "if (crc32(h, HDR_OFF_HDR_CRC) != le32(h + HDR_OFF_HDR_CRC)) {"
+    new: "if (0) {"
+  - id: M4
+    desc: "bỏ kiểm length = 0"
+    old: "if (length == 0 || length > WINDOW_BYTES) {"
+    new: "if (length > WINDOW_BYTES) {"
+  - id: M5
+    desc: "không kiểm seq"
+    old: "if (seq == seq_exp && received + len <= length) {"
+    new: "if (received + len <= length) {"
+  - id: M6
+    desc: "bỏ ACK lại khối trùng"
+    old: "} else if (seq == (uint8_t)(seq_exp - 1u) && received != 0) {\n          dup = 1;"
+    new: "} else if (0) {\n          dup = 1;"
+  - id: M7
+    desc: "RETRY_MAX lệch một"
+    old: "if (++fails >= RETRY_MAX) {"
+    new: "if (++fails > RETRY_MAX) {"
+  - id: M8
+    desc: "bỏ kiểm CRC toàn ảnh"
+    old: "if (mem_crc32(load, length) != img_crc) {"
+    new: "if (mem_crc32(load, length) != mem_crc32(load, length) + 0 * img_crc) {"
+  - id: M9
+    desc: "không pet watchdog khi chờ byte"
+    old: "    wdt_pet_if_active();\n    if (timeout_ms &&"
+    new: "    if (timeout_ms &&"
+  - id: M10
+    desc: "không xóa SCRATCH0"
+    old: "wr32(SYSCTRL_REG(SYSCTRL_SCRATCH0_OFFSET), 0);"
+    new: "(void)0;"
+  - id: M11
+    desc: "JTAG sau boot_sel"
+    old: "if (s0 == JTAG_HANDOFF) {"
+    new: "if (!boot_sel && s0 == JTAG_HANDOFF) {"
+  - id: M12
+    desc: "xóa cả cờ chưa in"
+    old: "wr32(SYSCTRL_REG(SYSCTRL_RESET_CAUSE_OFFSET), cause);"
+    new: "wr32(SYSCTRL_REG(SYSCTRL_RESET_CAUSE_OFFSET), 0xFFFFFFFFu);"
+  - id: M13
+    desc: "bỏ kiểm entry >= load"
+    old: "(entry & 3u) || entry < load || entry - load >= length"
+    new: "(entry & 3u) || entry - load >= length"
+    equivalent: true  # entry < load kéo theo entry - load (không dấu) >= length, nên điều kiện thứ hai đã đủ
+  - id: M14
+    desc: "chấp nhận len khối = 0"
+    old: "if (len >= 1 && len <= BLOCK_MAX) {"
+    new: "if (len <= BLOCK_MAX) {"
+  - id: M15
+    desc: "bỏ kiểm CRC ứng dụng nhúng"
+    old: "#define APP_CHECK_CRC 1"
+    new: "#define APP_CHECK_CRC 0"
+  - id: M16
+    desc: "STAY_LOADER không có tác dụng"
+    old: "} else if (!boot_sel && s0 != STAY_LOADER) {"
+    new: "} else if (!boot_sel) {"
+  - id: M17
+    desc: "JTAG entry không kiểm cửa sổ"
+    old: "if (!(s1 & 3u) && in_window(s1, 4)) {"
+    new: "if (!(s1 & 3u)) {"
+  - id: M18
+    desc: "header timeout không báo"
+    old: "  if (rx_bytes(hdr + 1, HDR_BYTES - 1) < 0) {\n    send_can(ERR_TIMEOUT);\n    return 0;"
+    new: "  if (rx_bytes(hdr + 1, HDR_BYTES - 1) < 0) {\n    return 0;"
+  - id: M19
+    desc: "sai mã lỗi ERR_RANGE <-> ERR_ENTRY"
+    old: "return ERR_ENTRY;"
+    new: "return ERR_RANGE;"

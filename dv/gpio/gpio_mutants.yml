@@ -1,0 +1,139 @@
+# Mutation test cho IP gpio (CLAUDE.md quy tắc 6) — chạy: make mutate IP=gpio
+# Mỗi mutant phải làm ít nhất một test FAIL (cấu hình n32 trước, rồi small nếu chưa bắt được).
+# Không còn mutant tương đương trong danh sách. Thứ tự ưu tiên DATA_OUT > SET > CLR > TGL không quan sát được
+# qua APB (hai xung qe không bao giờ trùng cycle), nên không có mutant cho nó: xem SPEC, REQ-FUNC-003.
+sim: icarus
+benches:
+  gpio:
+    tests: [test_reset_and_cfg, test_reset_clears_state, test_output_ops_directed, test_output_ops_random,
+            test_input_sync_latency, test_edges_and_irq, test_irq_level_semantics, test_filter_threshold,
+            test_filter_latency_and_large_n, test_filter_glitch_train, test_filter_per_bit_and_enable,
+            test_w1c_race, test_random_vs_model, test_random_back_to_back_apb]
+    configs: [n32, small]
+mutants:
+  - id: M1
+    bench: gpio
+    note: sườn lên và sườn xuống bị đổi chỗ
+    file: rtl/gpio/gpio.sv
+    from: "assign rise = in_val & ~in_val_q;"
+    to:   "assign rise = in_val_q & ~in_val;"
+  - id: M2
+    bench: gpio
+    note: sườn xuống dùng mặt nạ INTR_RISE_EN
+    file: rtl/gpio/gpio.sv
+    from: "(fall & reg2hw.intr_fall_en_mask[NumIn-1:0]);"
+    to:   "(fall & reg2hw.intr_rise_en_mask[NumIn-1:0]);"
+  - id: M3
+    bench: gpio
+    note: sườn lên bỏ qua mặt nạ INTR_RISE_EN
+    file: rtl/gpio/gpio.sv
+    from: "assign ev_set = (rise & reg2hw.intr_rise_en_mask[NumIn-1:0]) |"
+    to:   "assign ev_set = rise |"
+  - id: M4
+    bench: gpio
+    note: irq_o dùng OR thay vì AND với INTR_EN (bỏ qua mặt nạ ngắt)
+    file: rtl/gpio/gpio.sv
+    from: "assign irq_o = |(reg2hw.intr_status_events[NumIn-1:0] & reg2hw.intr_en_mask[NumIn-1:0]);"
+    to:   "assign irq_o = |(reg2hw.intr_status_events[NumIn-1:0] | reg2hw.intr_en_mask[NumIn-1:0]);"
+  - id: M5
+    bench: gpio
+    note: lệnh xóa w1c thắng sự kiện cùng cycle (đảo thứ tự set/clear)
+    file: rtl/gpio/gpio_reg_top.sv
+    from: "assign intr_status_events_d = (intr_status_events_q & ~intr_status_events_clr) |\n      hw2reg_i.intr_status_events_set;"
+    to:   "assign intr_status_events_d = (intr_status_events_q | hw2reg_i.intr_status_events_set) &\n      ~intr_status_events_clr;"
+  - id: M6
+    bench: gpio
+    note: OUT_SET xóa bit thay vì đặt
+    file: rtl/gpio/gpio.sv
+    from: "out_d = out_q | reg2hw.out_set_mask[NumOut-1:0];"
+    to:   "out_d = out_q & ~reg2hw.out_set_mask[NumOut-1:0];"
+  - id: M7
+    bench: gpio
+    note: OUT_CLR thiếu phép đảo mặt nạ
+    file: rtl/gpio/gpio.sv
+    from: "out_d = out_q & ~reg2hw.out_clr_mask[NumOut-1:0];"
+    to:   "out_d = out_q & reg2hw.out_clr_mask[NumOut-1:0];"
+  - id: M8
+    bench: gpio
+    note: OUT_TGL dùng OR thay vì XOR (không đảo được về 0)
+    file: rtl/gpio/gpio.sv
+    from: "out_d = out_q ^ reg2hw.out_tgl_mask[NumOut-1:0];"
+    to:   "out_d = out_q | reg2hw.out_tgl_mask[NumOut-1:0];"
+  - id: M9
+    bench: gpio
+    note: DATA_OUT chỉ đặt bit, không xóa bit 0 (trộn với giá trị cũ)
+    file: rtl/gpio/gpio.sv
+    from: "out_d = reg2hw.data_out_value[NumOut-1:0];"
+    to:   "out_d = out_q | reg2hw.data_out_value[NumOut-1:0];"
+  - id: M10
+    bench: gpio
+    note: chỉ đồng bộ 1 FF (sync2 lấy thẳng từ chân)
+    file: rtl/gpio/gpio_filter.sv
+    from: "sync2_q <= sync1_q;"
+    to:   "sync2_q <= pin_i;"
+  - id: M11
+    bench: gpio
+    note: bộ lọc cần N+1 cycle (so sánh > thay vì >=)
+    file: rtl/gpio/gpio_filter.sv
+    from: "(cnt_next >= {1'b0, cycles_i});"
+    to:   "(cnt_next > {1'b0, cycles_i});"
+  - id: M12
+    bench: gpio
+    note: bộ lọc chấp nhận sớm 1 cycle (N-1 cycle là đủ)
+    file: rtl/gpio/gpio_filter.sv
+    from: "(cnt_next >= {1'b0, cycles_i});"
+    to:   "(cnt_next + {{CntWidth{1'b0}}, 1'b1} >= {1'b0, cycles_i});"
+  - id: M13
+    bench: gpio
+    note: bộ đếm lọc không về 0 khi giá trị trở về mức đã chấp nhận (xung ngắn cộng dồn)
+    file: rtl/gpio/gpio_filter.sv
+    from: "end else begin\n        cnt_q <= '0;"
+    to:   "end else begin\n        cnt_q <= cnt_q;"
+  - id: M14
+    bench: gpio
+    note: bộ đếm lọc chỉ rộng 8 bit (FILTER_CYCLES lớn bị cắt)
+    file: rtl/gpio/gpio.sv
+    from: "localparam int unsigned FilterCntWidth = 20;"
+    to:   "localparam int unsigned FilterCntWidth = 8;"
+  - id: M15
+    bench: gpio
+    note: giá trị đã chấp nhận không bám theo chân khi lọc tắt (bật lọc sinh sườn giả)
+    file: rtl/gpio/gpio_filter.sv
+    from: "end else if (!filter_en_i[i]) begin\n        acc_q[i] <= sync2_q[i];"
+    to:   "end else if (!filter_en_i[i]) begin\n        acc_q[i] <= acc_q[i];"
+  - id: M16
+    bench: gpio
+    note: chân tắt lọc vẫn đi qua giá trị đã chấp nhận (thêm 1 cycle trễ)
+    file: rtl/gpio/gpio_filter.sv
+    from: "assign val_o[i] = filter_en_i[i] ? acc_q[i] : sync2_q[i];"
+    to:   "assign val_o[i] = acc_q[i];"
+  - id: M17
+    bench: gpio
+    note: giá trị trước của bộ phát hiện sườn kẹt ở 0 (mọi mức cao thành sườn lên)
+    file: rtl/gpio/gpio.sv
+    from: "else in_val_q <= in_val;"
+    to:   "else in_val_q <= '0;"
+  - id: M18
+    bench: gpio
+    note: reset đầu ra về 1 thay vì 0
+    file: rtl/gpio/gpio.sv
+    from: "if (!rst_ni) out_q <= '0;"
+    to:   "if (!rst_ni) out_q <= '1;"
+  - id: M19
+    bench: gpio
+    note: CFG.num_out đọc ra NumIn
+    file: rtl/gpio/gpio.sv
+    from: "assign hw2reg.cfg_num_out = 8'(NumOut);"
+    to:   "assign hw2reg.cfg_num_out = 8'(NumIn);"
+  - id: M20
+    bench: gpio
+    note: DATA_IN đọc giá trị trễ thêm 1 cycle
+    file: rtl/gpio/gpio.sv
+    from: "assign hw2reg.data_in_value = 32'(in_val);"
+    to:   "assign hw2reg.data_in_value = 32'(in_val_q);"
+  - id: M21
+    bench: gpio
+    note: bit 31 của INTR_STATUS không xóa được bằng w1c
+    file: rtl/gpio/gpio_reg_top.sv
+    from: "assign intr_status_events_clr = {32{we_intr_status}} & wdata[31:0];"
+    to:   "assign intr_status_events_clr = {32{we_intr_status}} & wdata[31:0] & 32'h7FFF_FFFF;"

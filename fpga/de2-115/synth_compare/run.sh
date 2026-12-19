@@ -8,9 +8,9 @@ cd "$(dirname "$0")"
 ROOT=../../..
 IPGEN="python3 $ROOT/util/ipgen/ipgen.py files --abs"   # file của đồ án lấy từ manifest (D24)
 SW=$ROOT/docs/references/opensource/secworks_sha256/src/rtl
-OT=$ROOT/docs/references/opensource/opentitan_hmac/hw/ip/prim/rtl
+OT=$ROOT/docs/references/opensource/opentitan_hmac/rtl/prim
 mkdir -p conv
-REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- hw ':(exclude)hw/*/*/doc' | grep -q . && echo -dirty || true)
+REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- rtl dv lint vendor | grep -q . && echo -dirty || true)
 QV=$(quartus_sh --version | grep -oE "[0-9.]+std[.0-9]* Build [0-9]+" | head -1)
 
 # name | top | sv2v args

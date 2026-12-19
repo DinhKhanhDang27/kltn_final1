@@ -1,0 +1,60 @@
+# Mutation test cho IP sysdbg (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sysdbg
+# Chỉ áp lên RTL của đồ án (sysdbg_dtm.sv), không áp lên mã vendor. Mỗi mutant phải làm ít nhất một test FAIL.
+# Chạy cấu hình a7 trước, rồi a5 nếu chưa bắt được. Mutant tương đương không đưa vào danh sách (xem SPEC).
+sim: icarus
+benches:
+  dtm:
+    tests: [test_idcode_dtmcs_bypass, test_dmi_write_read, test_dmi_nop_and_reserved, test_busy_sticky_read,
+            test_busy_sticky_update, test_op_failed_sticky, test_dmihardreset, test_hardreset_race_response,
+            test_reset_midflight, test_random_mix, test_tck_ratio]
+    configs: [a7, a5]
+mutants:
+  - {id: M1, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.version sai (0 thay vì 1)",
+     from: "6'(AbitsWidth), 4'd1};", to: "6'(AbitsWidth), 4'd0};"}
+  - {id: M2, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.abits lệch 1",
+     from: "6'(AbitsWidth),", to: "6'(AbitsWidth + 1),"}
+  - {id: M3, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.idle lệch 1",
+     from: "3'(IdleCycles),", to: "3'(IdleCycles + 1),"}
+  - {id: M4, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.dmistat luôn 0",
+     from: "3'(IdleCycles), err_q, 6'(AbitsWidth)", to: "3'(IdleCycles), 2'd0, 6'(AbitsWidth)"}
+  - {id: M5, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "BYPASS nạp 1 thay vì 0 khi Capture-DR",
+     from: "      byp_d = 1'b0;", to: "      byp_d = 1'b1;"}
+  - {id: M6, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "IR 0x00 bị nhận nhầm là DTMCS (chỉ so 4 bit thấp)",
+     from: "(ir_i == IrDtmcs)", to: "(ir_i[3:0] == IrDtmcs[3:0])"}
+  - {id: M7, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "Capture-DR không báo bận khi lệnh đọc còn bay",
+     from: "{addr_q, data_q, cap_stat}", to: "{addr_q, data_q, err_q}"}
+  - {id: M8, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "chốt dữ liệu phản hồi cho lệnh ghi thay vì lệnh đọc",
+     from: "if (op_q == OpRead) data_d = rsp_data_q;", to: "if (op_q == OpWrite) data_d = rsp_data_q;"}
+  - {id: M9, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "lệnh DMI mới không bị chặn khi trạng thái dính khác 0",
+     from: "if (err_q != StatOk) begin", to: "if (1'b0) begin"}
+  - {id: M10, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "lệnh mới được phát dù còn giao dịch đang bay",
+     from: "end else if (inflight_q) begin\n        busy_evt = 1'b1;", to: "end else if (1'b0) begin\n        busy_evt = 1'b1;"}
+  - {id: M11, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "không ghi nhận phản hồi lỗi của DM",
+     from: "if (fail_evt) err_d = StatFailed;", to: "if (1'b0) err_d = StatFailed;"}
+  - {id: M12, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "dmireset không xóa trạng thái dính",
+     from: "if (dtmcs_reset_wr) err_d = StatOk;", to: "if (1'b0) err_d = StatOk;"}
+  - {id: M13, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "dmihardreset không gửi yêu cầu hủy sang miền DM",
+     from: "clr_tog_d  = ~clr_tog_q;", to: "clr_tog_d  = clr_tog_q;"}
+  - {id: M14, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "dmihardreset không xóa trạng thái dính",
+     from: "      err_d      = StatOk;\n      op_d       = OpNop;", to: "      op_d       = OpNop;"}
+  - {id: M15, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "không phát xung dmi_rst_no khi hủy",
+     from: "      dmi_rst_nd = 1'b0;", to: "      dmi_rst_nd = 1'b1;"}
+  - {id: M16, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "thanh ghi dịch DMI dịch sai chiều",
+     from: "dmi_sr_d = {tdi_i, dmi_sr_q[DmiLen-1:1]};", to: "dmi_sr_d = {dmi_sr_q[DmiLen-2:0], tdi_i};"}
+  - {id: M17, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "trường dữ liệu DMI lấy lệch 1 bit",
+     from: "data_d     = dmi_sr_q[33:2];", to: "data_d     = dmi_sr_q[32:1];"}
+  - {id: M18, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "op nop cũng bị coi là lệnh và gửi lên DM",
+     from: "dmi_sr_q[1:0] == OpRead || dmi_sr_q[1:0] == OpWrite",
+     to: "dmi_sr_q[1:0] == OpRead || dmi_sr_q[1:0] == OpNop || dmi_sr_q[1:0] == OpWrite"}
+  - {id: M19, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "chỉ lệnh ghi (không phải lệnh đọc) bị báo bận ở Capture-DR",
+     from: "if (inflight_q && op_q == OpRead) begin\n          busy_evt = 1'b1;",
+     to: "if (inflight_q && op_q == OpWrite) begin\n          busy_evt = 1'b1;"}
+  - {id: M20, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "phản hồi mồ côi (sau hủy) không được căn lại pha",
+     from: "      rsp_seen_d = rsp_sync_q[1];\n      if (inflight_q) begin",
+     to: "      if (inflight_q) begin\n        rsp_seen_d = rsp_sync_q[1];"}
+  - {id: M21, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "dmi_resp_ready_o = 0: DM không bao giờ giao được phản hồi",
+     from: "assign dmi_resp_ready_o = 1'b1;", to: "assign dmi_resp_ready_o = 1'b0;"}
+  - {id: M22, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "địa chỉ DMI không được chốt từ thanh ghi dịch (giữ địa chỉ cũ)",
+     from: "addr_d     = dmi_sr_q[DmiLen-1:34];", to: "addr_d     = addr_q;"}
+  - {id: M23, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "IDCODE nạp sai giá trị khi Capture-DR",
+     from: "if (sel_idcode) idcode_sr_d = IdcodeValue;", to: "if (sel_idcode) idcode_sr_d = IdcodeValue ^ 32'h0000_0100;"}

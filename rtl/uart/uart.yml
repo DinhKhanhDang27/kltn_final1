@@ -1,0 +1,30 @@
+name: uart
+version: 0.1.0
+status: verified
+description: >-
+  UART0 của SoC (D49): 8N1 full duplex, baud bằng NCO 16 bit (nco = 2^20 * baud / f_clk), lấy mẫu RX x16
+  giữa bit sau bộ đồng bộ 2 FF, FIFO TX/RX 16 byte (prim_fifo_sync), loopback, năm nguồn ngắt
+  (tx_watermark, rx_watermark, tx_empty, rx_overflow, rx_frame_err). Thanh ghi APB do reggen sinh.
+top: uart
+depends: [apb_pkg, prim_fifo_sync]
+rtl:
+  - uart_reg_pkg.sv
+  - uart_reg_top.sv
+  - uart_tx.sv
+  - uart_rx.sv
+  - uart.sv
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27); baud tính từ clock này"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: apb, protocol: apb, role: subordinate, width: 32, prefix: apb_,
+     desc: "thanh ghi APB4 (apb_pkg::apb_req_t/apb_rsp_t), sinh bởi reggen; base 0x4000_0000, cửa sổ 4 KB"}
+  - {name: irq, protocol: irq, role: source, prefix: irq_, desc: "ngắt mức, PLIC nguồn 1"}
+  - {name: serial, protocol: custom, role: custom, prefix: uart_,
+     desc: "uart_rx_i (vào, bất đồng bộ) và uart_tx_o (ra), 8N1, mức nghỉ = 1"}
+references:
+  - docs/references/opensource/opentitan_uart/SPEC.md
+doc: docs/ip/uart/uart_spec.md
+notes: >-
+  Không có chuẩn chính thức cho khung 8N1; kiểm chứng bằng mô hình Python độc lập ở mức bit (xem SPEC).

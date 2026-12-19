@@ -1,0 +1,183 @@
+# Mutation test cho IP uart (CLAUDE.md quy tắc 6) — chạy: make mutate IP=uart
+# Mỗi mutant phải làm ít nhất một test FAIL (dừng ở test FAIL đầu tiên, D48). Test sắp theo thời gian chạy tăng dần.
+# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
+sim: icarus
+benches:
+  uart:
+    tests: [test_reset_values, test_reg_access, test_tx_status_flags, test_tx_en_gating, test_tx_fifo_full_and_reset, test_rx_glitch, test_rx_frame_err, test_rx_en_gating, test_rx_overflow, test_watermarks, test_fifo_reset_and_empty_read, test_irq_sources, test_rx_basic, test_tx_frames_115200, test_loopback, test_rx_baud_tolerance, test_rx_bauds, test_tx_bauds, test_random_duplex]
+    configs: [default]
+mutants:
+  - id: M1
+    bench: uart
+    note: 'bộ phát: khung đầu không phát start bit'
+    file: rtl/uart/uart_tx.sv
+    from: "          cnt_d         = 4'd0;\n          line_d        = 1'b0;"
+    to:   "          cnt_d         = 4'd0;\n          line_d        = 1'b1;"
+  - id: M2
+    bench: uart
+    note: 'bộ phát: thiếu bit stop (khung 9 bit)'
+    file: rtl/uart/uart_tx.sv
+    from: "if (bit_q == BitStop) begin"
+    to:   "if (bit_q == 4'd8) begin"
+  - id: M3
+    bench: uart
+    note: 'bộ phát: MSB trước'
+    file: rtl/uart/uart_tx.sv
+    from: "shreg_q[bit_q[2:0]]"
+    to:   "shreg_q[3'd7-bit_q[2:0]]"
+  - id: M4
+    bench: uart
+    note: 'bộ phát: không nối khung liên tiếp (chèn thêm 1 tick nghỉ)'
+    file: rtl/uart/uart_tx.sv
+    from: "          line_d   = 1'b1;\n          if (start_new) begin"
+    to:   "          line_d   = 1'b1;\n          if (1'b0) begin"
+  - id: M5
+    bench: uart
+    note: 'bộ phát: tx_en không chặn khung mới'
+    file: rtl/uart/uart_tx.sv
+    from: "assign start_new = en_i && fifo_rvalid_i;"
+    to:   "assign start_new = fifo_rvalid_i;"
+  - id: M6
+    bench: uart
+    note: 'bộ phát: bit dài 15 tick thay vì 16'
+    file: rtl/uart/uart_tx.sv
+    from: "end else if (cnt_q != 4'd15) begin"
+    to:   "end else if (cnt_q != 4'd14) begin"
+  - id: M7
+    bench: uart
+    note: 'bộ thu: lấy mẫu sớm (kiểm start ở tick 4 thay vì 8)'
+    file: rtl/uart/uart_rx.sv
+    from: "if (cnt_q != 4'd7) begin"
+    to:   "if (cnt_q != 4'd3) begin"
+  - id: M8
+    bench: uart
+    note: 'bộ thu: lấy mẫu muộn (kiểm start ở tick 12)'
+    file: rtl/uart/uart_rx.sv
+    from: "if (cnt_q != 4'd7) begin"
+    to:   "if (cnt_q != 4'd11) begin"
+  - id: M9
+    bench: uart
+    note: 'bộ thu: MSB trước'
+    file: rtl/uart/uart_rx.sv
+    from: "{sync2_q, shreg_q[7:1]};"
+    to:   "{shreg_q[6:0], sync2_q};"
+  - id: M10
+    bench: uart
+    note: 'bộ thu: không kiểm bit stop (đẩy cả byte lỗi)'
+    file: rtl/uart/uart_rx.sv
+    from: "if (sync2_q) wvalid_o = 1'b1;\n              else frame_err_o = 1'b1;"
+    to:   "wvalid_o = 1'b1;\n              if (!sync2_q) frame_err_o = 1'b1;"
+  - id: M11
+    bench: uart
+    note: 'bộ thu: không lọc xung nhiễu hẹp'
+    file: rtl/uart/uart_rx.sv
+    from: "end else if (!sync2_q) begin"
+    to:   "end else if (1'b1) begin"
+  - id: M12
+    bench: uart
+    note: 'bộ thu: bắt đầu khung theo mức thấp thay vì sườn xuống (break sinh khung rác)'
+    file: rtl/uart/uart_rx.sv
+    from: "assign falling = sync3_q && !sync2_q;"
+    to:   "assign falling = !sync2_q;"
+  - id: M13
+    bench: uart
+    note: 'bộ thu: rx_en không chặn/hủy bộ thu'
+    file: rtl/uart/uart_rx.sv
+    from: "if (!en_i) begin"
+    to:   "if (1'b0) begin"
+  - id: M14
+    bench: uart
+    note: 'bộ thu: khung 7 bit dữ liệu'
+    file: rtl/uart/uart_rx.sv
+    from: "if (bit_q == 3'd7) state_d = StStop;"
+    to:   "if (bit_q == 3'd6) state_d = StStop;"
+  - id: M15
+    bench: uart
+    note: 'bộ thu: lấy mẫu stop ở đầu bit stop (9 tick sau giữa bit 7)'
+    file: rtl/uart/uart_rx.sv
+    from: "            if (cnt_q != 4'd15) begin\n              cnt_d = cnt_q + 4'd1;\n            end else begin\n              state_d = StIdle;"
+    to:   "            if (cnt_q != 4'd8) begin\n              cnt_d = cnt_q + 4'd1;\n            end else begin\n              state_d = StIdle;"
+  - id: M16
+    bench: uart
+    note: 'NCO: baud giảm một nửa'
+    file: rtl/uart/uart.sv
+    from: "{1'b0, reg2hw.ctrl_nco};"
+    to:   "{2'b0, reg2hw.ctrl_nco[15:1]};"
+  - id: M17
+    bench: uart
+    note: không báo rx_overflow
+    file: rtl/uart/uart.sv
+    from: "= rx_wvalid && !rx_fifo_wready;"
+    to:   "= 1'b0;"
+  - id: M18
+    bench: uart
+    note: rx_watermark dùng > thay vì >=
+    file: rtl/uart/uart.sv
+    from: "(rx_depth >= reg2hw.fifo_ctrl_rxilvl)"
+    to:   "(rx_depth > reg2hw.fifo_ctrl_rxilvl)"
+  - id: M19
+    bench: uart
+    note: tx_watermark dùng <= thay vì <
+    file: rtl/uart/uart.sv
+    from: "(tx_depth < reg2hw.fifo_ctrl_txilvl)"
+    to:   "(tx_depth <= reg2hw.fifo_ctrl_txilvl)"
+  - id: M20
+    bench: uart
+    note: loopback bị bỏ qua
+    file: rtl/uart/uart.sv
+    from: "reg2hw.ctrl_loopback ? tx_line : uart_rx_i"
+    to:   "reg2hw.ctrl_loopback ? uart_rx_i : uart_rx_i"
+  - id: M21
+    bench: uart
+    note: loopback luôn bật
+    file: rtl/uart/uart.sv
+    from: "reg2hw.ctrl_loopback ? tx_line : uart_rx_i"
+    to:   "reg2hw.ctrl_loopback ? tx_line : tx_line"
+  - id: M22
+    bench: uart
+    note: RDATA khi rỗng trả dữ liệu cũ
+    file: rtl/uart/uart.sv
+    from: "rx_fifo_rvalid ? rx_fifo_rdata : 8'd0"
+    to:   "rx_fifo_rdata"
+  - id: M23
+    bench: uart
+    note: txidle bỏ qua bộ dịch
+    file: rtl/uart/uart.sv
+    from: "(tx_depth == '0) && tx_idle;"
+    to:   "(tx_depth == '0);"
+  - id: M24
+    bench: uart
+    note: rxrst xóa nhầm FIFO TX
+    file: rtl/uart/uart.sv
+    from: "(reg2hw.fifo_ctrl_rxrst),"
+    to:   "(reg2hw.fifo_ctrl_txrst),"
+  - id: M25
+    bench: uart
+    note: mặt nạ ngắt rx_frame_err bị bỏ qua
+    file: rtl/uart/uart.sv
+    from: "|| (reg2hw.intr_state_rx_frame_err && reg2hw.intr_enable_rx_frame_err);"
+    to:   "|| reg2hw.intr_state_rx_frame_err;"
+  - id: M26
+    bench: uart
+    note: txfull báo sớm (15 byte)
+    file: rtl/uart/uart.sv
+    from: "status_txfull = (tx_depth == LvlW'(FifoDepth));"
+    to:   "status_txfull = (tx_depth == LvlW'(FifoDepth - 1));"
+  - id: M27
+    bench: uart
+    note: rxfull báo sớm (15 byte)
+    file: rtl/uart/uart.sv
+    from: "status_rxfull = (rx_depth == LvlW'(FifoDepth));"
+    to:   "status_rxfull = (rx_depth == LvlW'(FifoDepth - 1));"
+  - id: M28
+    bench: uart
+    note: không đặt INTR_STATE.rx_frame_err
+    file: rtl/uart/uart.sv
+    from: "intr_state_rx_frame_err_set = rx_frame_err;"
+    to:   "intr_state_rx_frame_err_set = 1'b0;"
+  - id: M29
+    bench: uart
+    note: tx_empty chờ cả bộ dịch (lệch D62)
+    file: rtl/uart/uart.sv
+    from: "intr_state_tx_empty_set = (tx_depth == '0);"
+    to:   "intr_state_tx_empty_set = (tx_depth == '0) && tx_idle;"

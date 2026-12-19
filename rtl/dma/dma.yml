@@ -1,0 +1,30 @@
+name: dma
+version: 0.1.0
+status: draft
+description: >-
+  DMA một kênh MEM2STREAM, không scatter-gather (D94): đọc bộ nhớ bằng burst INCR qua AXI4 master (chỉ kênh đọc),
+  đảo byte mỗi word, đẩy AXI4-Stream (tkeep dồn trái, tlast, tuser 53 bit) vào cụm SHA-256. Thanh ghi APB qua cầu
+  axi_apb_bridge (D95), sinh bằng reggen.
+top: dma
+depends: [apb_pkg, axi_apb_bridge]
+rtl:
+  - dma_reg_pkg.sv
+  - dma_reg_top.sv
+  - dma_engine.sv
+  - dma.sv
+parameters:
+  - {name: DmaMaxBurst, type: int unsigned, default: 16, desc: "Số beat tối đa mỗi burst đọc, 1…16 (1 nếu crossbar BurstEn = 0)"}
+  - {name: IdWidth, type: int unsigned, default: 4, desc: "Độ rộng ID của cổng thanh ghi AXI (slave S4) và của AXI master"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset bất đồng bộ, tích cực mức thấp"}
+interfaces:
+  - {name: s, protocol: axi4, role: sink, prefix: s_, desc: "cổng thanh ghi AXI4 slave (S4, base 0x5001_0000), giao dịch đơn"}
+  - {name: m, protocol: axi4, role: source, prefix: m_, desc: "AXI4 master M2, chỉ kênh đọc (AR, R)"}
+  - {name: msg, protocol: axis, role: source, prefix: msg_, desc: "AXI4-Stream 32 bit tới cụm SHA-256, tuser 53 bit"}
+  - {name: irq, protocol: irq, role: source, prefix: irq_, desc: "ngắt mức (intmap nguồn 6)"}
+references:
+  - docs/references/specs/IHI0022Hc_amba_axi_ace_protocol_spec.pdf
+  - docs/references/specs/IHI0051B_amba_axi_stream_protocol_spec.pdf
+doc: docs/ip/dma/dma_spec.md

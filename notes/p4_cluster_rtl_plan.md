@@ -1,6 +1,6 @@
 # Kế hoạch P4 — RTL sha256_cluster (ĐÃ DUYỆT 2026-12-14, phiên 04; quyết định D41)
 
-Căn cứ: `hw/ip/sha256_cluster/doc/SPEC.md` (BLK-SHA256CL-001), D27, D32, D34, D37, D39, D40, D41.
+Căn cứ: `docs/ip/sha256_cluster/sha256_cluster_spec.md` (BLK-SHA256CL-001), D27, D32, D34, D37, D39, D40, D41.
 Mỗi module một file `.sv`, đặt tên theo guide, top và wrapper viết bằng AUTOINST (`util/vauto.sh`).
 So với bản nháp phiên 03: sửa F1 (job đẩy ở đầu message, độ dài in-band) và F2 (FIFO CPU mang siêu dữ liệu từng word).
 
