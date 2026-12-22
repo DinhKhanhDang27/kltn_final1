@@ -1,6 +1,7 @@
 """Test cho jtag_tool.py trên mô hình Python (ModelTransport): không cần board (D109)."""
 from __future__ import annotations
 
+import hashlib
 import io
 import struct
 
@@ -69,7 +70,7 @@ def test_load_sequence():
     blob = bytes((i * 7) & 0xFF for i in range(4801))
     logs = []
     d.load(blob, 0x1000_0000, 0x1000_0080, log=logs.append)
-    assert t.ndmresets == 1
+    assert t.ndmresets == 2, "một lần gỡ bus kẹt, một lần dọn giao dịch dở sau khi giữ CPU"
     assert released == [(bp.JTAG_HANDOFF, 0x1000_0080)], "CPU phải được thả sau khi SCRATCH đã đặt"
     assert t.sys[t.c["SYSCTRL_CPU_CTRL"]] == 0
     got = b"".join(struct.pack("<I", t.mem.get(0x1000_0000 + 4 * i, 0)) for i in range(1201))[:4801]
@@ -156,3 +157,48 @@ def test_stp_transport_protocol():
     assert st.dr(41, [0x10, 0x2]) == [0xA, 0x1]
     sent = st.p.stdin.getvalue().splitlines()
     assert sent == ["ir 17", "dr 41 00000000010 00000000002"]
+
+
+class _HashKit:
+    """Giả lập fw/apps/hash sau giao diện read/write của Dbg: đọc hashbox, băm bằng hashlib."""
+
+    def __init__(self, chunk=128):
+        self.m = {0: jt.HASHBOX_MAGIC, 1: chunk, 2: 0, 3: 0}
+        self.got = b""
+
+    def read(self, addr, count=1):
+        return [self.m.get(addr // 4 + i, 0) for i in range(count)]
+
+    def write_bytes(self, addr, blob):
+        assert addr == 4 * 44
+        self.blob = blob
+
+    def write(self, addr, words):
+        for i, v in enumerate(words):
+            self.m[addr // 4 + i] = v
+        if addr != 8:
+            return
+        n, last = self.m[4], self.m[5]
+        assert last or n == self.m[1], "khối giữa phải dài đúng chunk_bytes"
+        single = not self.got and last and n > 0
+        self.got += self.blob[:n] if n else b""
+        self.m[3] = words[0]
+        if last:
+            dg = hashlib.sha256(self.got).digest()
+            h = [int.from_bytes(dg[4 * i:4 * i + 4], "big") for i in range(8)]
+            self.m.update({6: 0, 7: 30, 8: 300, 9: 200, 10: 10, 11: int(single)})
+            for k in range(4):
+                self.m.update({12 + 8 * k + i: h[i] for i in range(8)})
+
+
+@pytest.mark.parametrize("n", [0, 1, 127, 128, 129, 1000])
+def test_hash_protocol(n):
+    data = bytes((7 * i + 3) & 0xFF for i in range(n))
+    kit = _HashKit()
+    r = jt.hash_data(kit, 0, data)
+    assert kit.got == data
+    assert all(dg == hashlib.sha256(data).hexdigest() for dg, _ in r.values())
+    assert ("dma" in r) == (0 < n <= 128)
+    out = io.StringIO()
+    jt.print_hash("f", data, r, out)
+    assert out.getvalue().count("KHỚP") == len(r)

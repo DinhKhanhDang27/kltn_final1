@@ -32,7 +32,7 @@ APP_FLAGS := $(if $(filter jtag,$(CONSOLE)),-DCONSOLE_JTAG,)
 LIB_SRCS := $(wildcard lib/*.c)
 COMMON   := common/crt0.S $(LIB_SRCS)
 
-all: $(OUT)/rom_dev.hex $(OUT)/rom_demo.hex $(OUT)/selftest.img report
+all: $(OUT)/rom_dev.hex $(OUT)/rom_demo.hex $(OUT)/selftest.img $(OUT)/hash.elf report
 
 # Ghi lại cấu hình để dựng lại khi tham số đổi
 $(OUT)/config.stamp: FORCE
@@ -52,6 +52,13 @@ $(OUT)/selftest.elf: apps/selftest/main.c $(COMMON) $(OUT)/link_sram.ld $(OUT)/c
 
 $(OUT)/selftest_rom.elf: apps/selftest/main.c $(COMMON) $(OUT)/link_app_rom.ld $(OUT)/config.stamp
 	$(CC) $(CFLAGS) $(APP_FLAGS) $(LDFLAGS) -T $(OUT)/link_app_rom.ld apps/selftest/main.c $(COMMON) -lgcc -o $@
+
+# Ứng dụng băm file gửi từ PC (jtag_tool.py hash); -O2 như số đo phần mềm trong results/sw/sha256_sw.
+# Không dùng console JTAG (bỏ jcons 1 KB để bộ đệm dữ liệu được 10 KB).
+SHA_SW := $(ROOT)/sw/sha256_sw
+HASH_SRCS := apps/hash/main.c apps/hash/sha256_compress.S $(SHA_SW)/sha256.c
+$(OUT)/hash.elf: $(HASH_SRCS) $(SHA_SW)/sha256.h $(COMMON) $(OUT)/link_sram.ld $(OUT)/config.stamp
+	$(CC) $(CFLAGS) -O2 -I$(SHA_SW) $(LDFLAGS) -T $(OUT)/link_sram.ld $(HASH_SRCS) $(COMMON) -lgcc -o $@
 
 # Ảnh nạp UART của ứng dụng chạy từ SRAM (nạp bằng sw/pc_app/boot_tool.py)
 $(OUT)/selftest.img: $(OUT)/selftest.elf

@@ -98,3 +98,4 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [x] (phiên 10) Mutate, regress/full, sơ đồ, PDF, mục JTAG trong mã hướng dẫn, D111 — đã xong 2026-12-22.
 - [ ] (phiên 10) FPGA còn 2 % LE (21 807/22 320): quyết định cách thêm IP mới (bỏ bớt, giảm cấu hình). `dmi_rst_no`, timeout bus của `dmi_axi` còn mở (TBD-001, TBD-005). (Opus — plan mode)
 - [ ] (phiên 10) Dựng lại DOCX/PDF `docs/guides` (cần python-docx + LibreOffice). (Sonnet)
+- [ ] (phiên 10, D113) Chốt: còn cần HMAC không; chế độ VIDEO giữ hay bỏ; có cần SDRAM không; sửa phạm vi trong CLAUDE.md, 00_overview, soc_spec; xác nhận với giảng viên. (Opus — plan mode)

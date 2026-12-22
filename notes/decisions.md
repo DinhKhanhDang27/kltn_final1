@@ -731,3 +731,22 @@
 - **Chưa cài:** sby, yosys, fusesoc, openlane, PDK sky130 (formal và ASIC, hoãn theo D97). Formal của `axi_xbar` chưa chạy lại được trên máy này.
 - **Lưu ý:** thiếu Noto Sans thì `dgm.py` đo bằng DejaVu, hình phình rộng và báo DGM-FONT; không sửa nguồn hình để né, hãy cài font.
 - **Đã loại:** font biến thiên `font-ttf-noto` của conda-forge (đo sai chữ đậm).
+
+## [2026-12-22] D112 — Ứng dụng đo `fw/apps/hash`: bốn đường băm trên cùng dữ liệu; `jtag_tool.py load` reset hệ thống trước khi truy cập bus
+- **Quyết định:** đo trên board bằng một ứng dụng nhận file từ PC qua JTAG (`jtag_tool.py hash`) và băm bằng C (`sw/sha256_sw`), assembly RV32IMC viết tay (`sha256_compress.S`, chỉ thay hàm nén), bộ tăng tốc do CPU nạp và qua DMA. Bộ đệm 10 KB; file lớn hơn thì không đo DMA (một lần START là một message, D94) và gửi nhiều khối cho ba đường còn lại.
+- **Sửa công cụ:** giữ CPU (`CPU_CTRL.hold`) giữa lúc đang truy cập SRAM để lại giao dịch dở làm kẹt bus (đã gặp trên board: `sbbusyerror`, `rd` không trả lời; `ndmreset` gỡ được). `load` giờ phát `ndmreset` và xóa cờ SBA **trước** mọi truy cập bus, rồi giữ CPU và `ndmreset` lần nữa như cũ.
+- **Lý do:** người dùng cần so phần mềm (C và assembly) với phần cứng trên kit thật; DMA dùng được mà không phải đổi RTL.
+- **Đã loại:** sửa DMA để ghép nhiều khối (đổi RTL, tổng hợp lại trong khi còn 2 % LE); chế độ VIDEO chia đoạn (digest khác SHA-256 thường).
+
+## [2026-12-22] D113 — Phạm vi ứng dụng: chỉ băm ảnh và text (file), không xử lý video
+- **Quyết định:** ứng dụng trên board là băm và kiểm file (ảnh, text) gửi từ PC. Không làm luồng video (hash chain theo frame, Ethernet/UDP, VGA overlay).
+- **Lý do:** người dùng chọn.
+- **Đã loại:** ứng dụng xác thực video theo frame (D1–D9 và mục tiêu trong `CLAUDE.md`, `soc_spec`).
+- **Còn mở:** HMAC có còn là yêu cầu không; chế độ VIDEO của `sha256_cluster` giữ hay bỏ (RTL chưa đổi); sửa mô tả đề tài trong `CLAUDE.md`, `00_overview.md`, `soc_spec` và xác nhận với giảng viên hướng dẫn.
+
+## [2026-12-22] D114 — Báo cáo khóa luận dạng docx sinh bằng script; thêm python-docx và matplotlib
+- **Quyết định:** báo cáo `docs/report_pdf/kltn_23520224_23520265.docx` được sinh bởi `docs/report_pdf/kltn_src/build_kltn.py` (python-docx; đồ thị bằng matplotlib; sơ đồ từ `*.dgm.yml` cùng thư mục). Số liệu lấy từ `results/`. Không sửa tay phần số trong docx. Báo cáo không có chương kiểm chứng; PD và UVM (Vivado XSim) ghi ở mức kế hoạch.
+- **Số đo bốn đường băm:** `results/board/hash_4duong.csv`, đo bằng `python3 docs/report_pdf/kltn_src/do_hash.py` (soc_40_dev 40 MHz, Quartus 24.1std Build 1077, riscv-none-elf-gcc 15.2.0 -O2).
+- **Công cụ:** python-docx 1.2.0, matplotlib 3.11.2 (pip, env soc). Số trang của mục lục cần LibreOffice có Writer (`libreoffice-writer`); máy hiện chỉ có `libreoffice-core`, lần dựng này dùng gói Writer giải nén tạm ngoài repo.
+- **Lý do:** người dùng yêu cầu file docx giống báo cáo đồ án trước; sinh bằng script để đo lại thì dựng lại được.
+- **Đã loại:** soạn tay trong Word (số liệu dễ lệch nguồn); pandoc từ markdown (không kiểm soát được bìa và bảng theo mẫu).

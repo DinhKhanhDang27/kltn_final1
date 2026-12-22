@@ -1,0 +1,123 @@
+# Băm trên board DE0-Nano (soc_40_dev, clk_sys 40 MHz), 2026-12-22T21:59:00+07:00, commit 3b5535c-dirty
+# firmware: fw/apps/hash (riscv-none-elf-gcc 15.2.0, -O2, rv32imc), build/fw_40000000hz/hash.elf
+# lệnh: python3 sw/pc_app/jtag_tool.py hash <file>; bin_N = N byte ngẫu nhiên (seed 1)
+
+file : pics/Screenshot from 2026-12-22 21-50-40.png (8418 byte)
+PC   : 14f676a25dc4af385cafa9a45e34226315c8f428cba201021458b9a93132a6af
+phần mềm C         : KHỚP    2437094 cycle    289.5 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    2124887 cycle    252.4 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     349814 cycle     41.6 cycle/byte    7.0 lần
+phần cứng, DMA     : KHỚP       8967 cycle      1.1 cycle/byte  271.8 lần
+rc=0
+
+file : bin_0 (0 byte)
+PC   : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+phần mềm C         : KHỚP      21221 cycle  21221.0 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      18780 cycle  18780.0 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP        482 cycle    482.0 cycle/byte   44.0 lần
+phần cứng, DMA     : không đo (file lớn hơn một khối DMA hoặc rỗng)
+rc=0
+
+file : bin_1 (1 byte)
+PC   : 8a331fdde7032f33a71e1b2e257d80166e348e00fcb17914f48bdb57a1c63007
+phần mềm C         : KHỚP      21223 cycle  21223.0 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      18782 cycle  18782.0 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP        550 cycle    550.0 cycle/byte   38.6 lần
+phần cứng, DMA     : KHỚP        440 cycle    440.0 cycle/byte   48.2 lần
+rc=0
+
+file : bin_55 (55 byte)
+PC   : 7cca3afbe577845b15ef684c6ecfd4d2b11fda6be83afffff6a2f20dd86168ae
+phần mềm C         : KHỚP      21331 cycle    387.8 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      18890 cycle    343.5 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       2708 cycle     49.2 cycle/byte    7.9 lần
+phần cứng, DMA     : KHỚP        453 cycle      8.2 cycle/byte   47.1 lần
+rc=0
+
+file : bin_56 (56 byte)
+PC   : e012a59620d5137d6d592829a95de23abba1c1915c5d5da4704aa93ef74ce286
+phần mềm C         : KHỚP      41809 cycle    746.6 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      37004 cycle    660.8 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       2756 cycle     49.2 cycle/byte   15.2 lần
+phần cứng, DMA     : KHỚP        509 cycle      9.1 cycle/byte   82.1 lần
+rc=0
+
+file : bin_63 (63 byte)
+PC   : c8e3ee7e7a744b577bb39a269ef9181365bfc261bbe5fbffb20ba31f0db1807b
+phần mềm C         : KHỚP      41823 cycle    663.9 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      37019 cycle    587.6 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       3096 cycle     49.1 cycle/byte   13.5 lần
+phần cứng, DMA     : KHỚP        511 cycle      8.1 cycle/byte   81.8 lần
+rc=0
+
+file : bin_64 (64 byte)
+PC   : e8d2974810e893d5fd5c031442930c892cdae582fac44e6b0987fdda30b9145f
+phần mềm C         : KHỚP      39810 cycle    622.0 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      34928 cycle    545.8 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       3088 cycle     48.2 cycle/byte   12.9 lần
+phần cứng, DMA     : KHỚP        511 cycle      8.0 cycle/byte   77.9 lần
+rc=0
+
+file : bin_65 (65 byte)
+PC   : d1b38a0902a8df923395ec9da188ee25bd22ad0b5a60b16a04baa37d694966ba
+phần mềm C         : KHỚP      39812 cycle    612.5 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      34930 cycle    537.4 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       3206 cycle     49.3 cycle/byte   12.4 lần
+phần cứng, DMA     : KHỚP        511 cycle      7.9 cycle/byte   77.9 lần
+rc=0
+
+file : bin_119 (119 byte)
+PC   : 0a2ebe4d03b86047a7a616e195b0952ceffe18025fcb78ba10f1ed045c0c008f
+phần mềm C         : KHỚP      39920 cycle    335.5 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      35038 cycle    294.4 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       5364 cycle     45.1 cycle/byte    7.4 lần
+phần cứng, DMA     : KHỚP        496 cycle      4.2 cycle/byte   80.5 lần
+rc=0
+
+file : bin_120 (120 byte)
+PC   : 6f3b19da29b762df44179cad61cf2aeb759a495e11ab339e08d98ed65a94e089
+phần mềm C         : KHỚP      60398 cycle    503.3 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP      53152 cycle    442.9 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP       5412 cycle     45.1 cycle/byte   11.2 lần
+phần cứng, DMA     : KHỚP        580 cycle      4.8 cycle/byte  104.1 lần
+rc=0
+
+file : bin_4096 (4096 byte)
+PC   : ee69854cf5ff35ee6ed0a071341aad1bbc0ffdd510aaaa9b0d691065a33dacde
+phần mềm C         : KHỚP    1201535 cycle    293.3 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    1047726 cycle    255.8 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     170416 cycle     41.6 cycle/byte    7.1 lần
+phần cứng, DMA     : KHỚP       4591 cycle      1.1 cycle/byte  261.7 lần
+rc=0
+
+file : bin_10239 (10239 byte)
+PC   : 9a5d1b68158c1bb4ac9e140a476597cb61a26050f4ef88671a5edba7a0255701
+phần mềm C         : KHỚP    2973943 cycle    290.5 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    2593181 cycle    253.3 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     425403 cycle     41.5 cycle/byte    7.0 lần
+phần cứng, DMA     : KHỚP      10849 cycle      1.1 cycle/byte  274.1 lần
+rc=0
+
+file : bin_10240 (10240 byte)
+PC   : 17a730a7120da4f54d187aad827becdf33e906297a47b7c030c10b7c058ff22d
+phần mềm C         : KHỚP    2971779 cycle    290.2 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    2591020 cycle    253.0 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     425401 cycle     41.5 cycle/byte    7.0 lần
+phần cứng, DMA     : KHỚP      10849 cycle      1.1 cycle/byte  273.9 lần
+rc=0
+
+file : bin_10241 (10241 byte)
+PC   : f2476ee754806b4f4eef6d019b3c714cd5e748a95bcfc471a5ca93bf1ea5202e
+phần mềm C         : KHỚP    2971918 cycle    290.2 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    2591158 cycle    253.0 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     399979 cycle     39.1 cycle/byte    7.4 lần
+phần cứng, DMA     : không đo (file lớn hơn một khối DMA hoặc rỗng)
+rc=0
+
+file : bin_25000 (25000 byte)
+PC   : 6ed9d97364eaeb7cfe66c5590773edda0958e83f605cb7f89856251a1ace7e7d
+phần mềm C         : KHỚP    7213632 cycle    288.5 cycle/byte    1.0 lần
+phần mềm assembly  : KHỚP    6289000 cycle    251.6 cycle/byte    1.1 lần
+phần cứng, CPU nạp : KHỚP     986819 cycle     39.5 cycle/byte    7.3 lần
+phần cứng, DMA     : không đo (file lớn hơn một khối DMA hoặc rỗng)
+rc=0

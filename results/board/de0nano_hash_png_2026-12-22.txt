@@ -1,0 +1,15 @@
+# Băm ảnh trên board DE0-Nano (soc_40_dev, clk_sys 40 MHz), 2026-12-22T21:53:03+07:00, commit 3b5535c-dirty
+# firmware: make -C fw SYS_CLK_HZ=40000000 ... hash.elf (15.2.0, -O2)
+# lệnh: python3 sw/pc_app/jtag_tool.py hash <file>   (file thứ hai: bản sao đảo 1 bit tại byte 4000)
+
+file      : pics/Screenshot from 2026-12-22 21-50-40.png (8418 byte)
+PC        : 14f676a25dc4af385cafa9a45e34226315c8f428cba201021458b9a93132a6af
+phần cứng : 14f676a25dc4af385cafa9a45e34226315c8f428cba201021458b9a93132a6af  KHỚP  329344 cycle, 39.1 cycle/byte
+phần mềm  : 14f676a25dc4af385cafa9a45e34226315c8f428cba201021458b9a93132a6af  KHỚP  2437888 cycle, 289.6 cycle/byte
+tăng tốc  : 7.4 lần (bộ tăng tốc do CPU nạp, không DMA)
+
+file      : anh_sua_1bit.png (8418 byte)
+PC        : 42cc39be0680dd98317c4ae11efbc7f6d066156ad743cad13182bd4fd8599241
+phần cứng : 42cc39be0680dd98317c4ae11efbc7f6d066156ad743cad13182bd4fd8599241  KHỚP  329344 cycle, 39.1 cycle/byte
+phần mềm  : 42cc39be0680dd98317c4ae11efbc7f6d066156ad743cad13182bd4fd8599241  KHỚP  2437876 cycle, 289.6 cycle/byte
+tăng tốc  : 7.4 lần (bộ tăng tốc do CPU nạp, không DMA)

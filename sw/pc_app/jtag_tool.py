@@ -22,6 +22,7 @@ Tác giả: Phạm Chí Đạt.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import struct
@@ -380,13 +381,24 @@ class Dbg:
     def hold(self, on: bool):
         self.write(self.c["SYSCTRL_CPU_CTRL"], [1 if on else 0])
 
-    def load(self, blob: bytes, addr: int, entry: int, run: bool = True, verify: bool = True, log=print):
+    def recover(self):
+        """Reset hệ thống và xóa cờ lỗi SBA: gỡ bus kẹt vì giao dịch dở (CPU bị giữ giữa lúc đang truy cập bus).
+        ndmreset đi qua thanh ghi DMI nên làm được cả khi bus kẹt; giao dịch bị hủy để lại sberror = 7."""
+        self.ndmreset()
+        self.dmi_batch([(OP_WRITE, SBCS, SBCS_ACCESS32 | SBCS_BUSYERROR | (7 << 12))])
+
+    def load(self, blob: bytes, addr: int, entry: int, run: bool = True, verify: bool = True, log=print,
+             zero: tuple[int, ...] = ()):
+        """zero: các word trong SRAM xóa về 0 trước khi thả CPU (hộp thư của lần chạy trước)."""
         self.activate()
+        self.recover()
         sid = self.read(self.c["SYSCTRL_ID"])[0]
         if sid != self.c["SYSCTRL_ID_VALUE"]:
             raise JtagError(f"SYSCTRL ID = {sid:#x} (mong đợi {self.c['SYSCTRL_ID_VALUE']:#x})")
         self.hold(True)
         self.ndmreset()                       # dọn giao dịch dở của CPU; CPU_CTRL.hold sống qua reset hệ thống
+        for a in zero:
+            self.write(a, [0])
         t0 = time.time()
         self.write_bytes(addr, blob)
         dt = time.time() - t0
@@ -436,6 +448,67 @@ class Console:
         return prefix + data
 
 
+# ----------------------------------------------------------------------------- băm file trên board
+HASHBOX_MAGIC = 0x48534148  # bố cục hashbox_t của fw/apps/hash/main.c (word):
+# 0 magic, 1 chunk_bytes, 2 seq, 3 ack, 4 len, 5 last, 6 err, 7 hw_cycles, 8 c_cycles, 9 asm_cycles,
+# 10 dma_cycles, 11 dma_done, 12.. hw_digest[8], dma_digest[8], c_digest[8], asm_digest[8], 44.. data[]
+_BOX_DATA = 4 * 44
+
+
+def _wait_word(d: Dbg, addr: int, value: int, what: str, timeout: float = 5.0):
+    t0 = time.time()
+    while d.read(addr)[0] != value:
+        if time.time() - t0 > timeout:
+            raise JtagError(f"quá thời gian chờ {what}")
+
+
+def hash_data(d: Dbg, box: int, data: bytes) -> dict:
+    """Gửi data theo khối cho ứng dụng hash đang chạy; trả {đường: (digest hex, cycle)} với đường c, asm, cpu, dma.
+    Không có "dma" khi file lớn hơn một khối (hoặc rỗng)."""
+    _wait_word(d, box, HASHBOX_MAGIC, "ứng dụng hash khởi động")
+    _, chunk, seq, ack = d.read(box, 4)
+    off = 0
+    while True:
+        part = data[off:off + chunk]
+        off += len(part)
+        last = off >= len(data)
+        if part:
+            d.write_bytes(box + _BOX_DATA, part)
+        d.write(box + 16, [len(part), int(last)])
+        seq = (seq + 1) & 0xFFFFFFFF
+        d.write(box + 8, [seq])
+        _wait_word(d, box + 12, seq, "kit băm xong khối")
+        if last:
+            break
+    w = d.read(box + 24, 38)
+    if w[0]:
+        raise JtagError(f"bộ tăng tốc báo lỗi hoặc không trả kết quả (err = {w[0]:#x}; bit 0 CPU nạp, bit 1 DMA)")
+    dig = ["".join(f"{x:08x}" for x in w[6 + 8 * i:14 + 8 * i]) for i in range(4)]
+    res = {"c": (dig[2], w[2]), "asm": (dig[3], w[3]), "cpu": (dig[0], w[1])}
+    if w[5]:
+        res["dma"] = (dig[1], w[4])
+    return res
+
+
+HASH_PATHS = (("c", "phần mềm C        "), ("asm", "phần mềm assembly "),
+              ("cpu", "phần cứng, CPU nạp"), ("dma", "phần cứng, DMA    "))
+
+
+def print_hash(name, data: bytes, r: dict, out=None):
+    """In bảng kết quả; "lần" là số lần nhanh hơn bản C."""
+    pc = hashlib.sha256(data).hexdigest()
+    print(f"file : {name} ({len(data)} byte)", file=out)
+    print(f"PC   : {pc}", file=out)
+    for key, label in HASH_PATHS:
+        if key not in r:
+            print(f"{label} : không đo (file lớn hơn một khối DMA hoặc rỗng)", file=out)
+            continue
+        dg, cyc = r[key]
+        verdict = "KHỚP" if dg == pc else f"SAI ({dg})"
+        print(f"{label} : {verdict}  {cyc:>9} cycle  {cyc / max(len(data), 1):7.1f} cycle/byte  "
+              f"{r['c'][1] / max(cyc, 1):5.1f} lần", file=out)
+
+
 # ----------------------------------------------------------------------------- dòng lệnh
 def _int(s: str) -> int:
     return int(s, 0)
@@ -475,6 +548,9 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("--console", type=float, default=0, metavar="S", help="sau khi chạy, xem console S giây (ELF)")
     co = sub.add_parser("console"); co.add_argument("--elf", type=Path, required=True)
     co.add_argument("--seconds", type=float, default=0, help="0 = tới khi Ctrl-C")
+    hs = sub.add_parser("hash", help="băm một file trên board (phần cứng và phần mềm), so với PC")
+    hs.add_argument("file", type=Path)
+    hs.add_argument("--elf", type=Path, default=ROOT / "build" / "fw_40000000hz" / "hash.elf")
     rs = sub.add_parser("reset"); rs.add_argument("--hold", action="store_true")
     a = ap.parse_args(argv)
 
@@ -504,6 +580,20 @@ def main(argv: list[str] | None = None) -> int:
             d.load(blob, addr, entry, run=not a.no_run, verify=not a.no_verify)
             if a.console and a.file.suffix == ".elf":
                 _watch(Console(d, _jcons_addr(a.file)), a.console)
+        elif a.cmd == "hash":
+            from boot_tool import read_image
+            from elfimage import symbol_address
+
+            data = a.file.read_bytes()
+            box = symbol_address(a.elf, "hashbox")
+            if box is None:
+                raise JtagError(f"{a.elf}: không có ký hiệu hashbox")
+            blob, addr, entry = read_image(a.elf, None, None)
+            d.load(blob, addr, entry, log=lambda *_: None, zero=(box,))  # xóa magic của lần chạy trước
+            r = hash_data(d, box, data)
+            pc = hashlib.sha256(data).hexdigest()
+            print_hash(a.file, data, r)
+            return 0 if all(dg == hashlib.sha256(data).hexdigest() for dg, _ in r.values()) else 1
         elif a.cmd == "console":
             try:
                 _watch(Console(d, _jcons_addr(a.elf)), a.seconds)
