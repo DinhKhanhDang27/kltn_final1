@@ -1,0 +1,10 @@
+Trường Đại học Công nghệ Thông tin, Đại học Quốc gia Thành phố Hồ Chí Minh.
+Khoa Kỹ thuật Máy tính.
+
+Văn bản này dùng để kiểm thử bộ tăng tốc SHA-256 trên board DE0-Nano. Dữ liệu được gửi từ máy tính xuống
+bộ nhớ SRAM của hệ thống trên chip qua cổng JTAG, sau đó được băm bằng bốn cách: phần mềm viết bằng ngôn
+ngữ C, phần mềm viết bằng hợp ngữ RISC-V, bộ tăng tốc phần cứng do CPU nạp dữ liệu, và bộ tăng tốc phần
+cứng được DMA cấp dữ liệu trực tiếp từ bộ nhớ.
+
+Bốn cách phải cho cùng một giá trị băm, và giá trị đó phải trùng với giá trị máy tính tính được. Chỉ cần
+thay đổi một ký tự trong văn bản, giá trị băm sẽ khác hoàn toàn.

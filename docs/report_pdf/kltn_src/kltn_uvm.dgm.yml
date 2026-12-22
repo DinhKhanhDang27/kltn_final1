@@ -1,0 +1,21 @@
+# Môi trường UVM dự kiến cho sha256_cluster (báo cáo KLTN). Sinh: make diagrams F=docs/report_pdf/kltn_src/kltn_uvm.dgm.yml
+diagram:
+  id: kltn_uvm
+  title: "Môi trường UVM dự kiến cho cụm SHA-256"
+  desc: "Sequence điều khiển agent APB và agent AXI4-Stream; giao dịch quan sát được đưa tới reference model, scoreboard và coverage."
+  direction: down
+  fit: {page: portrait}
+nodes:
+  - {id: seq, label: "Sequence UVM", sub: ["định hướng, ngẫu nhiên"], class: logic, ports: [{id: a, side: south}, {id: s, side: south}]}
+  - {id: apb, label: "APB agent", sub: ["driver, monitor"], class: periph, ports: [{id: i, side: north}, {id: d, side: south}]}
+  - {id: axis, label: "AXIS agent", sub: ["driver, monitor"], class: periph, ports: [{id: i, side: north}, {id: d, side: south}]}
+  - {id: dut, label: "DUT: sha256_cluster", class: accel, bar: true, ports: [{id: a, side: north}, {id: s, side: north}, {id: o, side: south}]}
+  - {id: sb, label: "Reference model + scoreboard", sub: ["so digest mong đợi"], class: logic, ports: [{id: i, side: north}, {id: c, side: south}]}
+  - {id: cov, label: "Coverage", sub: ["độ dài, chế độ, lỗi"], class: logic, ports: [{id: i, side: north}]}
+edges:
+  - {from: seq.a, to: apb.i, class: ctrl}
+  - {from: seq.s, to: axis.i, class: ctrl}
+  - {from: apb.d, to: dut.a, class: bus}
+  - {from: axis.d, to: dut.s, class: data}
+  - {from: dut.o, to: sb.i, class: data}
+  - {from: sb.c, to: cov.i, class: data}

@@ -1,0 +1,22 @@
+# Luồng physical design dự kiến (báo cáo KLTN). Sinh: make diagrams F=docs/report_pdf/kltn_src/kltn_pd.dgm.yml
+diagram:
+  id: kltn_pd
+  title: "Luồng physical design dự kiến"
+  desc: "Từ RTL đã đóng băng tới GDSII trên SKY130 bằng OpenLane2: chuẩn bị RTL, tổng hợp, floorplan, đặt và đi dây, STA, kiểm tra vật lý."
+  direction: down
+  fit: {page: portrait}
+nodes:
+  - {id: rtl, label: "RTL cấu hình ASIC", sub: ["top_asic, macro SRAM, TAP JTAG"], class: logic, ports: [{id: o, side: south}]}
+  - {id: syn, label: "Tổng hợp logic", sub: ["Yosys, sky130_fd_sc_hd, SDC"], class: logic, ports: [{id: i, side: north}, {id: o, side: south}]}
+  - {id: fp, label: "Floorplan và nguồn", sub: ["đặt macro, PDN"], class: logic, ports: [{id: i, side: north}, {id: o, side: south}]}
+  - {id: pr, label: "Placement, CTS, routing", sub: ["OpenROAD trong OpenLane2"], class: logic, ports: [{id: i, side: north}, {id: o, side: south}]}
+  - {id: sta, label: "STA nhiều corner", sub: ["đạt timing"], class: logic, ports: [{id: i, side: north}, {id: o, side: south}]}
+  - {id: chk, label: "DRC, LVS, antenna", sub: ["mô phỏng netlist sau P&R"], class: logic, ports: [{id: i, side: north}, {id: o, side: south}]}
+  - {id: gds, label: "GDSII", class: ext, ports: [{id: i, side: north}]}
+edges:
+  - {from: rtl.o, to: syn.i, class: data}
+  - {from: syn.o, to: fp.i, class: data}
+  - {from: fp.o, to: pr.i, class: data}
+  - {from: pr.o, to: sta.i, class: data}
+  - {from: sta.o, to: chk.i, class: data}
+  - {from: chk.o, to: gds.i, class: data}

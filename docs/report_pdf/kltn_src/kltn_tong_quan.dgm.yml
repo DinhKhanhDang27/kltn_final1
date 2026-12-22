@@ -1,0 +1,51 @@
+# Sơ đồ tổng quan đường dữ liệu băm (báo cáo KLTN). Sinh: make diagrams F=docs/report_pdf/kltn_src/kltn_tong_quan.dgm.yml
+diagram:
+  id: kltn_tong_quan
+  title: "Đường dữ liệu từ PC tới bộ băm"
+  desc: "PC gửi file qua USB-Blaster; cầu JTAG sang AXI ghi vào SRAM; DMA hoặc CPU đưa dữ liệu vào bộ tăng tốc SHA-256."
+  direction: down
+  fit: {page: portrait}
+nodes:
+  - id: pc
+    label: "PC"
+    sub: ["jtag_tool.py hash"]
+    class: ext
+    ports: [{id: o, side: south}]
+  - id: jtag
+    label: "Cầu JTAG → AXI"
+    sub: ["sysdbg_dtm + dmi_axi"]
+    class: logic
+    ports: [{id: i, side: north}, {id: o, side: south}]
+  - id: cpu
+    label: "Ibex RV32IMC"
+    sub: ["firmware hash"]
+    class: cpu
+    ports: [{id: o, side: south}]
+  - id: xbar
+    label: "Crossbar AXI4 + mạng APB"
+    class: bus
+    bar: true
+    ports: [{id: j, side: north}, {id: c, side: north}, {id: s, side: south}, {id: d, side: south}, {id: h, side: south}]
+  - id: sram
+    label: "SRAM 16 KB"
+    sub: ["chương trình + dữ liệu"]
+    class: memory
+    ports: [{id: i, side: north}]
+  - id: dma
+    label: "DMA"
+    sub: ["đọc bộ nhớ, ra AXI4-Stream"]
+    class: periph
+    ports: [{id: i, side: north}, {id: o, side: south}]
+  - id: sha
+    label: "Cụm SHA-256"
+    sub: ["1 engine, FIFO, thanh ghi"]
+    class: accel
+    ports: [{id: cpu, side: north}, {id: axis, side: west}]
+edges:
+  - {from: pc.o, to: jtag.i, class: data}
+  - {from: jtag.o, to: xbar.j, class: bus}
+  - {from: cpu.o, to: xbar.c, class: bus}
+  - {from: xbar.s, to: sram.i, class: bus}
+  - {from: xbar.d, to: dma.i, class: bus}
+  - {from: xbar.h, to: sha.cpu, class: bus}
+  - {from: dma.o, to: sha.axis, class: data}

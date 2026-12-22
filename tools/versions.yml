@@ -27,6 +27,8 @@ tools:
   node:          {expect: "v22.",                     cmd: "node --version",                   src: "nvm (~/.nvm), dùng cho util/diagram (D82)"}
   elkjs:         {expect: "0.12.2",                   cmd: "node -e \"console.log(require('./util/diagram/node/node_modules/elkjs/package.json').version)\"", src: "npm (util/diagram/node/package-lock.json), EPL-2.0 hoặc GPL-3.0+"}
   pillow:        {expect: "12.1.1",                   cmd: "python3 -c 'import PIL;print(PIL.__version__)'",       src: "pip (env soc), đo chữ cho util/diagram"}
+  python_docx:   {expect: "1.2.0",                    cmd: "python3 -c 'import docx;print(docx.__version__)'",      src: "pip (env soc), dựng báo cáo khóa luận (D114)"}
+  matplotlib:    {expect: "3.11",                     cmd: "python3 -c 'import matplotlib;print(matplotlib.__version__)'", src: "pip (env soc), đồ thị số liệu của báo cáo (D114)"}
   rsvg_convert:  {expect: "rsvg-convert version 2.",  cmd: "rsvg-convert --version",           src: "hệ thống (apt librsvg2-bin), sinh PNG từ SVG"}
   font_noto_sans: {expect: "NotoSans",                cmd: "fc-match -f '%{file}' 'Noto Sans'", src: "hệ thống (fonts-noto-core); font của hình và PDF"}
   font_dejavu_mono: {expect: "DejaVuSansMono",        cmd: "fc-match -f '%{file}' 'DejaVu Sans Mono'", src: "hệ thống (fonts-dejavu-core)"}
