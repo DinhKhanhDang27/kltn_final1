@@ -3,7 +3,7 @@
  * Tác giả: Phạm Chí Đạt.
  *
  * Trình tự (REQ-BOOT-002, 003): đọc và in lý do reset, đọc SYSCTRL (BOOT_MODE, SCRATCH0/1), xóa SCRATCH0
- * ngay, rồi chọn nguồn: (1) bàn giao JTAG, (2) ở lại bộ nạp UART nếu SW[17] = 1 hoặc SCRATCH0 = STAY_LOADER
+ * ngay, rồi chọn nguồn: (1) bàn giao JTAG, (2) ở lại bộ nạp UART nếu SW[0] = 1 hoặc SCRATCH0 = STAY_LOADER
  * hoặc ROM không có ứng dụng nhúng hợp lệ, (3) ngược lại chạy ứng dụng nhúng.
  *
  * Giao thức nạp UART: docs/system/boot_spec.md mục "Giao thức nạp UART"; hằng số trong boot_proto.h.

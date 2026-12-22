@@ -37,11 +37,11 @@ sim_build*/
 results.xml
 __pycache__/
 # synth_compare: sinh tự động bởi run.sh
-fpga/de2-115/synth_compare/conv/
-fpga/de2-115/synth_compare/out_*
-fpga/de2-115/synth_compare/*.qsf
-fpga/de2-115/synth_compare/*.sdc
-fpga/de2-115/synth_compare/*.qpf
+fpga/de0-nano/synth_compare/conv/
+fpga/de0-nano/synth_compare/out_*
+fpga/de0-nano/synth_compare/*.qsf
+fpga/de0-nano/synth_compare/*.sdc
+fpga/de0-nano/synth_compare/*.qpf
 # P0 (2026-12-14)
 .vauto_*.sv
 *.vauto.log
@@ -49,47 +49,47 @@ dv/ref/*/results.xml
 dv/ref/*/sim_build*
 .pytest_cache/
 # bản tạm của lần chạy cuối; nguồn chính: results/syn_fpga/summary.csv
-fpga/de2-115/synth_compare/results.csv
+fpga/de0-nano/synth_compare/results.csv
 .*.build.md
 
 # Cài đặt Claude Code riêng của từng người (model, effort...)
 .claude/settings.local.json
-fpga/de2-115/synth_prim/out_*
-fpga/de2-115/synth_prim/conv/
-fpga/de2-115/synth_prim/db/
-fpga/de2-115/synth_prim/incremental_db/
-fpga/de2-115/synth_prim/*.qsf
-fpga/de2-115/synth_prim/*.sdc
-fpga/de2-115/synth_prim/*.qpf
-fpga/de2-115/synth_cluster/out_*
-fpga/de2-115/synth_cluster/conv/
-fpga/de2-115/synth_cluster/db/
-fpga/de2-115/synth_cluster/incremental_db/
-fpga/de2-115/synth_cluster/*.qsf
-fpga/de2-115/synth_cluster/*.sdc
-fpga/de2-115/synth_cluster/*.qpf
-fpga/de2-115/synth_cluster/*.log
+fpga/de0-nano/synth_prim/out_*
+fpga/de0-nano/synth_prim/conv/
+fpga/de0-nano/synth_prim/db/
+fpga/de0-nano/synth_prim/incremental_db/
+fpga/de0-nano/synth_prim/*.qsf
+fpga/de0-nano/synth_prim/*.sdc
+fpga/de0-nano/synth_prim/*.qpf
+fpga/de0-nano/synth_cluster/out_*
+fpga/de0-nano/synth_cluster/conv/
+fpga/de0-nano/synth_cluster/db/
+fpga/de0-nano/synth_cluster/incremental_db/
+fpga/de0-nano/synth_cluster/*.qsf
+fpga/de0-nano/synth_cluster/*.sdc
+fpga/de0-nano/synth_cluster/*.qpf
+fpga/de0-nano/synth_cluster/*.log
 .claude/worktrees/
 # Bộ vẽ sơ đồ: phụ thuộc Node cài bằng util/diagram/setup.sh
 util/diagram/node/node_modules/
 
-# Quartus synth_ip: sản phẩm build sinh ra bởi fpga/de2-115/synth_ip/run.sh (quy tắc 10: không commit file build).
+# Quartus synth_ip: sản phẩm build sinh ra bởi fpga/de0-nano/synth_ip/run.sh (quy tắc 10: không commit file build).
 # Lưu ý: một số file của uart/gpio/timer/sysctrl/sysdbg đã được commit nhầm ở phiên trước; chúng vẫn được theo dõi.
-fpga/de2-115/synth_ip/out_*/
-fpga/de2-115/synth_ip/db/
-fpga/de2-115/synth_ip/incremental_db/
-fpga/de2-115/synth_ip/*.qpf
-fpga/de2-115/synth_ip/*.qsf
-fpga/de2-115/synth_ip/*.sdc
-fpga/de2-115/synth_ip/*.log
-fpga/de2-115/synth_ip/conv/
-# Quartus synth_soc: sản phẩm build sinh ra bởi fpga/de2-115/synth_soc/run.sh (quy tắc 10: không commit file build).
-fpga/de2-115/synth_soc/out_*/
-fpga/de2-115/synth_soc/db/
-fpga/de2-115/synth_soc/incremental_db/
-fpga/de2-115/synth_soc/*.qpf
-fpga/de2-115/synth_soc/*.qsf
-fpga/de2-115/synth_soc/*.sdc
-fpga/de2-115/synth_soc/*.log
-fpga/de2-115/synth_soc/conv/
-fpga/de2-115/synth_soc/out_fw_*.log
+fpga/de0-nano/synth_ip/out_*/
+fpga/de0-nano/synth_ip/db/
+fpga/de0-nano/synth_ip/incremental_db/
+fpga/de0-nano/synth_ip/*.qpf
+fpga/de0-nano/synth_ip/*.qsf
+fpga/de0-nano/synth_ip/*.sdc
+fpga/de0-nano/synth_ip/*.log
+fpga/de0-nano/synth_ip/conv/
+# Quartus synth_soc: sản phẩm build sinh ra bởi fpga/de0-nano/synth_soc/run.sh (quy tắc 10: không commit file build).
+fpga/de0-nano/synth_soc/out_*/
+fpga/de0-nano/synth_soc/db/
+fpga/de0-nano/synth_soc/incremental_db/
+fpga/de0-nano/synth_soc/*.qpf
+fpga/de0-nano/synth_soc/*.qsf
+fpga/de0-nano/synth_soc/*.sdc
+fpga/de0-nano/synth_soc/*.log
+fpga/de0-nano/synth_soc/conv/
+fpga/de0-nano/synth_soc/out_fw_*.log

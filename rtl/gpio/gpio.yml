@@ -14,7 +14,7 @@ rtl:
   - gpio.sv
 parameters:
   - {name: NumOut, type: int, default: 32, values: [8, 32],
-     desc: "số chân ra, 1..32 (LEDR, LEDG, HEX)"}
+     desc: "số chân ra, 1..32 (LED)"}
   - {name: NumIn, type: int, default: 32, values: [5, 32],
      desc: "số chân vào, 1..32 (SW, KEY)"}
 clocks:

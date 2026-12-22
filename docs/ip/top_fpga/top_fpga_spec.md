@@ -29,7 +29,7 @@ revisions:
 
 ## Mục đích và phạm vi
 
-`top_fpga` là lõi của SoC, dùng chung cho mọi đích (D59): nó ghép các IP đã có thành một hệ thống chạy được và **không** chứa pad, PLL hay chân board (các thứ đó nằm ở `chip_de2115`, BLK-CHIPDE2115-001). Cổng ngoài chỉ có clock hệ thống, reset nguồn, `boot_sel_i`, UART0, GPIO 32 vào / 32 ra và hai tín hiệu trạng thái (`core_sleep_o`, `rst_sys_no_o`).
+`top_fpga` là lõi của SoC, dùng chung cho mọi đích (D59): nó ghép các IP đã có thành một hệ thống chạy được và **không** chứa pad, PLL hay chân board (các thứ đó nằm ở `chip_de0nano`, BLK-CHIPDE0NANO-001). Cổng ngoài chỉ có clock hệ thống, reset nguồn, `boot_sel_i`, UART0, GPIO 32 vào / 32 ra và hai tín hiệu trạng thái (`core_sleep_o`, `rst_sys_no_o`).
 
 Hành vi quan sát được:
 
@@ -40,17 +40,17 @@ Hành vi quan sát được:
 - **Dữ liệu SHA:** DMA đọc bộ nhớ (M2) và đẩy AXI4-Stream vào cụm SHA-256; CPU cũng có thể ghi qua APB.
 - **Khởi động:** Ibex lấy lệnh đầu tại `0x0000_0080` từ BootROM (`boot_addr_i = 0x0000_0000`); bootloader chọn nạp UART hoặc chạy ứng dụng nhúng theo `boot_sel_i`.
 
-**Bao gồm:** nối dây các IP, bản đồ địa chỉ, giải mã slot APB, gom ngắt, nối reset, hai module nhỏ của riêng top (`axi_null_slave`, `apb_interconnect_wrapper`). **Không bao gồm:** bên trong từng IP (SPEC riêng của IP đó); PLL, pad, chân board (`chip_de2115`); SDRAM controller, MAC + UDP, VGA, SD, SPI0 và cầu JTAG → AXI (chưa có IP, nên slot hoặc master tương ứng là chỗ giữ); phần ASIC (`top_asic`, hoãn theo D97).
+**Bao gồm:** nối dây các IP, bản đồ địa chỉ, giải mã slot APB, gom ngắt, nối reset, hai module nhỏ của riêng top (`axi_null_slave`, `apb_interconnect_wrapper`). **Không bao gồm:** bên trong từng IP (SPEC riêng của IP đó); PLL, pad, chân board (`chip_de0nano`); SDRAM controller, MAC + UDP, VGA, SD, SPI0 và cầu JTAG → AXI (chưa có IP, nên slot hoặc master tương ứng là chỗ giữ); phần ASIC (`top_asic`, hoãn theo D97).
 
 ## Giả định triển khai
 
 | Mục | Đặc tả |
 |---|---|
-| SoC / loại sản phẩm | SoC RISC-V (Ibex RV32IMC, cấu hình `small`, D26) + cụm SHA-256 `NumCores = 4`; bản FPGA (D97) |
-| Công nghệ / thư viện | FPGA EP4CE115F29C7 (D7), Quartus Prime Lite 24.1; ASIC hoãn (D97) |
-| Chế độ hoạt động và tải | Một clock `clk_i`; `chip_de2115` cấp 40 MHz (PLL 50 × 4 / 5). Mục tiêu ban đầu 50 MHz (D27) chưa đạt vì Fmax của Ibex độc lập chỉ 45,2 MHz (D100) |
+| SoC / loại sản phẩm | SoC RISC-V (Ibex RV32IMC, cấu hình `small`, D26) + cụm SHA-256 (`NumCores = 4` mặc định của `top_fpga`; `chip_de0nano` đặt 1, D107); bản FPGA (D97) |
+| Công nghệ / thư viện | FPGA EP4CE22F17C6 (D7), Quartus Prime Lite 24.1; ASIC hoãn (D97) |
+| Chế độ hoạt động và tải | Một clock `clk_i`; `chip_de0nano` cấp 40 MHz (PLL 50 × 4 / 5). Mục tiêu ban đầu 50 MHz (D27) chưa đạt vì Fmax của Ibex độc lập chỉ 45,2 MHz (D100) |
 | Bối cảnh bảo mật / đặc quyền | Không có kiểm quyền ở mức bus (`AxPROT` đi qua nhưng không ai kiểm); keyring nằm trong cụm SHA-256 |
-| Phụ thuộc bên ngoài | `chip_de2115` cấp `clk_i`, `rst_por_ni` (nhả đồng bộ), `pll_locked_i`, `boot_sel_i`; mã vendor Ibex (`vendor/ibex`) qua `ibex_wrapper`; firmware ROM (`fw/`) |
+| Phụ thuộc bên ngoài | `chip_de0nano` cấp `clk_i`, `rst_por_ni` (nhả đồng bộ), `pll_locked_i`, `boot_sel_i`; mã vendor Ibex (`vendor/ibex`) qua `ibex_wrapper`; firmware ROM (`fw/`) |
 
 ## Tóm tắt tính năng
 
@@ -75,7 +75,7 @@ Hành vi quan sát được:
 | FEAT-004, 005 | Firmware cấu hình ngoại vi và nhận ngắt | Địa chỉ slot cố định, nguồn ngắt cố định | Slot 4 KB, 15 nguồn ngắt | Firmware đọc sai thanh ghi, ngắt về nhầm | REQ-APB-001, REQ-IRQ-001 | D83, D86, D90 |
 | FEAT-006 | Watchdog và reset mềm khởi động lại SoC, nạp qua JTAG giữ CPU | `rst_cpu_no` tách khỏi `rst_sys_no` | `ResetCycles` 16 | CPU chạy khi chưa nạp xong | REQ-RST-001 | D52, D87 |
 | FEAT-007 | Băm video bằng DMA thay vì CPU chép | M2 đọc SRAM, AXIS vào cụm | Burst 16 beat | CPU bận, thông lượng thấp | REQ-BUS-001 | D89, D94 |
-| FEAT-008 | Demo độc lập hoặc phát triển qua UART | `SW[17]` | 1 = ở lại bộ nạp, 0 = chạy ứng dụng nhúng | Không chọn được chế độ | REQ-BOOT-001 | D77, D81 |
+| FEAT-008 | Demo độc lập hoặc phát triển qua UART | `SW[0]` | 1 = ở lại bộ nạp, 0 = chạy ứng dụng nhúng | Không chọn được chế độ | REQ-BOOT-001 | D77, D81 |
 
 # Tài liệu chuẩn và thứ tự ưu tiên
 
@@ -85,7 +85,7 @@ Hành vi quan sát được:
 |---|---|---|---|
 | REF-001 | ARM IHI 0022 Issue H.c (AMBA AXI4), `docs/references/specs/IHI0022Hc_amba_axi_ace_protocol_spec.pdf` | Mã phản hồi `RESP`, bắt tay `VALID`/`READY` ở các cổng của top | Quy định hành vi giao thức; `axi_xbar` và các slave tự chịu trách nhiệm chi tiết. Chưa đối chiếu từng điều khoản (TBD-001) |
 | REF-002 | ARM IHI 0024 Issue E (AMBA APB4), `docs/references/specs/IHI0024E_amba_apb_architecture_spec.pdf` | `PSLVERR`, `PREADY` của slot không có ngoại vi | Như trên |
-| REF-003 | Terasic DE2-115 User Manual v2.3, `docs/references/manuals/DE2-115_User_Manual_v2.3.pdf` | `SW[17]`, UART RS-232 (qua `chip_de2115`) | Chỉ tham chiếu gián tiếp; chân board ở BLK-CHIPDE2115-001 |
+| REF-003 | Terasic DE0-Nano User Manual v1.9, `docs/references/manuals/DE0-Nano_User_Manual_v1.9.pdf` | `SW[0]`, UART (header GPIO_0, cần USB-UART ngoài) (qua `chip_de0nano`) | Chỉ tham chiếu gián tiếp; chân board ở BLK-CHIPDE0NANO-001 |
 | REF-004 | `docs/system/soc_spec.md` (BLK-SOC-001) | Bản đồ địa chỉ (mục 11.1), nguồn ngắt, reset | Hợp đồng cấp hệ thống; `top_fpga` là hiện thực |
 | REF-005 | `docs/system/boot_spec.md` (BLK-BOOT-001) | Chọn nguồn khởi động, `boot_sel` | Hợp đồng firmware khởi động |
 
@@ -120,10 +120,10 @@ Ngoại lệ tạm: bản đồ địa chỉ và bảng nguồn ngắt hiện n�
 | REQ-IRQ-001 | Nguồn ngắt `intmap` **PHẢI** là: 0 UART, 1 GPIO, 2 TIMER (`irq_o`), 5 cụm SHA-256, 6 DMA, các bit còn lại 0; `irq_fast_o` nối `irq_fast_i`, `irq_software_o` nối `irq_software_i`, `irq_timer_o` của TIMER nối `irq_timer_i` của Ibex; `debug_req_i = 0`. | D86, D90, D91 | Mọi cấu hình | Mô phỏng: TEST-TS5 (selftest ngắt phần mềm, timer 64 bit, nguồn 2, nguồn 6); mutant S7, S8, S11, S12. UART, GPIO: **chưa kiểm** (TBD-005) |
 | REQ-RST-001 | SYSCTRL (nhận `rst_por_ni`) **PHẢI** tạo `rst_sys_no` cho mọi khối trừ chính nó và `rst_cpu_no` cho Ibex; `wdt_rst_o` của TIMER **PHẢI** nối `wdt_rst_i` của SYSCTRL; `ndmreset_i = 0` (cầu JTAG chưa có). | D52, D87 | Mọi cấu hình | Mô phỏng: TEST-TS1 (reset rồi banner); watchdog: **chưa kiểm ở mức SoC** (TBD-005) |
 | REQ-CLK-001 | Toàn lõi **PHẢI** chạy một miền clock `clk_i`; không có CDC trong `top_fpga`. | D27, D59 | Mọi cấu hình | Rà soát; Quartus STA (PPA-002) |
-| REQ-BOOT-001 | `boot_sel_i` **PHẢI** nối `boot_sel_i` của SYSCTRL; `boot_addr_i` của Ibex **PHẢI** bằng `0x0000_0000`. Ở `chip_de2115`, `boot_sel_i = SW[17]`: 1 = ở lại bộ nạp UART, 0 = chạy ứng dụng nhúng nếu hợp lệ (không hợp lệ thì vẫn vào bộ nạp). | D77, D81; REF-005 | Mọi cấu hình | Mô phỏng: TEST-TS5, TS6; mutant S4 |
+| REQ-BOOT-001 | `boot_sel_i` **PHẢI** nối `boot_sel_i` của SYSCTRL; `boot_addr_i` của Ibex **PHẢI** bằng `0x0000_0000`. Ở `chip_de0nano`, `boot_sel_i = SW[0]`: 1 = ở lại bộ nạp UART, 0 = chạy ứng dụng nhúng nếu hợp lệ (không hợp lệ thì vẫn vào bộ nạp). | D77, D81; REF-005 | Mọi cấu hình | Mô phỏng: TEST-TS5, TS6; mutant S4 |
 | REQ-IO-001 | UART0 (`uart_rx_i`, `uart_tx_o`) và GPIO (`gpio_in_i[31:0]`, `gpio_out_o[31:0]`) **PHẢI** nối tới slot 0 và slot 1. | D49, D50 | Mọi cấu hình | Mô phỏng: TEST-TS1…TS5 (UART), TS5 (GPIO ghi và đọc lại `DATA_OUT_RB`); mutant S3. `gpio_in` **chưa kiểm** (TBD-005) |
 | REQ-CFG-001 | `RomWords` và `SramWords` **PHẢI** là lũy thừa 2; vi phạm **PHẢI** gây `$error` lúc elaborate. | D101 | Mọi cấu hình | Rà soát RTL (`g_bad_size`); **chưa có test cấu hình sai** (TBD-006) |
-| REQ-PPA-001 | Toàn SoC (`NumCores = 4`) **PHẢI** vừa EP4CE115F29C7 với ngân sách LE/M9K được báo cáo kèm commit và tool. | D45, D100 | FPGA | Quartus: PPA-001 |
+| REQ-PPA-001 | Toàn SoC (`NumCores = 4`) **PHẢI** vừa EP4CE22F17C6 với ngân sách LE/M9K được báo cáo kèm commit và tool. | D45, D100 | FPGA | Quartus: PPA-001 |
 | REQ-PPA-002 | Fmax của `clk_sys` **PHẢI** lớn hơn tần số clock cấu hình (Slow 1200mV 85C). Mục tiêu D27 là 50 MHz; cấu hình đã đo là 40 MHz. | D27, D100 | FPGA | Quartus STA: PPA-002 |
 | REQ-VER-001 | Mỗi nhóm test mức SoC **PHẢI** chạy bằng firmware thật của đồ án (bootloader và selftest) trên RTL thật. | CLAUDE.md quy tắc 6 | Verilator | TEST-TS1…TS6 |
 | REQ-VER-002 | Phần nối dây **PHẢI** có mutation test; mutant không tương đương **PHẢI** bị bắt. | CLAUDE.md quy tắc 6 | Verilator | MUT-S1…S12 |
@@ -133,8 +133,8 @@ Ngoại lệ tạm: bản đồ địa chỉ và bảng nguồn ngắt hiện n�
 
 | Mã cấu hình | Tính năng bật | Tính năng tắt | Giao tiếp / độ rộng | Mục đích sử dụng | Mục tiêu kiểm chứng |
 |---|---|---|---|---|---|
-| CFG-DEV | FEAT-001…009; ROM chỉ chứa bootloader (`rom_dev.hex`), `NumCores = 4` | Không có | AXI 32 bit, APB 32 bit | Phát triển: nạp chương trình qua UART (`SW[17] = 1`) | Mô phỏng bench `dev` (TS1…TS4); Quartus `soc_40_dev` |
-| CFG-DEMO | như CFG-DEV; ROM chứa bootloader và ứng dụng nhúng selftest (`rom_demo.hex`) | Không có | như trên | Demo độc lập (`SW[17] = 0` chạy ngay) | Mô phỏng bench `demo` (TS5, TS6); Quartus `soc_40_demo` |
+| CFG-DEV | FEAT-001…009; ROM chỉ chứa bootloader (`rom_dev.hex`), `NumCores` theo tham số (`chip_de0nano`: 1) | Không có | AXI 32 bit, APB 32 bit | Phát triển: nạp chương trình qua UART (`SW[0] = 1`) | Mô phỏng bench `dev` (TS1…TS4); Quartus `soc_40_dev` |
+| CFG-DEMO | như CFG-DEV; ROM chứa bootloader và ứng dụng nhúng selftest (`rom_demo.hex`) | Không có | như trên | Demo độc lập (`SW[0] = 0` chạy ngay) | Mô phỏng bench `demo` (TS5, TS6); Quartus `soc_40_demo` |
 | CFG-DBG | như CFG-DEV, `NumCores = 1` | Không có | như trên | Gỡ lỗi bench (`test_dbg`, chỉ ghi log, không có phát biểu kiểm) | Chạy suite `dbg` |
 
 Hai cấu hình CFG-DEV và CFG-DEMO khác nhau duy nhất ở file khởi tạo của ROM (`RomInit`); phần cứng còn lại giống hệt (số liệu Quartus của hai cấu hình trùng nhau, mục 13).
@@ -206,7 +206,7 @@ Nguồn ngắt `intmap` (bit của `irq_src`): 0 UART · 1 GPIO · 2 TIMER · 5 
 2. **Truy cập ngoại vi:** Ibex ghi/đọc `0x4000_xxxx` trên M1; `axi_xbar` chuyển tới S3; `apb_interconnect_wrapper` đổi sang APB tới đúng slot theo địa chỉ bit 15:12.
 3. **Băm bằng DMA:** firmware ghi thanh ghi DMA ở `0x5001_0000` (đi S4), `START`; DMA đọc SRAM bằng burst INCR tối đa 16 beat trên M2 và đẩy AXIS vào `sha256_cluster`; cụm báo xong bằng ngắt nguồn 5 hoặc firmware thăm dò; DMA báo xong bằng nguồn 6.
 4. **Ngắt:** nguồn ngắt mức → `intmap` (`RAW & ENABLE`) → `irq_fast_i` của Ibex; firmware xóa cờ tại IP nguồn.
-5. **Reset:** `rst_por_ni` (từ `chip_de2115`) vào SYSCTRL; SYSCTRL giữ `rst_sys_no` thấp tối thiểu `ResetCycles + 2` clock rồi nhả đồng bộ; `rst_cpu_no = rst_sys_no & ~CPU_CTRL.hold`.
+5. **Reset:** `rst_por_ni` (từ `chip_de0nano`) vào SYSCTRL; SYSCTRL giữ `rst_sys_no` thấp tối thiểu `ResetCycles + 2` clock rồi nhả đồng bộ; `rst_cpu_no = rst_sys_no & ~CPU_CTRL.hold`.
 
 ## Bất biến
 
@@ -237,7 +237,7 @@ Khớp manifest `rtl/top_fpga/top_fpga.yml` và `rtl/top_fpga/top_fpga.sv`.
 | Cổng | Chiều | Độ rộng | Ý nghĩa | Miền clock | Loại tín hiệu | Giá trị reset/nghỉ | Timing / lấy mẫu | Cấu hình |
 |---|---|---|---|---|---|---|---|---|
 | `clk_i` | vào | 1 | Clock hệ thống `clk_sys` | CLK-SYS | Clock | – | Cạnh lên | Mọi |
-| `rst_por_ni` | vào | 1 | Reset nguồn, mức thấp; `chip_de2115` bảo đảm nhả đồng bộ với `clk_i` | CLK-SYS | Reset | – | Bất đồng bộ đặt, đồng bộ nhả | Mọi |
+| `rst_por_ni` | vào | 1 | Reset nguồn, mức thấp; `chip_de0nano` bảo đảm nhả đồng bộ với `clk_i` | CLK-SYS | Reset | – | Bất đồng bộ đặt, đồng bộ nhả | Mọi |
 | `pll_locked_i` | vào | 1 | PLL đã khóa; đi vào SYSCTRL | CLK-SYS | Trạng thái | – | Lấy mẫu bởi SYSCTRL | Mọi |
 | `boot_sel_i` | vào | 1 | 1 = ở lại bộ nạp UART; 0 = chạy ứng dụng nhúng nếu hợp lệ | CLK-SYS | Trạng thái | – | Qua 2 FF trong SYSCTRL | Mọi |
 | `uart_rx_i` | vào | 1 | UART0 nhận | CLK-SYS | Dữ liệu | 1 (nghỉ) | Đồng bộ trong UART | Mọi |
@@ -266,8 +266,8 @@ Khớp manifest `rtl/top_fpga/top_fpga.yml` và `rtl/top_fpga/top_fpga.sv`.
 
 | Mục | Phát biểu | Trạng thái |
 |---|---|---|
-| `rst_por_ni` | Bên tích hợp (`chip_de2115`) **PHẢI** nhả `rst_por_ni` đồng bộ với `clk_i` | Đã chốt (D70); thực hiện ở BLK-CHIPDE2115-001 |
-| Firmware và clock | Ảnh ROM/SRAM **PHẢI** được dựng với `SYS_CLK_HZ` đúng bằng tần số `clk_i` của bitstream (NCO của UART tính lúc dịch). Ảnh dựng mặc định ở 50 MHz nạp vào bitstream 40 MHz làm baud UART lệch 20% | Đã chốt (`fpga/de2-115/synth_soc/run.sh` dựng đúng cho từng cấu hình); mô phỏng dùng ảnh khác (ASM-004) |
+| `rst_por_ni` | Bên tích hợp (`chip_de0nano`) **PHẢI** nhả `rst_por_ni` đồng bộ với `clk_i` | Đã chốt (D70); thực hiện ở BLK-CHIPDE0NANO-001 |
+| Firmware và clock | Ảnh ROM/SRAM **PHẢI** được dựng với `SYS_CLK_HZ` đúng bằng tần số `clk_i` của bitstream (NCO của UART tính lúc dịch). Ảnh dựng mặc định ở 50 MHz nạp vào bitstream 40 MHz làm baud UART lệch 20% | Đã chốt (`fpga/de0-nano/synth_soc/run.sh` dựng đúng cho từng cấu hình); mô phỏng dùng ảnh khác (ASM-004) |
 | Watchdog | `wdt_rst_o` của TIMER là mức giữ tới khi bị reset; SYSCTRL **PHẢI** reset cả TIMER trong reset do watchdog gây ra | Đã chốt (ASM-003 của BLK-SYSCTRL-001); chưa test ở mức SoC |
 | `ndmreset_i`, `debug_req_i` | Nối 0 vì chưa có cầu JTAG → AXI và Ibex không có debug mode (D80) | Đã chốt; mở lại khi có `sysdbg` (TBD-004) |
 | Master M3 | Khi có cầu JTAG → AXI, thay các phép gán 0 của M3 bằng cổng master thật | TBD-004 |
@@ -279,9 +279,9 @@ Khớp manifest `rtl/top_fpga/top_fpga.yml` và `rtl/top_fpga/top_fpga.sv`.
 
 | Miền | Cổng clock | Cạnh | Dải tần số | Nguồn | Quan hệ với miền khác | Chính sách gating |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Lên | Danh định 50 MHz (D27); đã đo ở 40 MHz (Fmax 43,87 MHz, Slow 85C) | PLL của `chip_de2115` (50 MHz × 4 / 5) | Miền duy nhất của lõi | Không gating ở mức top (Ibex vendor có module `prim_clock_gating` nội bộ; `soc_40_demo_hier.txt` ghi 2 LE) |
+| CLK-SYS | `clk_i` | Lên | Danh định 50 MHz (D27); đã đo ở 40 MHz (Fmax 43,87 MHz, Slow 85C) | PLL của `chip_de0nano` (50 MHz × 4 / 5) | Miền duy nhất của lõi | Không gating ở mức top (Ibex vendor có module `prim_clock_gating` nội bộ; `soc_40_demo_hier.txt` ghi 2 LE) |
 
-Fmax của Ibex đứng riêng là 45,2 MHz (D100), thấp hơn 50 MHz của D27; vì vậy `chip_de2115` hạ clock hệ thống xuống 40 MHz. Quyết định hạ chính thức chưa ghi thành mục riêng (TBD-003).
+Fmax của Ibex đứng riêng là 45,2 MHz (D100), thấp hơn 50 MHz của D27; vì vậy `chip_de0nano` hạ clock hệ thống xuống 40 MHz. Quyết định hạ chính thức chưa ghi thành mục riêng (TBD-003).
 
 ## Tín hiệu đi qua miền clock (CDC)
 
@@ -291,7 +291,7 @@ Không áp dụng: một miền clock trong lõi. Đầu vào bất đồng bộ
 
 | Mã reset | Cổng | Cực tính | Đồng bộ / bất đồng bộ | Phạm vi | Nhả reset | Giá trị reset |
 |---|---|---|---|---|---|---|
-| RST-POR | `rst_por_ni` | Tích cực mức thấp | Bất đồng bộ đặt, nhả đồng bộ (do `chip_de2115`) | Chỉ SYSCTRL | Đồng bộ với CLK-SYS | `RESET_CAUSE` giữ qua reset hệ thống |
+| RST-POR | `rst_por_ni` | Tích cực mức thấp | Bất đồng bộ đặt, nhả đồng bộ (do `chip_de0nano`) | Chỉ SYSCTRL | Đồng bộ với CLK-SYS | `RESET_CAUSE` giữ qua reset hệ thống |
 | RST-SYS | `rst_sys_n` (từ `rst_sys_no` của SYSCTRL) | Tích cực mức thấp | Bất đồng bộ đặt, đồng bộ nhả | Mọi khối trừ SYSCTRL | Sau `ResetCycles + 2` clock | Theo từng IP |
 | RST-CPU | `rst_cpu_n` (từ `rst_cpu_no`) | Tích cực mức thấp | `rst_sys_no` AND `~hold` | Ibex (`u_ibex`) | Khi `rst_sys_no` nhả và `hold = 0` | Ibex về `boot_addr` |
 
@@ -398,13 +398,13 @@ ERR-001 đến ERR-004 là hành vi theo thiết kế và theo SPEC của IP tư
 
 # Hiệu năng, công suất và diện tích
 
-Nguồn: `results/syn_fpga/soc_summary.csv` (ba dòng `soc_40_dev`, `soc_40_demo`; commit ghi trong file là `96d02b4-dirty`; Quartus Prime Lite `24.1std.0 Build 1077`; lệnh `fpga/de2-115/synth_soc/run.sh`; EP4CE115F29C7, top `chip_de2115`, `ClkMult = 4`, `ClkDiv = 5`) và `results/syn_fpga/soc_40_demo_hier.txt`.
+Nguồn: `results/syn_fpga/soc_summary.csv` (ba dòng `soc_40_dev`, `soc_40_demo`; commit ghi trong file là `96d02b4-dirty`; Quartus Prime Lite `24.1std.0 Build 1077`; lệnh `fpga/de0-nano/synth_soc/run.sh`; EP4CE115F29C7 (board cũ, trước D107), top `chip_de0nano`, `ClkMult = 4`, `ClkDiv = 5`) và `results/syn_fpga/soc_40_demo_hier.txt`.
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | Logic element | Vừa EP4CE115 (114 480 LE) | `soc_40_dev`, `soc_40_demo`, `NumCores = 4` | Quartus fitter | 39 670 LE (34,65%) cả hai cấu hình | Mục tiêu |
+| PPA-001 | Logic element | Vừa EP4CE22F17C6 (22 320 LE) | `soc_40_dev`, `soc_40_demo`, `NumCores = 4` | Quartus fitter | **Chưa đo trên EP4CE22.** Số đo cũ trên EP4CE115 (`NumCores = 4`, SRAM 64 KB, trước D107): 39 670 LE (34,65%) cả hai cấu hình | Mục tiêu |
 | PPA-001b | Thanh ghi | – | như trên | Quartus | 19 339 FF | – |
-| PPA-001c | Khối nhớ | 432 M9K của EP4CE115 | như trên | Quartus | 111 M9K (25,7%): ROM 16, SRAM 64, cụm SHA-256 29, UART 2; 810 240 bit nhớ | Mục tiêu |
+| PPA-001c | Khối nhớ | 66 M9K của EP4CE22F17C6 | như trên | Quartus | Chưa đo trên EP4CE22. Số đo cũ trên EP4CE115: 111 M9K (25,7% của EP4CE115): ROM 16, SRAM 64, cụm SHA-256 29, UART 2; 810 240 bit nhớ | Mục tiêu |
 | PPA-001d | Bộ nhân | – | như trên | Quartus | 2 phần tử 9×9 (một bộ nhân 18×18 của Ibex) | – |
 | PPA-002 | Fmax `clk_sys` | Lớn hơn tần số cấu hình | 40 MHz, mô hình Slow 1200mV 85C | Quartus STA | **43,87 MHz**, slack setup **+2,206 ns** ở 40 MHz | Cứng |
 | PPA-003 | Fmax so mục tiêu D27 (50 MHz) | ≥ 50 MHz | – | – | **Chưa đạt**: Fmax Ibex độc lập 45,2 MHz (`results/syn_fpga/ip_summary.csv`, dòng `ibex_wrapper`, commit `31d00a6`); cấu hình 50 MHz (`soc_50_dev`) có trong `run.sh` nhưng chưa chạy | Cứng (D27), chưa đạt |
@@ -442,7 +442,7 @@ Guide `docs/guidelines/naming_and_coding.md` (D22, dựa trên lowRISC). Lint s�
 
 | Module | Trách nhiệm | Cha / instance | Miền clock/reset | Giao tiếp |
 |---|---|---|---|---|
-| `top_fpga` | Ghép SoC | `chip_de2115` / `u_top` | CLK-SYS | Cổng mục 6.2 |
+| `top_fpga` | Ghép SoC | `chip_de0nano` / `u_top` | CLK-SYS | Cổng mục 6.2 |
 | `ibex_wrapper` | Ibex + hai cầu OBI → AXI | `top_fpga` / `u_ibex` | CLK-SYS / RST-CPU | AXI master M0, M1 |
 | `axi_xbar` | Crossbar AXI4 | `top_fpga` / `u_xbar` | CLK-SYS / RST-SYS | AXI |
 | `axi_mem` (×2) | BootROM, SRAM | `top_fpga` / `u_rom`, `u_sram` | CLK-SYS / RST-SYS | AXI slave |
@@ -532,29 +532,29 @@ Lint (`make lint IP=top_fpga`, chạy lại ngày 2026-12-19 trên commit `128e2
 
 ## Ràng buộc timing
 
-Nguồn: tạo tự động trong `fpga/de2-115/synth_soc/run.sh` (file `<tên>.sdc` sinh ra, không giữ trong git).
+Nguồn: tạo tự động trong `fpga/de0-nano/synth_soc/run.sh` (file `<tên>.sdc` sinh ra, không giữ trong git).
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLOCK_50 | `CLOCK_50` (cổng của `chip_de2115`) | Chính | 20 ns (50 MHz) | `derive_clock_uncertainty` | Một nhóm | `create_clock` trong `run.sh` |
+| CLOCK_50 | `CLOCK_50` (cổng của `chip_de0nano`) | Chính | 20 ns (50 MHz) | `derive_clock_uncertainty` | Một nhóm | `create_clock` trong `run.sh` |
 | `clk_sys` | Ra của `altpll` | Sinh ra (`derive_pll_clocks`) | 25 ns (40 MHz) | như trên | Một nhóm | `derive_pll_clocks` trong `run.sh` |
 
 ## Ngân sách timing giao tiếp
 
-Cổng của `top_fpga` được `chip_de2115` nối thẳng tới chân board; `run.sh` khai báo `set_false_path` từ `KEY[*]`, `SW[*]`, `UART_RXD` và tới `LEDR[*]`, `LEDG[*]`, `UART_TXD`. Đường tới hạn của lõi: chưa phân tích (TBD-012); biết rằng Ibex độc lập đạt 45,2 MHz và SoC đạt 43,87 MHz.
+Cổng của `top_fpga` được `chip_de0nano` nối thẳng tới chân board; `run.sh` khai báo `set_false_path` từ `KEY[*]`, `SW[*]`, `UART_RXD` và tới `LED[*]`, `UART_TXD`. Đường tới hạn của lõi: chưa phân tích (TBD-012); biết rằng Ibex độc lập đạt 45,2 MHz và SoC đạt 43,87 MHz.
 
 ## Danh mục timing exception
 
 | Mã | Loại / lệnh SDC | Từ | Qua | Tới | Giá trị | Chế độ | Lý do kỹ thuật |
 |---|---|---|---|---|---|---|---|
 | EXC-001 | `set_false_path` | `KEY[*]`, `SW[*]`, `UART_RXD` | – | Mọi | – | Mọi | Đầu vào bất đồng bộ của người dùng, được đồng bộ bên trong |
-| EXC-002 | `set_false_path` | Mọi | – | `LEDR[*]`, `LEDG[*]`, `UART_TXD` | – | Mọi | Đầu ra không có ràng buộc timing với thiết bị bên ngoài |
+| EXC-002 | `set_false_path` | Mọi | – | `LED[*]`, `UART_TXD` | – | Mọi | Đầu ra không có ràng buộc timing với thiết bị bên ngoài |
 
 ## Giả định vật lý
 
 | Chủ đề | Yêu cầu / giả định |
 |---|---|
-| FPGA | EP4CE115F29C7, Quartus Prime Lite 24.1; chân từ `fpga/de2-115/DE2_115_pins.qsf`; SoC chiếm 34,65% LE và 25,7% M9K |
+| FPGA | EP4CE22F17C6, Quartus Prime Lite 24.1; chân từ `fpga/de0-nano/DE0_Nano_pins.qsf`; SoC (số đo cũ trên EP4CE115, trước D107) chiếm 34,65% LE và 25,7% M9K |
 | ASIC (SKY130, OpenLane2) | Hoãn (D97): `top_asic` chưa có; ROM/SRAM sẽ thay bằng macro hoặc flop |
 
 # Bảo mật, an toàn và độ tin cậy
@@ -591,20 +591,20 @@ Cổng của `top_fpga` được `chip_de2115` nối thẳng tới chân board; 
 
 | Mã | Loại | Nội dung | Ảnh hưởng | Trạng thái |
 |---|---|---|---|---|
-| ASM-001 | Giả định | `chip_de2115` cấp `rst_por_ni` nhả đồng bộ và `pll_locked_i` đúng | Reset an toàn | Đã chốt (D70) |
+| ASM-001 | Giả định | `chip_de0nano` cấp `rst_por_ni` nhả đồng bộ và `pll_locked_i` đúng | Reset an toàn | Đã chốt (D70) |
 | ASM-002 | Giả định | Firmware chỉ chạm các slot APB có IP; chạm slot trống nhận `SLVERR` | Không treo bus | Mở, chưa có test |
 | ASM-003 | Giả định | Mọi master dùng INCR, size 4 byte, burst không vượt biên 4 KB | `axi_mem` không kiểm biên 4 KB | Đã chốt (BLK-AXIMEM-001) |
 | ASM-004 | Giả định | Ảnh ROM mô phỏng (BAUD 1 562 500) và ảnh ROM của bitstream (40 MHz, 115 200 baud) chỉ khác hằng số UART, mã còn lại giống hệt | Kết quả mô phỏng đại diện cho bitstream | Mở: chưa chứng minh bằng so sánh mã máy |
 | DEP-001 | Phụ thuộc | `axi_xbar`, `axi_mem`, `ibex_wrapper`, `dma`, `intmap`, `sysctrl` (có `rst_cpu_no`), `timer` (64 bit), `sha256_cluster`, `uart`, `gpio`, `axi_apb_bridge` | Mọi yêu cầu | Đã có, mỗi IP có SPEC riêng |
 | DEP-002 | Phụ thuộc | Firmware `fw/` (bootloader, selftest), `sw/pc_app/boot_tool.py` | TEST-TS1…TS6 | Đã có |
-| D59 | Quyết định | Một SoC cho FPGA và ASIC; lõi dùng chung | `top_fpga` tách khỏi `chip_de2115` | Đã chốt |
+| D59 | Quyết định | Một SoC cho FPGA và ASIC; lõi dùng chung | `top_fpga` tách khỏi `chip_de0nano` | Đã chốt |
 | D78 | Quyết định | Hai mạng bus AXI và APB; cổng lệnh Ibex qua M0 | Kiến trúc | Đã chốt |
 | D83, D95 | Quyết định | Tên và cấu trúc `apb_interconnect_wrapper`; thanh ghi DMA ở S4 | Mạng bus | Đã chốt |
 | D86, D90, D91 | Quyết định | `intmap` gom ngắt; `irq_timer_i` từ TIMER 64 bit | Ngắt | Đã chốt |
 | D87 | Quyết định | SYSCTRL có `rst_cpu_no` | Reset | Đã chốt, đã cài |
 | D97 | Quyết định | FPGA trước, ASIC hoãn | Phạm vi | Đã chốt |
 | D100 | Quyết định | Đường tổng hợp Ibex cho Quartus; Ibex 45,2 MHz | Clock 40 MHz | Đã chốt |
-| D101 | Quyết định | `top_fpga` + `chip_de2115`; loại `prim_fifo_sync`, `ibex_trvk` vendor | Cấu trúc | Đã chốt |
+| D101 | Quyết định | `top_fpga` + `chip_de0nano`; loại `prim_fifo_sync`, `ibex_trvk` vendor | Cấu trúc | Đã chốt |
 | D102, D103 | Quyết định | Firmware khởi động; mở rộng selftest | TEST-TS2…TS6 | Đã chốt |
 | D105 | Quyết định | Cây thư mục mới | Đường dẫn trong tài liệu | Đã chốt |
 | TBD-001 | Chưa quyết | Đối chiếu từng điều khoản IHI 0022/0024 | Dẫn chứng | Trước khi nộp báo cáo |
@@ -629,7 +629,7 @@ Cổng của `top_fpga` được `chip_de2115` nối thẳng tới chân board; 
 | Slot APB | Cửa sổ 4 KB trong vùng APB 1 MB; chỉ số = địa chỉ [15:12] |
 | `intmap` | IP gom ngắt mức vào `irq_fast_i` của Ibex (D86) |
 | `rst_sys_no`, `rst_cpu_no` | Reset hệ thống và reset CPU do SYSCTRL tạo |
-| `SW[17]` (`boot_sel_i`) | 1 = ở lại bộ nạp UART; 0 = chạy ứng dụng nhúng nếu hợp lệ |
+| `SW[0]` (`boot_sel_i`) | 1 = ở lại bộ nạp UART; 0 = chạy ứng dụng nhúng nếu hợp lệ |
 | M9K | Khối nhớ 9 Kbit của Cyclone IV E |
 | `SLVERR`, `DECERR` | Mã phản hồi AXI: slave báo lỗi; không có slave ở địa chỉ |
 

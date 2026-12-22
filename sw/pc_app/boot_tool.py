@@ -118,7 +118,7 @@ class BootClient:
                 return
             else:
                 self.banner.append(b)
-        raise BootError("board không gửi 'C' (đang ở bộ nạp chưa? SW[17], reset, dây UART)")
+        raise BootError("board không gửi 'C' (đang ở bộ nạp chưa? SW[0], reset, dây UART)")
 
     def _response(self) -> int:
         """Byte phản hồi điều khiển kế tiếp (ACK/NAK/CAN). Bỏ 'C' cũ và nhiễu; hết thời gian thì hủy phiên."""

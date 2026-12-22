@@ -1,0 +1,25 @@
+name: chip_de0nano
+version: 0.2.0
+status: draft
+kind: top
+description: >-
+  Top theo board DE0-Nano (D59, D107): PLL clk_sys từ CLOCK_50, đồng bộ reset nguồn từ KEY[0] và PLL locked, ánh xạ UART,
+  GPIO (SW[3:0], KEY[1], LED[6:0]) và boot_sel (SW[0]) vào top_fpga. Chỉ dùng cho FPGA.
+top: chip_de0nano
+depends: [top_fpga]
+rtl:
+  - chip_pll.sv
+  - chip_de0nano.sv
+parameters:
+  - {name: ClkMult, type: int unsigned, default: 4, desc: "Hệ số nhân PLL (clk_sys = 50 MHz × ClkMult / ClkDiv)"}
+  - {name: ClkDiv, type: int unsigned, default: 5, desc: "Hệ số chia PLL"}
+  - {name: RomWords, type: int unsigned, default: 4096, desc: "Số word BootROM"}
+  - {name: SramWords, type: int unsigned, default: 4096, desc: "Số word SRAM (4096 = 16 KB, vừa EP4CE22)"}
+  - {name: NumCores, type: int unsigned, default: 1, desc: "Số lõi SHA-256 của cụm (n1 vừa EP4CE22)"}
+  - {name: InFifoDepth, type: int unsigned, default: 1024, desc: "Độ sâu FIFO vào của cụm"}
+  - {name: RomInit, type: string, default: '""', desc: "File hex khởi tạo BootROM"}
+clocks:
+  - {name: clk_i, freq_mhz: 50, desc: "CLOCK_50 của board (tên cổng thật là CLOCK_50, theo manual)"}
+interfaces:
+  - {name: board, protocol: custom, role: custom, desc: "Chân board DE0-Nano: CLOCK_50, KEY[1:0], SW[3:0], LED[7:0], UART_RXD/UART_TXD (header GPIO_0, tùy chọn)"}
+doc: docs/ip/chip_de0nano/chip_de0nano_spec.md

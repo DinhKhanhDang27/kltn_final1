@@ -45,7 +45,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256, FPGA trước (D97) |
-| Công nghệ / thư viện | FPGA EP4CE115F29C7 (D7); thanh ghi chung dạng flip-flop (`RegFileFF`) |
+| Công nghệ / thư viện | FPGA EP4CE22F17C6 (D7); thanh ghi chung dạng flip-flop (`RegFileFF`) |
 | Chế độ hoạt động và tải | CPU 50 MHz (D27); một giao dịch outstanding mỗi cổng |
 | Bối cảnh bảo mật / đặc quyền | Chạy ở chế độ M (không PMP); `AxProt` phân biệt lệnh/dữ liệu |
 | Phụ thuộc bên ngoài | Ibex vendor (`vendor/ibex`, VND-IBEX-001) qua `ibex_vendor.f`; `obi_axi_bridge` (BLK-OBIAXI-001) |
@@ -364,7 +364,7 @@ Lint: Verilator `-Wall` sạch (waiver có lý do), Verible lint và format sạ
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de2-115/synth_ip/<tên>.sdc` (sinh tự động) |
+| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de0-nano/synth_ip/<tên>.sdc` (sinh tự động) |
 
 ## Ngân sách timing giao tiếp
 

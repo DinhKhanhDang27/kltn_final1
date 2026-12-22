@@ -1,6 +1,6 @@
-"""Test mức SoC top_fpga với ROM chứa bootloader + selftest nhúng (rom_demo.hex), SW[17] = 0 → chạy ứng dụng nhúng.
+"""Test mức SoC top_fpga với ROM chứa bootloader + selftest nhúng (rom_demo.hex), SW[0] = 0 → chạy ứng dụng nhúng.
 
-Nhóm test: TS5 chạy thẳng ứng dụng nhúng, không nạp qua UART · TS6 SW[17] = 1 vẫn ở lại bộ nạp (không chạy ứng dụng).
+Nhóm test: TS5 chạy thẳng ứng dụng nhúng, không nạp qua UART · TS6 SW[0] = 1 vẫn ở lại bộ nạp (không chạy ứng dụng).
 """
 import cocotb
 

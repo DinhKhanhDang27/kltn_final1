@@ -3,7 +3,7 @@
 _Đã chốt (2026-12-14): Q11 mới → D19, Q12 mới → D18, hạ tầng Q-A..Q-D → D22–D25, template SPEC + guide + Ibex small → D26._
 
 _Q15 → D27, Q16 → D28 (2026-12-14)._
-_Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D10 · Q11 → D11 · Q13 → D12 · Q14 → D13 · Q15 → đã tải và đối chiếu manual DE2-115 v2.3._
+_Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D10 · Q11 → D11 · Q13 → D12 · Q14 → D13 · Q15 → đã tải và đối chiếu manual board._
 
 
 10. **Hạn nộp và template báo cáo** — người dùng sẽ trả lời sau.
@@ -34,8 +34,8 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] TBD trong SPEC sha256: TBD-001 (init_e không hợp lệ), TBD-002 (xóa bí mật), TBD-003 (WaveDrom), TBD-004 (SVA/coverage), TBD-005 (scan), TBD-006 (sdc).
 - [x] Đề xuất v3: sửa RGMII/GMII, thêm D10–D13.
 - [x] Bộ tool OpenLane2 qua Nix: smoke test PASS.
-- [x] Quartus Prime Lite 24.1 đã cài (2026-12-11), compile blink test cho EP4CE115F29C7 OK, hết lỗi "evaluation expired".
-- [ ] Cài udev rule cho USB-Blaster (cần sudo) + nạp thử blink_test khi có board. Cần cáp USB–RS232 cho UART.
+- [x] Quartus Prime Lite 24.1 đã cài (2026-12-11), compile blink test OK (lúc đó cho EP4CE115; nay phải compile lại cho EP4CE22F17C6, D107), hết lỗi "evaluation expired".
+- [ ] Cài udev rule cho USB-Blaster (cần sudo) + nạp thử blink_test khi có board. DE0-Nano không có UART: nạp và quan sát qua JTAG (D107).
 - [x] Spec v0.2: đã cập nhật theo D14–D17 (2026-12-11).
 - [ ] Review spec v0.2, chốt các mục [TBD] trong mục 13 (frame_id trong AXIS, SRAM ASIC, outstanding OBI→AXI, UDP checksum, Zbb, tốc độ gửi UDP của Python).
 - [x] `sha256_padder` + `sha256_engine` (AXIS), testbench + mutation 5/5, so sánh với OpenTitan (2026-12-11).
@@ -64,10 +64,10 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] SYSDBG theo D80: thiết kế `dmi → AXI`, TAP thật cho ASIC, giữ CPU ở reset để nạp qua JTAG, công cụ Python phía PC, thử qua `sld_virtual_jtag` trên board; quyết định số phận mã vendor riscv-dbg và bench DM (hiện giữ làm tùy chọn); hạ tầng `util/ipgen`, `lint`, `simflow` cho file vendor và file chỉ-FPGA nếu còn dùng.
 - [ ] Kiểm tích hợp khi ghép SoC: SYSCTRL phải reset cả TIMER sau watchdog bite (`wdt_rst_o` là mức giữ tới reset); `wdt_pause_i` đồng bộ với `clk_i`; `wdt_rst_i` và `ndmreset_i` phải tự hạ khi nguồn bị reset (ASM-003 của SYSCTRL); `rst_por_ni` nhả đồng bộ do chip top bảo đảm.
 - [ ] Đề xuất chờ người dùng: cổng kiểm tra Yosys "sẵn sàng cho ASIC" (D59), không làm P&R.
-- [ ] Kế hoạch ghép SoC tối thiểu (plan mode): vendor `pulp-platform/axi` (D57), `axi_interconnect_wrapper`, `ibex_wrapper`, `apb_interconnect_wrapper`, BootROM + SRAM, bootloader UART, CLINT/PLIC (đánh giá vendor), `top_fpga`, `chip_de2115`.
+- [ ] Kế hoạch ghép SoC tối thiểu (plan mode): vendor `pulp-platform/axi` (D57), `axi_interconnect_wrapper`, `ibex_wrapper`, `apb_interconnect_wrapper`, BootROM + SRAM, bootloader UART, CLINT/PLIC (đánh giá vendor), `top_fpga`, `chip_de0nano`.
 - [ ] TBD của UART/GPIO/TIMER/SYSCTRL/SYSDBG: số LE/Fmax, SVA/coverage, waveform WaveDrom, driver C (UART), khóa ghi theo cờ cho TIMER `lock` (reggen chưa hỗ trợ), GPIO `DATA_OUT` gộp một thanh ghi (TBD-006 của GPIO, cần reggen).
 - [ ] Cập nhật README tham khảo: thêm `opentitan_uart`, `opentitan_gpio`, `opentitan_aon_timer`, `opentitan_rstmgr`, `riscv_dbg` vào `docs/references/opensource/README.md`; thêm RISC-V Debug Spec 0.13.2 vào `docs/references/README.md` (dòng đề xuất nằm trong báo cáo từng agent; mỗi IP có `SPEC.md` trong thư mục của nó).
-- [ ] Khác: Q10 hạn nộp/template báo cáo; cáp USB–RS232 cho UART; udev USB-Blaster; đo tốc độ gửi UDP của Python.
+- [ ] Khác: Q10 hạn nộp/template báo cáo; module USB-UART ngoài (tùy chọn, GPIO_0); udev USB-Blaster; đo tốc độ gửi UDP của Python.
 - [ ] **SYSCTRL cần sửa (TBD-BOOT-001, TBD-SOC-011):** thêm thanh ghi giữ CPU ở reset và đầu ra `rst_cpu_no` cho đường nạp JTAG; viết lại mục 8.2 theo cầu JTAG → AXI (D80) và quyết định cầu có phát yêu cầu reset không (TBD-SOC-010).
 - [ ] Việc còn mở của hai spec: TBD-SOC-001…015 (BLK-SOC-001) và TBD-BOOT-001…010 (BLK-BOOT-001), trong đó cần sớm: tải RISC-V ISA vào `docs/references/` (SOC-001), manifest `top_*.yml` để sinh bản đồ địa chỉ (SOC-002), ngân sách LE/M9K toàn SoC (SOC-003), kiểm khởi tạo M9K bằng `$readmemh` và cập nhật không tổng hợp lại ở Quartus 24.1 (BOOT-009), đo tốc độ gửi UDP của Python (SOC-012).
 - [ ] Mục mới cần hiện thực khi viết firmware: `fw/` (crt0, linker script, bootloader, thư viện), `util/romgen.py`, `sw/pc_app/boot_tool.py`, `boot_proto` sinh từ một nguồn (TBD-BOOT-005).
@@ -84,11 +84,14 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] **D97: làm FPGA trước.** Mọi việc ASIC tạm hoãn, danh sách ở `notes/asic_deferred.md` (đọc lại khi tạo project ASIC). Các mục cũ trong file này nói về ASIC (TBD OpenRAM/scan, cổng Yosys, udev…) coi như thuộc danh sách đó.
 - [ ] Tiếp theo theo plan `/home/chidat/.claude/plans/ch-t-b-ph-n-x-pure-dewdrop.md`: `simflow` hỗ trợ `expect: elab_fail` (Sonnet) → `prim_arb_rr` (Sonnet) → `axi_xbar` (Sonnet; review Opus) → so sánh `verilog-axi` (Sonnet) → `axi_apb_bridge` + DMA (Opus duyệt SPEC, rồi Sonnet).
 - [ ] (phiên 07) Tổng hợp Quartus cho `ibex_wrapper`: `sv2v` lỗi trên mã vendor Ibex (TBD-007 của SPEC).
-- [ ] (phiên 07) `fpga/de2-115/synth_ip/` có file build (kể cả `.sof`) bị commit nhầm từ trước; cân nhắc `git rm --cached`.
+- [ ] (phiên 07) `fpga/de0-nano/synth_ip/` có file build (kể cả `.sof`) bị commit nhầm từ trước; cân nhắc `git rm --cached`.
 - [ ] (phiên 07) Cập nhật spec SoC theo thực tế RTL mới (intmap, TIMER 64 bit, SYSCTRL `CPU_CTRL`, xbar, DMA).
 - [ ] **Giao cuối (người dùng yêu cầu 2026-12-19):** tài liệu hướng dẫn nạp FPGA và sử dụng (docx + pdf, chi tiết): cách nạp `.sof` bằng Quartus Programmer/USB-Blaster, giao diện (LED, SW, KEY, UART console, menu bộ nạp, ứng dụng PC), cách dùng từng chế độ (nạp qua UART / chạy ứng dụng nhúng / selftest / băm video), kết quả mong đợi. Phần chưa chạy trên board phải ghi rõ là "dự kiến (expected)", không ghi như đã kiểm chứng; tác giả Phạm Chí Đạt. Viết sau khi firmware và test mức SoC xong. (Sonnet)
 - [ ] (phiên 08) Mâu thuẫn còn lại trong spec: `docs/system/soc_arch.dgm.yml` ghi DMA "scatter-gather" và "4 master × 6 slave"; bảng CFG-FPGA trong `soc_spec` ghi "DMA 4 kênh" (D94 là một kênh); `boot_spec` ghi `nco = 2416` ở 50 MHz trong khi bitstream chạy 40 MHz (D106). (Sonnet)
-- [ ] (phiên 08) Chưa có test mức SoC cho: ngắt UART/GPIO, `gpio_in`, watchdog, truy cập S2/slot 3–5 (DECERR/pslverr); `axi_null_slave`, `apb_interconnect_wrapper`, `chip_de2115` chưa có testbench riêng. (Sonnet)
+- [ ] (phiên 08) Chưa có test mức SoC cho: ngắt UART/GPIO, `gpio_in`, watchdog, truy cập S2/slot 3–5 (DECERR/pslverr); `axi_null_slave`, `apb_interconnect_wrapper`, `chip_de0nano` chưa có testbench riêng. (Sonnet)
 - [ ] (phiên 08) Log UART của selftest chưa lưu vào `results/sim/top_fpga/`; các dòng mô phỏng/Quartus trong `results/` ghi commit `96d02b4-dirty`. Chạy lại một lần trên commit sạch khi cần số liệu đưa vào báo cáo. (Sonnet)
 - [ ] (phiên 08) Thử tối ưu Ibex để đạt 50 MHz (seed Quartus, PHYSICAL_SYNTHESIS) hoặc chấp nhận 40 MHz (D106); tổng hợp `soc_50_dev` để có số thật. (Opus — plan mode)
 - [ ] (phiên 08) Nạp board thật: udev USB-Blaster, cáp UART; sau đó giai đoạn 2: SDRAM, MAC+UDP, VGA, SD, ứng dụng video.
+
+- [ ] (phiên 09, D107) Sau khi đổi sang DE0-Nano: chạy `make gen check lint` và regress trên máy đủ toolchain; sinh lại `.f`, header thanh ghi, hình `.svg/.png` (`chip_de0nano_block`, `top_fpga_irq_rst`, `boot_flow`) và PDF (`make diagrams docs`); sửa `fw/Makefile`, linker script, `host_board.py` cho SRAM 16 KB; tổng hợp Quartus cho EP4CE22 (NumCores = 1); sửa `env.sh` nếu Quartus 24.1 ở đường khác. (Sonnet)
+- [ ] (phiên 09, D107) Thiết kế và cài cầu `dmi_axi` (D108) + `sw/pc_app/jtag_tool.py` + console qua JTAG (kế hoạch ở `~/.claude/plans/`); soc_spec, boot_spec còn nhắc Ethernet/VGA/SD (không có trên DE0-Nano) cần rà lại phạm vi. (Opus — plan mode)

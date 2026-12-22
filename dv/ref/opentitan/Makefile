@@ -3,7 +3,7 @@ SIM ?= verilator
 EXTRA_ARGS += -Wno-fatal -Wno-lint -Wno-style
 TOPLEVEL_LANG = verilog
 MM ?= 0
-VERILOG_SOURCES = $(abspath ../../../fpga/de2-115/synth_compare/conv/ot_sha2_mm$(MM).v)
+VERILOG_SOURCES = $(abspath ../../../fpga/de0-nano/synth_compare/conv/ot_sha2_mm$(MM).v)
 ifeq ($(MM),1)
 EXTRA_ARGS += -GMultimodeEn=1
 endif

@@ -1,7 +1,7 @@
 # Các việc ASIC tạm hoãn (D97)
 
 **Ngày:** 2026-12-15 · **Người quyết định:** Phạm Chí Đạt
-**Bối cảnh:** dự án làm FPGA (DE2-115) trước cho tới khi SoC chạy trên board. Project ASIC (SKY130, OpenLane2) sẽ tạo sau. File này gom mọi thứ liên quan ASIC đã tạm loại khỏi phạm vi, để khi tạo project ASIC thì lấy lại đủ, không phải dò lại từ đầu.
+**Bối cảnh:** dự án làm FPGA (DE0-Nano) trước cho tới khi SoC chạy trên board. Project ASIC (SKY130, OpenLane2) sẽ tạo sau. File này gom mọi thứ liên quan ASIC đã tạm loại khỏi phạm vi, để khi tạo project ASIC thì lấy lại đủ, không phải dò lại từ đầu.
 
 **Nguyên tắc khi mở lại:** đọc file này, các quyết định được nhắc ở đây, và các mục TBD trong spec; tạo project ASIC (`top_asic`, `chip_sky130`) như một cấu hình đích của cùng lõi RTL (D59 vẫn là hướng dài hạn).
 

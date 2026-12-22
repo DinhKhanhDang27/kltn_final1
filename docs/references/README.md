@@ -64,8 +64,7 @@ Xem [`opensource/README.md`](opensource/README.md): secworks/sha256, OpenTitan H
 ## Manuals
 | | Tài liệu | Ghi chú |
 |---|---|---|
-| ✅ | **DE2-115 User Manual v2.3** (Terasic, 14/08/2017, bản mới nhất; có pin assignment, chương 4) | `manuals/DE2-115_User_Manual_v2.3.pdf` |
-| ✅ | DE0-Nano User Manual v1.9 (board cũ, giữ để tham khảo) (có bảng pin assignment, mục 3.x) | `manuals/DE0-Nano_User_Manual_v1.9.pdf` |
+| ✅ | **DE0-Nano User Manual v1.9** (board đang dùng, D107; có bảng pin assignment, mục 3.x) | `manuals/DE0-Nano_User_Manual_v1.9.pdf` |
 | ✅ | **Intel Quartus Prime Standard Edition User Guide: Design Recommendations (UG-20175, 2018.09.24, Quartus 18.1)** — §2.4.1 suy ra RAM từ HDL (đọc đồng bộ, read-during-write, `ramstyle`). Nguồn: bản sao trên máy chủ Đại học Hamburg (`tams-www.informatik.uni-hamburg.de/lehre/2019ws/projekt/mikrorechner/doc/ug-qps-03-design-recommendations.pdf`), tải 2026-12-14, SHA-256 `8587be3f485e14cc48b270db4c630ad4e1e4c2b52e7be94b9d542501c8c4d43e`; **chưa lấy được PDF gốc từ intel.com** và bản này là 18.1, trong khi tool của đồ án là Quartus 24.1 → số liệu M9K phải kiểm lại bằng tổng hợp thật (`results/syn_fpga/prim_summary.csv`) | `manuals/intel_quartus_design_recommendations/ug-qps-03-design-recommendations.pdf` |
 | 🌐 | Ibex Documentation | https://ibex-core.readthedocs.io |
 | 🌐 | OpenLane2 Documentation | https://openlane2.readthedocs.io |

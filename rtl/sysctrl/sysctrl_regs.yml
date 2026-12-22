@@ -37,7 +37,7 @@ registers:
     offset: 0x10
     desc: "Chế độ boot"
     fields:
-      - {name: boot_sel, bits: "0", access: ro, desc: "boot_sel_i (SW[17]) qua bộ đồng bộ 2 FF, giá trị hiện tại của chân: 1 = UART bootloader"}
+      - {name: boot_sel, bits: "0", access: ro, desc: "boot_sel_i (SW[0]) qua bộ đồng bộ 2 FF, giá trị hiện tại của chân: 1 = UART bootloader"}
   - name: RESET_CAUSE
     offset: 0x14
     desc: "Nguyên nhân reset (w1c, có thể nhiều bit); phần cứng đặt bit, firmware ghi 1 để xóa"

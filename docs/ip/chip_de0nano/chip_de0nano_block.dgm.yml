@@ -1,20 +1,20 @@
-# Nguồn sơ đồ khối của chip_de2115 (D82). Sinh hình: make diagrams F=docs/ip/chip_de2115/chip_de2115_block.dgm.yml
+# Nguồn sơ đồ khối của chip_de0nano (D82). Sinh hình: make diagrams F=docs/ip/chip_de0nano/chip_de0nano_block.dgm.yml
 diagram:
-  id: chip_de2115_block
-  title: "chip_de2115: PLL, đồng bộ reset và ánh xạ chân board vào top_fpga"
-  desc: "CLOCK_50 vào PLL (altpll, nhân 4 chia 5) tạo clk_sys 40 MHz. KEY[0] và PLL locked tạo reset nguồn bất đồng bộ đặt, nhả đồng bộ qua hai flip-flop. SW, KEY, LEDR, LEDG, UART_RXD, UART_TXD nối với cổng của top_fpga; SW[17] là boot_sel."
+  id: chip_de0nano_block
+  title: "chip_de0nano: PLL, đồng bộ reset và ánh xạ chân board vào top_fpga"
+  desc: "CLOCK_50 vào PLL (altpll, nhân 4 chia 5) tạo clk_sys 40 MHz. KEY[0] và PLL locked tạo reset nguồn bất đồng bộ đặt, nhả đồng bộ qua hai flip-flop. SW, KEY, LED, UART_RXD, UART_TXD nối với cổng của top_fpga; SW[0] là boot_sel."
   direction: right
   fit: {page: landscape}
 groups:
   - id: chip
-    label: "chip_de2115"
+    label: "chip_de0nano"
     class: ip
     pins:
       - {id: osc, side: west, label: "CLOCK_50"}
       - {id: key0, side: west, label: "KEY[0]"}
-      - {id: sw, side: west, label: "SW, KEY[3:1]"}
+      - {id: sw, side: west, label: "SW[3:0], KEY[1]"}
       - {id: urx, side: west, label: "UART_RXD"}
-      - {id: led, side: east, label: "LEDR, LEDG"}
+      - {id: led, side: east, label: "LED[7:0]"}
       - {id: utx, side: east, label: "UART_TXD"}
 nodes:
   - id: pll
@@ -35,7 +35,7 @@ nodes:
       - {id: o, side: east}
   - id: map
     label: "Ánh xạ GPIO"
-    sub: ["gpio_in: SW, ~KEY[3:1]", "LED ← gpio_out, rst_sys"]
+    sub: ["gpio_in: SW, ~KEY[1]", "LED ← gpio_out, rst_sys"]
     class: logic
     group: chip
     ports:
@@ -45,7 +45,7 @@ nodes:
       - {id: led, side: south}
   - id: top
     label: "top_fpga (u_top)"
-    sub: ["boot_sel_i = SW[17]"]
+    sub: ["boot_sel_i = SW[0]"]
     class: cpu
     group: chip
     ports:

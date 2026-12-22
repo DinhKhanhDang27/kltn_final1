@@ -8,10 +8,10 @@
      ;; verilog-mode đọc cổng của module con trong buffer riêng, buffer đó không nhận dir-locals.
      ;; Phải đặt giá trị toàn cục để kiểu *_e/*_t (enum/struct) của module con được nhận đúng.
      (eval . (setq-default verilog-typedef-regexp "_[et]\\'"))
-     (verilog-library-directories . ("." "../apb_pkg" "../axi_apb_bridge" "../axi_mem" "../axi_xbar" "../chip_de2115" "../dma" "../gpio" "../ibex_wrapper" "../intmap" "../obi_axi_bridge" "../prim_arb_rr" "../prim_fifo_sync" "../sha256" "../sha256_cluster" "../sysctrl" "../sysdbg" "../timer" "../top_fpga" "../uart"))
+     (verilog-library-directories . ("." "../apb_pkg" "../axi_apb_bridge" "../axi_mem" "../axi_xbar" "../chip_de0nano" "../dma" "../gpio" "../ibex_wrapper" "../intmap" "../obi_axi_bridge" "../prim_arb_rr" "../prim_fifo_sync" "../sha256" "../sha256_cluster" "../sysctrl" "../sysdbg" "../timer" "../top_fpga" "../uart"))
      ;; Tương tự: việc tìm module con chạy ngoài buffer hiện tại → cần giá trị toàn cục. Đường dẫn
      ;; tương đối được hiểu theo thư mục của file đang mở rộng AUTO.
-     (eval . (setq-default verilog-library-directories (list "." "../apb_pkg" "../axi_apb_bridge" "../axi_mem" "../axi_xbar" "../chip_de2115" "../dma" "../gpio" "../ibex_wrapper" "../intmap" "../obi_axi_bridge" "../prim_arb_rr" "../prim_fifo_sync" "../sha256" "../sha256_cluster" "../sysctrl" "../sysdbg" "../timer" "../top_fpga" "../uart")))
+     (eval . (setq-default verilog-library-directories (list "." "../apb_pkg" "../axi_apb_bridge" "../axi_mem" "../axi_xbar" "../chip_de0nano" "../dma" "../gpio" "../ibex_wrapper" "../intmap" "../obi_axi_bridge" "../prim_arb_rr" "../prim_fifo_sync" "../sha256" "../sha256_cluster" "../sysctrl" "../sysdbg" "../timer" "../top_fpga" "../uart")))
      (verilog-library-extensions . (".sv" ".v"))
      (verilog-auto-inst-param-value . t)
      (verilog-auto-inst-sort . nil)

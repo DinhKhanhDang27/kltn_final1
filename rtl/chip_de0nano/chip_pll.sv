@@ -1,5 +1,5 @@
 // =============================================================================
-// chip_pll.sv — PLL clock hệ thống cho DE2-115 (Cyclone IV E): CLOCK_50 → clk_sys
+// chip_pll.sv — PLL clock hệ thống cho DE0-Nano (Cyclone IV E): CLOCK_50 → clk_sys
 //
 // Tác giả: Phạm Chí Đạt. Dùng primitive altpll khi tổng hợp bằng Quartus (định nghĩa SYNTHESIS_QUARTUS); mô phỏng và lint
 // dùng mô hình hành vi (clock đi thẳng, locked = 1). clk_sys = CLOCK_50 × Mult / Div.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # So sánh các lõi/engine SHA-256 trên CÙNG một quy trình:
-#   sv2v (SV → Verilog 2005)  →  Quartus Prime Lite 24.1, EP4CE115F29C7, ràng buộc 100 MHz
+#   sv2v (SV → Verilog 2005)  →  Quartus Prime Lite 24.1, EP4CE22F17C6, ràng buộc 100 MHz
 #   Fmax đọc ở corner Slow 1200mV 85C. Toàn bộ port dùng VIRTUAL_PIN (không tốn chân FPGA).
 # Chạy: source env.sh && bash run.sh      → in bảng và ghi results.csv
 set -eu
@@ -34,7 +34,7 @@ for c in "${CFGS[@]}"; do
   fi
   {
     echo "set_global_assignment -name FAMILY \"Cyclone IV E\""
-    echo "set_global_assignment -name DEVICE EP4CE115F29C7"
+    echo "set_global_assignment -name DEVICE EP4CE22F17C6"
     echo "set_global_assignment -name TOP_LEVEL_ENTITY $top"
     echo "set_global_assignment -name VERILOG_FILE conv/$name.v"
     echo "set_global_assignment -name SDC_FILE $name.sdc"
@@ -57,5 +57,5 @@ for c in "${CFGS[@]}"; do
   # P0.8: kết quả kèm commit + phiên bản tool, cộng dồn qua các lần chạy
   S=$ROOT/results/syn_fpga/summary.csv; mkdir -p "$(dirname "$S")"
   [ -f "$S" ] || echo "time,commit,design,top,device,quartus,clk_constraint_mhz,le,registers,fmax_slow85c_mhz,cmd" > "$S"
-  echo "$(date -Iseconds),$REV,$name,$top,EP4CE115F29C7,$QV,100,$le,$rg,$fm,fpga/de2-115/synth_compare/run.sh" >> "$S"
+  echo "$(date -Iseconds),$REV,$name,$top,EP4CE22F17C6,$QV,100,$le,$rg,$fm,fpga/de0-nano/synth_compare/run.sh" >> "$S"
 done

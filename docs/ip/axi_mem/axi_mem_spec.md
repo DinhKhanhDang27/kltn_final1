@@ -47,7 +47,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256, FPGA trước (D97); S0 BootROM, S1 SRAM |
-| Công nghệ / thư viện | FPGA EP4CE115F29C7 (D7), M9K; ASIC hoãn (D97) |
+| Công nghệ / thư viện | FPGA EP4CE22F17C6 (D7), M9K; ASIC hoãn (D97) |
 | Chế độ hoạt động và tải | 50 MHz (D27); CPU nạp lệnh và dữ liệu, DMA đọc burst 16 word từ SRAM (D89, D94) |
 | Bối cảnh bảo mật / đặc quyền | Không kiểm quyền: `AxPROT`, `AxCACHE`, `AxLOCK` bị bỏ qua; ROM là chỉ đọc theo tham số |
 | Phụ thuộc bên ngoài | Không (một module, không package) |
@@ -327,7 +327,7 @@ Không áp dụng.
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA: sv2v → Quartus Prime Lite 24.1, EP4CE115F29C7, ràng buộc 50 MHz (D27), virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/ip_summary.csv`, script `fpga/de2-115/synth_ip/run.sh` (cấu hình `axi_mem_sram`, `axi_mem_rom`), chi tiết phân cấp ở `results/syn_fpga/axi_mem_sram_hier.txt` và `axi_mem_rom_hier.txt`.
+Điều kiện đo FPGA: sv2v → Quartus Prime Lite 24.1, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 50 MHz (D27), virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/ip_summary.csv`, script `fpga/de0-nano/synth_ip/run.sh` (cấu hình `axi_mem_sram`, `axi_mem_rom`), chi tiết phân cấp ở `results/syn_fpga/axi_mem_sram_hier.txt` và `axi_mem_rom_hier.txt`.
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
@@ -450,7 +450,7 @@ Lint (`make lint IP=axi_mem`): sạch ở cả 4 bước (Verilator `-Wall`, ive
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de2-115/synth_ip/<tên>.sdc` (sinh tự động) |
+| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de0-nano/synth_ip/<tên>.sdc` (sinh tự động) |
 
 ## Ngân sách timing giao tiếp
 

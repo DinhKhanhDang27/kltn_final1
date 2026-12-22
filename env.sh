@@ -17,3 +17,6 @@ export PATH=$PATH:$HOME/tools/sv2v/sv2v-Linux
 # Node.js (bộ vẽ sơ đồ util/diagram dùng elkjs; cài bằng nvm) — lấy bản mới nhất có sẵn
 NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
 [ -n "$NODE_BIN" ] && export PATH=$PATH:$NODE_BIN
+# Verible (tools/versions.yml): lint và định dạng
+VB=$(ls -d "$HOME"/tools/verible-*/bin 2>/dev/null | head -1)
+[ -n "$VB" ] && export PATH=$PATH:$VB

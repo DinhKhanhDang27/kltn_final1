@@ -1,7 +1,7 @@
 // =============================================================================
 // top_fpga.sv — SoC cho FPGA: Ibex + axi_interconnect + bộ nhớ + mạng APB + ngoại vi + cụm SHA-256 (D59, D78, D97)
 //
-// Tác giả: Phạm Chí Đạt. Lõi dùng chung cho mọi đích (D59); pad, PLL và chân board nằm ở chip_de2115.
+// Tác giả: Phạm Chí Đạt. Lõi dùng chung cho mọi đích (D59); pad, PLL và chân board nằm ở chip_de0nano.
 // Bản đồ địa chỉ (BLK-SOC-001): S0 ROM 0x0000_0000 · S1 SRAM 0x1000_0000 · S2 SDRAM 0x8000_0000 (chỗ giữ:
 // axi_null_slave) · S3 vùng APB 0x4000_0000 (1 MB) · S4 thanh ghi DMA 0x5001_0000.
 // Master: M0 Ibex lệnh · M1 Ibex dữ liệu · M2 DMA (chỉ đọc) · M3 dự trữ (cầu JTAG → AXI, chưa có: nối 0).

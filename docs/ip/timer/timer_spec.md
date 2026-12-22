@@ -54,7 +54,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | Secure Video Provenance SoC, ngoại vi APB sau cầu AXI→APB, base `0x4000_2000`, cửa sổ 4 KB (dùng 128 byte) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27); tick tối đa mỗi clock |
 | Bối cảnh bảo mật / đặc quyền | Không phân quyền ở mức IP; khóa watchdog (`lock`) chống firmware lỗi tắt watchdog |
 | Phụ thuộc bên ngoài | SYSCTRL (nhận `wdt_rst_o`, reset lại timer bằng `rst_ni`), debug mode CPU (`wdt_pause_i`), PLIC (`irq_o`) |
@@ -132,7 +132,7 @@ Không có chuẩn chính thức (ISO/IEEE/NIST) cho timer và watchdog. Hành v
 | REQ-WDT-008 | Pet và tick cùng cycle PHẢI để pet thắng (không bark, không bite) | D68 | Mọi cấu hình | Mô phỏng, TEST-TIMER6 |
 | REQ-WDT-009 | Khi `lock` được ghi 1 lúc watchdog đang bật, trạng thái bật PHẢI bị chốt tới reset (ghi `en` = 0 không tắt); `lock` ghi lúc watchdog chưa bật PHẢI bị bỏ qua | D66 | Mọi cấu hình | Mô phỏng, TEST-TIMER7 |
 | REQ-WDT-010 | `wdt_pause_i` = 1 PHẢI dừng bộ đếm watchdog (không bark, không bite); không ảnh hưởng timer thường; pet vẫn nhận | D51 | Mọi cấu hình | Mô phỏng, TEST-TIMER7 |
-| REQ-PPA-001 | IP NÊN nhỏ hơn 1% LE của EP4CE115 (1 150 LE) | D51 | FPGA | Quartus: 1 035 LE (0,9%) — đạt |
+| REQ-PPA-001 | IP NÊN nhỏ hơn 5% LE của EP4CE22F17C6 (1 116 LE; D107, trước đó 1% LE của EP4CE115) | D51, D107 | FPGA | Quartus trên EP4CE115 trước D107: 1 035 LE (4,6% của EP4CE22); chưa đo lại trên EP4CE22 |
 
 # Tính năng và cấu hình
 
@@ -433,7 +433,7 @@ Nguồn duy nhất: `rtl/timer/timer_regs.yml` (D25), sinh `rtl/timer/timer_reg_
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | LE / Fmax (FPGA) | <= 1% LE; Fmax >= 50 MHz | EP4CE115F29C7, Slow 85C | Quartus | 1 035 LE (0,9%), 382 FF, 100,19 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `timer`) | Mục tiêu |
+| PPA-001 | LE / Fmax (FPGA) | <= 5% LE (D107); Fmax >= 50 MHz | EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), Slow 85C | Quartus | 1 035 LE (0,9%), 382 FF, 100,19 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `timer`) | Mục tiêu |
 | PPA-002 | Độ trễ APB | 0 wait state | – | Mô phỏng | `PREADY` = 1 (test TIMER1) | Cứng |
 
 # Hợp đồng hiện thực RTL
@@ -535,7 +535,7 @@ Chạy ngày 2026-12-15 (v0.3) trên cây làm việc chưa commit (xem `results
 | `make sim IP=timer SUITE=full` (verilator) | 14 test PASS, 0 FAIL |
 | `make mutate IP=timer` | 33/33 mutant bị bắt (26 mutant của v0.1–0.2 đã bắt ở lần chạy 2026-12-14; M27–M33 bắt ở 2026-12-15) |
 | `make lint IP=timer` | Verilator `-Wall` (waiver `lint/timer.vlt`), Icarus, Verible lint và format đều sạch |
-| Quartus (`fpga/de2-115/synth_ip/run.sh timer`) | 1 035 LE, 382 FF, 0 M9K, Fmax 100,19 MHz |
+| Quartus (`fpga/de0-nano/synth_ip/run.sh timer`) | 1 035 LE, 382 FF, 0 M9K, Fmax 100,19 MHz |
 
 # DFT và khả năng kiểm tra
 

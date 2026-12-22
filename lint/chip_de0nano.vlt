@@ -1,4 +1,4 @@
-// Waiver của chip_de2115 (cùng lý do với top_fpga.vlt) (CLAUDE.md quy tắc 5).
+// Waiver của chip_de0nano (cùng lý do với top_fpga.vlt) (CLAUDE.md quy tắc 5).
 `verilator_config
 // Mã vendor Ibex giữ nguyên của upstream (D57, D84): bỏ qua mọi cảnh báo trong vendor.
 lint_off -file "*/vendor/*"
@@ -30,10 +30,10 @@ lint_off -rule UNUSEDSIGNAL -file "*/rtl/top_fpga/top_fpga.sv"
 // UNOPTFLAT là cảnh báo hiệu năng mô phỏng trong mã vendor (vòng tổ hợp giả theo từng bit của một vector).
 lint_off -rule UNOPTFLAT -file "*/vendor/ibex/rtl/ibex_id_stage.sv"
 lint_off -rule UNOPTFLAT -file "*/vendor/ibex/rtl/ibex_controller.sv"
-// gpio_out[31:26] và core_sleep_o chưa nối chân board (LEDR 18 + LEDG 8 = 26 bit); Mult/Div chỉ dùng ở nhánh altpll
+// gpio_out[31:7] và core_sleep_o chưa nối chân board (LED 7 bit + rst_sys_n); Mult/Div chỉ dùng ở nhánh altpll
 // (mô hình hành vi của chip_pll bỏ qua chúng).
-lint_off -rule UNUSEDSIGNAL -file "*/chip_de2115.sv"
+lint_off -rule UNUSEDSIGNAL -file "*/chip_de0nano.sv"
 lint_off -rule UNUSEDPARAM -file "*/chip_pll.sv"
-// KEY[0] chỉ là reset bất đồng bộ (đồng bộ nhả bằng 2 FF); KEY[3:1] là đầu vào GPIO có bộ đồng bộ trong gpio. Verilator
+// KEY[0] chỉ là reset bất đồng bộ (đồng bộ nhả bằng 2 FF); KEY[1] là đầu vào GPIO có bộ đồng bộ trong gpio. Verilator
 // coi cả vector KEY là một mạng nên báo SYNCASYNCNET.
-lint_off -rule SYNCASYNCNET -file "*/chip_de2115.sv"
+lint_off -rule SYNCASYNCNET -file "*/chip_de0nano.sv"

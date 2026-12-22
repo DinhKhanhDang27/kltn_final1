@@ -9,8 +9,8 @@ groups:
   - {id: soc, label: "top_fpga", class: ip}
 nodes:
   - id: chip
-    label: "chip_de2115"
-    sub: ["rst_por_ni, pll_locked", "boot_sel = SW[17]"]
+    label: "chip_de0nano"
+    sub: ["rst_por_ni, pll_locked", "boot_sel = SW[0]"]
     class: ext
     ports: [{id: o, side: east}]
   - id: sysc

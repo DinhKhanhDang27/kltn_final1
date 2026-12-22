@@ -38,7 +38,7 @@ Chế độ FILE (phải khớp `sha256sum`) vẫn là SHA-256 chuẩn trên m�
 
 ### Gợi ý: **B, một miền clock 50 MHz, tham số `NumCores` = 4 trên FPGA**
 - Là phương án duy nhất đáp ứng được cả 720p, 1080p, tốc độ GbE và vẫn giữ zero-copy, mà không mạo hiểm timing.
-- Diện tích: 4 × 2987 ≈ 12 k LE (10,4% chip EP4CE115). Nếu cần tiết kiệm, dùng DB=0: 4 × 2462 ≈ 9,8 k LE (≈ 165 MB/s, vẫn > 125).
+- Diện tích: 4 × 2987 ≈ 12 k LE (10,4% chip EP4CE115, số tính trước D107; trên EP4CE22 là ≈ 54%). Nếu cần tiết kiệm, dùng DB=0: 4 × 2462 ≈ 9,8 k LE (≈ 165 MB/s, vẫn > 125).
 - ASIC: `NumCores` = 2 (không có MAC, chỉ để đo diện tích và tốc độ).
 - Khả năng chỉ ra vùng bị sửa là điểm cộng lớn cho demo và phần "đóng góp" trong báo cáo.
 - Phương án C để làm hướng nghiên cứu sau (gắn với biến thể lõi tối ưu, mục [TBD] 7).

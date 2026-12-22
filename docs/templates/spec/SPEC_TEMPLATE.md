@@ -134,13 +134,13 @@ ready : ‾\___________/‾‾‾‾
 
 # Đo lại trong đồ án (cùng điều kiện)
 
-**Điều kiện đo:** *sv2v → Quartus Prime Lite 24.1, EP4CE115F29C7, ràng buộc 100 MHz, Fmax ở corner Slow 1200mV 85C; số cycle/block đo bằng cocotb, digest đối chiếu `hashlib`.*
+**Điều kiện đo:** *sv2v → Quartus Prime Lite 24.1, EP4CE22F17C6, ràng buộc 100 MHz, Fmax ở corner Slow 1200mV 85C; số cycle/block đo bằng cocotb, digest đối chiếu `hashlib`.*
 
 | Thiết kế | LE | Thanh ghi | Fmax (MHz) | Cycle/block | Mbit/s | Mbit/s / kLE |
 |---|---|---|---|---|---|---|
 | *IP này* | | | | | | |
 
-*Script và file kết quả: `fpga/de2-115/synth_compare/run.sh`, `results.csv`.*
+*Script và file kết quả: `fpga/de0-nano/synth_compare/run.sh`, `results.csv`.*
 
 # So sánh với thiết kế của đồ án
 
@@ -163,5 +163,5 @@ ready : ‾\___________/‾‾‾‾
 
 ```bash
 source env.sh
-bash fpga/de2-115/synth_compare/run.sh
+bash fpga/de0-nano/synth_compare/run.sh
 ```

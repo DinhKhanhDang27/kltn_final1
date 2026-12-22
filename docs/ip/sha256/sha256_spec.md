@@ -68,7 +68,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V (Ibex `small`, D26) xác thực luồng video; nhiều instance trong cluster (`NumCores` = 4 trên FPGA, 2 trên ASIC, D27) |
-| Công nghệ / thư viện | FPGA: Cyclone IV E EP4CE115F29C7 (D7); ASIC: SKY130 `sky130_fd_sc_hd` (D13) |
+| Công nghệ / thư viện | FPGA: Cyclone IV E EP4CE22F17C6 (D7); ASIC: SKY130 `sky130_fd_sc_hd` (D13) |
 | Chế độ hoạt động và tải | Đoạn video 4 KB liên tục (65 block/đoạn), message HMAC ngắn, file bất kỳ (chế độ FILE, D10) |
 | Bối cảnh bảo mật | Trạng thái ipad/opad là bí mật được nạp qua `msg_state_i`; IP chưa xóa bí mật sau khi dùng (TBD-002) |
 | Phụ thuộc bên ngoài | Nguồn AXI4-Stream (MAC/DMA/dispatcher), bên nhận kết quả, keyring cung cấp trạng thái HMAC |
@@ -239,7 +239,7 @@ Không áp dụng: IP không có ngắt. `res_valid_o` và `proto_err_o` đượ
 
 | Miền | Cổng clock | Cạnh | Dải tần số | Nguồn | Quan hệ với miền khác | Chính sách gating |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Lên | 50 MHz (D27); Fmax đo được 84,56–86,55 MHz trên EP4CE115 C7 (§13) | PLL0 của SoC | Một miền duy nhất | Không gating |
+| CLK-SYS | `clk_i` | Lên | 50 MHz (D27); Fmax đo được 84,56–86,55 MHz trên EP4CE115 C7 trước D107, chưa đo lại trên EP4CE22 C6 (§13) | PLL0 của SoC | Một miền duy nhất | Không gating |
 
 ## Tín hiệu đi qua miền clock (CDC)
 
@@ -349,7 +349,7 @@ Không áp dụng.
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA: sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/summary.csv`.
+Điều kiện đo FPGA: sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/summary.csv`.
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
@@ -460,7 +460,7 @@ Lint (`make lint IP=sha256`, sau D39): sạch ở cả 4 bước. Thông lượn
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz) trong SoC; 10 ns khi đo Fmax riêng IP | `derive_clock_uncertainty` (Quartus) | Một nhóm | SDC do `fpga/de2-115/synth_compare/run.sh` sinh; `syn/sha256.sdc` sẽ thêm (TBD-006) |
+| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz) trong SoC; 10 ns khi đo Fmax riêng IP | `derive_clock_uncertainty` (Quartus) | Một nhóm | SDC do `fpga/de0-nano/synth_compare/run.sh` sinh; `syn/sha256.sdc` sẽ thêm (TBD-006) |
 
 ## Ngân sách timing giao tiếp
 

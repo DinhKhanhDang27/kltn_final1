@@ -46,7 +46,7 @@ revisions:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | *…* |
-| Công nghệ / thư viện | *FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13)* |
+| Công nghệ / thư viện | *FPGA: EP4CE22F17C6 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13)* |
 | Chế độ hoạt động và tải | *…* |
 | Bối cảnh bảo mật / đặc quyền | *…* |
 | Phụ thuộc bên ngoài | *…* |
@@ -249,7 +249,7 @@ Waveform viết bằng WaveDrom (JSON trong `docs/ip/<ip>/wf/`), sinh SVG để 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
 | PPA-001 | *Thông lượng* | *…* | *…* | *cocotb* | *… (commit …)* | *Cứng* |
-| PPA-002 | *LE / Fmax (FPGA)* | *…* | *EP4CE115F29C7, Slow 85C* | *Quartus* | *…* | *Mục tiêu* |
+| PPA-002 | *LE / Fmax (FPGA)* | *…* | *EP4CE22F17C6, Slow 85C* | *Quartus* | *…* | *Mục tiêu* |
 
 # Hợp đồng hiện thực RTL
 

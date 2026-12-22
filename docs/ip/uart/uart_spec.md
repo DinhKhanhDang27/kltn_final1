@@ -52,7 +52,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V Ibex + SHA-256, ngoại vi APB (D49, spec SoC mục 4 và 8) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27); baud thực tế 9600 đến 921600 (kiểm chứng); tối đa lý thuyết nco = 65535 |
 | Bối cảnh bảo mật / đặc quyền | Không có biên bảo mật; mọi byte đi qua UART là dữ liệu không tin cậy (firmware kiểm tra) |
 | Phụ thuộc bên ngoài | `apb_pkg`, `prim_fifo_sync` (D39); đường nối tiếp ngoài qua chân board |
@@ -131,7 +131,7 @@ Hành vi quan sát được:
 | REQ-REG-002 | Thanh ghi **PHẢI** đúng kiểu truy cập (rw giữ đúng bit khai báo, ro bỏ qua ghi, wo đọc ra 0, w1p đọc ra 0); địa chỉ không căn word hoặc `PSTRB != 4'b1111` khi ghi **PHẢI** trả `PSLVERR` và không đổi trạng thái | REF-001, D25 | Luôn | Mô phỏng, TEST-UART1 |
 | REQ-RTL-001 | RTL **PHẢI** sạch Verilator `-Wall`, Icarus elaborate, Verible lowRISC và định dạng; waiver có lý do trong `lint/` | D22, CLAUDE.md quy tắc 5 | Luôn | `make lint IP=uart` |
 | REQ-VER-001 | Mutation test **PHẢI** bắt 100% mutant (tối thiểu 12) | CLAUDE.md quy tắc 6 | Luôn | `make mutate IP=uart` |
-| REQ-PPA-001 | Diện tích và Fmax trên EP4CE115 **NÊN** được đo và ghi vào `results/syn_fpga/` | CLAUDE.md quy tắc 7 | FPGA | Quartus (TBD-003) |
+| REQ-PPA-001 | Diện tích và Fmax trên EP4CE22F17C6 **NÊN** được đo và ghi vào `results/syn_fpga/` | CLAUDE.md quy tắc 7 | FPGA | Quartus (TBD-003) |
 
 # Tính năng và cấu hình
 
@@ -411,7 +411,7 @@ Không wait state. `PSLVERR` khi địa chỉ không căn word hoặc ghi có `P
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
 | PPA-001 | Baud tối đa kiểm chứng | 921600 | f_clk = 50 MHz | cocotb (TEST-UART2, UART3) | Đạt (mục Kết quả) | Mục tiêu |
-| PPA-002 | LE / Fmax (FPGA) | Chưa đặt ngưỡng | EP4CE115F29C7, Slow 85C | Quartus | Chưa đo (TBD-003) | Mục tiêu |
+| PPA-002 | LE / Fmax (FPGA) | Chưa đặt ngưỡng | EP4CE22F17C6, Slow 85C | Quartus | Chưa đo (TBD-003) | Mục tiêu |
 | PPA-003 | Công suất | Không áp dụng | – | – | – | – |
 
 # Hợp đồng hiện thực RTL
@@ -510,7 +510,7 @@ Số liệu đã kiểm: baud 9600, 57600, 115200, 230400, 921600 cho phát và 
 
 | Chủ đề | Yêu cầu / giả định |
 |---|---|
-| FPGA | Chân `uart_rx_i`, `uart_tx_o` gán vào header/chân USB-UART của DE2-115 (cấp SoC) |
+| FPGA | Chân `uart_rx_i`, `uart_tx_o` gán vào header GPIO_0 của DE0-Nano (cấp SoC, cần module USB-UART ngoài; DE0-Nano không có cổng UART, D107) |
 | ASIC (SKY130, OpenLane2) | Ô I/O của chân nối tiếp do cấp SoC; IP không có macro riêng |
 
 # Bảo mật, an toàn và độ tin cậy
@@ -558,7 +558,7 @@ Số liệu đã kiểm: baud 9600, 57600, 115200, 230400, 921600 cho phát và 
 | D62 | Quyết định | Ngữ nghĩa FIFO đầy, `txempty` khác `txidle`, `tx_en`/`rx_en`, reset `nco` | Hành vi FIFO và trạng thái | Đã chốt |
 | TBD-001 | Chưa quyết | SVA và coverage chức năng cho UART | Mức tin cậy kiểm chứng | Mở, ưu tiên thấp |
 | TBD-002 | Chưa quyết | Waveform WaveDrom cho khung TX/RX và start nhiễu | Tài liệu | Mở |
-| TBD-003 | Chưa quyết | Số LE/Fmax trên EP4CE115F29C7 (phiên chính tổng hợp một lượt, D55) | REQ-PPA-001 | Mở |
+| TBD-003 | Chưa quyết | Số LE/Fmax trên EP4CE22F17C6 (phiên chính tổng hợp một lượt, D55) | REQ-PPA-001 | Mở |
 | TBD-004 | Chưa quyết | Driver C cho UART0 (dùng `sw/include/uart_regs.h` do reggen sinh) | Firmware | Mở (làm ở bước firmware) |
 
 # Thuật ngữ

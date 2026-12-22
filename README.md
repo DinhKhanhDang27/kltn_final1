@@ -1,6 +1,6 @@
 # Secure Video Provenance SoC — RISC-V + bộ tăng tốc SHA-256
 
-Đồ án tốt nghiệp: SoC RISC-V (Ibex) với cụm tăng tốc SHA-256/HMAC, chạy trên FPGA DE2-115 và làm physical design tới GDSII (SKY130). Ứng dụng: xác thực, chống giả mạo luồng video theo thời gian thực.
+Đồ án tốt nghiệp: SoC RISC-V (Ibex) với cụm tăng tốc SHA-256/HMAC, chạy trên FPGA DE0-Nano và làm physical design tới GDSII (SKY130). Ứng dụng: xác thực, chống giả mạo luồng video theo thời gian thực.
 
 ## Bắt đầu nhanh
 
@@ -27,7 +27,7 @@ make hooks             # cài pre-commit hook
 | `docs/system/` | Đặc tả mức SoC và boot: `soc_spec.md/.pdf`, `boot_spec.md/.pdf`, sơ đồ `soc_*`, `boot_*` |
 | `vendor/` | Mã của bên thứ ba, giữ nguyên upstream (Ibex), mỗi thư mục có `SPEC.md` |
 | `sw/` | Phần mềm: `include/<ip>_regs.h` (sinh bởi reggen), ứng dụng PC, baseline SHA-256 trên Ibex |
-| `fpga/de2-115/` | Bảng chân DE2-115, flow Quartus, so sánh tổng hợp cùng điều kiện |
+| `fpga/de0-nano/` | Bảng chân DE0-Nano, flow Quartus, so sánh tổng hợp cùng điều kiện |
 | `results/` | Kết quả đo (mô phỏng, tổng hợp) kèm commit, phiên bản tool, lệnh |
 | `util/` | `ipgen/` (manifest → `.f`, `.dir-locals.el`), `flow/` (sim, lint, mutation), `vauto.sh` (Emacs AUTO), hook |
 | `tools/versions.yml` | Phiên bản tool được cố định |

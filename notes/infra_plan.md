@@ -16,7 +16,7 @@ Hiện có 1 IP (sha256), nên chuyển đổi bây giờ là rẻ nhất. Càng
 |---|---|---|---|
 | G1 | Đặt tên | `clk`, `rst_n`, `s_tvalid`, `S_IDLE`, `DOUBLE_BUF` | Không theo lowRISC (chuẩn mà Ibex và OpenTitan đang dùng); khi ghép với Ibex/pulp sẽ có hai kiểu tên lẫn nhau |
 | G2 | Danh sách file nguồn | Liệt kê tay ở **3 chỗ**: `tb/sha/Makefile`, `synth_compare/run.sh`, `mutation.sh` | Thêm file mới phải nhớ sửa cả 3 chỗ; không có `.f` |
-| G3 | Cấu trúc thư mục | `rtl/sha`, `tb/sha`, `fpga/de2-115/synth_compare`, `sw/` | Một IP nằm rải ở nhiều nơi; không có chỗ cố định cho lint/doc/syn của từng IP |
+| G3 | Cấu trúc thư mục | `rtl/sha`, `tb/sha`, `fpga/de0-nano/synth_compare`, `sw/` | Một IP nằm rải ở nhiều nơi; không có chỗ cố định cho lint/doc/syn của từng IP |
 | G4 | Lint / format | Lint chạy tay, không có file cấu hình, không có waiver | Không kiểm soát được cảnh báo; mỗi file định dạng một kiểu |
 | G5 | Wrapper / top | Chưa có; sẽ phải viết tay hàng trăm dòng nối cổng | Dễ nối sai, khó bảo trì khi đổi cổng |
 | G6 | Thanh ghi, memory map | Viết tay trong `docs/system/soc_spec.md` (trước đây `soc_spec.md`) | RTL, C header và tài liệu sẽ lệch nhau |
@@ -81,7 +81,7 @@ project_sha256_soc/
 ├── docs/system/             # soc_spec, boot_spec và hình
 ├── vendor/                  # ibex, riscv_dbg
 ├── sw/                      # bare-metal: lib, app, bench
-├── fpga/de2115/             # flow Quartus (sinh từ manifest .yml), bảng chân
+├── fpga/de0-nano/             # flow Quartus (sinh từ manifest .yml), bảng chân
 ├── asic/                    # flow OpenLane
 ├── results/<flow>/<ip>/     # kết quả có commit + phiên bản tool
 ├── util/                    # ipgen/ (manifest + reg generator), vauto.sh, check_tools.sh, collect_results.py

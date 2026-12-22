@@ -50,7 +50,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256 (FPGA và ASIC) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7), suy ra M9K; ASIC: SKY130 sky130_fd_sc_hd (D13), bộ nhớ là mảng flip-flop hoặc macro OpenRAM thay thế (TBD-001) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7), suy ra M9K; ASIC: SKY130 sky130_fd_sc_hd (D13), bộ nhớ là mảng flip-flop hoặc macro OpenRAM thay thế (TBD-001) |
 | Chế độ hoạt động và tải | Luồng liên tục tới 1 phần tử/cycle ở 50 MHz (D27) |
 | Bối cảnh bảo mật / đặc quyền | Không có; dữ liệu đi qua có thể là dữ liệu cần băm, không phải bí mật |
 | Phụ thuộc bên ngoài | Không |
@@ -297,7 +297,7 @@ Không áp dụng.
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA: sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/prim_summary.csv`, script `fpga/de2-115/synth_prim/run.sh`.
+Điều kiện đo FPGA: sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/prim_summary.csv`, script `fpga/de0-nano/synth_prim/run.sh`.
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
@@ -392,7 +392,7 @@ Lint (`make lint IP=prim_fifo_sync`): sạch ở cả 4 bước. Lưu ý: `test_
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27); phép đo dùng 10 ns | `derive_clock_uncertainty` | Một nhóm | `fpga/de2-115/synth_prim/<tên>.sdc` (sinh tự động); `syn/prim_fifo_sync.sdc` riêng: TBD-005 |
+| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27); phép đo dùng 10 ns | `derive_clock_uncertainty` | Một nhóm | `fpga/de0-nano/synth_prim/<tên>.sdc` (sinh tự động); `syn/prim_fifo_sync.sdc` riêng: TBD-005 |
 
 ## Ngân sách timing giao tiếp
 

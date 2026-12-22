@@ -53,8 +53,8 @@ mutate-diagram:  ## Mutation test cho bộ vẽ sơ đồ (util/diagram/mutants.
 tools:  ## Kiểm phiên bản tool so với tools/versions.yml
 	@bash util/check_tools.sh
 
-syn-fpga:  ## Tổng hợp Quartus so sánh cùng điều kiện (fpga/de2-115/synth_compare)
-	@$(ENV) bash fpga/de2-115/synth_compare/run.sh
+syn-fpga:  ## Tổng hợp Quartus so sánh cùng điều kiện (fpga/de0-nano/synth_compare)
+	@$(ENV) bash fpga/de0-nano/synth_compare/run.sh
 
 fw-gen:  ## Sinh lại hằng số giao thức nạp UART (fw/common/boot_proto.h, sw/pc_app/boot_proto.py) từ boot_proto.yml
 	@$(ENV) $(PY) util/bootprotogen.py gen

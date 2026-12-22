@@ -45,7 +45,7 @@ Hành vi quan sát được:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256, FPGA trước (D97) |
-| Công nghệ / thư viện | FPGA EP4CE115F29C7 (D7); thuần logic và thanh ghi |
+| Công nghệ / thư viện | FPGA EP4CE22F17C6 (D7); thuần logic và thanh ghi |
 | Chế độ hoạt động và tải | Chuyển message 4 KB–vài MB; 50 MHz (D27) |
 | Bối cảnh bảo mật / đặc quyền | Không kiểm quyền; DMA đọc được mọi vùng mà crossbar cho phép |
 | Phụ thuộc bên ngoài | `axi_apb_bridge` (BLK-AXIAPB-001), `apb_pkg`, `reggen` |
@@ -336,7 +336,7 @@ Theo reggen (APB4 Completer, 0 wait state): `PSLVERR` khi địa chỉ không c�
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA: sv2v → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, ràng buộc 50 MHz (D27), virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/ip_summary.csv`, script `fpga/de2-115/synth_ip/run.sh` (cấu hình `dma`).
+Điều kiện đo FPGA: sv2v → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 50 MHz (D27), virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/ip_summary.csv`, script `fpga/de0-nano/synth_ip/run.sh` (cấu hình `dma`).
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
@@ -442,7 +442,7 @@ Lint (`make lint IP=dma`): sạch ở cả 4 bước.
 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
-| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de2-115/synth_ip/<tên>.sdc` (sinh tự động) |
+| CLK-SYS | `clk_i` | Chính | 20 ns (50 MHz, D27) | `derive_clock_uncertainty` | Một nhóm | `fpga/de0-nano/synth_ip/<tên>.sdc` (sinh tự động) |
 
 ## Ngân sách timing giao tiếp
 

@@ -1,23 +1,26 @@
 // =============================================================================
-// chip_de2115.sv — top theo board DE2-115 (EP4CE115F29C7): PLL, đồng bộ reset, ánh xạ chân board vào top_fpga
+// chip_de0nano.sv — top theo board DE0-Nano (EP4CE22F17C6): PLL, đồng bộ reset, ánh xạ chân board vào top_fpga
 //
-// Tác giả: Phạm Chí Đạt. Chân board: bảng chân ở fpga/de2-115/DE2_115_pins.qsf (tên cổng theo manual DE2-115 v2.3).
+// Tác giả: Phạm Chí Đạt. Chân board: bảng chân ở fpga/de0-nano/DE0_Nano_pins.qsf (tên cổng theo manual DE0-Nano v1.9).
 // - clk_sys = CLOCK_50 × ClkMult / ClkDiv (PLL); KEY[0] (nhấn = 0) và PLL locked tạo reset nguồn, nhả đồng bộ clk_sys.
-// - UART0 ↔ UART_RXD/UART_TXD. GPIO: gpio_in[17:0] = SW[17:0], gpio_in[20:18] = KEY[3:1] (nhấn = 1), phần còn lại 0;
-//   gpio_out[17:0] → LEDR[17:0], gpio_out[25:18] → LEDG[7:0]; LEDG[8] = rst_sys (sáng khi SoC đang chạy).
-// - boot_sel_i = SW[17] (D77, D81: 1 = ở lại bộ nạp UART; 0 = chạy ứng dụng nhúng nếu hợp lệ, không thì vẫn vào bộ nạp).
+// - DE0-Nano không có cổng UART: UART0 ↔ UART_RXD/UART_TXD ở header GPIO_0 (tùy chọn, cần module USB-UART ngoài 3,3 V).
+// - GPIO: gpio_in[3:0] = SW[3:0], gpio_in[4] = KEY[1] (nhấn = 1), phần còn lại 0; gpio_out[6:0] → LED[6:0];
+//   LED[7] = rst_sys_n (sáng khi SoC đang chạy).
+// - boot_sel_i = SW[0] (D77, D81: 1 = ở lại bộ nạp; 0 = chạy ứng dụng nhúng nếu hợp lệ, không thì vẫn vào bộ nạp).
 // =============================================================================
-module chip_de2115 #(
+module chip_de0nano #(
     parameter int unsigned ClkMult = 4,
     parameter int unsigned ClkDiv = 5,
     parameter int unsigned RomWords = 4096,
+    parameter int unsigned SramWords = 4096,
+    parameter int unsigned NumCores = 1,
+    parameter int unsigned InFifoDepth = 1024,
     parameter string RomInit = ""
 ) (
     input logic CLOCK_50,
-    input logic [3:0] KEY,
-    input logic [17:0] SW,
-    output logic [17:0] LEDR,
-    output logic [8:0] LEDG,
+    input logic [1:0] KEY,
+    input logic [3:0] SW,
+    output logic [7:0] LED,
     input logic UART_RXD,
     output logic UART_TXD
 );
@@ -49,18 +52,20 @@ module chip_de2115 #(
     end
   end
 
-  assign gpio_in = {11'b0, ~KEY[3:1], SW[17:0]};
-  assign LEDR = gpio_out[17:0];
-  assign LEDG = {rst_sys_n, gpio_out[25:18]};
+  assign gpio_in = {27'b0, ~KEY[1], SW};
+  assign LED = {rst_sys_n, gpio_out[6:0]};
 
   top_fpga #(
       .RomWords(RomWords),
+      .SramWords(SramWords),
+      .NumCores(NumCores),
+      .InFifoDepth(InFifoDepth),
       .RomInit (RomInit)
   ) u_top (
       .clk_i       (clk_sys),
       .rst_por_ni  (rst_por_n_q),
       .pll_locked_i(pll_locked),
-      .boot_sel_i  (SW[17]),
+      .boot_sel_i  (SW[0]),
       .uart_rx_i   (UART_RXD),
       .uart_tx_o   (UART_TXD),
       .gpio_in_i   (gpio_in),

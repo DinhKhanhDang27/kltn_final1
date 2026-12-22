@@ -45,8 +45,8 @@ SYSDBG cho phép debug chương trình trên Ibex bằng gdb/OpenOCD khi bring-u
 
 | Mục | Đặc tả |
 |---|---|
-| SoC / loại sản phẩm | Secure Video Provenance SoC, cấu hình FPGA (DE2-115). ASIC bỏ khối này (D47) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7), `sld_virtual_jtag` của Quartus 24.1. ASIC: không có |
+| SoC / loại sản phẩm | Secure Video Provenance SoC, cấu hình FPGA (DE0-Nano). ASIC bỏ khối này (D47) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7), `sld_virtual_jtag` của Quartus 24.1. ASIC: không có |
 | Chế độ hoạt động và tải | Tốc độ TCK vài MHz (USB-Blaster), `clk_i` = `clk_sys` 50 MHz (D27); TCK chậm hơn `clk_i` |
 | Bối cảnh bảo mật / đặc quyền | Cổng debug truy cập toàn bộ bộ nhớ hệ thống, không có authentication (xem mục Bảo mật) |
 | Phụ thuộc bên ngoài | `vendor/riscv_dbg` (riscv-dbg `643607e`, common_cells `fifo_v3`), primitive `sld_virtual_jtag` (Quartus) |
@@ -375,7 +375,7 @@ Truy cập DMI luôn hoàn tất; không có `PSLVERR`. Lỗi biểu diễn bằ
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | LE / Fmax (FPGA) của `sysdbg` và `sysdbg_dtm` | Fmax ≥ 50 MHz | EP4CE115F29C7, Slow 85C | Quartus | **Chưa đo** (TBD-003) | Mục tiêu |
+| PPA-001 | LE / Fmax (FPGA) của `sysdbg` và `sysdbg_dtm` | Fmax ≥ 50 MHz | EP4CE22F17C6, Slow 85C | Quartus | **Chưa đo** (TBD-003) | Mục tiêu |
 | PPA-002 | Độ trễ DMI: Update-DR → có kết quả ở Capture-DR | ≤ 2 chu kỳ TCK + ~6 chu kỳ `clk_i` | Mô phỏng | Mô hình quét | Chưa đo riêng; mọi test đạt với nghỉ 8 chu kỳ TCK (TCK = 4 chu kỳ `clk_i`) | Mục tiêu |
 
 # Hợp đồng hiện thực RTL

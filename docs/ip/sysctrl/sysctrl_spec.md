@@ -54,7 +54,7 @@ revisions:
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | Secure Video Provenance SoC (Ibex + cụm SHA-256), spec `docs/system/soc_spec.md` §2.3, §8.1 |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13); RTL không dùng primitive riêng của vendor |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13); RTL không dùng primitive riêng của vendor |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27); truy cập bus thưa thớt, không có yêu cầu thông lượng |
 | Bối cảnh bảo mật / đặc quyền | Reset mềm cần khóa 0xA5 để tránh ghi nhầm; không có phân quyền riêng (CPU là chủ duy nhất của bus ngoại vi); thanh ghi nháp không phải bí mật |
 | Phụ thuộc bên ngoài | `apb_pkg` (kiểu `apb_req_t`/`apb_rsp_t`); `rst_por_ni` nhả đồng bộ (ASM-002); nguồn `wdt_rst_i`, `ndmreset_i` là đầu ra thanh ghi cùng `clk_i`, không glitch (ASM-003) |
@@ -349,7 +349,7 @@ Nguồn duy nhất: `rtl/sysctrl/sysctrl_regs.yml` (D25), sinh `rtl/sysctrl/sysc
 | `TARGET` | `has_cause` | 8 | RO | `0x0` | có RESET_CAUSE (luôn 1) |
 | `TARGET` | `target` | 0 | RO | `0x0` | SocTarget: 0 = FPGA, 1 = ASIC |
 | `CLK_STATUS` | `pll_locked` | 0 | RO | `0x0` | pll_locked_i qua bộ đồng bộ 2 FF (1 = PLL đã khóa) |
-| `BOOT_MODE` | `boot_sel` | 0 | RO | `0x0` | boot_sel_i (SW[17]) qua bộ đồng bộ 2 FF, giá trị hiện tại của chân: 1 = UART bootloader |
+| `BOOT_MODE` | `boot_sel` | 0 | RO | `0x0` | boot_sel_i (SW[0]) qua bộ đồng bộ 2 FF, giá trị hiện tại của chân: 1 = UART bootloader |
 | `RESET_CAUSE` | `dm` | 3 | W1C | `0x0` | ndmreset_i (debugger) |
 | `RESET_CAUSE` | `sw` | 2 | W1C | `0x0` | reset mềm (SOFT_RESET với khóa 0xA5) |
 | `RESET_CAUSE` | `wdt` | 1 | W1C | `0x0` | wdt_rst_i (watchdog bite) |
@@ -397,7 +397,7 @@ Nguồn duy nhất: `rtl/sysctrl/sysctrl_regs.yml` (D25), sinh `rtl/sysctrl/sysc
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
 | PPA-001 | Độ dài reset | `ResetCycles + 2` = 18 clock = 360 ns @ 50 MHz | Cấu hình mặc định | cocotb, phép đo độc lập (TEST-SYSCTRL3) | 18 mẫu (xem `results/sim/sysctrl/summary.csv`) | Cứng |
-| PPA-002 | LE / Fmax (FPGA) | Fmax ≥ 50 MHz (D27); LE nhỏ (khối thanh ghi + vài chục FF) | EP4CE115F29C7, Slow 85C | Quartus (phiên chính) | 152 LE, 89 FF, 264,90 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `sysctrl`) | Mục tiêu |
+| PPA-002 | LE / Fmax (FPGA) | Fmax ≥ 50 MHz (D27); LE nhỏ (khối thanh ghi + vài chục FF) | EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), Slow 85C | Quartus (phiên chính) | 152 LE, 89 FF, 264,90 MHz — đạt (`results/syn_fpga/ip_summary.csv`, cấu hình `sysctrl`) | Mục tiêu |
 
 Đường tổ hợp dài nhất dự kiến: giải mã địa chỉ APB → `prdata` và `qe & (key == 0xA5)` → `rst_req` → bộ đếm; vài LUT, không phải điểm nghẽn Fmax.
 
@@ -502,7 +502,7 @@ Chạy ngày 2026-12-15 (v0.4) trên cây làm việc chưa commit (xem `results
 | `make sim IP=sysctrl SUITE=full` (icarus + verilator × n16, n2, n255) | icarus/n16: 14 PASS, 0 FAIL; icarus/n2: 14 PASS, 0 FAIL; icarus/n255: 14 PASS, 0 FAIL; verilator/n16: 14 PASS, 0 FAIL; verilator/n2: 14 PASS, 0 FAIL; verilator/n255: 14 PASS, 0 FAIL |
 | `make mutate IP=sysctrl` | 28/28 mutant bị bắt (25 mutant cũ đã bắt ở 2026-12-14; M26–M28 bắt ở 2026-12-15) |
 | `make lint IP=sysctrl` | Verilator `-Wall`, Icarus elaborate, Verible lint + format: sạch (waiver trong `lint/sysctrl.vlt`) |
-| Quartus (`fpga/de2-115/synth_ip/run.sh sysctrl`) | 152 LE, 89 FF, 0 M9K, Fmax 264,90 MHz |
+| Quartus (`fpga/de0-nano/synth_ip/run.sh sysctrl`) | 152 LE, 89 FF, 0 M9K, Fmax 264,90 MHz |
 
 # DFT và khả năng kiểm tra
 

@@ -4,7 +4,7 @@ status: draft
 kind: top
 description: >-
   SoC cho FPGA (D59, D78, D97): Ibex + axi_interconnect (axi_xbar) + BootROM + SRAM + mạng APB + UART, GPIO, TIMER,
-  SYSCTRL, INTMAP + DMA + cụm SHA-256. Chỗ giữ cho SDRAM (axi_null_slave). Pad, PLL và chân board ở chip_de2115.
+  SYSCTRL, INTMAP + DMA + cụm SHA-256. Chỗ giữ cho SDRAM (axi_null_slave). Pad, PLL và chân board ở chip_de0nano.
 top: top_fpga
 depends: [apb_pkg, axi_xbar, axi_apb_bridge, axi_mem, ibex_wrapper, dma, uart, gpio, timer, sysctrl, sha256_cluster, intmap]
 rtl:
@@ -21,7 +21,7 @@ parameters:
 clocks:
   - {name: clk_i, freq_mhz: 50, desc: "clock hệ thống clk_sys (D27)"}
 resets:
-  - {name: rst_por_ni, clock: clk_i, desc: "reset nguồn, nhả đồng bộ với clk_i (do chip_de2115 bảo đảm)"}
+  - {name: rst_por_ni, clock: clk_i, desc: "reset nguồn, nhả đồng bộ với clk_i (do chip_de0nano bảo đảm)"}
 interfaces:
   - {name: uart, protocol: custom, role: custom, prefix: uart_, desc: "UART0 rx/tx"}
   - {name: gpio, protocol: custom, role: custom, prefix: gpio_, desc: "GPIO 32 vào / 32 ra"}

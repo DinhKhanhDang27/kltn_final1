@@ -97,7 +97,7 @@ Sau reset, Ibex phải chạy được một chương trình tin cậy mà khôn
 | REF-006 | BLK-TIMER-001 (`docs/ip/timer/timer_spec.md`) | Watchdog mặc định tắt sau reset | Bootloader không bật |
 | REF-007 | BLK-SYSDBG-001 (`docs/ip/sysdbg/sysdbg_spec.md`) và D80 | Cầu JTAG → AXI | Cầu còn phải bổ sung `dmi → AXI` |
 | REF-008 | IEEE 802.3 CRC-32 (đa thức `0xEDB88320`, dạng phản chiếu), trùng `zlib.crc32` của Python | CRC32 của ảnh, header, khối | Đối chiếu bằng `zlib.crc32` (không có tài liệu chuẩn riêng trong repo) |
-| REF-009 | Terasic DE2-115 User Manual v2.3 | `SW[17]`, UART RS-232, bộ nhớ trên board, EPCS64 (cấu hình) | `docs/references/manuals/` |
+| REF-009 | Terasic DE0-Nano User Manual v1.9 | `SW[0]`, UART (header GPIO_0, cần USB-UART ngoài), bộ nhớ trên board, EPCS64 (cấu hình) | `docs/references/manuals/` |
 
 ## Nguồn sự thật và xử lý mâu thuẫn
 
@@ -144,7 +144,7 @@ Nhóm: `BOOT` hành vi khởi động · `PPA` kích thước và thời gian ·
 | Mã cấu hình | Tính năng bật | Tính năng tắt | Giao tiếp / độ rộng | Mục đích sử dụng | Mục tiêu kiểm chứng |
 |---|---|---|---|---|---|
 | CFG-FPGA-DEV | FEAT-001…005 (ROM chỉ bootloader) | FEAT-006, 007, 008 | UART, JTAG qua `sld_virtual_jtag` | Phát triển: luôn nạp qua UART hoặc JTAG | Mô phỏng, nạp board |
-| CFG-FPGA-DEMO | FEAT-001…006 (ROM có ứng dụng nhúng) | FEAT-007, 008 | UART, JTAG | Demo độc lập, `SW[17] = 0` chạy ngay | Mô phỏng, nạp board |
+| CFG-FPGA-DEMO | FEAT-001…006 (ROM có ứng dụng nhúng) | FEAT-007, 008 | UART, JTAG | Demo độc lập, `SW[0] = 0` chạy ngay | Mô phỏng, nạp board |
 | CFG-ASIC | FEAT-001…005; FEAT-008 khi có SPI0 | FEAT-006 (ROM 2 KB không đủ cho ứng dụng) | UART, JTAG 5 chân, SPI0 | Bring-up chip | Mô phỏng; PD sau D44 |
 
 Tùy chọn FEAT-007 bật khi `HasSecureBoot` (TBD-BOOT-004).
@@ -196,7 +196,7 @@ Hình vẽ các khối tham gia khởi động. Ibex lấy lệnh từ BootROM (
 | IF-UART | UART 8N1 (qua `uart`) | Thiết bị | Vào/ra | CLK-SYS | Bắt buộc | Mọi |
 | IF-SYSCTRL | APB (thanh ghi SYSCTRL) | Requester là Ibex | Ra | CLK-SYS | Bắt buộc | Mọi |
 | IF-JTAG | Qua cầu JTAG → AXI (M3) | Debugger là master | Vào | `clk_tck` | Bắt buộc | Mọi |
-| IF-BOOTSEL | Chân `SW[17]` | Đầu vào | Vào | Qua 2 FF của SYSCTRL | Bắt buộc | Mọi |
+| IF-BOOTSEL | Chân `SW[0]` | Đầu vào | Vào | Qua 2 FF của SYSCTRL | Bắt buộc | Mọi |
 
 ## Danh sách cổng đầy đủ
 
@@ -355,7 +355,7 @@ Mã lỗi: 1 magic sai · 2 CRC header sai · 3 đoạn nạp ngoài cửa sổ 
 | OP-002 | PC chạy `boot_tool.py` | Gửi header và khối theo mục 9.3 | Nhảy tới `entry` | Mục 13 |
 | OP-003 | Debugger nạp qua JTAG | Giữ CPU, ghi SRAM và `SCRATCH`, thả CPU | Bootloader nhảy tới `entry` | Phụ thuộc tốc độ TCK |
 | OP-004 | Ứng dụng cần vào lại bộ nạp | Ứng dụng ghi `SCRATCH0 = STAY_LOADER` rồi reset mềm | Bootloader ở lại bộ nạp một lần | Một reset |
-| OP-005 | `SW[17] = 0`, ROM có ứng dụng nhúng | Kiểm `APP_MAGIC` và CRC, nhảy | Ứng dụng chạy | Một lần quét ROM nếu bật kiểm CRC |
+| OP-005 | `SW[0] = 0`, ROM có ứng dụng nhúng | Kiểm `APP_MAGIC` và CRC, nhảy | Ứng dụng chạy | Một lần quét ROM nếu bật kiểm CRC |
 
 ## Hành vi theo cycle
 
@@ -392,7 +392,7 @@ BootROM không có thanh ghi. Bootloader dùng thanh ghi của khối khác (ngu
 
 | Khối | Trường dùng | Mục đích |
 |---|---|---|
-| SYSCTRL | `BOOT_MODE.boot_sel` (ro) | Trạng thái `SW[17]` |
+| SYSCTRL | `BOOT_MODE.boot_sel` (ro) | Trạng thái `SW[0]` |
 | SYSCTRL | `RESET_CAUSE` (`por`, `wdt`, `sw`, `dm`; w1c) | In rồi xóa các cờ đã in |
 | SYSCTRL | `SCRATCH0`, `SCRATCH1` (rw, sống qua reset hệ thống) | Cờ bàn giao và `entry` |
 | SYSCTRL | Thanh ghi giữ CPU ở reset (**chưa có**, TBD-BOOT-001) | Nạp qua JTAG |

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tổng hợp Quartus cho primitive có bộ nhớ (FIFO...): kiểm tra suy ra khối M9K, đo LE/Fmax.
-#   sv2v → Quartus Prime Lite 24.1, EP4CE115F29C7, ràng buộc 100 MHz, Fmax ở Slow 1200mV 85C,
+#   sv2v → Quartus Prime Lite 24.1, EP4CE22F17C6, ràng buộc 100 MHz, Fmax ở Slow 1200mV 85C,
 #   mọi cổng là VIRTUAL_PIN. Danh sách file lấy từ manifest qua ipgen (D24).
-# Chạy: source env.sh && [ONLY='arb_*'] bash fpga/de2-115/synth_prim/run.sh   → results/syn_fpga/prim_summary.csv
+# Chạy: source env.sh && [ONLY='arb_*'] bash fpga/de0-nano/synth_prim/run.sh   → results/syn_fpga/prim_summary.csv
 set -eu
 cd "$(dirname "$0")"
 ROOT=../../..
@@ -30,7 +30,7 @@ for c in "${CFGS[@]}"; do
   sv2v --top=$top $($IPGEN $ip | tr '\n' ' ') > conv/$name.v
   {
     echo "set_global_assignment -name FAMILY \"Cyclone IV E\""
-    echo "set_global_assignment -name DEVICE EP4CE115F29C7"
+    echo "set_global_assignment -name DEVICE EP4CE22F17C6"
     echo "set_global_assignment -name TOP_LEVEL_ENTITY $top"
     echo "set_global_assignment -name VERILOG_FILE conv/$name.v"
     echo "set_global_assignment -name SDC_FILE $name.sdc"
@@ -48,5 +48,5 @@ for c in "${CFGS[@]}"; do
   m9=$(grep -E "^; M9Ks +;" out_$name/$name.fit.rpt | head -1 | grep -oE '; [0-9,]+ /' | tr -d '; ,/')
   fm=$(grep -A12 "Slow 1200mV 85C Model Fmax Summary" out_$name/$name.sta.rpt | grep -m1 MHz | awk -F';' '{gsub(/ MHz| /,"",$2); print $2}')
   echo "$name,$top,params=$params,LE=$le,FF=$rg,bits=$mb,M9K=$m9,Fmax=$fm"
-  echo "$(date -Iseconds),$REV,$name,$top,\"$params\",EP4CE115F29C7,$QV,100,$le,$rg,$mb,$m9,$fm,fpga/de2-115/synth_prim/run.sh" >> "$S"
+  echo "$(date -Iseconds),$REV,$name,$top,\"$params\",EP4CE22F17C6,$QV,100,$le,$rg,$mb,$m9,$fm,fpga/de0-nano/synth_prim/run.sh" >> "$S"
 done

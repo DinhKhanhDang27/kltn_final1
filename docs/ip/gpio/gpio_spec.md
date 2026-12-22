@@ -39,20 +39,20 @@ revisions:
 
 ## Mục đích và phạm vi
 
-`gpio` là ngoại vi APB của SoC: cho CPU điều khiển đầu ra (LEDR, LEDG, HEX của DE2-115) và đọc đầu vào (SW, KEY), kèm ngắt theo sườn có lọc nảy cho nút bấm (D50). Hành vi quan sát được:
+`gpio` là ngoại vi APB của SoC: cho CPU điều khiển đầu ra (LED của DE0-Nano) và đọc đầu vào (SW, KEY), kèm ngắt theo sườn có lọc nảy cho nút bấm (D50). Hành vi quan sát được:
 
 - `NumOut` chân ra `gpio_out_o`, ghi nguyên tử bằng `DATA_OUT`, `OUT_SET`, `OUT_CLR`, `OUT_TGL`, đọc lại ở `DATA_OUT_RB`.
 - `NumIn` chân vào `gpio_in_i` (bất đồng bộ với `clk_i`) qua đồng bộ hóa 2 FF, bộ lọc nảy bật theo từng chân, đọc ở `DATA_IN`.
 - Phát hiện sườn lên/xuống theo từng chân, cờ `INTR_STATUS` (w1c), ngắt mức `irq_o` tới PLIC nguồn 2.
 
-**Bao gồm:** các hành vi trên, khối thanh ghi APB4 (reggen), tham số `NumOut`, `NumIn`. **Không bao gồm:** chân hai chiều và `DATA_OE` (D50), ngắt theo mức, ghép pad (do `chip_de2115`), PLIC (khối riêng, làm sau), phần mềm (driver).
+**Bao gồm:** các hành vi trên, khối thanh ghi APB4 (reggen), tham số `NumOut`, `NumIn`. **Không bao gồm:** chân hai chiều và `DATA_OE` (D50), ngắt theo mức, ghép pad (do `chip_de0nano`), PLIC (khối riêng, làm sau), phần mềm (driver).
 
 ## Giả định triển khai
 
 | Mục | Đặc tả |
 |---|---|
 | SoC / loại sản phẩm | SoC RISC-V + SHA-256, ngoại vi sau cầu AXI→APB, base `0x4000_1000`, cửa sổ 4 KB (giải mã 6 bit địa chỉ), PLIC nguồn 2 (`docs/system/soc_spec.md` §4.1) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7); ASIC: SKY130 sky130_fd_sc_hd (D13) |
 | Chế độ hoạt động và tải | Một clock `clk_sys` 50 MHz (D27). Chân vào là nút/công tắc, thay đổi chậm; chân ra đi LED/HEX |
 | Bối cảnh bảo mật / đặc quyền | Không có. Mọi thanh ghi truy cập được ở mọi mức đặc quyền (ghép SoC xử lý phân quyền) |
 | Phụ thuộc bên ngoài | `apb_pkg` (kiểu `apb_req_t`, `apb_rsp_t`) |
@@ -130,7 +130,7 @@ Không có chuẩn chính thức cho GPIO ngoài giao thức APB. Hành vi chứ
 
 | Mã cấu hình | Tính năng bật | Tính năng tắt | Giao tiếp / độ rộng | Mục đích sử dụng | Mục tiêu kiểm chứng |
 |---|---|---|---|---|---|
-| CFG-N32 (`n32`) | FEAT-001…006 | Không có | `NumOut = 32`, `NumIn = 32` | Cấu hình SoC (D50): LEDR/LEDG/HEX ra, SW/KEY vào | Mô phỏng mức khối, mọi test |
+| CFG-N32 (`n32`) | FEAT-001…006 | Không có | `NumOut = 32`, `NumIn = 32` | Cấu hình SoC (D50): LED ra, SW/KEY vào | Mô phỏng mức khối, mọi test |
 | CFG-SMALL (`small`) | FEAT-001…006 | Không có | `NumOut = 8`, `NumIn = 5` | Kiểm mặt nạ theo tham số, bit ngoài dải | Mô phỏng mức khối, mọi test (TEST-GPIO8) |
 
 # Kiến trúc
@@ -187,7 +187,7 @@ Không có chuẩn chính thức cho GPIO ngoài giao thức APB. Hành vi chứ
 | `apb_req_i` | vào | 74 (struct) | Yêu cầu APB4: `psel`, `penable`, `pwrite`, `paddr`, `pwdata`, `pstrb`, `pprot` | CLK-SYS | Dữ liệu | 0 | Lấy mẫu ở cạnh lên, pha ACCESS | Mọi cấu hình |
 | `apb_rsp_o` | ra | 34 (struct) | Phản hồi APB4: `pready`, `prdata`, `pslverr` | CLK-SYS | Dữ liệu | `pready` = 1 | Tổ hợp từ `apb_req_i` và thanh ghi | Mọi cấu hình |
 | `gpio_in_i` | vào | `NumIn` | Chân vào (SW, KEY) | Bất đồng bộ | Dữ liệu | – | Đồng bộ 2 FF trong IP | Mọi cấu hình |
-| `gpio_out_o` | ra | `NumOut` | Chân ra (LEDR, LEDG, HEX) | CLK-SYS | Dữ liệu (từ flop) | 0 | Đổi sau cạnh clock | Mọi cấu hình |
+| `gpio_out_o` | ra | `NumOut` | Chân ra (LED) | CLK-SYS | Dữ liệu (từ flop) | 0 | Đổi sau cạnh clock | Mọi cấu hình |
 | `irq_o` | ra | 1 | Ngắt mức tới PLIC nguồn 2 | CLK-SYS | Ngắt | 0 | Tổ hợp từ `INTR_STATUS`, `INTR_EN` | Mọi cấu hình |
 
 ## Hành vi giao thức
@@ -206,7 +206,7 @@ APB4 chuẩn: SETUP (`psel = 1`, `penable = 0`) rồi ACCESS (`psel = 1`, `penab
 | Mục | Phát biểu | Trạng thái |
 |---|---|---|
 | Nối PLIC | Bên tích hợp PHẢI nối `irq_o` vào nguồn PLIC số 2 (ngắt mức) | Đã chốt (spec §4.1) |
-| Nối pad | Bên tích hợp PHẢI nối `gpio_in_i` tới SW/KEY và `gpio_out_o` tới LEDR/LEDG/HEX; `gpio_in_i` không cần đồng bộ ngoài | Đã chốt |
+| Nối pad | Bên tích hợp PHẢI nối `gpio_in_i` tới SW/KEY và `gpio_out_o` tới LED; `gpio_in_i` không cần đồng bộ ngoài | Đã chốt |
 | Bus | Bên tích hợp PHẢI giữ `pstrb = 4'b1111` cho ghi 32 bit (cầu AXI→APB) | Đã chốt |
 | Mức sau reset | Chân vào đang ở mức cao ngay sau reset sẽ tạo một sườn lên nếu `INTR_RISE_EN` đã bật; vì `INTR_RISE_EN` reset về 0, phần mềm nên xóa `INTR_STATUS` sau khi cấu hình | Đã chốt (D65) |
 
@@ -389,7 +389,7 @@ IP không có lỗi dữ liệu nào khác (mọi tổ hợp giá trị thanh gh
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA (khi đo): sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/`. Đợt này không chạy Quartus (phiên chính tổng hợp một lượt).
+Điều kiện đo FPGA (khi đo): sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/`. Đợt này không chạy Quartus (phiên chính tổng hợp một lượt).
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|

@@ -70,8 +70,8 @@ Hành vi quan sát được:
 
 | Mục | Đặc tả |
 |---|---|
-| SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256 (FPGA DE2-115 và ASIC SKY130) |
-| Công nghệ / thư viện | FPGA: EP4CE115F29C7 (D7), FIFO suy ra M9K; ASIC: SKY130 sky130_fd_sc_hd (D13), `NumCores = 2` |
+| SoC / loại sản phẩm | SoC RISC-V + cụm SHA-256 (FPGA DE0-Nano và ASIC SKY130) |
+| Công nghệ / thư viện | FPGA: EP4CE22F17C6 (D7), FIFO suy ra M9K; ASIC: SKY130 sky130_fd_sc_hd (D13), `NumCores = 2` |
 | Chế độ hoạt động và tải | Frame video 720p30 (55 MB/s) đến 1080p30 (93 MB/s); 4 engine ở 50 MHz cho ≈ 197 MB/s (D27) |
 | Bối cảnh bảo mật / đặc quyền | Khóa HMAC chỉ đi vào qua `KEY_DATA` (ghi một chiều) và không đọc lại được; bên viết firmware có đặc quyền M-mode |
 | Phụ thuộc bên ngoài | IP `sha256` (engine, có chế độ RAW, D39), `prim_fifo_sync`, `apb_pkg`; nguồn AXIS và cầu AXI→APB ở bên ngoài |
@@ -156,7 +156,7 @@ Các yêu cầu dưới đây là hợp đồng cho P4 (RTL) và P5 (kiểm ch�
 | REQ-PERF-002 | Khi mọi FIFO vào đầy, `msg_tready_o` **PHẢI** bằng 0 (backpressure) và **PHẢI không** mất hay đổi chỗ word nào. Khi FIFO kết quả đầy, lane **PHẢI** chờ (engine giữ kết quả) chứ không bỏ kết quả. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL5 |
 | REQ-CFG-001 | Các tham số `NumCores` (1..8), `InFifoDepth`, `ResFifoDepth`, `CpuFifoDepth` (lũy thừa của 2) **PHẢI** được kiểm tra lúc elaborate; giá trị sai dừng elaboration. `CFG` **PHẢI** phản ánh `NumCores`, log2 `ResFifoDepth`, log2 `InFifoDepth`. | D39 | Mọi cấu hình | Mô phỏng: TEST-CL6 (đọc `CFG`); kiểm tra elaboration |
 | REQ-RST-001 | Sau `rst_ni` về 0, cluster **PHẢI** ở trạng thái rỗng: `CTRL.en = 0`, mọi FIFO rỗng, không slot nào hợp lệ, không cờ lỗi, `irq_o = 0`. | D22 | Mọi cấu hình | Mô phỏng: TEST-CL6 |
-| REQ-PPA-001 | Cluster `NumCores = 4`, `InFifoDepth = 1024` trên FPGA **PHẢI** dùng ≤ 25% LE của EP4CE115 (≤ 28 620 LE; D45, ban đầu 15%), các FIFO vào **PHẢI** suy ra M9K, và Fmax ≥ 50 MHz (Slow 85C). | D27, D39, D45 | FPGA, `NumCores = 4` | Tổng hợp Quartus: PPA-001, PPA-002 |
+| REQ-PPA-001 | Cluster `NumCores = 1`, `InFifoDepth = 1024` trên FPGA DE0-Nano **PHẢI** dùng ≤ 40% LE của EP4CE22F17C6 (≤ 8 928 LE; D107, thay ngưỡng 25% LE của EP4CE115 ở D45; chưa tổng hợp lại trên EP4CE22), các FIFO vào **PHẢI** suy ra M9K, và Fmax ≥ 50 MHz (Slow 85C). | D27, D39, D45 | FPGA, `NumCores = 1` | Tổng hợp Quartus: PPA-001, PPA-002 |
 
 # Tính năng và cấu hình
 
@@ -537,17 +537,17 @@ Do reggen sinh (D33): không wait state; ghi hoặc đọc vào địa chỉ kh�
 
 # Hiệu năng, công suất và diện tích
 
-Điều kiện đo FPGA (khi có RTL): sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/summary.csv`.
+Điều kiện đo FPGA (khi có RTL): sv2v 0.0.13 → Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), ràng buộc 100 MHz, virtual pin, Fmax ở Slow 1200 mV 85°C. Nguồn: `results/syn_fpga/summary.csv`.
 
 | Mã | Chỉ số | Mục tiêu / giới hạn | Điều kiện | Cách đo | Kết quả đo (nguồn `results/`) | Cứng / mục tiêu |
 |---|---|---|---|---|---|---|
-| PPA-001 | Diện tích FPGA | ≤ 25% LE (≤ 28 620; D45, ban đầu 15%) | `NumCores = 4`, `InFifoDepth = 1024` | Quartus fit | **26 893 LE = 23,5%: ĐẠT** theo ngưỡng 25% của D45 (n1 8 637, n2 13 462); **không đạt** ngưỡng 15% ban đầu | Cứng (REQ-PPA-001, sau D45) |
+| PPA-001 | Diện tích FPGA | ≤ 40% LE của EP4CE22F17C6 (≤ 8 928; D107) | `NumCores = 1`, `InFifoDepth = 1024` | Quartus fit | **Chưa đo trên EP4CE22.** Số đo cũ trên EP4CE115 (trước D107): n1 8 637–8 647 LE; n4 26 893 LE = 23,5% của EP4CE115 theo ngưỡng cũ 25% (D45) | Mục tiêu |
 | PPA-002 | Fmax | ≥ 50 MHz (D27) | FPGA, Slow 85C | Quartus STA | n4 70,82 MHz; n2 82,83; n1 86,35: đạt | Cứng |
 | PPA-003 | Thông lượng | ≥ 3,5× so với `NumCores = 1` | 4 lane, nguồn 1 word/cycle, 64 đoạn | cocotb (TEST-CL7) | 3,806× (71 051 cycle; mô hình n1 270 400; cận lý tưởng 68 737): đạt; n2 1,975×; n1 271 726 cycle (0,995 so mô hình) | Cứng (REQ-PERF-001) |
 | PPA-004 | Khối nhớ M9K | 4 × 4 (FIFO vào) + FIFO kết quả | `NumCores = 4` | Quartus fit | 29 M9K (n1 17, n2 21): mỗi lane thêm đúng 4 M9K (FIFO vào 1024 × 36, D41); 13 M9K còn lại cho FIFO kết quả, FIFO CPU, hàng đợi job | Mục tiêu: đạt |
 | PPA-005 | Diện tích / tần số ASIC | TBD | SKY130, OpenLane2 | OpenLane2 | Chưa đo: hoãn sang giai đoạn physical design (D44) | – |
 
-Điều kiện đo: Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7, sv2v, ràng buộc 100 MHz, Slow 1200 mV 85°C, mọi cổng virtual pin; lệnh `fpga/de2-115/synth_cluster/run.sh`; số liệu `results/syn_fpga/cluster_summary.csv` (đo trên cây làm việc `b456f41-dirty` sau D46, RTL chưa commit lúc đo; n4 chạy hai lần độc lập cho cùng số; bảng LE theo phân cấp lưu ở `results/syn_fpga/cluster_<cấu hình>_hier.txt`). Cấu hình n2 với FIFO vào 16 word (`InFifoDepth = 16`, `ResFifoDepth = 4`, `CpuFifoDepth = 4`): 15 652 LE, 11 265 FF, 2 M9K (nhiều LE hơn n2 thường vì Quartus giữ FIFO nhỏ ở thanh ghi thay vì M9K).
+Điều kiện đo: Quartus Prime Lite 24.1 Build 1077, EP4CE115F29C7 (số đo trước D107, chưa đo lại trên EP4CE22F17C6), sv2v, ràng buộc 100 MHz, Slow 1200 mV 85°C, mọi cổng virtual pin; lệnh `fpga/de0-nano/synth_cluster/run.sh`; số liệu `results/syn_fpga/cluster_summary.csv` (đo trên cây làm việc `b456f41-dirty` sau D46, RTL chưa commit lúc đo; n4 chạy hai lần độc lập cho cùng số; bảng LE theo phân cấp lưu ở `results/syn_fpga/cluster_<cấu hình>_hier.txt`). Cấu hình n2 với FIFO vào 16 word (`InFifoDepth = 16`, `ResFifoDepth = 4`, `CpuFifoDepth = 4`): 15 652 LE, 11 265 FF, 2 M9K (nhiều LE hơn n2 thường vì Quartus giữ FIFO nhỏ ở thanh ghi thay vì M9K).
 
 Phân tích REQ-PPA-001 (bảng phân cấp thật của n4, `results/syn_fpga/cluster_n4_hier.txt`; Quartus báo tổng toàn chip 26 893 LE, các dòng phân cấp cộng lại lớn hơn tổng này nên chỉ dùng để so tỷ trọng): mỗi lane khoảng 5 430 LE (riêng lane 3: 5 546), trong đó `sha256_engine` 3 453 LE (core 2 415, padder 1 036), hàng đợi job 374 LE (364 FF, ghi bằng thanh ghi), phần còn lại của lane khoảng 1 530 LE (FSM, bộ chọn ipad/opad 8:1 × 256 bit, thanh ghi digest); `collect` 3 148 LE; `keyring` 2 724 LE (ipad/opad 4 slot × 512 bit và bộ đệm key nằm ở thanh ghi, khoảng 2 580 FF); `reg_top` 637; `ingress` 509. Riêng 4 engine đã khoảng 13 800 LE (≈ 12% chip) nên ngưỡng 15% không thực tế nếu giữ `DoubleBuf = 1`; ngưỡng đã nới lên 25% (D45). Hướng giảm khi cần (ước tính còn ≈ 18% nếu không giảm thông lượng): ipad/opad vào RAM, bỏ bộ chọn 8:1 ở mỗi lane, hàng đợi job sâu 2, bỏ thanh ghi digest dư; `DoubleBuf = 0` chậm thêm khoảng 20%. Ước tính 18% là tính toán, chưa đo.
 
@@ -723,7 +723,7 @@ Trạng thái lấy từ `results/sim/sha256_cluster/summary.csv`, `perf.csv` v�
 | REQ-PERF-002 | ingress, lane, collect | TEST-CL5; mutant M8 | Mô phỏng, mutation | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
 | REQ-CFG-001 | top | TEST-CL6 (thanh ghi `CFG`); kiểm tra elaboration | Mô phỏng | n1, n2, n4, n2s | Một phần: `CFG` PASS; từ chối tham số sai chưa kiểm |
 | REQ-RST-001 | mọi module | TEST-CL6 | Mô phỏng | n1, n2, n4, n2s | PASS (full, 8 tổ hợp) |
-| REQ-PPA-001 | toàn IP | PPA-001, PPA-002 | Tổng hợp Quartus | n4 | ĐẠT theo D45 (23,5% LE so với ≤ 25%; không đạt 15% ban đầu); Fmax 70,82 MHz đạt |
+| REQ-PPA-001 | toàn IP | PPA-001, PPA-002 | Tổng hợp Quartus | n1 | CHƯA KIỂM trên EP4CE22 (D107); số đo cũ trên EP4CE115: n1 8 637–8 647 LE, Fmax 86,35 MHz |
 
 # Giả định, phụ thuộc và quyết định
 

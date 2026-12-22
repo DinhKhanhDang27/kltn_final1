@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Dự án: RISC-V SoC (Ibex) + bộ tăng tốc SHA-256, chạy trên FPGA DE2-115 rồi làm physical design đến GDSII; ứng dụng xác thực video.
+Dự án: RISC-V SoC (Ibex) + bộ tăng tốc SHA-256, chạy trên FPGA DE0-Nano rồi làm physical design đến GDSII; ứng dụng xác thực video.
 Ngôn ngữ trao đổi và tài liệu: tiếng Việt. Tác giả và người thực hiện: **Phạm Chí Đạt**.
 
 ## 1. Quy trình mỗi phiên
