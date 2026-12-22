@@ -1,0 +1,40 @@
+# Chạy trên board DE0-Nano (EP4CE22F17C6) qua JTAG — D109
+# ngày: 2026-12-22T19:58:49+07:00
+# commit: 85ddc90-dirty (thay đổi phiên 10 chưa commit)
+# bitstream: fpga/de0-nano/synth_soc/out_soc_40_dev/soc_40_dev.sof (soc_40_dev, clk_sys 40 MHz, Quartus 24.1std.0 Build 1077)
+# firmware: build/fw_40000000hz/selftest.elf (SRAM_BYTES=16384 CONSOLE_JTAG )
+# nạp bitstream: quartus_pgm -c USB-Blaster -m jtag -o "p;fpga/de0-nano/synth_soc/out_soc_40_dev/soc_40_dev.sof"
+# lệnh: python3 sw/pc_app/jtag_tool.py idcode; rd 0x40006000; load build/fw_40000000hz/selftest.elf --console 8
+
+IDCODE   = 0x15d17db3
+dmstatus = 0x00000082
+SYSCTRL  = 0x53595343
+0x40006000: 0x53595343
+đã ghi 4872 byte vào 0x10000000 trong 0.44 s
+kiểm lại: khớp
+chạy từ 0x10000080
+
+selftest start
+  id=0x53595343
+  version=0x00010000
+  target=0x00100f00
+  boot_mode=0x00000000
+sysctrl_id: ok
+sram: ok
+  1ms: cycles=40016 expect~40000 count=1000
+timer: ok
+  cluster_id=0x53484132
+  cluster_cfg=0x0a030401
+cluster_id: ok
+sha256_abc: ok
+sha256_448bit: ok
+dma_abc: ok
+dma_301: ok
+dma_1001: ok
+dma_irq: ok
+irq_soft: ok
+irq_timer64: ok
+irq_intmap_timer: ok
+  gpio_num_out=0x00000020
+gpio: ok
+SELFTEST PASS

@@ -35,8 +35,8 @@ OUT_DOCX = HERE / "huong_dan_nap_va_su_dung_fpga.docx"
 OUT_PDF = HERE / "huong_dan_nap_va_su_dung_fpga.pdf"
 
 AUTHOR = "Phạm Chí Đạt"
-DATE = "2026-12-19"
-VERSION = "0.2"
+DATE = "2026-12-22"
+VERSION = "0.3"
 TITLE = "Hướng dẫn nạp FPGA và sử dụng"
 
 FONT = "Noto Sans"
@@ -420,9 +420,10 @@ def content(b: Builder):
 
     # =================================================================================================================
     b.h1("Cách đọc tài liệu", R, numbered=False)
-    b.p("Tài liệu viết cho người dùng cuối muốn nạp SoC lên board DE0-Nano và dùng nó. Tại thời điểm viết (2026-12-19) "
-        "**chưa có lần nạp nào trên board thật**: từ 2026-12-21 (D107) đích là DE0-Nano (EP4CE22F17C6); các bitstream `soc_40_*` chưa được tổng hợp lại cho chip này (số đo cũ là của EP4CE115 trước D107), cầu JTAG → AXI và công cụ `jtag_tool.py` chưa có (D108) nên các mục nạp chương trình qua UART dưới đây cần module USB-UART ngoài; firmware chỉ mới chạy trên mô phỏng RTL "
-        "(Verilator) và trên máy chủ. Vì vậy mọi mục đều được gắn nhãn để phân biệt điều đã có bằng chứng với điều mới là mô tả theo thiết kế.")
+    b.p("Tài liệu viết cho người dùng cuối muốn nạp SoC lên board DE0-Nano và dùng nó. Ngày 2026-12-22 bitstream `soc_40_dev` "
+        "đã chạy trên board thật: nạp selftest qua JTAG cho `SELFTEST PASS` (log `results/board/de0nano_jtag_selftest_2026-12-22.txt`, "
+        "mục \"Nạp và quan sát qua JTAG\"). Đường UART, ứng dụng nhúng (`soc_40_demo`) và nạp vào EPCS **chưa chạy trên board**. "
+        "Vì vậy mọi mục đều được gắn nhãn để phân biệt điều đã có bằng chứng với điều mới là mô tả theo thiết kế.")
     b.table(["Nhãn", "Ý nghĩa", "Cách đọc"], [
         [f"**[{V}]**", "Có kết quả thật trong `results/` hoặc log mô phỏng, trích đúng nguồn.", "Hành vi đã thấy trên mô phỏng RTL; chưa chứng minh trên board."],
         [f"**[{D}]**", "Mô tả điều mong đợi theo thiết kế và mã nguồn. Chưa ai chạy.", "Coi là giả thuyết; báo lại nếu board khác đi."],
@@ -443,9 +444,9 @@ def content(b: Builder):
         "để báo VERIFIED hoặc TAMPERED (nguồn: `docs/system/soc_spec.md`, `notes/00_overview.md`, quyết định D77–D104 trong `notes/decisions.md`). "
         "Công việc chia hai giai đoạn.")
     b.table(["", "Giai đoạn 1 — SoC tối thiểu chạy được", "Giai đoạn 2 — ứng dụng xác thực video"], [
-        ["Trạng thái", "RTL đã có và đã ghép; chạy được trên mô phỏng; đã tổng hợp bitstream, chưa nạp board", "**Chưa có IP** (RTL) và chưa có ứng dụng PC"],
+        ["Trạng thái", "RTL đã có và đã ghép; chạy được trên mô phỏng; đã tổng hợp bitstream, `soc_40_dev` đã chạy selftest trên board (2026-12-22)", "**Chưa có IP** (RTL) và chưa có ứng dụng PC"],
         ["Thành phần", "Ibex; ROM bootloader; SRAM 16 KB; UART; GPIO; TIMER (2 timer + watchdog); SYSCTRL; INTMAP; DMA 1 kênh; cụm SHA-256 1 lõi",
-         "SDRAM 128 MB; GbE MAC + UDP; VGA overlay; thẻ SD; cầu JTAG→AXI trên board; ứng dụng PC (menu CLI Python, webcam)"],
+         "SDRAM 128 MB; GbE MAC + UDP; VGA overlay; thẻ SD; ứng dụng PC (menu CLI Python, webcam)"],
         ["Người dùng làm gì", "Nạp bitstream, xem console UART, nạp và chạy chương trình thử/chương trình riêng, dùng bộ tăng tốc từ firmware", "Chạy `sha_soc.py` trên PC, gửi video qua UDP, xem VERIFIED/TAMPERED trên VGA"],
         ["Tài liệu này", "Mục 2 đến 9, 11", "Mục 10 (kế hoạch)"],
     ], [2.6, 7.2, 6.8], size=9)
@@ -484,7 +485,7 @@ def content(b: Builder):
     b.table(["Thiết bị", "Dùng để", "Lưu ý"], [
         ["Board Terasic DE0-Nano", "Chạy SoC", "Cyclone IV E EP4CE22F17C6"],
         ["Cáp USB A → mini-USB (USB-Blaster)", "Nạp bitstream qua JTAG", "Cắm vào cổng mini-USB của DE0-Nano (USB-Blaster tích hợp)"],
-        ["Module USB-UART 3,3 V (CP2102, CH340, FT232…), tùy chọn", "Console UART với PC", "DE0-Nano không có cổng UART: nối TX/RX của module vào GPIO_0[1:0] (PIN_C3 là RXD của SoC, PIN_D3 là TXD) và GND chung. Đường nạp chính là JTAG (D107; công cụ `jtag_tool.py` chưa có, xem D108)"],
+        ["Module USB-UART 3,3 V (CP2102, CH340, FT232…), tùy chọn", "Console UART với PC", "DE0-Nano không có cổng UART: nối TX/RX của module vào GPIO_0[1:0] (PIN_C3 là RXD của SoC, PIN_D3 là TXD) và GND chung. Đường nạp chính là JTAG (D107; `jtag_tool.py`, xem mục nạp qua JTAG)"],
         ["Nguồn 5 V của board (cổng mini-USB, cùng cổng USB-Blaster)", "Cấp điện", "Cấp qua cáp USB"],
         ["PC Linux (Ubuntu) có cổng USB", "Quartus Programmer, Python", "Tài liệu viết cho Linux; Windows chưa được xét"],
     ], [5.0, 4.4, 7.2], size=9)
@@ -646,6 +647,24 @@ quartus_pgm -c USB-Blaster -m JTAG -o "p;fpga/de0-nano/synth_soc/out_soc_40_dev/
     b.note("warn", "SW[0] vừa là bit `gpio_in[17]` vừa chọn khởi động. Bootloader chỉ đọc nó **một lần lúc reset**; đổi SW[0] sau đó không có tác dụng cho tới lần reset sau (nhấn KEY[0]).")
 
     # =================================================================================================================
+    b.h1("Nạp và quan sát qua JTAG", R)
+    b.p("Đây là đường chính trên DE0-Nano (board không có cổng UART): chỉ cần cáp USB của USB-Blaster. Cầu `sysdbg_dtm` + `dmi_axi` "
+        "đọc/ghi bus AXI qua `sld_virtual_jtag` (D108, D109). Đã chạy trên board ngày 2026-12-22 (`results/board/de0nano_jtag_selftest_2026-12-22.txt`).")
+    b.code('''source env.sh
+quartus_pgm -c USB-Blaster -m jtag -o "p;fpga/de0-nano/synth_soc/out_soc_40_dev/soc_40_dev.sof"
+python3 sw/pc_app/jtag_tool.py idcode                                  # IDCODE 0x15d17db3, SYSCTRL 0x53595343
+python3 sw/pc_app/jtag_tool.py load build/fw_40000000hz/selftest.elf --console 8''')
+    b.table(["Lệnh", "Ý nghĩa"], [
+        ["`idcode`", "Đọc IDCODE, `dmstatus` và ID của SYSCTRL qua bus"],
+        ["`rd`, `wr`", "Đọc hoặc ghi word trên bus (địa chỉ căn 4 byte)"],
+        ["`load <elf>`", "Giữ CPU, reset hệ thống, ghi ảnh vào SRAM, đọc lại kiểm, bàn giao cho bootloader rồi thả CPU"],
+        ["`console --elf <elf>`", "Đọc bộ đệm console `jcons` trong SRAM (firmware dựng với `CONSOLE=jtag`, mặc định)"],
+        ["`reset`", "Phát `ndmreset` (`--hold`: giữ CPU)"],
+    ], [4.0, 12.6], size=9)
+    b.note("warn", "Bitstream nạp bằng `quartus_pgm -m jtag` mất khi tắt nguồn: cấp điện lại thì nạp lại. Chỉ một chương trình "
+           "dùng cáp một lúc: đóng Programmer, SignalTap trước khi chạy `jtag_tool.py`.")
+
+    # =================================================================================================================
     b.h1("Console UART", R)
     b.h2("Cài đặt terminal", D)
     b.table(["Thông số", "Giá trị"], [
@@ -766,7 +785,7 @@ SELFTEST PASS''', "Cách hiện trên terminal (giữa là các dòng mục ki�
     b.h2("Chế độ (c): bàn giao JTAG và STAY_LOADER", R)
     b.p("Hai cơ chế dành cho công cụ debug: (1) **STAY_LOADER**: phần mềm ghi `0x4C4F4144` vào `SYSCTRL.SCRATCH0` rồi reset mềm; lần khởi động sau bootloader ở lại bộ nạp UART dù SW[0] = 0 (hữu ích để thoát khỏi ứng dụng nhúng mà không đổi công tắc). "
         "(2) **JTAG_HANDOFF** (`0x4A544147`): ảnh đã được ghi vào SRAM qua JTAG, `SCRATCH1` là entry, bootloader nhảy tới đó. Cả hai chỉ có tác dụng một lần.")
-    b.note("tbc", "**Chưa có công cụ JTAG phía PC** và cầu JTAG→AXI (master M3) đang nối 0 trong `top_fpga`. Cơ chế bên bootloader đã được kiểm trên máy chủ (`sw/pc_app/test_bootloader_select.py`) chứ chưa dùng được trên board.")
+    b.note("tbc", "Công cụ phía PC là `sw/pc_app/jtag_tool.py load` (xem mục nạp qua JTAG); đã chạy trên board ngày 2026-12-22 (`results/board/`).")
 
     b.h2("Chế độ (d): selftest", V)
     b.p("`selftest` (`fw/apps/selftest/main.c`) in một dòng `<tên>: ok` hoặc `<tên>: FAIL` cho mỗi mục, cuối cùng `SELFTEST PASS` chỉ khi mọi mục `ok`, sau đó CPU dừng ở `wfi`. "
@@ -997,7 +1016,7 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
         "LED, công tắc, nút bấm: ý nghĩa nêu theo RTL và bảng chân, chưa nhìn bằng mắt.",
         "GPIO đầu vào (SW, KEY): `selftest` không kiểm; số đo `timer` thật ở 40 MHz.",
         "Tổng hợp `soc_50_dev` (50 MHz).",
-        "Công cụ JTAG phía PC và cầu JTAG→AXI; mọi thứ ở giai đoạn 2.",
+        "Mọi thứ ở giai đoạn 2.",
     ])
     b.h1("Phụ lục C. Danh sách lệnh", R, numbered=False)
     b.table(["Việc", "Lệnh"], [
@@ -1035,8 +1054,9 @@ while (!(rd32(DMA(DMA_STATUS_OFFSET)) & DMA_STATUS_DONE_MASK)) { }   /* hoặc c
     b.h1("Phụ lục E. Lịch sử phiên bản", R, numbered=False)
     b.table(["Phiên bản", "Ngày", "Người soạn", "Thay đổi"], [
         ["0.1", "2026-12-19", AUTHOR, "Bản nháp đầu: chưa nạp board; nhãn trạng thái cho từng mục; liệt kê điểm cần xác nhận"],
-        ["0.2", DATE, AUTHOR, "Điền kết quả tổng hợp SoC (39 670 LE, Fmax 43,87 MHz); `run.sh` tự dựng firmware đúng clock; selftest mở rộng và 6 test SoC PASS trên mô phỏng; "
+        ["0.2", "2026-12-19", AUTHOR, "Điền kết quả tổng hợp SoC (39 670 LE, Fmax 43,87 MHz); `run.sh` tự dựng firmware đúng clock; selftest mở rộng và 6 test SoC PASS trên mô phỏng; "
          "bỏ hai điểm cần xác nhận (clock firmware, chiều SW[0]); đường dẫn theo cây thư mục mới (D105)"],
+        ["0.3", "2026-12-22", AUTHOR, "Cầu JTAG → AXI và `jtag_tool.py`; selftest chạy trên board DE0-Nano"],
     ], [2.2, 2.6, 3.6, 8.2], size=9)
 
 

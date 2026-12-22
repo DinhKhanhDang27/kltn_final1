@@ -703,3 +703,31 @@
 - **Lý do:** DE0-Nano không có cổng UART và người dùng chưa có module USB-UART; JTAG đã chạy được trên kit này ở bản cũ; một cáp cho cả nạp bitstream và truy cập bus.
 - **Đã loại:** UART làm đường chính (cần phần cứng ngoài); chỉ nhúng ROM (mỗi lần sửa firmware mất ≈ 7 phút tổng hợp).
 - **Còn mở:** công cụ dựng firmware (gcc RISC-V hay assembler Python mở rộng) — chờ team chốt; bootloader C (UART) chỉ cần nếu giữ đường UART.
+
+## [2026-12-22] D109 — Cầu `dmi_axi`: thanh ghi theo tập con System Bus Access của Debug Spec 0.13.2; chỉ 32 bit; console qua bộ đệm vòng trong SRAM (thay bản đồ thanh ghi của D108)
+- **Quyết định (người dùng, plan mode):** IP mới `dmi_axi` nhận DMI của `sysdbg_dtm` và là master AXI4 M3. Bản đồ thanh ghi theo Debug Spec 0.13.2 §3.12 (`docs/references/specs/riscv-debug-spec-0.13.2.pdf`):
+  - `dmcontrol` (0x10): `dmactive` (bit 0; bằng 0 thì khối SBA bị giữ ở reset) và `ndmreset` (bit 1). Ghi `ndmreset = 1` phát **xung 1 chu kỳ** tới SYSCTRL rồi tự xóa (giữ D92; spec dùng mức). Các bit khác đọc ra 0.
+  - `dmstatus` (0x11): chỉ đọc, `version = 2`, `authenticated = 1`.
+  - `sbcs` (0x38): `sbversion = 1`, `sbbusyerror` (w1c), `sbbusy`, `sbreadonaddr`, `sbaccess` (chỉ 2 hợp lệ), `sbautoincrement`, `sbreadondata`, `sberror` (w1c), `sbasize = 32`, `sbaccess32 = 1`.
+  - `sbaddress0` (0x39), `sbdata0` (0x3C) theo §3.12.19 và §3.12.23.
+  - Mã lỗi: 3 lệch địa chỉ, 4 sai cỡ, 2 DECERR, 7 SLVERR hoặc bị hủy do reset hệ thống.
+  - AXI: một beat 32 bit (`len = 0`, `size = 2`, `wstrb = 4'hF`), tối đa một giao dịch đang bay. Tự tăng địa chỉ 4 sau mỗi giao dịch bus thành công.
+  - Khối chạy ở miền `rst_por`. Cổng `rst_sys_ni` hủy giao dịch đang bay khi crossbar bị reset.
+  - Console của firmware là bộ đệm vòng ở địa chỉ cố định trong SRAM; `jtag_tool.py` đọc qua cầu.
+- **Lý do:** có đặc tả gốc để dẫn chứng (quy tắc 5.1); OpenOCD có thể dùng lại về sau; 32 bit đủ cho nạp chương trình, đọc digest và thanh ghi; console bằng SRAM không thêm RTL.
+- **Đã loại:** thanh ghi riêng `ADDR/WDATA/RDATA/CMD/ID` của D108 (không có chuẩn gốc); FIFO console phần cứng kiểu JTAG UART (thêm RTL và M9K); truy cập 8/16 bit (thêm logic chọn lane và test).
+- **Còn mở:** `dmi_rst_no` của DTM chưa nối vào cầu; chưa có bộ đếm timeout bus (crossbar luôn trả DECERR cho vùng trống).
+
+## [2026-12-22] D110 — Manifest có khóa `fpga_rtl` (file chỉ-FPGA) và `fpga_sim` (mô hình primitive Quartus); `ipgen files --fpga` cho tổng hợp (đóng TBD-002 của BLK-SYSDBG-001)
+- **Quyết định:** schema manifest thêm hai khóa tùy chọn, tên file phẳng trong `rtl/<ip>/`:
+  - `fpga_rtl`: file chỉ dùng khi tổng hợp FPGA (bọc primitive của Quartus, như `sysdbg_vjtag_altera.sv` bọc `sld_virtual_jtag`). Không vào `.f`, không vào mô phỏng; chỉ có trong `ipgen.py files --fpga`, mà `fpga/de0-nano/synth_soc/run.sh` dùng.
+  - `fpga_sim`: mô hình mô phỏng của primitive đó (`sld_virtual_jtag_sim.sv`). Chỉ dùng kèm `fpga_rtl`; `util/flow/lint.py` lint cả `fpga_rtl` và `fpga_sim` để file chỉ-FPGA vẫn được Verilator kiểm; không bao giờ tổng hợp.
+  - `sysdbg.yml` khai báo hai file trên; `chip_de0nano` đặt `sysdbg_vjtag_altera` nối vào cổng quét `jtag_*` của `top_fpga`.
+- **Lý do:** một nguồn cho danh sách file (quy tắc 6.2), không liệt kê file trong script; giữ được lint cho file chỉ-FPGA; đúng đề xuất trong TBD-002 của BLK-SYSDBG-001.
+- **Đã loại:** chuyển file bọc sang `rtl/chip_de0nano/` (đổi tên module, sửa nhiều test và tài liệu sysdbg); bọc `sld_virtual_jtag` bằng `ifdef SYNTHESIS_QUARTUS` (bench `vjtag` hiện có không còn thử được bộ bọc); ghi đường dẫn file trong `run.sh` như `synth_ip` đang làm (vi phạm một nguồn).
+
+## [2026-12-22] D111 — Toolchain của máy phát triển mới: env micromamba `soc` + xPack gcc; chỉ đủ cho đường FPGA
+- **Quyết định:** cài lại đúng bản ghim của `tools/versions.yml` cho đường FPGA: verilator 5.054, iverilog 13.0, cocotb 2.1.0, cocotbext-axi 0.1.28, pillow 12.1.1, pandoc 3.14, typst 0.15.1, riscv gcc xPack 15.2.0, Quartus 24.1std. Khác nguồn ghim: emacs 30.2 lấy từ conda-forge (không phải apt); font Noto Sans lấy các file tĩnh từ gói Ubuntu `fonts-noto-core` (20201225) vào `~/.local/share/fonts` (không cần sudo); node 18.20.8 thay cho v22 (hình sinh ra trùng từng byte với hình đã commit).
+- **Chưa cài:** sby, yosys, fusesoc, openlane, PDK sky130 (formal và ASIC, hoãn theo D97). Formal của `axi_xbar` chưa chạy lại được trên máy này.
+- **Lưu ý:** thiếu Noto Sans thì `dgm.py` đo bằng DejaVu, hình phình rộng và báo DGM-FONT; không sửa nguồn hình để né, hãy cài font.
+- **Đã loại:** font biến thiên `font-ttf-noto` của conda-forge (đo sai chữ đậm).

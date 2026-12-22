@@ -4,7 +4,8 @@
 // Tác giả: Phạm Chí Đạt. Lõi dùng chung cho mọi đích (D59); pad, PLL và chân board nằm ở chip_de0nano.
 // Bản đồ địa chỉ (BLK-SOC-001): S0 ROM 0x0000_0000 · S1 SRAM 0x1000_0000 · S2 SDRAM 0x8000_0000 (chỗ giữ:
 // axi_null_slave) · S3 vùng APB 0x4000_0000 (1 MB) · S4 thanh ghi DMA 0x5001_0000.
-// Master: M0 Ibex lệnh · M1 Ibex dữ liệu · M2 DMA (chỉ đọc) · M3 dự trữ (cầu JTAG → AXI, chưa có: nối 0).
+// Master: M0 Ibex lệnh · M1 Ibex dữ liệu · M2 DMA (chỉ đọc) · M3 cầu JTAG → AXI (sysdbg_dtm + dmi_axi, D109).
+// Cổng jtag_*: giao diện quét di động (D59), nối tới bộ quét của board (sld_virtual_jtag ở chip_de0nano).
 // Slot APB (4 KB): 0 UART · 1 GPIO · 2 TIMER · 3 SPI* · 4 SD* · 5 VGA* · 6 SYSCTRL · 7 sha256_cluster · 8 INTMAP
 // (* chưa có IP: trả pslverr). Nguồn ngắt intmap: 0 UART · 1 GPIO · 2 TIMER · 5 SHA · 6 DMA.
 // =============================================================================
@@ -26,6 +27,16 @@ module top_fpga #(
 
     input  logic [31:0] gpio_in_i,
     output logic [31:0] gpio_out_o,
+
+    // Giao diện quét JTAG di động (miền jtag_tck_i), tới sysdbg_dtm
+    input  logic       jtag_tck_i,
+    input  logic       jtag_rst_ni,
+    input  logic [4:0] jtag_ir_i,
+    input  logic       jtag_capture_i,
+    input  logic       jtag_shift_i,
+    input  logic       jtag_update_i,
+    input  logic       jtag_tdi_i,
+    output logic       jtag_tdo_o,
 
     output logic core_sleep_o,
     output logic rst_sys_no_o
@@ -63,6 +74,16 @@ module top_fpga #(
   // ---- Reset
   logic rst_sys_n, rst_cpu_n;
   logic wdt_rst;
+  logic ndmreset;
+
+  // ---- DMI giữa sysdbg_dtm và dmi_axi
+  logic dmi_req_valid, dmi_req_ready;
+  logic [ 6:0] dmi_req_addr;
+  logic [31:0] dmi_req_data;
+  logic [ 1:0] dmi_req_op;
+  logic dmi_resp_valid, dmi_resp_ready;
+  logic [31:0] dmi_resp_data;
+  logic [1:0] dmi_resp_resp;
 
   // ---- Bus phía master (xs_*) và phía slave (xm_*) của axi_xbar
   logic [NumMasters-1:0] xs_awvalid;
@@ -279,30 +300,107 @@ module top_fpga #(
   assign xs_arprot[2]   = 3'b000;
   assign xs_rready[2]   = dma_rready;
 
-  assign xs_awvalid[3]  = 1'b0;
-  assign xs_awid[3]     = '0;
-  assign xs_awaddr[3]   = '0;
-  assign xs_awlen[3]    = '0;
-  assign xs_awsize[3]   = '0;
-  assign xs_awburst[3]  = '0;
-  assign xs_awlock[3]   = 1'b0;
-  assign xs_awcache[3]  = '0;
-  assign xs_awprot[3]   = '0;
-  assign xs_wvalid[3]   = 1'b0;
-  assign xs_wdata[3]    = '0;
-  assign xs_wstrb[3]    = '0;
-  assign xs_wlast[3]    = 1'b0;
-  assign xs_bready[3]   = 1'b1;
-  assign xs_arvalid[3]  = 1'b0;
-  assign xs_arid[3]     = '0;
-  assign xs_araddr[3]   = '0;
-  assign xs_arlen[3]    = '0;
-  assign xs_arsize[3]   = '0;
-  assign xs_arburst[3]  = '0;
-  assign xs_arlock[3]   = 1'b0;
-  assign xs_arcache[3]  = '0;
-  assign xs_arprot[3]   = '0;
-  assign xs_rready[3]   = 1'b1;
+  // ===========================================================================
+  // Master M3: cầu JTAG → AXI (D80, D109). DTM và cầu ở miền rst_por (sống qua ndmreset).
+  // ===========================================================================
+  /* sysdbg_dtm AUTO_TEMPLATE (
+       .clk_tck_i (jtag_tck_i),
+       .rst_tck_ni (jtag_rst_ni),
+       .\(ir\|capture\|shift\|update\|tdi\)_i (jtag_\1_i),
+       .tdo_o (jtag_tdo_o),
+       .rst_ni (rst_por_ni),
+       .dmi_rst_no (),
+       .dmi_\(.*\)_[io] (dmi_\1),
+     ); */
+  sysdbg_dtm #(
+      .AbitsWidth(7)
+  ) u_dtm (
+      /*AUTOINST*/
+      // Outputs
+      .tdo_o   (jtag_tdo_o),   // Templated
+      .dmi_req_valid_o  (dmi_req_valid),  // Templated
+      .dmi_req_addr_o  (dmi_req_addr),   // Templated
+      .dmi_req_data_o  (dmi_req_data),   // Templated
+      .dmi_req_op_o  (dmi_req_op),   // Templated
+      .dmi_resp_ready_o  (dmi_resp_ready),  // Templated
+      .dmi_rst_no   (),    // Templated
+      // Inputs
+      .clk_tck_i   (jtag_tck_i),   // Templated
+      .rst_tck_ni   (jtag_rst_ni),   // Templated
+      .ir_i   (jtag_ir_i),   // Templated
+      .capture_i   (jtag_capture_i),  // Templated
+      .shift_i   (jtag_shift_i),   // Templated
+      .update_i   (jtag_update_i),  // Templated
+      .tdi_i   (jtag_tdi_i),   // Templated
+      .clk_i   (clk_i),
+      .rst_ni   (rst_por_ni),   // Templated
+      .dmi_req_ready_i  (dmi_req_ready),  // Templated
+      .dmi_resp_valid_i  (dmi_resp_valid),  // Templated
+      .dmi_resp_data_i  (dmi_resp_data),  // Templated
+      .dmi_resp_resp_i  (dmi_resp_resp)
+  );  // Templated
+
+  /* dmi_axi AUTO_TEMPLATE (
+       .rst_ni (rst_por_ni),
+       .rst_sys_ni (rst_sys_n),
+       .ndmreset_o (ndmreset),
+       .dmi_\(.*\)_[io] (dmi_\1),
+       .m_\(.*\)_[io] (xs_\1[3]),
+     ); */
+  dmi_axi #(
+      .IdWidth(IdWidth),
+      .AbitsWidth(7)
+  ) u_dmi_axi (
+      /*AUTOINST*/
+      // Outputs
+      .dmi_req_ready_o  (dmi_req_ready),  // Templated
+      .dmi_resp_valid_o (dmi_resp_valid),  // Templated
+      .dmi_resp_data_o  (dmi_resp_data),  // Templated
+      .dmi_resp_resp_o  (dmi_resp_resp),  // Templated
+      .ndmreset_o  (ndmreset),   // Templated
+      .m_awvalid_o  (xs_awvalid[3]),  // Templated
+      .m_awid_o  (xs_awid[3]),   // Templated
+      .m_awaddr_o  (xs_awaddr[3]),   // Templated
+      .m_awlen_o  (xs_awlen[3]),   // Templated
+      .m_awsize_o  (xs_awsize[3]),   // Templated
+      .m_awburst_o  (xs_awburst[3]),  // Templated
+      .m_awprot_o  (xs_awprot[3]),   // Templated
+      .m_wvalid_o  (xs_wvalid[3]),   // Templated
+      .m_wdata_o  (xs_wdata[3]),   // Templated
+      .m_wstrb_o  (xs_wstrb[3]),   // Templated
+      .m_wlast_o  (xs_wlast[3]),   // Templated
+      .m_bready_o  (xs_bready[3]),   // Templated
+      .m_arvalid_o  (xs_arvalid[3]),  // Templated
+      .m_arid_o  (xs_arid[3]),   // Templated
+      .m_araddr_o  (xs_araddr[3]),   // Templated
+      .m_arlen_o  (xs_arlen[3]),   // Templated
+      .m_arsize_o  (xs_arsize[3]),   // Templated
+      .m_arburst_o  (xs_arburst[3]),  // Templated
+      .m_arprot_o  (xs_arprot[3]),   // Templated
+      .m_rready_o  (xs_rready[3]),   // Templated
+      // Inputs
+      .clk_i   (clk_i),
+      .rst_ni   (rst_por_ni),   // Templated
+      .rst_sys_ni  (rst_sys_n),   // Templated
+      .dmi_req_valid_i  (dmi_req_valid),  // Templated
+      .dmi_req_addr_i  (dmi_req_addr),   // Templated
+      .dmi_req_data_i  (dmi_req_data),   // Templated
+      .dmi_req_op_i  (dmi_req_op),   // Templated
+      .dmi_resp_ready_i (dmi_resp_ready),  // Templated
+      .m_awready_i  (xs_awready[3]),  // Templated
+      .m_wready_i  (xs_wready[3]),   // Templated
+      .m_bvalid_i  (xs_bvalid[3]),   // Templated
+      .m_bresp_i  (xs_bresp[3]),   // Templated
+      .m_arready_i  (xs_arready[3]),  // Templated
+      .m_rvalid_i  (xs_rvalid[3]),   // Templated
+      .m_rdata_i  (xs_rdata[3]),   // Templated
+      .m_rresp_i  (xs_rresp[3])
+  );  // Templated
+
+  assign xs_awlock[3]  = 1'b0;
+  assign xs_awcache[3] = 4'h0;
+  assign xs_arlock[3]  = 1'b0;
+  assign xs_arcache[3] = 4'h0;
 
   // ===========================================================================
   // axi_interconnect: axi_xbar với bản đồ địa chỉ của SoC
@@ -731,7 +829,7 @@ module top_fpga #(
        .apb_req_i (apb_req[6]),
        .apb_rsp_o (apb_rsp[6]),
        .wdt_rst_i (wdt_rst),
-       .ndmreset_i (1'b0),
+       .ndmreset_i (ndmreset),
        .rst_sys_no (rst_sys_n),
        .rst_cpu_no (rst_cpu_n),
      ); */
@@ -748,7 +846,7 @@ module top_fpga #(
       .rst_por_ni  (rst_por_ni),
       .apb_req_i  (apb_req[6]),   // Templated
       .wdt_rst_i  (wdt_rst),   // Templated
-      .ndmreset_i  (1'b0),    // Templated
+      .ndmreset_i  (ndmreset),   // Templated
       .pll_locked_i  (pll_locked_i),
       .boot_sel_i  (boot_sel_i)
   );

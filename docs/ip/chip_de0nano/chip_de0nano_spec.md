@@ -4,17 +4,21 @@ doc_type: "Đặc tả thiết kế khối"
 title: "chip_de0nano"
 subtitle: "Top theo board DE0-Nano: PLL clk_sys, đồng bộ reset nguồn, ánh xạ chân board vào top_fpga"
 doc_id: "BLK-CHIPDE0NANO-001"
-version: "0.2"
-date: "2026-12-21"
+version: "0.3"
+date: "2026-12-22"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
 ip_name: "chip_de0nano"
-ip_version: "0.2.0"
+ip_version: "0.3.0"
 ip_status: "draft"
 manifest: "rtl/chip_de0nano/chip_de0nano.yml"
 landscape: true
 revisions:
+  - version: "0.3"
+    date: "2026-12-22"
+    author: "Phạm Chí Đạt"
+    change: "D109, D110: thêm u_vjtag (sysdbg_vjtag_altera, sld_virtual_jtag) nối cổng quét jtag_* của top_fpga; SDC có altera_reserved_tck tách nhóm với clk_sys"
   - version: "0.2"
     date: "2026-12-21"
     author: "Phạm Chí Đạt"
@@ -39,8 +43,9 @@ revisions:
 - **Reset nguồn:** `KEY[0]` (nhấn = 0) và tín hiệu PLL locked tạo reset nguồn bất đồng bộ đặt, nhả đồng bộ với `clk_sys` qua hai flip-flop (`rst_por_ni` của `top_fpga`).
 - **GPIO:** `gpio_in_i[3:0] = SW[3:0]`, `gpio_in_i[4] = ~KEY[1]` (nhấn = 1), các bit còn lại 0; `LED[6:0] = gpio_out_o[6:0]`, `LED[7] = rst_sys_no_o` (sáng khi SoC không ở reset).
 - **Khởi động và UART:** `boot_sel_i = SW[0]` (1 = ở lại bộ nạp; 0 = chạy ứng dụng nhúng nếu hợp lệ, không hợp lệ thì vẫn vào bộ nạp); `UART_RXD`/`UART_TXD` nối UART0 ở header GPIO_0 (PIN_C3, PIN_D3; DE0-Nano không có cổng UART nên cần module USB-UART ngoài 3,3 V, tùy chọn). Đường nạp và quan sát chính là JTAG (D80, D107).
+- **JTAG:** `u_vjtag` (`sysdbg_vjtag_altera`, bọc `sld_virtual_jtag`, IR 5 bit, instance 0) nối TAP của chip qua USB-Blaster vào cổng quét `jtag_*` của `top_fpga`, nơi có `sysdbg_dtm` + `dmi_axi` (D109). Reset miền quét là `rst_por_n_q`.
 
-**Bao gồm:** PLL, đồng bộ reset, ánh xạ chân. **Không bao gồm:** logic SoC (`top_fpga`); bảng gán chân vật lý (`fpga/de0-nano/DE0_Nano_pins.qsf`, một nguồn); SDRAM, Ethernet, VGA, SD (chưa có IP; chân SDRAM đã có trong bảng chân nhưng chưa nối), cầu JTAG (thêm ở D108); ràng buộc SDC (sinh trong `fpga/de0-nano/synth_soc/run.sh`); bản ASIC (`chip_sky130`, hoãn theo D97).
+**Bao gồm:** PLL, đồng bộ reset, ánh xạ chân. **Không bao gồm:** logic SoC (`top_fpga`); bảng gán chân vật lý (`fpga/de0-nano/DE0_Nano_pins.qsf`, một nguồn); SDRAM, Ethernet, VGA, SD (chưa có IP; chân SDRAM đã có trong bảng chân nhưng chưa nối), logic cầu JTAG (`sysdbg_dtm`, `dmi_axi` nằm trong `top_fpga`); ràng buộc SDC (sinh trong `fpga/de0-nano/synth_soc/run.sh`); bản ASIC (`chip_sky130`, hoãn theo D97).
 
 ## Giả định triển khai
 
@@ -62,6 +67,7 @@ revisions:
 | FEAT-004 | `boot_sel_i = SW[0]` | Bắt buộc | Luôn có | REQ-BOOT-001 |
 | FEAT-005 | UART0 ↔ `UART_RXD`, `UART_TXD` | Bắt buộc | Luôn có | REQ-IO-003 |
 | FEAT-006 | `LED[7]` báo SoC đã thoát reset hệ thống | Bắt buộc | Luôn có | REQ-IO-002 |
+| FEAT-007 | Virtual JTAG (`sld_virtual_jtag`) qua USB-Blaster nối cổng quét của `top_fpga` | Bắt buộc | Luôn có | REQ-DBG-001 |
 
 ## Ứng dụng thực tế của tính năng
 
@@ -110,6 +116,7 @@ revisions:
 | REQ-BOOT-001 | `boot_sel_i` của `top_fpga` **PHẢI** bằng `SW[0]` (1 = ở lại bộ nạp; 0 = chạy ứng dụng nhúng nếu hợp lệ). | D77, D81 | Mọi cấu hình | Rà soát RTL; hành vi `boot_sel_i` kiểm ở BLK-TOPFPGA-001 (TEST-TS5, TS6) |
 | REQ-CFG-001 | `RomWords`, `RomInit`, `SramWords` (mặc định 4096 = 16 KB), `NumCores` (mặc định 1) và `InFifoDepth` (mặc định 1024) **PHẢI** được chuyển cho `top_fpga`; `SocTarget` giữ 0 (D107). | D101 | Mọi cấu hình | Rà soát RTL; Quartus (`soc_40_*`) |
 | REQ-PPA-001 | Bitstream **PHẢI** tổng hợp và định tuyến được trên EP4CE22F17C6 (22 320 LE, 66 M9K) với `clk_sys` đạt timing (Fmax ≥ tần số `clk_sys`, Slow 1200mV 85C). | D100 | FPGA | Quartus: PPA-001, PPA-002 |
+| REQ-DBG-001 | `u_vjtag` (`IrWidth = 5`, `InstanceIndex = 0`) **PHẢI** nối `tck`, `ir`, `capture`, `shift`, `update`, `tdi`, `tdo` với cổng `jtag_*` của `top_fpga`; `jtag_rst_ni = rst_por_n_q`. File bọc và mô hình mô phỏng khai báo bằng `fpga_rtl`/`fpga_sim` của `sysdbg` (D110). SDC **PHẢI** khai báo `altera_reserved_tck` (100 ns) và tách nhóm bất đồng bộ với `clk_sys`. | D108, D109, D110 | Mọi cấu hình | Lint (mô hình `sld_virtual_jtag_sim`); tổng hợp Quartus; đường quét kiểm ở BLK-TOPFPGA-001 TEST-TJ1, TJ2 (không qua `u_vjtag`); trên board: đã chạy 2026-12-22 (`results/board/`) |
 | REQ-VER-001 | `make lint IP=chip_de0nano` **PHẢI** sạch; mỗi waiver có lý do. | CLAUDE.md quy tắc 5 | Mọi | `lint/chip_de0nano.vlt` |
 
 # Tính năng và cấu hình
@@ -133,7 +140,7 @@ revisions:
 
 ## Block diagram
 
-![chip_de0nano — vẽ cho đồ án từ rtl/chip_de0nano/chip_de0nano.sv (nguồn docs/ip/chip_de0nano/chip_de0nano_block.dgm.yml)](chip_de0nano_block.svg){width=94%}
+![chip_de0nano — vẽ cho đồ án từ rtl/chip_de0nano/chip_de0nano.sv (nguồn docs/ip/chip_de0nano/chip_de0nano_block.dgm.yml)](chip_de0nano_block.svg){width=95%}
 
 Hình không vẽ đường `pll_locked` (vào cả bộ đồng bộ reset và `pll_locked_i` của `top_fpga`) và `rst_sys_no_o` về `LED[7]`; hai đường này nêu ở mục 6.2 và REQ-IO-002.
 
@@ -176,7 +183,7 @@ Khớp manifest `rtl/chip_de0nano/chip_de0nano.yml` và `rtl/chip_de0nano/chip_d
 | `UART_RXD` | vào | 1 | UART0 nhận | Bất đồng bộ | Dữ liệu | 1 (nghỉ) | `set_false_path` đầu vào; đồng bộ trong UART | Mọi |
 | `UART_TXD` | ra | 1 | UART0 phát | CLK-SYS | Dữ liệu | 1 (nghỉ) | `set_false_path` đầu ra | Mọi |
 
-Cổng nội bộ nối vào `u_top` (`top_fpga`): `clk_i = clk_sys`, `rst_por_ni`, `pll_locked_i`, `boot_sel_i = SW[0]`, `uart_rx_i`, `uart_tx_o`, `gpio_in_i`, `gpio_out_o`, `core_sleep_o` (để hở), `rst_sys_no_o` (vào `LED[7]`).
+Cổng nội bộ nối vào `u_top` (`top_fpga`): `clk_i = clk_sys`, `rst_por_ni`, `pll_locked_i`, `boot_sel_i = SW[0]`, `uart_rx_i`, `uart_tx_o`, `gpio_in_i`, `gpio_out_o`, `core_sleep_o` (để hở), `rst_sys_no_o` (vào `LED[7]`), `jtag_*` (từ `u_vjtag`).
 
 ## Hành vi giao thức
 
@@ -355,7 +362,7 @@ Không có (TBD-003): chưa có testbench cho `chip_de0nano` nên chưa chạy m
 - **Lint:** `make lint IP=chip_de0nano` chạy ngày 2026-12-19 trên commit `128e21f` (trước D107, chưa chạy lại sau khi đổi sang DE0-Nano): Verilator `-Wall` sạch (waiver `lint/chip_de0nano.vlt`), Icarus bỏ qua (có mã vendor), Verible lint sạch, Verible format sạch. Không ghi vào `results/`. Các waiver (mỗi cái có lý do trong file): giống `lint/top_fpga.vlt`; thêm `UNUSEDSIGNAL` trong `chip_de0nano.sv` (`gpio_out[31:26]` và `core_sleep_o` chưa nối chân); `UNUSEDPARAM` trong `chip_pll.sv` (`Mult`, `Div` chỉ dùng ở nhánh `altpll`); `SYNCASYNCNET` trong `chip_de0nano.sv` (Verilator coi cả vector `KEY` là một mạng, trong khi `KEY[0]` là reset bất đồng bộ và `KEY[3:1]` là dữ liệu GPIO có bộ đồng bộ).
 - **Quartus:** 3 dòng trong `results/syn_fpga/soc_summary.csv` (mục 13). `soc_40_dev` 2 lần (09:29 và 09:43), `soc_40_demo` 1 lần (09:57), kết quả giống nhau.
 - **Mô phỏng:** không có kết quả riêng cho `chip_de0nano`.
-- **Chưa nạp board thật:** không có bằng chứng về hành vi PLL, KEY, SW, LED trên phần cứng.
+- **Trên board (2026-12-22):** `soc_40_dev` chạy, selftest nạp qua JTAG cho `SELFTEST PASS` (`results/board/`), nên PLL và reset nguồn hoạt động; KEY, SW, LED, UART chưa kiểm riêng.
 
 # DFT và khả năng kiểm tra
 
@@ -374,6 +381,7 @@ Nguồn: `fpga/de0-nano/synth_soc/run.sh` sinh `<tên>.sdc` (không giữ trong 
 | Mã clock | Cổng / nguồn | Chính / sinh ra | Chu kỳ / dạng sóng | Độ trễ / uncertainty | Nhóm clock / chế độ | Nguồn ràng buộc |
 |---|---|---|---|---|---|---|
 | CLOCK_50 | `CLOCK_50` | Chính | 20 ns (50 MHz) | `derive_clock_uncertainty` | Một nhóm | `create_clock` trong `run.sh` |
+| TCK | `altera_reserved_tck` | Chính | 100 ns (USB-Blaster ≤ 6 MHz) | `derive_clock_uncertainty` | Bất đồng bộ với `clk_sys` (`set_clock_groups`); CDC trong `sysdbg_dtm` | `create_clock` trong `run.sh` |
 | `clk_sys` | Ra `clk0` của `altpll` | Sinh ra (`derive_pll_clocks`) | 25 ns (40 MHz) | như trên | Một nhóm | `derive_pll_clocks` trong `run.sh` |
 
 ## Ngân sách timing giao tiếp
@@ -412,7 +420,8 @@ Mọi cổng vào và ra của chip dùng `set_false_path` (mục dưới); `KEY
 | REQ-IO-003 | `UART_RXD`, `UART_TXD` | Gián tiếp (bench `top_fpga` nối UART trực tiếp) | Rà soát | Mọi | Chưa có test qua `chip_de0nano` |
 | REQ-BOOT-001 | `boot_sel_i` | Rà soát; TEST-TS5, TS6 của `top_fpga` | Rà soát, mô phỏng | Mọi | `top_fpga` PASS; ánh xạ `SW[0]` chưa test |
 | REQ-CFG-001 | `u_top` (tham số) | CHK-QUARTUS | Tổng hợp | CFG-40-* | Tổng hợp xong với `RomInit` khác nhau |
-| REQ-PPA-001 | Toàn bitstream | PPA-001, PPA-002 | Quartus | CFG-40-DEV, CFG-40-DEMO | 39 670 LE, 19 339 FF, 111 M9K, 2 MULT9; Fmax 43,87 MHz (commit `96d02b4-dirty`) |
+| REQ-PPA-001 | Toàn bitstream | PPA-001, PPA-002 | Quartus | CFG-40-DEV, CFG-40-DEMO | EP4CE22: 21 807 LE, 10 750 FF, 51 M9K, 2 MULT9; Fmax 47,1 MHz (`soc_40_dev`, commit `85ddc90-dirty`); `soc_40_demo` chưa tổng hợp lại |
+| REQ-DBG-001 | `u_vjtag` | Lint; Quartus; TEST-TJ1, TJ2 của `top_fpga` | Lint, tổng hợp, mô phỏng | Mọi | Lint sạch; chạy trên board 2026-12-22 (`results/board/`) |
 | REQ-VER-001 | `lint/chip_de0nano.vlt` | CHK-LINT | Lint | Mọi | Sạch (2026-12-19, commit `128e21f`) |
 
 # Giả định, phụ thuộc và quyết định
@@ -434,7 +443,7 @@ Mọi cổng vào và ra của chip dùng `set_false_path` (mục dưới); `KEY
 | TBD-003 | Chưa quyết | Testbench cho `chip_de0nano` (mô hình PLL, reset 2 FF, ánh xạ SW/KEY/LED, UART) và mutation | REQ-RST-001, REQ-IO-* | Nếu cần trước khi nạp board |
 | TBD-004 | Chưa chạy | Cấu hình `soc_50_dev` (50 MHz) và quyết định chính thức hạ clock 50 → 40 MHz (D27 vs D100) | PPA-003 | Trước báo cáo |
 | TBD-005 | Chưa quyết | Waveform WaveDrom | Tài liệu | Sau khi có hạ tầng |
-| TBD-006 | Chưa kiểm | **Chưa nạp board thật**: PLL, reset, KEY, SW, LED, UART trên phần cứng; công suất chưa đo; timing chỉ ở góc Slow 85C | Độ tin cậy | Sau lần nạp board đầu |
+| TBD-006 | Chưa kiểm | Trên board mới kiểm PLL, reset nguồn, JTAG (2026-12-22); chưa kiểm KEY, SW, LED, UART; công suất chưa đo; timing chỉ ở góc Slow 85C | Độ tin cậy | Sau lần nạp board đầu |
 
 # Thuật ngữ
 

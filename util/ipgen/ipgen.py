@@ -10,7 +10,7 @@ Nguồn duy nhất của danh sách file là manifest. Mọi thứ dưới đây
 Lệnh:
   ipgen.py list                          liệt kê IP + trạng thái
   ipgen.py validate [ip...]              kiểm schema + ngữ nghĩa (file tồn tại, top, tham số, vòng phụ thuộc)
-  ipgen.py files <ip> [--format F] [--abs] [--root DIR]
+  ipgen.py files <ip> [--format F] [--abs] [--fpga] [--root DIR]
                                          in danh sách nguồn đã resolve; F = lines|f|quartus|json
   ipgen.py gen                           sinh lại mọi file .f và .dir-locals.el
   ipgen.py check                         báo lỗi (exit 1) nếu file sinh ra không khớp manifest
@@ -93,6 +93,14 @@ def validate_ip(ip: Ip, ips: dict[str, Ip]) -> list[str]:
             errs.append(f"rtl: không có file {f}")
         else:
             texts.append(_strip_comments(p.read_text(encoding="utf-8")))
+    for key in ("fpga_rtl", "fpga_sim"):
+        for f in d.get(key, []):
+            if not (ip.dir / f).is_file():
+                errs.append(f"{key}: không có file {f}")
+            if f in d["rtl"]:
+                errs.append(f"{key}: {f} đã có trong rtl")
+    if d.get("fpga_sim") and not d.get("fpga_rtl"):
+        errs.append("fpga_sim: chỉ dùng kèm fpga_rtl")
     for inc in d.get("incdirs", []):
         if not (ip.dir / inc).is_dir():
             errs.append(f"incdirs: không có thư mục {inc}")
@@ -174,8 +182,10 @@ def read_vendor_f(path: Path, root: Path) -> tuple[list[Path], list[Path]]:
     return files, incs
 
 
-def sources(name: str, ips: dict[str, Ip], root: Path = REPO) -> tuple[list[Path], list[Path]]:
-    """(danh sách file, danh sách incdir) tuyệt đối, đúng thứ tự biên dịch."""
+def sources(name: str, ips: dict[str, Ip], root: Path = REPO, fpga: bool = False,
+            fpga_sim: bool = False) -> tuple[list[Path], list[Path]]:
+    """(danh sách file, danh sách incdir) tuyệt đối, đúng thứ tự biên dịch.
+    fpga = True thêm fpga_rtl (tổng hợp FPGA, D110); fpga_sim = True thêm cả fpga_rtl và mô hình fpga_sim (lint)."""
     files: list[Path] = []
     incs: list[Path] = []
     for ip in resolve(name, ips):
@@ -191,12 +201,17 @@ def sources(name: str, ips: dict[str, Ip], root: Path = REPO) -> tuple[list[Path
             files += [f for f in dict.fromkeys(vfiles) if f not in files]
             incs += [i for i in dict.fromkeys(vincs) if i not in incs]
         files += [base / f for f in ip.data["rtl"]]
+        if fpga_sim:
+            files += [base / f for f in ip.data.get("fpga_sim", [])]
+        if fpga or fpga_sim:
+            files += [base / f for f in ip.data.get("fpga_rtl", [])]
     return files, incs
 
 
 # ----------------------------------------------------------------------------- định dạng đầu ra
-def fmt_filelist(name: str, ips: dict[str, Ip], fmt: str, absolute: bool, root: Path = REPO) -> str:
-    files, incs = sources(name, ips, root)
+def fmt_filelist(name: str, ips: dict[str, Ip], fmt: str, absolute: bool, root: Path = REPO,
+                 fpga: bool = False) -> str:
+    files, incs = sources(name, ips, root, fpga)
     show = (lambda p: str(p)) if absolute else (lambda p: str(p.relative_to(root)))
     if fmt == "lines":
         return "\n".join(show(p) for p in files) + "\n"
@@ -292,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("files"); f.add_argument("ip")
     f.add_argument("--format", default="lines", choices=["lines", "f", "quartus", "json"])
     f.add_argument("--abs", action="store_true", help="đường dẫn tuyệt đối")
+    f.add_argument("--fpga", action="store_true", help="thêm file chỉ-FPGA (fpga_rtl, D110) cho tổng hợp Quartus")
     f.add_argument("--root", type=Path, default=REPO, help="gốc thay thế (bản sao để chạy mutation)")
     sub.add_parser("gen"); sub.add_parser("check")
     a = ap.parse_args(argv)
@@ -310,7 +326,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if a.cmd == "files":
             root = a.root.resolve()
-            sys.stdout.write(fmt_filelist(a.ip, discover(root) if root != REPO else ips, a.format, a.abs, root))
+            sys.stdout.write(fmt_filelist(a.ip, discover(root) if root != REPO else ips, a.format, a.abs, root,
+                                          a.fpga))
             return 0
         # gen/check chỉ dùng cho repo thật
         gen = generated_files(ips)

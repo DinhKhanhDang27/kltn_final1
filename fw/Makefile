@@ -7,8 +7,12 @@ SYS_CLK_HZ     ?= 50000000
 BAUD           ?= 115200
 ROM_BYTES      ?= 16384
 BOOT_MAX_BYTES ?= 4096
-SRAM_BYTES     ?= 65536
+# SRAM_BYTES khớp SramWords của chip_de0nano (4096 word = 16 KB, D107)
+SRAM_BYTES     ?= 16384
 BOOTRAM_BYTES  ?= 2048
+# Console của ứng dụng: jtag = uart_putc ghi thêm vào bộ đệm vòng jcons (đọc bằng jtag_tool.py console, D109);
+# uart = chỉ UART. Bootloader luôn chỉ dùng UART.
+CONSOLE        ?= jtag
 
 ROOT := ..
 OUT  ?= $(ROOT)/build/fw
@@ -24,6 +28,7 @@ CFLAGS := -march=rv32imc_zicsr -mabi=ilp32 -Os -std=gnu11 -ffreestanding -fno-bu
           -ffunction-sections -fdata-sections -Wall -Wextra -Werror $(CONFIG) $(INCS)
 LDFLAGS = -nostdlib -nostartfiles -Wl,--gc-sections -Wl,--no-warn-rwx-segments -Wl,-z,max-page-size=256 -Wl,-Map=$(@:.elf=.map)
 
+APP_FLAGS := $(if $(filter jtag,$(CONSOLE)),-DCONSOLE_JTAG,)
 LIB_SRCS := $(wildcard lib/*.c)
 COMMON   := common/crt0.S $(LIB_SRCS)
 
@@ -32,7 +37,7 @@ all: $(OUT)/rom_dev.hex $(OUT)/rom_demo.hex $(OUT)/selftest.img report
 # Ghi lại cấu hình để dựng lại khi tham số đổi
 $(OUT)/config.stamp: FORCE
 	@mkdir -p $(OUT)
-	@echo "$(CONFIG)" | cmp -s - $@ || echo "$(CONFIG)" > $@
+	@echo "$(CONFIG) $(APP_FLAGS)" | cmp -s - $@ || echo "$(CONFIG) $(APP_FLAGS)" > $@
 FORCE:
 
 # Script liên kết đi qua cpp để lấy tham số từ soc_map.h
@@ -43,10 +48,10 @@ $(OUT)/boot.elf: boot/bootloader.c $(COMMON) $(OUT)/link_rom.ld common/boot_prot
 	$(CC) $(CFLAGS) $(LDFLAGS) -T $(OUT)/link_rom.ld boot/bootloader.c $(COMMON) -lgcc -o $@
 
 $(OUT)/selftest.elf: apps/selftest/main.c $(COMMON) $(OUT)/link_sram.ld $(OUT)/config.stamp
-	$(CC) $(CFLAGS) $(LDFLAGS) -T $(OUT)/link_sram.ld apps/selftest/main.c $(COMMON) -lgcc -o $@
+	$(CC) $(CFLAGS) $(APP_FLAGS) $(LDFLAGS) -T $(OUT)/link_sram.ld apps/selftest/main.c $(COMMON) -lgcc -o $@
 
 $(OUT)/selftest_rom.elf: apps/selftest/main.c $(COMMON) $(OUT)/link_app_rom.ld $(OUT)/config.stamp
-	$(CC) $(CFLAGS) $(LDFLAGS) -T $(OUT)/link_app_rom.ld apps/selftest/main.c $(COMMON) -lgcc -o $@
+	$(CC) $(CFLAGS) $(APP_FLAGS) $(LDFLAGS) -T $(OUT)/link_app_rom.ld apps/selftest/main.c $(COMMON) -lgcc -o $@
 
 # Ảnh nạp UART của ứng dụng chạy từ SRAM (nạp bằng sw/pc_app/boot_tool.py)
 $(OUT)/selftest.img: $(OUT)/selftest.elf

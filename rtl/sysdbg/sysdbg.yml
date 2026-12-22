@@ -9,6 +9,10 @@ description: >-
 top: sysdbg_dtm
 rtl:
   - sysdbg_dtm.sv
+fpga_rtl:
+  - sysdbg_vjtag_altera.sv   # bọc sld_virtual_jtag của Quartus (D110): chỉ vào danh sách tổng hợp FPGA
+fpga_sim:
+  - sld_virtual_jtag_sim.sv  # mô hình primitive sld_virtual_jtag, chỉ cho lint/mô phỏng (D110)
 parameters:
   - {name: AbitsWidth, type: int, default: 7, values: [5, 7],
      desc: "độ rộng địa chỉ DMI (dtmcs.abits); DM của upstream dùng 7"}

@@ -95,3 +95,6 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 
 - [ ] (phiên 09, D107) Sau khi đổi sang DE0-Nano: chạy `make gen check lint` và regress trên máy đủ toolchain; sinh lại `.f`, header thanh ghi, hình `.svg/.png` (`chip_de0nano_block`, `top_fpga_irq_rst`, `boot_flow`) và PDF (`make diagrams docs`); sửa `fw/Makefile`, linker script, `host_board.py` cho SRAM 16 KB; tổng hợp Quartus cho EP4CE22 (NumCores = 1); sửa `env.sh` nếu Quartus 24.1 ở đường khác. (Sonnet)
 - [ ] (phiên 09, D107) Thiết kế và cài cầu `dmi_axi` (D108) + `sw/pc_app/jtag_tool.py` + console qua JTAG (kế hoạch ở `~/.claude/plans/`); soc_spec, boot_spec còn nhắc Ethernet/VGA/SD (không có trên DE0-Nano) cần rà lại phạm vi. (Opus — plan mode)
+- [x] (phiên 10) Mutate, regress/full, sơ đồ, PDF, mục JTAG trong mã hướng dẫn, D111 — đã xong 2026-12-22.
+- [ ] (phiên 10) FPGA còn 2 % LE (21 807/22 320): quyết định cách thêm IP mới (bỏ bớt, giảm cấu hình). `dmi_rst_no`, timeout bus của `dmi_axi` còn mở (TBD-001, TBD-005). (Opus — plan mode)
+- [ ] (phiên 10) Dựng lại DOCX/PDF `docs/guides` (cần python-docx + LibreOffice). (Sonnet)

@@ -204,6 +204,8 @@ rtl/sha256_cluster/sha256_cluster.sv
 rtl/intmap/intmap_reg_pkg.sv
 rtl/intmap/intmap_reg_top.sv
 rtl/intmap/intmap.sv
+rtl/sysdbg/sysdbg_dtm.sv
+rtl/dmi_axi/dmi_axi.sv
 rtl/top_fpga/axi_null_slave.sv
 rtl/top_fpga/apb_interconnect_wrapper.sv
 rtl/top_fpga/top_fpga.sv

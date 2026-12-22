@@ -1,0 +1,22 @@
+# Nguồn sơ đồ khối của dmi_axi (D82). Sinh hình: make diagrams F=docs/ip/dmi_axi/dmi_axi_block.dgm.yml
+diagram:
+  id: dmi_axi_block
+  title: "Sơ đồ khối dmi_axi"
+  desc: "sysdbg_dtm đưa yêu cầu DMI. Bộ giải mã thanh ghi đọc/ghi dmcontrol, dmstatus, sbcs, sbaddress0, sbdata0 và phát xung ndmreset tới SYSCTRL. Truy cập sbaddress0/sbdata0 khởi động FSM bus, FSM phát AW + W hoặc AR lên crossbar và ghi kết quả, lỗi về thanh ghi. Reset hệ thống hủy giao dịch đang bay."
+  direction: right
+  fit: {page: landscape}
+groups:
+  - {id: ip, label: "dmi_axi", class: ip}
+nodes:
+  - {id: dtm, label: "sysdbg_dtm", sub: ["DMI 7 bit địa chỉ"], class: ext, ports: [{id: d, side: east, label: "DMI req/resp"}]}
+  - {id: regs, label: "Thanh ghi DMI", sub: ["dmcontrol, dmstatus", "sbcs, sbaddress0, sbdata0"], class: logic, group: ip,
+     ports: [{id: d, side: west, label: "đọc/ghi"}, {id: s, side: east, label: "khởi động"}, {id: r, side: south, label: "ndmreset"}]}
+  - {id: fsm, label: "FSM bus", sub: ["ghi: AW + W, chờ B", "đọc: AR, chờ R", "lỗi → sberror", "rst_sys_ni = 0: hủy"], class: logic, group: ip,
+     ports: [{id: s, side: west}, {id: a, side: east, label: "AXI4"}]}
+  - {id: xb, label: "axi_xbar", sub: ["master M3"], class: ext, ports: [{id: s, side: west}]}
+  - {id: sc, label: "SYSCTRL", sub: ["ndmreset_i"], class: ext, ports: [{id: n, side: north}]}
+edges:
+  - {from: dtm.d, to: regs.d, dir: both, class: data}
+  - {from: regs.s, to: fsm.s, dir: both, class: ctrl}
+  - {from: fsm.a, to: xb.s, dir: both, class: data}
+  - {from: regs.r, to: sc.n, class: ctrl}

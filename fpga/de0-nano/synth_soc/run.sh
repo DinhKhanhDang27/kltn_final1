@@ -8,7 +8,7 @@
 set -eu
 cd "$(dirname "$0")"
 ROOT=../../..
-IPGEN="python3 $ROOT/util/ipgen/ipgen.py files --abs"
+IPGEN="python3 $ROOT/util/ipgen/ipgen.py files --abs --fpga"   # --fpga: thêm fpga_rtl (bọc sld_virtual_jtag, D110)
 mkdir -p conv
 REV=$(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" status --porcelain -- rtl dv lint vendor | grep -q . && echo -dirty || true)
 QV=$(quartus_sh --version | grep -oE "[0-9.]+std[.0-9]* Build [0-9]+" | head -1)
@@ -58,6 +58,9 @@ derive_pll_clocks
 derive_clock_uncertainty
 set_false_path -from [get_ports {KEY[*] SW[*] UART_RXD}]
 set_false_path -to [get_ports {LED[*] UART_TXD}]
+# TCK của USB-Blaster (sld_virtual_jtag): 10 MHz, bất đồng bộ với clk_sys; CDC nằm trong sysdbg_dtm (D109)
+create_clock -name altera_reserved_tck -period 100.000 [get_ports altera_reserved_tck]
+set_clock_groups -asynchronous -group [get_clocks altera_reserved_tck]
 SDC
   quartus_sh --flow compile $TOP -c $name > out_$name.log 2>&1 || { echo "$name: LỖI, xem fpga/de0-nano/synth_soc/out_$name.log"; continue; }
   F=out_$name/$name.fit.summary

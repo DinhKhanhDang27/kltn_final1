@@ -227,3 +227,41 @@ def test_vendor_f_files_come_before_rtl_and_dedupe(tmp_path):
 def test_vendor_f_missing_file_is_an_error(tmp_path):
     mk_ip(tmp_path, "wrap2", vendor_f=["nope.f"])
     assert any("vendor_f" in e for e in errors(tmp_path, "wrap2"))
+
+
+def test_fpga_rtl_only_with_fpga_flag(tmp_path):
+    ip = mk_ip(tmp_path, "dbg", fpga_rtl=["dbg_fpga.sv"])
+    (ip / "dbg_fpga.sv").write_text("module dbg_fpga; endmodule\n")
+    mk_ip(tmp_path, "chip", depends=["dbg"])
+    ips = ipgen.discover(tmp_path)
+    assert errors(tmp_path, "dbg") == []
+    plain = [f.name for f in ipgen.sources("chip", ips, tmp_path)[0]]
+    fpga = [f.name for f in ipgen.sources("chip", ips, tmp_path, fpga=True)[0]]
+    assert "dbg_fpga.sv" not in plain
+    assert fpga == ["dbg.sv", "dbg_fpga.sv", "chip.sv"]
+    assert "dbg_fpga.sv" not in ipgen.fmt_filelist("chip", ips, "f", absolute=False, root=tmp_path)
+
+
+def test_fpga_rtl_missing_or_duplicate_is_an_error(tmp_path):
+    mk_ip(tmp_path, "dbg2", fpga_rtl=["nope.sv"])
+    assert any("fpga_rtl: không có file" in e for e in errors(tmp_path, "dbg2"))
+    mk_ip(tmp_path, "dbg3", fpga_rtl=["dbg3.sv"])
+    assert any("đã có trong rtl" in e for e in errors(tmp_path, "dbg3"))
+
+
+def test_fpga_sim_for_lint_only(tmp_path):
+    ip = mk_ip(tmp_path, "dbg4", fpga_rtl=["dbg4_fpga.sv"], fpga_sim=["dbg4_prim_sim.sv"])
+    (ip / "dbg4_fpga.sv").write_text("module dbg4_fpga; endmodule\n")
+    (ip / "dbg4_prim_sim.sv").write_text("module prim; endmodule\n")
+    ips = ipgen.discover(tmp_path)
+    assert errors(tmp_path, "dbg4") == []
+    synth = [f.name for f in ipgen.sources("dbg4", ips, tmp_path, fpga=True)[0]]
+    lint = [f.name for f in ipgen.sources("dbg4", ips, tmp_path, fpga_sim=True)[0]]
+    assert "dbg4_prim_sim.sv" not in synth
+    assert lint == ["dbg4.sv", "dbg4_prim_sim.sv", "dbg4_fpga.sv"]
+
+
+def test_fpga_sim_without_fpga_rtl_is_an_error(tmp_path):
+    ip = mk_ip(tmp_path, "dbg5", fpga_sim=["dbg5_m.sv"])
+    (ip / "dbg5_m.sv").write_text("module m; endmodule\n")
+    assert any("chỉ dùng kèm fpga_rtl" in e for e in errors(tmp_path, "dbg5"))

@@ -25,6 +25,7 @@
 - **Đề xuất hiện hành:** `docs/proposal/de_xuat_do_an_v3.docx` (chưa cập nhật D14–D17). **Spec hiện hành:** `docs/system/soc_spec.md` (BLK-SOC-001 v0.5) và `docs/system/boot_spec.md`.
 
 ## Trạng thái hiện tại
+- [x] **Phiên 10 (2026-12-22): SoC chạy trên board DE0-Nano.** Cầu JTAG → AXI `dmi_axi` (D109, D110) + `jtag_tool.py`; Quartus 21 807 LE (98 %), 40 MHz đạt; nạp selftest qua JTAG → SELFTEST PASS trên board (`results/board/`). Suite full PASS, PDF spec đã sinh lại; còn dựng lại DOCX/PDF hướng dẫn (xem `notes/sessions/2026-12-22_session10.md`).
 - [ ] **D107 (2026-12-21): đổi sang DE0-Nano.** Đã đổi tên/đường dẫn, bảng chân, `chip_de0nano`, device EP4CE22F17C6 và text các spec. Chưa chạy lint/sim/Quartus (máy thiếu toolchain); số đo cũ ghi rõ là của EP4CE115. Còn: cầu `dmi_axi` + `jtag_tool.py` (D108), giảm SRAM firmware xuống 16 KB, tổng hợp lại, sinh lại hình/PDF. Ethernet/VGA/SD không có trên DE0-Nano.
 - [x] Brainstorm (session 01)
 - [x] Chốt D1–D9 (board, OpenLane2, Ibex, SV, ĐATN nghiên cứu, video qua Ethernet; board đã đổi sang DE0-Nano ở D107)

@@ -38,10 +38,20 @@ class Soc:
         d.boot_sel_i.value = self.boot_sel
         d.uart_rx_i.value = 1
         d.gpio_in_i.value = 0
+        # Cổng quét JTAG (D109) ở trạng thái nghỉ; jtag_rst_ni hạ cùng reset nguồn (cần cạnh xuống cho Verilator)
+        d.jtag_tck_i.value = 0
+        d.jtag_rst_ni.value = 1
+        d.jtag_ir_i.value = 0
+        d.jtag_capture_i.value = 0
+        d.jtag_shift_i.value = 0
+        d.jtag_update_i.value = 0
+        d.jtag_tdi_i.value = 0
         await ClockCycles(d.clk_i, 3)
         d.rst_por_ni.value = 0
+        d.jtag_rst_ni.value = 0
         await ClockCycles(d.clk_i, 20)
         d.rst_por_ni.value = 1
+        d.jtag_rst_ni.value = 1
         cocotb.start_soon(self._monitor())
 
     async def _monitor(self):

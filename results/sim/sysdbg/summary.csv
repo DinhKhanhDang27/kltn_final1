@@ -28,3 +28,13 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T05:21:21,e252d3c-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},11,0,PASS,23.4,util/flow/simflow.py sim sysdbg --suite full
 2026-12-15T05:21:45,e252d3c-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a5,{AbitsWidth: 5},11,0,PASS,23.9,util/flow/simflow.py sim sysdbg --suite full
 2026-12-15T05:22:37,e252d3c-dirty,sysdbg,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,23,0,PASS,,util/flow/simflow.py mutate sysdbg
+2026-12-22T19:19:08,85ddc90-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},11,0,PASS,23.2,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-22T19:19:31,85ddc90-dirty,sysdbg,dtm,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,21.6,util/flow/simflow.py sim sysdbg --suite regress
+2026-12-22T20:55:42,85ddc90-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},11,0,PASS,19.4,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T20:56:01,85ddc90-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,17.9,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T20:56:19,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},0,1,FAIL,0.4,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T20:56:20,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a5,{AbitsWidth: 5},0,1,FAIL,0.4,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T21:12:27,85ddc90-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a7,{AbitsWidth: 7},11,0,PASS,21.8,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T21:12:49,85ddc90-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,21.7,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T21:13:10,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},11,0,PASS,28.7,util/flow/simflow.py sim sysdbg --suite full
+2026-12-22T21:13:39,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a5,{AbitsWidth: 5},11,0,PASS,27.7,util/flow/simflow.py sim sysdbg --suite full

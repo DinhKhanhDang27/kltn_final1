@@ -25,7 +25,7 @@ DEFAULT_CONFIG = {
     "BAUD": 115_200,
     "ROM_BYTES": 16384,
     "BOOT_MAX_BYTES": 4096,
-    "SRAM_BYTES": 65536,
+    "SRAM_BYTES": 16384,  # khớp fw/Makefile (DE0-Nano, D107)
     "BOOTRAM_BYTES": 2048,
 }
 SRAM_BASE = 0x10000000

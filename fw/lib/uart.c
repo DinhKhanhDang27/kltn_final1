@@ -2,6 +2,9 @@
 #include "uart.h"
 
 #include "mmio.h"
+#ifdef CONSOLE_JTAG
+#include "jcons.h"
+#endif
 
 #define UART_REG(off) (UART0_BASE + (off))
 
@@ -11,6 +14,9 @@ void uart_init(void) {
 }
 
 void uart_putc(uint8_t c) {
+#ifdef CONSOLE_JTAG
+  jcons_putc(c); /* bản sao cho console JTAG (DE0-Nano không có cổng UART, D107) */
+#endif
   while (rd32(UART_REG(UART_STATUS_OFFSET)) & UART_STATUS_TXFULL_MASK) {
   }
   wr32(UART_REG(UART_WDATA_OFFSET), c);

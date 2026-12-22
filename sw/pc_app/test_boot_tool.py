@@ -274,9 +274,9 @@ def test_duplicate_block_is_acked_not_rewritten(rig):
 
 
 def test_seq_wraps_modulo_256(rig):
-    img = rand_image(20000, 12)
-    assert len(split_blocks(img, 64)) > 256  # khối nhỏ để seq quay vòng quá 255
-    BootClient(rig.stream, block_size=64).load(img, SRAM_BASE, SRAM_BASE)
+    img = rand_image(12000, 12)               # vừa cửa sổ nạp của SRAM 16 KB (D107)
+    assert len(split_blocks(img, 32)) > 256  # khối nhỏ để seq quay vòng quá 255
+    BootClient(rig.stream, block_size=32).load(img, SRAM_BASE, SRAM_BASE)
     assert rig.mem(SRAM_BASE, len(img)) == img
 
 

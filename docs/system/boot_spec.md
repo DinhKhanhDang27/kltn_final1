@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "Hệ thống con khởi động (BootROM, bootloader, nạp ảnh)"
 subtitle: "Reset vector, ROM bootloader, nạp ảnh qua UART và JTAG, ứng dụng nhúng, phân loại bộ nhớ; chung cho FPGA và ASIC"
 doc_id: "BLK-BOOT-001"
-version: "0.4"
-date: "2026-12-19"
+version: "0.5"
+date: "2026-12-22"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -31,6 +31,10 @@ revisions:
     date: "2026-12-19"
     author: "Phạm Chí Đạt"
     change: "Mở rộng ứng dụng selftest: DMA MEM2STREAM sang cluster (thăm dò và bằng ngắt), ngắt (irq_software, irq_timer 64 bit, nguồn intmap), GPIO đọc lại DATA_OUT_RB; cập nhật kích thước và danh sách mục kiểm (D103)"
+  - version: "0.5"
+    date: "2026-12-22"
+    author: "Phạm Chí Đạt"
+    change: "Đường nạp JTAG có RTL và công cụ (D109): sw/pc_app/jtag_tool.py load thực hiện bước 5 qua dmi_axi; đã kiểm chứng bằng mô phỏng mức SoC (TEST-TJ2: selftest nạp qua JTAG in SELFTEST PASS); console JTAG (bộ đệm vòng jcons trong SRAM, CONSOLE=jtag) thay UART trên DE0-Nano"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho quá trình khởi động của SoC: từ reset tới lúc chạy ứng dụng, gồm BootROM, bootloader, các nguồn nạp ảnh, tương tác với SYSCTRL, UART, TIMER và cầu JTAG, và chuỗi dựng firmware.
@@ -175,7 +179,7 @@ Hình vẽ các khối tham gia khởi động. Ibex lấy lệnh từ BootROM (
 2. crt0 đặt `sp` ở đỉnh `BootRam`, gọi `main`.
 3. Bootloader in banner và lý do reset, rồi chọn nguồn theo REQ-BOOT-003.
 4. Nạp UART: nhận header, kiểm, nhận khối, ghi thẳng vào bộ nhớ đích (SRAM, hoặc SDRAM nếu có), kiểm CRC32 toàn ảnh, `fence.i`, nhảy tới `entry`.
-5. Nạp JTAG: debugger giữ CPU ở reset, ghi ảnh vào SRAM qua M3, ghi `SCRATCH1`, `SCRATCH0`, thả CPU; bootloader thấy `JTAG_HANDOFF`, kiểm `entry`, nhảy.
+5. Nạp JTAG: debugger giữ CPU ở reset, ghi ảnh vào SRAM qua M3, ghi `SCRATCH1`, `SCRATCH0`, thả CPU; bootloader thấy `JTAG_HANDOFF`, kiểm `entry`, nhảy. Trình tự cụ thể do `sw/pc_app/jtag_tool.py load` thực hiện: `dmactive = 1` → `CPU_CTRL.hold = 1` → `ndmreset` → ghi ảnh (SBA tự tăng) → đọc lại kiểm → `SCRATCH1 = entry`, `SCRATCH0 = JTAG_HANDOFF` → `hold = 0` (BLK-DMIAXI-001). Đã kiểm chứng bằng mô phỏng mức SoC (TEST-TJ2) và trên board DE0-Nano (2026-12-22, `results/board/`).
 6. Ứng dụng nhúng: crt0 của ứng dụng chép `.data`, xóa `.bss`, gọi `main` của ứng dụng; ứng dụng sở hữu watchdog và ngắt.
 
 ## Bất biến

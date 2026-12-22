@@ -1,0 +1,25 @@
+name: dmi_axi
+version: 0.1.0
+status: draft
+kind: ip
+description: >-
+  Cầu DMI → AXI4 master (D80, D108, D109): nhận yêu cầu DMI từ sysdbg_dtm, cài tập con System Bus Access của Debug
+  Spec 0.13.2 (dmcontrol, dmstatus, sbcs, sbaddress0, sbdata0), phát giao dịch AXI4 một beat 32 bit lên crossbar
+  (master M3) và xung ndmreset tới SYSCTRL. Dùng để PC đọc/ghi bus và nạp chương trình qua JTAG trên DE0-Nano.
+top: dmi_axi
+rtl:
+  - dmi_axi.sv
+parameters:
+  - {name: IdWidth, type: int unsigned, default: 4, values: [1, 4, 8], desc: "Độ rộng ID AXI (1..8); mọi giao dịch dùng ID 0"}
+  - {name: AbitsWidth, type: int unsigned, default: 7, values: [7], desc: "Độ rộng địa chỉ DMI; phải bằng 7 (sbcs ở 0x38)"}
+clocks:
+  - {name: clk_i, freq_mhz: 40, desc: "clock hệ thống clk_sys (D106)"}
+resets:
+  - {name: rst_ni, clock: clk_i, desc: "reset nguồn rst_por_ni (cầu sống qua ndmreset)"}
+  - {name: rst_sys_ni, clock: clk_i, desc: "reset hệ thống rst_sys_no, đồng bộ: thấp thì hủy giao dịch đang bay"}
+interfaces:
+  - {name: dmi, protocol: custom, role: subordinate, prefix: dmi_, desc: "yêu cầu/phản hồi DMI valid/ready của sysdbg_dtm"}
+  - {name: m, protocol: axi4, role: source, prefix: m_, desc: "AXI4 master 32 bit, giao dịch một beat"}
+references:
+  - docs/references/specs/riscv-debug-spec-0.13.2.pdf
+doc: docs/ip/dmi_axi/dmi_axi_spec.md

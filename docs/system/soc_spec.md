@@ -4,8 +4,8 @@ doc_type: "Đặc tả thiết kế khối"
 title: "SoC (top_fpga / top_asic)"
 subtitle: "SoC RISC-V + bộ tăng tốc SHA-256: hai mạng bus AXI4 và APB, ngoại vi, khởi động và debug; một thiết kế cho FPGA DE0-Nano và ASIC SKY130"
 doc_id: "BLK-SOC-001"
-version: "0.10"
-date: "2026-12-19"
+version: "0.11"
+date: "2026-12-22"
 status: "Bản nháp"
 author:
   - "Phạm Chí Đạt"
@@ -55,6 +55,10 @@ revisions:
     date: "2026-12-19"
     author: "Phạm Chí Đạt"
     change: "Cập nhật theo RTL thực tế sau D100–D105: axi_xbar, axi_mem, dma, intmap, timer 64 bit, sysctrl rst_cpu_no, ibex_wrapper, top_fpga và chip_de0nano đã có (BLK-TOPFPGA-001, BLK-CHIPDE0NANO-001); ghi kết quả thật mức SoC: 6 test Verilator PASS, mutation top_fpga 11/11, Quartus toàn SoC 39 670 LE, 111 M9K, Fmax 43,87 MHz ở clk_sys 40 MHz; khối chưa có (SDRAM, MAC + UDP, VGA, SD, SPI0, cầu JTAG → AXI, top_asic) giữ nguyên"
+  - version: "0.11"
+    date: "2026-12-22"
+    author: "Phạm Chí Đạt"
+    change: "Cầu JTAG → AXI có RTL (D109): sysdbg_dtm + dmi_axi (tập con SBA của Debug Spec 0.13.2, chỉ 32 bit) ở master M3, ndmreset tới SYSCTRL, sld_virtual_jtag ở chip_de0nano (D110); console JTAG là bộ đệm vòng trong SRAM; nạp và đọc bằng sw/pc_app/jtag_tool.py"
 ---
 
 **Mục đích:** hợp đồng thiết kế mang tính quy phạm cho kiến trúc, tích hợp, kiểm chứng và physical design của toàn SoC. Tài liệu này chỉ mô tả mức hệ thống; chi tiết từng khối nằm ở SPEC của khối đó và được trỏ tới, không chép lại.
@@ -63,7 +67,7 @@ revisions:
 
 **Mã định danh dùng trong tài liệu:** `FEAT` tính năng · `CFG` cấu hình · `REQ` yêu cầu · `INV` bất biến · `OP` thao tác · `ERR` lỗi · `PPA` hiệu năng/diện tích · `TEST` test · `ASM` giả định · `DEP` phụ thuộc · `TBD` chưa quyết · `REF` tài liệu · `Dxx` quyết định trong `notes/decisions.md`.
 
-**Trạng thái (v0.10, 2026-12-19):** các IP đã có RTL và đã gộp vào `main`: `sha256`, `sha256_cluster`, `uart`, `gpio`, `timer` (có chế độ 64 bit, D91), `sysctrl` (có `rst_cpu_no`, D87), `sysdbg` (bản draft theo D47, cần viết lại theo D80), `axi_xbar`, `axi_mem` (BootROM, SRAM), `axi_apb_bridge`, `obi_axi_bridge`, `ibex_wrapper` (Ibex vendor `small`), `dma` (một kênh `MEM2STREAM`, D94), `intmap`, và hai top: `top_fpga` (lõi SoC) và `chip_de0nano` (PLL 50 → 40 MHz, chân board). **Chưa có RTL:** `top_asic`, `chip_sky130`, SDRAM controller, MAC + UDP, VGA, SD, SPI0, cầu JTAG → AXI (khối `dmi → AXI` và TAP thật của `sysdbg`). Slave S2 (SDRAM) là `axi_null_slave` giữ chỗ; slot APB 3, 4, 5 và master M3 là chỗ giữ. **Kết quả thật mức SoC (mục "Kết quả" của phần kiểm chứng):** 6 test Verilator PASS (TS1…TS6), mutation `top_fpga` 11/11 mutant không tương đương bị bắt, Quartus toàn SoC 39 670 LE, 111 M9K, Fmax 43,87 MHz ở `clk_sys` 40 MHz. **Chưa nạp board thật**; ngắt UART/GPIO, watchdog, SDRAM, công suất chưa kiểm hoặc chưa đo.
+**Trạng thái (v0.11, 2026-12-22):** các IP đã có RTL và đã gộp vào `main`: `sha256`, `sha256_cluster`, `uart`, `gpio`, `timer` (có chế độ 64 bit, D91), `sysctrl` (có `rst_cpu_no`, D87), `sysdbg` (`sysdbg_dtm`, `sysdbg_vjtag_altera`), `dmi_axi` (cầu DMI → AXI, D109), `axi_xbar`, `axi_mem` (BootROM, SRAM), `axi_apb_bridge`, `obi_axi_bridge`, `ibex_wrapper` (Ibex vendor `small`), `dma` (một kênh `MEM2STREAM`, D94), `intmap`, và hai top: `top_fpga` (lõi SoC) và `chip_de0nano` (PLL 50 → 40 MHz, chân board). **Chưa có RTL:** `top_asic`, `chip_sky130`, SDRAM controller, MAC + UDP, VGA, SD, SPI0, TAP 5 chân cho ASIC (hoãn). Slave S2 (SDRAM) là `axi_null_slave` giữ chỗ; slot APB 3, 4, 5 là chỗ giữ. Master M3 là cầu JTAG → AXI (`sysdbg_dtm` + `dmi_axi`), đã kiểm chứng bằng mô phỏng mức SoC (TEST-TJ1, TJ2 của BLK-TOPFPGA-001). **Kết quả thật mức SoC (mục "Kết quả" của phần kiểm chứng):** 6 test Verilator PASS (TS1…TS6), mutation `top_fpga` 11/11 mutant không tương đương bị bắt, Quartus toàn SoC 39 670 LE, 111 M9K, Fmax 43,87 MHz ở `clk_sys` 40 MHz. **Trên board DE0-Nano (2026-12-22):** `soc_40_dev` 21 807 LE, 51 M9K, Fmax 47,1 MHz, selftest nạp qua JTAG `SELFTEST PASS` (`results/board/`); số 39 670 LE ở trên là của EP4CE115 trước D107. Ngắt UART/GPIO, watchdog, SDRAM, công suất chưa kiểm hoặc chưa đo.
 
 **Phạm vi hiện tại (D97):** làm FPGA DE0-Nano trước cho tới khi SoC chạy trên board. Mọi mục chỉ dành cho ASIC (`top_asic`, `chip_sky130`, CFG-ASIC, TAP JTAG 5 chân, REQ-SEC-001, khởi động SPI, macro SRAM, physical design, scan, power intent) giữ trong tài liệu làm định hướng nhưng **hoãn (D97)**, không phải điều kiện hoàn thành của phiên bản FPGA; danh sách đầy đủ ở `notes/asic_deferred.md`. Quy tắc RTL ASIC-friendly (REQ-CFG-002) vẫn bắt buộc.
 
@@ -222,7 +226,7 @@ Tên khối theo tên module. Cột trạng thái: **có** = IP đã gộp vào 
 | `rom`, `sram` | BootROM (khởi tạo từ `.hex`) và SRAM: hai instance của IP `axi_mem` (M9K trên FPGA; ROM `ReadOnly = 1`); macro SRAM của ASIC hoãn (D97) | AXI slave S0, S1 | CLK-SYS | có (`axi_mem`, BLK-AXIMEM-001) |
 | `uart`, `gpio`, `timer`, `sysctrl` | Ngoại vi APB (BLK-UART-001, BLK-GPIO-001, BLK-TIMER-001, BLK-SYSCTRL-001); TIMER có chế độ 64 bit (D91), SYSCTRL có `rst_cpu_no` (D87) | APB, chân, `irq_o`, `wdt_rst_o`, `irq_timer_o`, `rst_sys_no`, `rst_cpu_no` | CLK-SYS; `sysctrl` ở `rst_por_ni` | có |
 | `intmap` | Gom ngắt mức (tối đa 15 nguồn) thành `irq_fast_i[14:0]` của Ibex: trạng thái thô, mặt nạ, ngắt phần mềm `irq_software_i` (D86); IP tự viết, thanh ghi qua reggen | APB slave, ngắt mức vào, `irq_fast_o[14:0]`, `irq_software_o` | CLK-SYS | có (BLK-INTMAP-001) |
-| `jtag_axi_bridge` (`sysdbg`) | Cầu JTAG → AXI master M3: TAP, DTM (`sysdbg_dtm`), khối `dmi → AXI` (D80) | 5 chân JTAG (ASIC) hoặc `sld_virtual_jtag` (FPGA), AXI master | `clk_tck` + CDC sang CLK-SYS | một phần (`sysdbg_dtm`, `sysdbg_vjtag_altera` có; `dmi → AXI` và TAP thật chưa) |
+| `jtag_axi_bridge` (`sysdbg`) | Cầu JTAG → AXI master M3: TAP, DTM (`sysdbg_dtm`), khối `dmi → AXI` (D80) | 5 chân JTAG (ASIC) hoặc `sld_virtual_jtag` (FPGA), AXI master | `clk_tck` + CDC sang CLK-SYS | có trên FPGA (`sysdbg_dtm`, `sysdbg_vjtag_altera`, `dmi_axi`, BLK-DMIAXI-001); TAP 5 chân cho ASIC chưa có |
 | `chip_de0nano`, `chip_sky130` | Pad, PLL (FPGA), đồng bộ nút reset, ánh xạ chân board | Chân board | Mọi miền | `chip_de0nano` có (BLK-CHIPDE0NANO-001); `chip_sky130` chưa (hoãn, D97) |
 | `top_fpga`, `top_asic` | Ghép các khối trên, đặt tham số cấu hình | – | – | `top_fpga` có (BLK-TOPFPGA-001); `top_asic` chưa (hoãn, D97) |
 

@@ -1,0 +1,58 @@
+# Mutation test cho dmi_axi — chạy: make mutate IP=dmi_axi [ID="A1 A2"]
+# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md 7.3). A0 là mutant đối chứng (không đổi gì): PHẢI báo LỌT.
+sim: icarus
+benches:
+  sba:
+    tests: [test_da1_reset_dmactive, test_da2_single_rw, test_da3_readonaddr, test_da4_readondata_autoinc,
+            test_da5_write_autoinc, test_da6_size_align_errors, test_da7_bus_errors, test_da8_busyerror,
+            test_da9_ndmreset_pulse, test_da10_sys_reset_abort, test_da11_random_soak]
+    configs: [id4]
+mutants:
+  - {id: A0, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "đối chứng: không đổi gì, phải LỌT",
+     from: "assign m_wlast_o        = 1'b1;", to: "assign m_wlast_o        = 1'b1;"}
+  - {id: A1, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "ghi không tự tăng địa chỉ",
+     from: "else if (autoinc_q) addr_d = addr_q + 32'd4;", to: "else if (1'b0) addr_d = addr_q + 32'd4;"}
+  - {id: A2, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "đọc tự tăng sai bước (8)",
+     from: "data_d = m_rdata_i;\n            if (autoinc_q) addr_d = addr_q + 32'd4;",
+     to: "data_d = m_rdata_i;\n            if (autoinc_q) addr_d = addr_q + 32'd8;"}
+  - {id: A3, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "đảo mã lỗi DECERR/SLVERR",
+     from: "return (resp == RespDecErr) ? SbErrBadAddr : SbErrOther;", to: "return (resp == RespDecErr) ? SbErrOther : SbErrBadAddr;"}
+  - {id: A4, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "sberror không còn w1c (ghi 0 xóa)",
+     from: "sberror_d    = sberror_d & ~dmi_req_data_i[14:12];", to: "sberror_d    = sberror_d & dmi_req_data_i[14:12];"}
+  - {id: A5, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "ghi sbdata0 khi bận không đặt sbbusyerror",
+     from: "            if (busy) busyerr_d = 1'b1;\n            else if (can_start) begin",
+     to: "            if (busy) busyerr_d = busyerr_q;\n            else if (can_start) begin"}
+  - {id: A6, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "ndmreset thành mức (không tự xóa)",
+     from: "ndmreset_d   = 1'b0;", to: "ndmreset_d   = ndmreset_q;"}
+  - {id: A7, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "không hủy giao dịch khi reset hệ thống",
+     from: "if (!rst_sys_ni && busy) begin", to: "if (1'b0) begin"}
+  - {id: A8, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "sbreadondata không phát đọc",
+     from: "else if (readondata_q && can_start) start_rd = 1'b1;", to: "else if (1'b0) start_rd = 1'b1;"}
+  - {id: A9, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "wstrb sai",
+     from: "assign m_wstrb_o        = 4'hF;", to: "assign m_wstrb_o        = 4'h7;"}
+  - {id: A10, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "lỗi dính không chặn giao dịch mới",
+     from: "assign can_start = dmactive_q && !busy && !busyerr_q && (sberror_q == SbErrNone);",
+     to: "assign can_start = dmactive_q && !busy;"}
+  - {id: A11, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "W phát lặp (w_done không được đặt)",
+     from: "if (w_hs) w_done_d = 1'b1;", to: "if (w_hs) w_done_d = 1'b0;"}
+  - {id: A12, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "không kiểm cỡ truy cập",
+     from: "if (access_q != SbAccess32) sberror_d = SbErrSize;", to: "if (1'b0) sberror_d = SbErrSize;"}
+  - {id: A13, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "không kiểm căn lề",
+     from: "else if (start_align != 2'b00) sberror_d = SbErrAlign;", to: "else if (1'b0) sberror_d = SbErrAlign;"}
+  - {id: A14, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "sbreadonaddr kiểm căn lề theo địa chỉ cũ",
+     from: "start_align = dmi_req_data_i[1:0];", to: "start_align = addr_q[1:0];"}
+  - {id: A15, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "dmactive = 0 không đưa SBA về reset",
+     from: "if (!dmactive_q) begin", to: "if (1'b0) begin"}
+  - {id: A16, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "AW valid không bị chặn khi reset hệ thống",
+     from: "assign m_awvalid_o      = (state_q == StWrite) && !aw_done_q && rst_sys_ni;",
+     to: "assign m_awvalid_o      = (state_q == StWrite) && !aw_done_q;"}
+  - {id: A17, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "bỏ qua lỗi của kênh R",
+     from: "if (m_rresp_i[1]) sberror_d = resp_to_err(m_rresp_i);", to: "if (1'b0) sberror_d = resp_to_err(m_rresp_i);"}
+  - {id: A18, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "dmstatus sai (authenticated = 0)",
+     from: "localparam logic [31:0] DmstatusValue = 32'h0000_0082;", to: "localparam logic [31:0] DmstatusValue = 32'h0000_0002;"}
+  - {id: A19, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "ghi sbaddress0 khi bận vẫn đổi địa chỉ",
+     from: "            if (busy) busyerr_d = 1'b1;\n            else begin\n              addr_d = dmi_req_data_i;",
+     to: "            if (busy) addr_d = dmi_req_data_i;\n            else begin\n              addr_d = dmi_req_data_i;"}
+  - {id: A20, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "đọc sbdata0 khi bận không đặt sbbusyerror",
+     from: "      if (busy) busyerr_d = 1'b1;\n      else if (readondata_q && can_start)",
+     to: "      if (busy) busyerr_d = busyerr_q;\n      else if (readondata_q && can_start)"}

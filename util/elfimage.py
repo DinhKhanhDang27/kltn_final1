@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PT_LOAD = 1
+SHT_SYMTAB = 2
+SHT_STRTAB = 3
 
 
 class ElfError(ValueError):
@@ -67,3 +69,28 @@ def parse_elf(blob: bytes) -> Image:
 
 def load_elf(path: str | Path) -> Image:
     return parse_elf(Path(path).read_bytes())
+
+
+def find_symbol(blob: bytes, name: str) -> int | None:
+    """Giá trị (địa chỉ) của ký hiệu `name` trong bảng .symtab; None nếu không có hoặc ELF đã strip."""
+    if blob[:4] != b"\x7fELF" or blob[4] != 1 or blob[5] != 1:
+        raise ElfError("chỉ hỗ trợ ELF32 little-endian")
+    shoff, = struct.unpack_from("<I", blob, 32)
+    shentsize, shnum = struct.unpack_from("<HH", blob, 46)
+    want = name.encode()
+    for i in range(shnum):
+        _, sh_type, _, _, sh_off, sh_size, sh_link, _, _, sh_entsize = struct.unpack_from(
+            "<IIIIIIIIII", blob, shoff + i * shentsize)
+        if sh_type != SHT_SYMTAB or sh_entsize == 0:
+            continue
+        str_off, = struct.unpack_from("<I", blob, shoff + sh_link * shentsize + 16)
+        for k in range(sh_size // sh_entsize):
+            st_name, st_value = struct.unpack_from("<II", blob, sh_off + k * sh_entsize)
+            end = blob.index(b"\0", str_off + st_name)
+            if blob[str_off + st_name : end] == want:
+                return st_value
+    return None
+
+
+def symbol_address(path: str | Path, name: str) -> int | None:
+    return find_symbol(Path(path).read_bytes(), name)

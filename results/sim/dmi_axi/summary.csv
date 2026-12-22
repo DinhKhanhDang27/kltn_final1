@@ -1,0 +1,21 @@
+time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,seconds,cmd
+2026-12-22T19:06:06,85ddc90-dirty,dmi_axi,sba,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},0,1,FAIL,0.6,util/flow/simflow.py sim dmi_axi --suite smoke
+2026-12-22T19:06:16,85ddc90-dirty,dmi_axi,sba,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},0,3,FAIL,1.4,util/flow/simflow.py sim dmi_axi --suite smoke
+2026-12-22T19:06:39,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},9,2,FAIL,2.9,util/flow/simflow.py sim dmi_axi --suite regress
+2026-12-22T19:06:42,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id1,{IdWidth: 1},9,2,FAIL,2.4,util/flow/simflow.py sim dmi_axi --suite regress
+2026-12-22T19:07:01,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},11,0,PASS,2.8,util/flow/simflow.py sim dmi_axi --suite regress
+2026-12-22T19:07:04,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id1,{IdWidth: 1},11,0,PASS,2.4,util/flow/simflow.py sim dmi_axi --suite regress
+2026-12-22T19:08:36,85ddc90-dirty,dmi_axi,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,17,2,FAIL,,util/flow/simflow.py mutate dmi_axi
+2026-12-22T19:08:52,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},1,0,PASS,1.1,util/flow/simflow.py sim dmi_axi --suite regress --test test_da8_busyerror
+2026-12-22T19:08:53,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id1,{IdWidth: 1},1,0,PASS,0.8,util/flow/simflow.py sim dmi_axi --suite regress --test test_da8_busyerror
+2026-12-22T19:08:56,85ddc90-dirty,dmi_axi,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,1,0,PASS,,util/flow/simflow.py mutate dmi_axi --id A5
+2026-12-22T19:09:08,85ddc90-dirty,dmi_axi,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,2,0,PASS,,util/flow/simflow.py mutate dmi_axi --id A19 --id A20
+2026-12-22T19:09:08,85ddc90-dirty,dmi_axi,sba,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_id0,"{IdWidth: 0, _expect: elab_fail, _expect_msg: IdWidth must be in 1..8}",1,0,PASS,0.6,util/flow/simflow.py sim dmi_axi --suite regress --config bad_id0
+2026-12-22T19:09:15,85ddc90-dirty,dmi_axi,sba,regress,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,id4,{IdWidth: 4},11,0,PASS,22.1,util/flow/simflow.py sim dmi_axi --suite regress --sim verilator --config id4
+2026-12-22T20:49:23,85ddc90-dirty,dmi_axi,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,20,1,FAIL,,util/flow/simflow.py mutate dmi_axi
+2026-12-22T20:55:13,85ddc90-dirty,dmi_axi,sba,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id4,{IdWidth: 4},11,0,PASS,2.7,util/flow/simflow.py sim dmi_axi --suite full
+2026-12-22T20:55:16,85ddc90-dirty,dmi_axi,sba,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),id1,{IdWidth: 1},11,0,PASS,2.2,util/flow/simflow.py sim dmi_axi --suite full
+2026-12-22T20:55:18,85ddc90-dirty,dmi_axi,sba,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_id0,"{IdWidth: 0, _expect: elab_fail, _expect_msg: IdWidth must be in 1..8}",1,0,PASS,0.4,util/flow/simflow.py sim dmi_axi --suite full
+2026-12-22T20:55:19,85ddc90-dirty,dmi_axi,sba,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,id4,{IdWidth: 4},11,0,PASS,2.0,util/flow/simflow.py sim dmi_axi --suite full
+2026-12-22T20:55:21,85ddc90-dirty,dmi_axi,sba,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,id1,{IdWidth: 1},11,0,PASS,20.4,util/flow/simflow.py sim dmi_axi --suite full
+2026-12-22T20:55:41,85ddc90-dirty,dmi_axi,sba,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_id0,"{IdWidth: 0, _expect: elab_fail, _expect_msg: IdWidth must be in 1..8}",1,0,PASS,0.4,util/flow/simflow.py sim dmi_axi --suite full

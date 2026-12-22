@@ -45,7 +45,8 @@ def run(cmd: list[str]) -> tuple[int, str]:
 
 
 def lint_ip(ip: ipgen.Ip, ips: dict, fix: bool) -> bool:
-    files, incs = ipgen.sources(ip.name, ips)
+    # fpga_sim = True: lint cả file chỉ-FPGA (fpga_rtl) cùng mô hình primitive Quartus của chúng (D110)
+    files, incs = ipgen.sources(ip.name, ips, fpga_sim=True)
     own = [ip.dir / f for f in ip.data["rtl"]]
     ok = True
     # 1. Verilator

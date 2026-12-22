@@ -4,36 +4,36 @@
 `shift_i` đúng L chu kỳ (LSB ra trước, bit TDO lấy ở sườn xuống trước sườn lên dịch), phát xung update 1 chu kỳ,
 rồi thêm các chu kỳ Run-Test/Idle. Mọi tín hiệu điều khiển đổi ở sườn xuống của TCK.
 
-Hàm tiện ích mã hóa/giải mã DTMCS và DMI theo bảng trong Debug Spec 6.1.4 và 6.1.5 (viết độc lập với RTL).
+Hàm mã hóa/giải mã DTMCS và DMI lấy từ sw/pc_app/dmi_proto.py (Debug Spec 6.1.4, 6.1.5; viết độc lập với RTL).
 """
+import sys
+from pathlib import Path
+
 import cocotb
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
-IR_BYPASS, IR_IDCODE, IR_DTMCS, IR_DMI = 0x1F, 0x01, 0x10, 0x11
-OP_NOP, OP_READ, OP_WRITE = 0, 1, 2
-ST_OK, ST_FAILED, ST_BUSY = 0, 2, 3
-
-DTMCS_DMIRESET = 1 << 16
-DTMCS_DMIHARDRESET = 1 << 17
-
-
-def dmi_pack(abits, addr, data, op):
-    return (addr << 34) | ((data & 0xFFFFFFFF) << 2) | op
+# Mã hóa DTM/DMI một nguồn với công cụ PC (sw/pc_app/dmi_proto.py, viết độc lập với RTL)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sw" / "pc_app"))
+from dmi_proto import (DTMCS_DMIHARDRESET, DTMCS_DMIRESET, IR_BYPASS, IR_DMI, IR_DTMCS,  # noqa: E402,F401
+                       IR_IDCODE, OP_NOP, OP_READ, OP_WRITE, ST_BUSY, ST_FAILED, ST_OK, dmi_pack, dmi_unpack,
+                       dtmcs_unpack)
 
 
-def dmi_unpack(abits, value):
-    return (value >> 34) & ((1 << abits) - 1), (value >> 2) & 0xFFFFFFFF, value & 3
+class _Pins:
+    """Truy cập tín hiệu quét theo tiền tố: '' = tên cổng của sysdbg_dtm (clk_tck_i, ir_i, ...),
+    'jtag_' = tên cổng của top_fpga (jtag_tck_i, jtag_ir_i, ...)."""
 
-
-def dtmcs_unpack(value):
-    return {"version": value & 0xF, "abits": (value >> 4) & 0x3F, "dmistat": (value >> 10) & 3,
-            "idle": (value >> 12) & 7, "dmireset": (value >> 16) & 1, "dmihardreset": (value >> 17) & 1,
-            "upper": value >> 18, "bit15": (value >> 15) & 1}
+    def __init__(self, dut, prefix):
+        tck = f"{prefix}tck_i" if prefix else "clk_tck_i"
+        for attr, name in (("clk_tck_i", tck), ("ir_i", f"{prefix}ir_i"), ("capture_i", f"{prefix}capture_i"),
+                           ("shift_i", f"{prefix}shift_i"), ("update_i", f"{prefix}update_i"),
+                           ("tdi_i", f"{prefix}tdi_i"), ("tdo_o", f"{prefix}tdo_o")):
+            setattr(self, attr, getattr(dut, name))
 
 
 class ScanPort:
-    def __init__(self, dut, abits, tck_period_ns=80, tck_phase_ns=0):
-        self.dut = dut
+    def __init__(self, dut, abits, tck_period_ns=80, tck_phase_ns=0, prefix=""):
+        self.dut = _Pins(dut, prefix)
         self.abits = abits
         self.period = tck_period_ns
         self.phase = tck_phase_ns

@@ -4,7 +4,7 @@ status: draft
 kind: top
 description: >-
   Top theo board DE0-Nano (D59, D107): PLL clk_sys từ CLOCK_50, đồng bộ reset nguồn từ KEY[0] và PLL locked, ánh xạ UART,
-  GPIO (SW[3:0], KEY[1], LED[6:0]) và boot_sel (SW[0]) vào top_fpga. Chỉ dùng cho FPGA.
+  kênh JTAG ảo (sld_virtual_jtag → cầu JTAG → AXI, D109), GPIO (SW[3:0], KEY[1], LED[6:0]) và boot_sel (SW[0]) vào top_fpga. Chỉ dùng cho FPGA.
 top: chip_de0nano
 depends: [top_fpga]
 rtl:

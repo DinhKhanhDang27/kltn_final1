@@ -15,6 +15,12 @@ benches:
     verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
     configs:
       n4: {RomInit: '"../../../../../build/fw_sim/rom_dev.hex"', NumCores: 1}
+  jtag:
+    toplevel: top_fpga
+    module: test_jtag
+    verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
+    configs:
+      n1: {RomInit: '"../../../../../build/fw_sim/rom_dev.hex"', NumCores: 1}
   demo:
     toplevel: top_fpga
     module: test_top_demo
@@ -28,7 +34,9 @@ suites:
     - {bench: dev, sims: [verilator], configs: [n4], tests: [test_ts1_banner]}
   regress:
     - {bench: dev, sims: [verilator], configs: all, tests: all}
+    - {bench: jtag, sims: [verilator], configs: all, tests: all}
     - {bench: demo, sims: [verilator], configs: all, tests: all}
   full:
     - {bench: dev, sims: [verilator], configs: all, tests: all}
+    - {bench: jtag, sims: [verilator], configs: all, tests: all}
     - {bench: demo, sims: [verilator], configs: all, tests: all}

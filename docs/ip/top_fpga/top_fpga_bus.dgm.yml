@@ -2,7 +2,7 @@
 diagram:
   id: top_fpga_bus
   title: "top_fpga: master, axi_xbar và năm slave AXI4"
-  desc: "Bốn master của axi_xbar: M0 cổng lệnh Ibex, M1 cổng dữ liệu Ibex, M2 kênh đọc của DMA, M3 dự trữ cho cầu JTAG chưa có. Năm slave theo bản đồ địa chỉ: S0 BootROM, S1 SRAM, S2 chỗ giữ SDRAM (axi_null_slave), S3 mạng APB, S4 thanh ghi DMA."
+  desc: "Bốn master của axi_xbar: M0 cổng lệnh Ibex, M1 cổng dữ liệu Ibex, M2 kênh đọc của DMA, M3 cầu JTAG → AXI (sysdbg_dtm + dmi_axi). Năm slave theo bản đồ địa chỉ: S0 BootROM, S1 SRAM, S2 chỗ giữ SDRAM (axi_null_slave), S3 mạng APB, S4 thanh ghi DMA."
   direction: down
   fit: {page: landscape}
 groups:
@@ -21,9 +21,9 @@ nodes:
     group: soc
     ports: [{id: m, side: south, label: "M2"}]
   - id: res
-    label: "M3 dự trữ"
-    sub: ["cầu JTAG chưa có", "nối 0"]
-    class: ext
+    label: "Cầu JTAG → AXI"
+    sub: ["sysdbg_dtm + dmi_axi", "M3, từ cổng jtag_*"]
+    class: logic
     group: soc
     ports: [{id: m, side: south, label: "M3"}]
   - id: xbar
