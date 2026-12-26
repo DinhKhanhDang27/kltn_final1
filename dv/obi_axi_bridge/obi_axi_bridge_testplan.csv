@@ -1,0 +1,23 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Bridge,Single access,"OBI to AXI transfer, stall, reset.","* 16 words
+* 16 byte enables
+* AW and W accepted apart
+* 30 percent ready and valid
+* During read
+* During write","* Address, data, strobe correct
+* LEN 0, SIZE 2, INCR, fixed ID, PROT
+* VALID held until READY
+* One rvalid per gnt
+* No stale rvalid
+* Next access works","1) Write then read.
+2) Stall AXI channels.
+3) Reset in transfer.
+4) Compare with model.","util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_single_seq --ip obi_axi_bridge
+util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_single_corner_seq --ip obi_axi_bridge
+util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_stall_corner_seq --ip obi_axi_bridge
+util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_reset_corner_seq --ip obi_axi_bridge",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+2,Error,Error response,SLVERR and DECERR to err_o.,"* Read and write, both codes
+* Errors mixed with OKAY","* err_o with rvalid only
+* Error does not stick","1) Mark error addresses.
+2) Access both kinds.","util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_error_seq --ip obi_axi_bridge
+util/frun test-testc=obi_axi_bridge_test-seqc=obi_axi_bridge_error_corner_seq --ip obi_axi_bridge",PASS,,Phạm Chí Đạt,2,2,HIGH,,

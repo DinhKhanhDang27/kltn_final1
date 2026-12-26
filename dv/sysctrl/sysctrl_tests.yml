@@ -1,28 +1,15 @@
-# Cấu hình test của sysctrl — chạy: make sim IP=sysctrl [SUITE=smoke|regress|full]
-# Bench `sysctrl`: bộ TEST-SYSCTRL1…SYSCTRL11 (SPEC BLK-SYSCTRL-001 mục Đặc tả kiểm chứng).
-#   SYSCTRL1  test_reset_values_and_id          SYSCTRL2  test_por_hold_and_release
-#   SYSCTRL3  test_wdt_reset, test_ndmreset, test_soft_reset_key (3c, 4)
-#   SYSCTRL5  test_multi_cause                  SYSCTRL6  test_cause_w1c
-#   SYSCTRL7  test_scratch_retention            SYSCTRL8  test_boot_pll_sync
-#   SYSCTRL9  test_source_during_reset, test_source_held_and_por_in_reset
-#   SYSCTRL10 test_glitch_on_sources            SYSCTRL11 test_random_vs_model
-#   SYSCTRL12 test_cpu_hold (D87)
-benches:
-  sysctrl:
-    toplevel: sysctrl
-    module: test_sysctrl
-    configs:
-      n16:  {ResetCycles: 16, SocTarget: 0}      # cấu hình FPGA mặc định (D69)
-      n2:   {ResetCycles: 2,  SocTarget: 1}      # nhỏ nhất, mục tiêu ASIC
-      n255: {ResetCycles: 255, SocTarget: 0}     # lớn nhất (trường reset_cycles 8 bit)
+# Cấu hình test UVM của sysctrl — chạy: make sim IP=sysctrl [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: sysctrl
+default_configs: [n16]
+configs:
+  n16: {ResetCycles: 16, SocTarget: 0}     # cấu hình FPGA (D69)
+  n2: {ResetCycles: 2, SocTarget: 1}
+  n255: {ResetCycles: 255, SocTarget: 0}
+  bad_target: {SocTarget: 2, _expect: elab_fail, _expect_msg: 'SocTarget must be'}
+  bad_n1: {ResetCycles: 1, _expect: elab_fail, _expect_msg: 'ResetCycles must be in 2'}
+  bad_n256: {ResetCycles: 256, _expect: elab_fail, _expect_msg: 'ResetCycles must be in 2'}
 suites:
-  smoke:
-    - {bench: sysctrl, sims: [icarus], configs: [n16],
-       tests: [test_reset_values_and_id, test_wdt_reset, test_soft_reset_key]}
-  regress:
-    - bench: sysctrl
-      sims: [icarus]
-      configs: [n16, n2]
-      tests: all
-  full:
-    - {bench: sysctrl, sims: [icarus, verilator], configs: all, tests: all}
+  smoke: [sysctrl_reg_reset_seq, sysctrl_id_seq, sysctrl_hw_reset_seq]
+  regress: all
+  full: all

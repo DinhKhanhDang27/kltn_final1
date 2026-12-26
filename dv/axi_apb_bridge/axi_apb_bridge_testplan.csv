@@ -1,0 +1,29 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Bridge,Read and write,"AXI to APB transfer, one at a time.","* 16 addresses
+* 16 strobes, W before AW
+* 0 to 12 wait states
+* 12 reads and 12 writes pending
+* 120 random transactions
+* Reset at end","* PADDR, PWDATA, PSTRB, PPROT correct
+* Setup then access
+* ID returned
+* No direction served more than twice in a row
+* Data and response correct
+* Works after reset","1) Write then read each slot.
+2) Send AW and AR together.
+3) Repeat with random delay.
+4) Compare with model.","util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_single_seq --ip axi_apb_bridge
+util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_single_corner_seq --ip axi_apb_bridge
+util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_arbitration_corner_seq --ip axi_apb_bridge
+util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_random_corner_seq --ip axi_apb_bridge",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+2,Error,Error response,PSLVERR and unsupported burst.,"* Read and write error
+* Errors mixed with OKAY
+* 2, 5, 256 beats","* SLVERR, read data 0
+* Error does not stick
+* SLVERR on all beats
+* No APB access","1) Mark error addresses.
+2) Access both kinds.
+3) Send bursts.
+4) Send a single access.","util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_error_seq --ip axi_apb_bridge
+util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_error_corner_seq --ip axi_apb_bridge
+util/frun test-testc=axi_apb_bridge_test-seqc=axi_apb_bridge_burst_corner_seq --ip axi_apb_bridge",PASS,,Phạm Chí Đạt,3,3,HIGH,,

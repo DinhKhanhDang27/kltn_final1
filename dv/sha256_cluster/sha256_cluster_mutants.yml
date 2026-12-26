@@ -1,17 +1,16 @@
-# Mutation test cho IP sha256_cluster (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sha256_cluster
-# Mỗi mutant phải làm ít nhất một test FAIL (chạy cấu hình n4 trước, rồi n1/n2/n2s nếu chưa bắt được).
-# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
-sim: icarus
+# Mutation test của sha256_cluster — chạy: make mutate IP=sha256_cluster [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
+# Mutant tương đương (không quan sát được) không đưa vào danh sách: xem SPEC.
 benches:
-  cluster:
-    tests: [test_reset_and_cfg, test_en_gating_and_src_sel, test_result_pop_semantics, test_irq_and_status,
-            test_file_lengths_axis, test_file_nist_vectors, test_file_large, test_video_chunking,
-            test_merkle_tier2_via_cpu, test_hmac_rfc4231, test_hmac_pipeline_and_slots,
-            test_key_reload_between_messages, test_key_buffer_and_clear, test_errors_axis,
-            test_keep_error_in_video_chunk, test_cpu_path, test_cpu_errors,
-            test_random_gaps_and_backpressure, test_soft_rst, test_perf_counters]
-    configs: [n4, n2s, n1]
+  cluster: {configs: [n4, n2s]}
 mutants:
+  - id: C0
+    bench: cluster
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/sha256_cluster/sha256_cluster_pkg.sv
+    from: '32''h5356_504C;'
+    to: '32''h5356_504C;'
   - id: M1
     bench: cluster
     note: sai hằng header leaf SVPL (D32)

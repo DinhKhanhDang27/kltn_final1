@@ -16,3 +16,5 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T16:39:34,24abe66-dirty,ibex_wrapper,-,mutation,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,0,PASS,,util/flow/simflow.py mutate ibex_wrapper --id W11
 2026-12-15T16:39:36,24abe66-dirty,ibex_wrapper,-,mutation,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,1,0,PASS,,util/flow/simflow.py mutate ibex_wrapper --id W12
 2026-12-19T09:53:47,96d02b4-dirty,ibex_wrapper,-,mutation,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,-,-,12,0,PASS,,util/flow/simflow.py mutate ibex_wrapper
+2026-12-26T00:11:02,e8276ea-dirty,ibex_wrapper,uvm,full,xsim,Vivado Simulator v2023.2,default,{},14,0,PASS,267.5,util/flow/simflow.py sim ibex_wrapper --suite full
+2026-12-26T00:56:46,e8276ea-dirty,ibex_wrapper,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate ibex_wrapper --id C0 --id W1 --id W7 --id W12

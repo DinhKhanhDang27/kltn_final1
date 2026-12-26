@@ -1,0 +1,67 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, access rules.","* All 8 registers
+* Patterns, walking 1, walking 0
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Release reset, read all registers.
+2) Write each pattern.
+3) Read back and compare.
+4) Send illegal accesses.
+5) Check PSLVERR and register value.
+6) Run back-to-back access.","util/frun test-testc=uart_test-seqc=uart_reg_reset_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_reg_rw_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_reg_access_corner_seq --ip uart",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Transmit,TX frames,8N1 transmit and gating.,"* 0x00, 0xFF, 0x55, 0xA6
+* tx_en off mid-frame
+* txrst mid-frame","* Byte, stop, edge grid correct
+* Spacing 160 ticks
+* Current frame completes","1) Write WDATA.
+2) Decode uart_tx.
+3) Toggle tx_en and txrst.","util/frun test-testc=uart_test-seqc=uart_tx_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_tx_corner_seq --ip uart",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+3,Receive,RX frames,8N1 receive and errors.,"* All 256 bytes
+* Baud -2%, +2%
+* Narrow pulse, bad stop, break","* Bytes in order
+* One frame error per break
+* Next frame received","1) Send serial frames.
+2) Read RDATA.
+3) Inject errors.","util/frun test-testc=uart_test-seqc=uart_rx_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_rx_corner_seq --ip uart",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,Baud,NCO sweep,Baud from NCO.,"* NCO 2416, 5000, 0x4000, 0xA5A5, 0xFFFF",* TX and RX correct at each rate,"1) Set NCO.
+2) Send both directions.","util/frun test-testc=uart_test-seqc=uart_baud_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_baud_corner_seq --ip uart",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+5,System,Loopback,Internal loopback.,"* 12 random bytes
+* RX pin active in loopback
+* Loopback off
+* 60 bytes each way
+* Reset mid-frame","* RX equals TX
+* RX pin ignored
+* No lost byte
+* TX idle after reset","1) Enable loopback.
+2) Send and read back.
+3) Send both directions.
+4) Reset mid-frame.","util/frun test-testc=uart_test-seqc=uart_loopback_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_loopback_corner_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_random_corner_seq --ip uart",PASS,,Phạm Chí Đạt,3,3,MEDIUM,,
+6,FIFO,Level and overflow,16-byte TX and RX FIFO.,"* Level 0..16
+* 17th byte
+* Separate reset, empty read","* Level and flags correct
+* New byte dropped, rx_overflow set","1) Fill both FIFOs.
+2) Overflow.
+3) Reset each FIFO.","util/frun test-testc=uart_test-seqc=uart_fifo_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_fifo_corner_seq --ip uart",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+7,Interrupt,Interrupts,"Watermark, level and pulse events.","* Threshold 0, 1, 4, 5, 16, 17, 31
+* Each source masked
+* W1C on level and pulse events","* TX: level < txilvl
+* RX: level >= rxilvl
+* Level event stays while true
+* Pulse event clears","1) Hold 4 bytes in each FIFO.
+2) Sweep thresholds.
+3) Raise events.
+4) Clear and check irq.","util/frun test-testc=uart_test-seqc=uart_irq_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_watermark_corner_seq --ip uart
+util/frun test-testc=uart_test-seqc=uart_irq_corner_seq --ip uart",PASS,,Phạm Chí Đạt,3,3,HIGH,,

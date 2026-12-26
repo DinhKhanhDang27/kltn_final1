@@ -1,18 +1,12 @@
-# Cấu hình test của ibex_wrapper — chạy: make sim IP=ibex_wrapper [SUITE=smoke|regress|full] [TEST="..."]
-# Ibex vendor dùng cú pháp SystemVerilog mà Icarus không hỗ trợ: chỉ chạy Verilator, build không dùng -Wall (mã vendor, D84).
-# ibex_wrapper_tb.sv là wrapper chỉ dùng cho test (cổng AXI theo tiền tố m0_axi_*, m1_axi_*).
-benches:
-  ibex:
-    toplevel: ibex_wrapper_tb
-    module: test_ibex_wrapper
-    extra_rtl: [ibex_wrapper_tb.sv]
-    verilator_args: ["-Wno-fatal", "-Wno-lint", "-Wno-style", "-Wno-UNOPTFLAT", "-Wno-PINCONNECTEMPTY"]
-    configs:
-      default: {}
+# Cấu hình test UVM của ibex_wrapper — chạy: make sim IP=ibex_wrapper [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: ibex_wrapper
+# xsim sinh sai tên C cho export DPI-C nằm trong generate của ibex_if_stage; đoạn này được bọc bởi SYNTHESIS
+defines: [SYNTHESIS]
+default_configs: [default]
+configs:
+  default: {}
 suites:
-  smoke:
-    - {bench: ibex, sims: [verilator], configs: [default], tests: [test_ib1_alu_ls_mul]}
-  regress:
-    - {bench: ibex, sims: [verilator], configs: all, tests: all}
-  full:
-    - {bench: ibex, sims: [verilator], configs: all, tests: all}
+  smoke: [ibex_wrapper_exec_seq]
+  regress: all
+  full: all

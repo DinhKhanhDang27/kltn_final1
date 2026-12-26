@@ -1,23 +1,12 @@
-# Cấu hình test của dmi_axi — chạy: make sim IP=dmi_axi [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
-# dmi_axi_tb.sv là wrapper chỉ dùng cho test (cổng DMI rời, AXI theo tiền tố m_axi_*, inject_resp ép mã lỗi).
-# Nhóm test (SPEC BLK-DMIAXI-001 mục Đặc tả kiểm chứng):
-#   DA1 test_da1_reset_dmactive     DA2 test_da2_single_rw          DA3 test_da3_readonaddr
-#   DA4 test_da4_readondata_autoinc DA5 test_da5_write_autoinc      DA6 test_da6_size_align_errors
-#   DA7 test_da7_bus_errors         DA8 test_da8_busyerror          DA9 test_da9_ndmreset_pulse
-#   DA10 test_da10_sys_reset_abort  DA11 test_da11_random_soak
-benches:
-  sba:
-    toplevel: dmi_axi_tb
-    module: test_dmi_axi
-    extra_rtl: [dmi_axi_tb.sv]
-    configs:
-      id4: {IdWidth: 4}   # cấu hình thật trong top_fpga (crossbar IdWidth = 4)
-      id1: {IdWidth: 1}   # biên dưới của dải hợp lệ
-      bad_id0: {IdWidth: 0, _expect: elab_fail, _expect_msg: "IdWidth must be in 1..8"}   # REQ-CFG-001
+# Cấu hình test UVM của dmi_axi — chạy: make sim IP=dmi_axi [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: dmi_axi
+default_configs: [id4]
+configs:
+  id4: {IdWidth: 4}
+  id1: {IdWidth: 1}
+  bad_id0: {IdWidth: 0, _expect: elab_fail, _expect_msg: 'IdWidth must be in 1\.\.8'}
 suites:
-  smoke:
-    - {bench: sba, sims: [icarus], configs: [id4], tests: [test_da1_reset_dmactive, test_da2_single_rw, test_da7_bus_errors]}
-  regress:
-    - {bench: sba, sims: [icarus], configs: all, tests: all}
-  full:
-    - {bench: sba, sims: [icarus, verilator], configs: all, tests: all}
+  smoke: [dmi_axi_reg_seq, dmi_axi_sba_seq]
+  regress: all
+  full: all

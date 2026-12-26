@@ -1,0 +1,76 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, access rules.","* All 15 registers
+* Patterns, walking 1, walking 0
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Release reset, read all registers.
+2) Write each pattern.
+3) Read back and compare.
+4) Send illegal accesses.
+5) Check PSLVERR and register value.
+6) Run back-to-back access.","util/frun test-testc=timer_test-seqc=timer_reg_reset_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_reg_rw_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_reg_access_corner_seq --ip timer",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Timer,One-shot,Single match interrupt.,"* CMP 0, 1, 2, 10, 1000, 65600
+* Both channels
+* CMP lowered below COUNT
+* 2000 random accesses
+* 8 resets","* Interrupt after CMP ticks
+* done set, COUNT holds
+* Outputs and reads equal model every cycle","1) Program CMP and enable.
+2) Measure clocks to irq.
+3) Disable and restart.
+4) Random traffic.
+5) Reset and repeat.","util/frun test-testc=timer_test-seqc=timer_oneshot_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_oneshot_corner_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_random_corner_seq --ip timer",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+3,,Periodic,Repeating interrupt.,"* CMP 0, 20, 33, 500
+* Two periods in parallel","* Period = CMP clocks
+* Set wins over clear
+* Channels independent","1) Enable periodic mode.
+2) Measure interrupt distance.
+3) Run both channels.","util/frun test-testc=timer_test-seqc=timer_periodic_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_periodic_corner_seq --ip timer",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,,Prescaler,Tick every div + 1 clocks.,"* div 0, 1, 4, 99, 65535
+* div change while running","* Exact COUNT increment
+* Change effective at once","1) Read COUNT 50 ticks apart.
+2) Lower div.","util/frun test-testc=timer_test-seqc=timer_prescale_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_prescale_corner_seq --ip timer",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+5,,64-bit mode,Chained counter with level irq.,"* CMP64 below and above 2^32
+* Carry and wrap
+* mode64 off while running","* irq_timer = COUNT64 >= CMP64
+* 32-bit channels disabled","1) Enable mode64.
+2) Wait for level.
+3) Cross the 32-bit boundary.","util/frun test-testc=timer_test-seqc=timer_mode64_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_mode64_corner_seq --ip timer",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+6,Watchdog,Bark and bite,"Bark, bite, pet.","* BARK/BITE 100/250, 1/2
+* BARK = 0, = BITE, > BITE
+* 16 pet times around BITE
+* Wrong magic
+* 260 bad pets","* Exact bark and bite time
+* cfg_err stops counter
+* wdt_rst held until reset
+* Pet wins at same edge
+* BADPET saturates at 255","1) Enable watchdog.
+2) Pet, then stop petting.
+3) Check bark then bite.
+4) Sweep pet time.
+5) Write wrong magic.","util/frun test-testc=timer_test-seqc=timer_wdt_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_wdt_corner_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_pet_corner_seq --ip timer",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+7,,Lock and pause,"Enable lock, debug pause.","* Lock active and inactive
+* Pause 300 clocks","* Locked watchdog stays on
+* Counter frozen in pause","1) Lock and write en = 0.
+2) Pause, pet, resume.","util/frun test-testc=timer_test-seqc=timer_wdt_lock_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_wdt_lock_corner_seq --ip timer",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+8,Interrupt,Mask and W1C,Interrupt state and enable.,"* Mask per bit
+* Write 0
+* Clear at event edge","* irq_o = STATE & ENABLE
+* Set wins over clear","1) Raise both flags.
+2) Clear one.
+3) Sweep clear around event.","util/frun test-testc=timer_test-seqc=timer_irq_seq --ip timer
+util/frun test-testc=timer_test-seqc=timer_irq_corner_seq --ip timer",PASS,,Phạm Chí Đạt,2,2,HIGH,,

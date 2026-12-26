@@ -1,13 +1,15 @@
-# Mutation test cho axi_xbar — chạy: make mutate IP=axi_xbar [ID="X1 X2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của axi_xbar — chạy: make mutate IP=axi_xbar [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  xbar:
-    tests: [test_xb1_decode_decerr, test_xb2_single_all_pairs, test_xb3_burst, test_xb4_round_robin_fair,
-            test_xb5_outstanding_order, test_xb6_backpressure, test_xb7_concurrent_writes,
-            test_xb8_random_scoreboard, test_xb9_reset_midflight]
-    configs: [soc, odd]
+  xbar: {configs: [soc, odd]}
 mutants:
+  - id: C0
+    bench: xbar
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/axi_xbar/axi_xbar_demux.sv
+    from: '((cnt_w_q == ''0) || (aw_sel == cur_w_q));'
+    to: '((cnt_w_q == ''0) || (aw_sel == cur_w_q));'
   - {id: X1, bench: xbar, file: rtl/axi_xbar/axi_xbar_demux.sv, note: "bỏ quy tắc một slave mỗi hướng (ghi)",
      from: "((cnt_w_q == '0) || (aw_sel == cur_w_q));", to: "1'b1;"}
   - {id: X2, bench: xbar, file: rtl/axi_xbar/axi_xbar_demux.sv, note: "bỏ quy tắc một slave mỗi hướng (đọc)",

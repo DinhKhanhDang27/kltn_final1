@@ -1,16 +1,17 @@
-# Mutation test cho IP gpio (CLAUDE.md quy tắc 6) — chạy: make mutate IP=gpio
-# Mỗi mutant phải làm ít nhất một test FAIL (cấu hình n32 trước, rồi small nếu chưa bắt được).
-# Không còn mutant tương đương trong danh sách. Thứ tự ưu tiên DATA_OUT > SET > CLR > TGL không quan sát được
-# qua APB (hai xung qe không bao giờ trùng cycle), nên không có mutant cho nó: xem SPEC, REQ-FUNC-003.
-sim: icarus
+# Mutation test của gpio — chạy: make mutate IP=gpio [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
+# Thứ tự ưu tiên DATA_OUT > SET > CLR > TGL không quan sát được qua APB (hai xung qe không bao giờ trùng cycle), nên không có
+# mutant cho nó: xem SPEC, REQ-FUNC-003.
 benches:
-  gpio:
-    tests: [test_reset_and_cfg, test_reset_clears_state, test_output_ops_directed, test_output_ops_random,
-            test_input_sync_latency, test_edges_and_irq, test_irq_level_semantics, test_filter_threshold,
-            test_filter_latency_and_large_n, test_filter_glitch_train, test_filter_per_bit_and_enable,
-            test_w1c_race, test_random_vs_model, test_random_back_to_back_apb]
-    configs: [n32, small]
+  gpio: {configs: [n32]}
 mutants:
+  - id: C0
+    bench: gpio
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/gpio/gpio.sv
+    from: 'assign rise = in_val & ~in_val_q;'
+    to: 'assign rise = in_val & ~in_val_q;'
   - id: M1
     bench: gpio
     note: sườn lên và sườn xuống bị đổi chỗ

@@ -1,12 +1,15 @@
-# Mutation test cho IP uart (CLAUDE.md quy tắc 6) — chạy: make mutate IP=uart
-# Mỗi mutant phải làm ít nhất một test FAIL (dừng ở test FAIL đầu tiên, D48). Test sắp theo thời gian chạy tăng dần.
-# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
-sim: icarus
+# Mutation test của uart — chạy: make mutate IP=uart [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  uart:
-    tests: [test_reset_values, test_reg_access, test_tx_status_flags, test_tx_en_gating, test_tx_fifo_full_and_reset, test_rx_glitch, test_rx_frame_err, test_rx_en_gating, test_rx_overflow, test_watermarks, test_fifo_reset_and_empty_read, test_irq_sources, test_rx_basic, test_tx_frames_115200, test_loopback, test_rx_baud_tolerance, test_rx_bauds, test_tx_bauds, test_random_duplex]
-    configs: [default]
+  uart: {configs: [default]}
 mutants:
+  - id: C0
+    bench: uart
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/uart/uart_tx.sv
+    from: "          cnt_d         = 4'd0;\n          line_d        = 1'b0;"
+    to: "          cnt_d         = 4'd0;\n          line_d        = 1'b0;"
   - id: M1
     bench: uart
     note: 'bộ phát: khung đầu không phát start bit'

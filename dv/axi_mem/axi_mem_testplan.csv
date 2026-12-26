@@ -1,0 +1,48 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Access,Single access,One-beat read and write.,"* 16 words, 16 strobes, IDs
+* First, last, first illegal word
+* Misaligned address
+* Reset idle
+* Reset during read","* Readback equals model
+* DECERR outside memory
+* ID returned
+* Content kept
+* Next access works","1) Write then read.
+2) Sweep strobe and ID.
+3) Access memory edges.
+4) Write data.
+5) Reset.
+6) Read back.","util/frun test-testc=axi_mem_test-seqc=axi_mem_single_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_single_corner_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_reset_corner_seq --ip axi_mem",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,,INCR burst,"INCR burst, stall, unsupported types.","* 2, 4, 16, 64, 256 beats
+* Burst past end
+* Random strobe
+* Each type, read and write
+* 20 to 90 percent rates
+* 150 random transactions","* All beats correct
+* RLAST on last beat
+* DECERR only outside
+* SLVERR, memory unchanged
+* Next access works
+* No lost beat
+* Stable payload
+* Data and response equal model","1) Write and read bursts.
+2) Stall B and R channels.
+3) Send unsupported types.
+4) Compare with model.","util/frun test-testc=axi_mem_test-seqc=axi_mem_burst_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_burst_corner_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_unsupported_corner_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_stall_corner_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_random_corner_seq --ip axi_mem",PASS,,Phạm Chí Đạt,5,5,HIGH,,
+3,Performance,Throughput,"Beat rate, parallel read and write.","* 64-beat read
+* 256-beat read with write","* First beat after 2 clocks
+* One beat per clock
+* Channels independent","1) Time a read burst.
+2) Run read and write together.","util/frun test-testc=axi_mem_test-seqc=axi_mem_perf_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_parallel_corner_seq --ip axi_mem",PASS,,Phạm Chí Đạt,2,2,MEDIUM,,
+4,Memory,Init file and ROM,"Preloaded content, ROM write protection.","* 256 words, ROM and RAM","* Content equals file
+* ROM write gives SLVERR","1) Read all.
+2) Write.
+3) Reset and read again.","util/frun test-testc=axi_mem_test-seqc=axi_mem_init_seq --ip axi_mem
+util/frun test-testc=axi_mem_test-seqc=axi_mem_init_corner_seq --ip axi_mem",PASS,,Phạm Chí Đạt,2,2,HIGH,,

@@ -1,26 +1,15 @@
-# Mutation test cho IP timer (CLAUDE.md quy tắc 6) — chạy: make mutate IP=timer
-# Mỗi mutant phải làm ít nhất một test FAIL. Mutant tương đương không đưa vào danh sách.
-sim: icarus
+# Mutation test của timer — chạy: make mutate IP=timer [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  timer:
-    tests:
-    - test_reset_and_regs
-    - test_oneshot
-    - test_periodic
-    - test_irq
-    - test_wdt_bark_bite
-    - test_wdt_cfg
-    - test_wdt_pet
-    - test_wdt_race
-    - test_wdt_lock
-    - test_wdt_pause
-    - test_mode64
-    - test_random
-    - test_cmp_corner
-    - test_prescale
-    configs:
-    - default
+  timer: {configs: [default]}
 mutants:
+- id: C0
+  bench: timer
+  note: đối chứng, không đổi gì, phải LỌT
+  file: rtl/timer/timer.sv
+  from: 'assign tick = (pre_q >= reg2hw.prescale_div);'
+  to: 'assign tick = (pre_q >= reg2hw.prescale_div);'
 - id: M1
   bench: timer
   note: 'bộ chia: so sánh >= thành == (hạ PRESCALE khi đang đếm không còn có hiệu lực)'

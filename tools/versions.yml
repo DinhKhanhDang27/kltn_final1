@@ -5,6 +5,7 @@
 tools:
   verilator:     {expect: "Verilator 5.054",          cmd: "verilator --version",              src: "conda-forge (env soc)"}
   iverilog:      {expect: "version 13.0",             cmd: "iverilog -V",                      src: "conda-forge (env soc)"}
+  xsim:          {expect: "2023.2",                   cmd: "xsim --version",                   src: "~/Applications/xilinx/Vivado/2023.2 (UVM 1.2 dựng sẵn), chạy dv/<ip>/verif/uvm (D115)"}
   python:        {expect: "Python 3.12",              cmd: "python3 --version",                src: "conda-forge (env soc)"}
   cocotb:        {expect: "2.1.0",                    cmd: "python3 -c 'import cocotb;print(cocotb.__version__)'", src: "pip (env soc)"}
   pyyaml:        {expect: "6.0",                      cmd: "python3 -c 'import yaml;print(yaml.__version__)'",     src: "env soc"}

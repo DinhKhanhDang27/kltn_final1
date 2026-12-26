@@ -1,0 +1,40 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Routing,Address decode,"Every master to every slave, DECERR.","* M x S pairs
+* First and last word of each region
+* Unmapped addresses, all masters","* Readback equals written data
+* ID and master index correct
+* Access reaches one slave only
+* DECERR with all beats, data 0","1) Write and read each pair.
+2) Access region edges.
+3) Access unmapped address.","util/frun test-testc=axi_xbar_test-seqc=axi_xbar_single_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_decode_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_decode_corner_seq --ip axi_xbar",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Burst,INCR burst,Burst through crossbar.,"* 4, 16, 256 beats
+* Misaligned start
+* BurstEn = 0
+* 25 accesses per master
+* 10 percent unmapped
+* All masters pending","* Data intact
+* SLVERR when BurstEn = 0
+* Data and response correct
+* All pairs work after reset","1) Write and read bursts.
+2) Mix random traffic.
+3) Reset in mid burst.
+4) Compare with model.","util/frun test-testc=axi_xbar_test-seqc=axi_xbar_burst_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_burst_corner_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_random_corner_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_reset_corner_seq --ip axi_xbar",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+3,Concurrency,Parallel masters,"Concurrent masters, fairness, outstanding.","* All masters to same slave
+* All masters to own slave
+* All masters flood slave 0
+* 24 writes, 24 reads over slaves
+* Slow slaves","* Data of masters not mixed
+* At most 2 grants per window of M
+* One target at a time
+* Count <= MaxOutstanding","1) Give each master its own slave.
+2) Send all masters to one slave.
+3) Fill outstanding slots.
+4) Check order and grant share.","util/frun test-testc=axi_xbar_test-seqc=axi_xbar_parallel_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_parallel_corner_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_fair_corner_seq --ip axi_xbar
+util/frun test-testc=axi_xbar_test-seqc=axi_xbar_outstanding_corner_seq --ip axi_xbar",PASS,,Phạm Chí Đạt,4,4,HIGH,,

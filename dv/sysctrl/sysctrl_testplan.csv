@@ -1,0 +1,61 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, ID, access rules.","* All 10 registers
+* Patterns, walking 1, walking 0
+* Each ID register
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* Values match parameters
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Read all after reset.
+2) Write patterns and read back.
+3) Send illegal accesses.
+4) Compare with register table.","util/frun test-testc=sysctrl_test-seqc=sysctrl_reg_reset_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_reg_rw_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_id_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_reg_access_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+2,Boot,Boot pins,pll_locked and boot_sel sync.,"* 4 pin values
+* 400 random cycles",* Value after 2 FF,"1) Drive pins.
+2) Read status registers.","util/frun test-testc=sysctrl_test-seqc=sysctrl_boot_pins_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_boot_pins_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+3,Reset,Hardware sources,Watchdog and debug reset.,"* 1-clock pulse, 7-clock hold
+* Second source at each offset
+* Glitch between edges","* Low time = ResetCycles + 2
+* Overlap extends reset
+* Glitch ignored","1) Pulse a source.
+2) Measure rst_sys_n low time.
+3) Read cause.","util/frun test-testc=sysctrl_test-seqc=sysctrl_hw_reset_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_hw_reset_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,,Software reset,Reset request by register.,"* Key 0xA5
+* 8 one-bit wrong keys
+* Partial PSTRB
+* 6000 random cycles
+* 4 power-on resets","* One reset per valid key
+* Wrong key ignored
+* Outputs and reads equal model every cycle","1) Write key.
+2) Measure low time.
+3) Write wrong keys.
+4) Random traffic.
+5) Reset and repeat.","util/frun test-testc=sysctrl_test-seqc=sysctrl_soft_reset_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_soft_reset_corner_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_random_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+5,,Cause and scratch,"Reset cause, data kept over reset.","* wdt, dm, sw, por resets
+* Two sources at once
+* Clear while source active
+* Power-on reset","* Kept by system reset
+* Cleared by power-on
+* Correct bits set
+* Source wins over clear","1) Write scratch.
+2) Reset by each source.
+3) Raise sources together.
+4) Clear bits.
+5) Power-on reset.","util/frun test-testc=sysctrl_test-seqc=sysctrl_scratch_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_cause_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,2,2,MEDIUM,,
+6,CPU,CPU hold,Hold CPU in reset.,"* Hold on, off
+* Release during system reset
+* Power-on reset",* rst_cpu = rst_sys & ~hold,"1) Set hold.
+2) Reset system.
+3) Release hold.","util/frun test-testc=sysctrl_test-seqc=sysctrl_cpu_hold_seq --ip sysctrl
+util/frun test-testc=sysctrl_test-seqc=sysctrl_cpu_hold_corner_seq --ip sysctrl",PASS,,Phạm Chí Đạt,2,2,HIGH,,

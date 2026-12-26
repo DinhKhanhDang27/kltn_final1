@@ -65,3 +65,10 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-19T08:25:58,96d02b4-dirty,axi_mem,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,2,0,PASS,,util/flow/simflow.py mutate axi_mem --id M20 --id M25
 2026-12-19T11:04:32,96d02b4-dirty,axi_mem,ram,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),w1024id6,"{DepthWords: 1024, IdWidth: 6, ReadOnly: 0}",2,0,PASS,1.9,util/flow/simflow.py sim axi_mem --suite smoke
 2026-12-19T11:04:34,96d02b4-dirty,axi_mem,rom,smoke,icarus,Icarus Verilog version 13.0 (stable) (v13_0),rom256,"{DepthWords: 256, IdWidth: 6, InitFile: '""../../../../../dv/axi_mem/init.hex""', ReadOnly: 1}",1,0,PASS,0.9,util/flow/simflow.py sim axi_mem --suite smoke
+2026-12-26T01:29:47,e8276ea-dirty,axi_mem,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate axi_mem --id C0 --id M1 --id M13 --id M25
+2026-12-26T01:30:50,e8276ea-dirty,axi_mem,uvm,full,xsim,Vivado Simulator v2023.2,w1024id6,"{DepthWords: 1024, IdWidth: 6}",10,0,PASS,232.1,util/flow/simflow.py sim axi_mem --suite full
+2026-12-26T01:30:50,e8276ea-dirty,axi_mem,uvm,full,xsim,Vivado Simulator v2023.2,w1000id1,"{DepthWords: 1000, IdWidth: 1}",10,0,PASS,294.7,util/flow/simflow.py sim axi_mem --suite full
+2026-12-26T01:30:50,e8276ea-dirty,axi_mem,uvm,full,xsim,Vivado Simulator v2023.2,w2048id4,"{DepthWords: 2048, IdWidth: 4}",10,0,PASS,271.8,util/flow/simflow.py sim axi_mem --suite full
+2026-12-26T01:30:50,e8276ea-dirty,axi_mem,uvm,full,xsim,Vivado Simulator v2023.2,rom256,"{DepthWords: 256, IdWidth: 6, ReadOnly: 1, UseInit: 1}",12,0,PASS,310.0,util/flow/simflow.py sim axi_mem --suite full
+2026-12-26T01:30:50,e8276ea-dirty,axi_mem,uvm,full,xsim,Vivado Simulator v2023.2,ini256,"{DepthWords: 256, IdWidth: 4, UseInit: 1}",12,0,PASS,336.6,util/flow/simflow.py sim axi_mem --suite full
+2026-12-26T02:52:45,e8276ea-dirty,axi_mem,-,mutation,xsim,Vivado Simulator v2023.2,-,-,2,0,PASS,,util/flow/simflow.py mutate axi_mem --id C1 --id M25

@@ -20,3 +20,6 @@ NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -
 # Verible (tools/versions.yml): lint và định dạng
 VB=$(ls -d "$HOME"/tools/verible-*/bin 2>/dev/null | head -1)
 [ -n "$VB" ] && export PATH=$PATH:$VB
+# Vivado 2023.2 (xsim + UVM 1.2 cho dv/<ip>, D115) — cuối PATH để không đè tool khác
+VIVADO_BIN=$HOME/Applications/xilinx/Vivado/2023.2/bin
+[ -d "$VIVADO_BIN" ] && export PATH=$PATH:$VIVADO_BIN

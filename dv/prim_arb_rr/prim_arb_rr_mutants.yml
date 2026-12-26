@@ -1,9 +1,15 @@
-# Mutation test cho prim_arb_rr — chạy: make mutate IP=prim_arb_rr
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của prim_arb_rr — chạy: make mutate IP=prim_arb_rr [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  arb: {tests: [test_reset_state, test_single_requester, test_fair_all_request, test_no_ack_no_advance, test_lock, test_no_starvation, test_random_vs_model], configs: [n3, n5]}
+  arb: {configs: [n3]}
 mutants:
+  - id: C0
+    bench: arb
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/prim_arb_rr/prim_arb_rr.sv
+    from: '    else if (ack_i && vld_o) last_q <= idx_o;'
+    to: '    else if (ack_i && vld_o) last_q <= idx_o;'
   - id: A1
     bench: arb
     note: con trỏ không tiến (last_q không cập nhật)

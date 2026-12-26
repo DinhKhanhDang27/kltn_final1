@@ -20,3 +20,8 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-14T15:06:55,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d16,"{Depth: 16, Width: 32}",5,0,PASS,10.4,util/flow/simflow.py sim prim_fifo_sync --suite full
 2026-12-14T15:07:05,24ee146-dirty,prim_fifo_sync,fifo,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,w32d1024,"{Depth: 1024, Width: 32}",5,0,PASS,10.8,util/flow/simflow.py sim prim_fifo_sync --suite full
 2026-12-14T15:07:22,24ee146-dirty,prim_fifo_sync,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,12,0,PASS,,util/flow/simflow.py mutate prim_fifo_sync
+2026-12-26T00:22:52,e8276ea-dirty,prim_fifo_sync,uvm,full,xsim,Vivado Simulator v2023.2,w32d16,"{Depth: 16, Width: 32}",9,0,PASS,163.5,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-26T00:22:52,e8276ea-dirty,prim_fifo_sync,uvm,full,xsim,Vivado Simulator v2023.2,w8d2,"{Depth: 2, Width: 8}",9,0,PASS,190.3,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-26T00:22:52,e8276ea-dirty,prim_fifo_sync,uvm,full,xsim,Vivado Simulator v2023.2,w32d1024,"{Depth: 1024, Width: 32}",9,0,PASS,169.6,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-26T00:22:52,e8276ea-dirty,prim_fifo_sync,uvm,full,xsim,Vivado Simulator v2023.2,bad_d12,"{Depth: 12, _expect: elab_fail, _expect_msg: Depth must be a power of 2}",1,0,PASS,13.0,util/flow/simflow.py sim prim_fifo_sync --suite full
+2026-12-26T02:24:46,e8276ea-dirty,prim_fifo_sync,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate prim_fifo_sync --id C0 --id P1 --id P7 --id P12

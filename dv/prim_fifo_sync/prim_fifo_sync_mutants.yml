@@ -1,9 +1,15 @@
-# Mutation test cho prim_fifo_sync — chạy: make mutate IP=prim_fifo_sync
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của prim_fifo_sync — chạy: make mutate IP=prim_fifo_sync [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  fifo: {tests: [test_reset_state, test_fill_drain_full, test_random_vs_model, test_clear, test_full_rate], configs: [w32d16, w8d2]}
+  fifo: {configs: [w32d16, w8d2]}
 mutants:
+  - id: C0
+    bench: fifo
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/prim_fifo_sync/prim_fifo_sync.sv
+    from: '  assign wready_o = (depth_o != (PtrWidth + 1)''(Depth));'
+    to: '  assign wready_o = (depth_o != (PtrWidth + 1)''(Depth));'
   - id: P1
     bench: fifo
     note: wready_o không xét đầy (ghi đè phần tử chưa đọc)

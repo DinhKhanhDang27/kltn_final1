@@ -1,0 +1,32 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Basic Operation,Reset,FIFO empty after reset.,"* Reset at start
+* Reset with data inside","* depth 0, rvalid 0, wready 1
+* Works right after reset","1) Release reset.
+2) Check flags.
+3) Reset while half full.","util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_reset_seq --ip prim_fifo_sync
+util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_reset_corner_seq --ip prim_fifo_sync",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+2,Data Path,Fill & drain,Order and level tracking.,"* Fill to Depth
+* Write when full
+* Read when empty
+* 6 load levels
+* Random clear","* Read order = write order
+* Dropped writes never appear
+* All outputs equal model every cycle","1) Fill the FIFO.
+2) Write 5 more.
+3) Drain and compare.
+4) Run random write, read, clear.
+5) Compare each cycle.","util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_fill_drain_seq --ip prim_fifo_sync
+util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_overflow_corner_seq --ip prim_fifo_sync
+util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_random_corner_seq --ip prim_fifo_sync",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+3,,Throughput & latency,"One item per cycle, 2-cycle write to read.","* Write and read every cycle
+* rready low for 4 cycles","* 600 items without bubble
+* Head stable until rready","1) Stream both sides.
+2) Write one item.
+3) Check visible cycle.","util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_full_rate_seq --ip prim_fifo_sync
+util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_latency_corner_seq --ip prim_fifo_sync",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,Control,Clear,Synchronous clear.,"* Clear when full
+* Clear with write and read","* Empty next cycle
+* Clear wins","1) Fill the FIFO.
+2) Pulse clr_i.
+3) Write and read again.","util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_clear_seq --ip prim_fifo_sync
+util/frun test-testc=prim_fifo_sync_test-seqc=prim_fifo_sync_clear_corner_seq --ip prim_fifo_sync",PASS,,Phạm Chí Đạt,2,2,HIGH,,

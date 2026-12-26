@@ -1,0 +1,89 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, access rules.","* All 30 registers
+* Patterns, walking 1, walking 0
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Release reset, read all registers.
+2) Write each pattern.
+3) Read back and compare.
+4) Send illegal accesses.
+5) Check PSLVERR and register value.
+6) Run back-to-back access.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_reg_reset_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_reg_rw_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_reg_access_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Hash,FILE mode,"Whole message digest, message errors.","* 0 to 130 bytes, 1000, 6001 bytes
+* 65 ShortMsg, 16 LongMsg vectors
+* Empty key slot
+* HMAC with VIDEO, mode 3
+* Bad tkeep first, middle, last","* Digest equals NIST value and model
+* Order kept
+* One error result per message
+* Next messages correct","1) Send by AXIS.
+2) Pop results.
+3) Mix good and bad messages.
+4) Check ERR_FLAGS.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_file_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_file_corner_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_nist_corner_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_error_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+3,,VIDEO mode,4 KB chunks with SVPL header.,"* 1, 2, 3, 5 chunks
+* Empty, 1 byte, exact 4096","* Digest, chunk index, last flag, length correct","1) Send frames.
+2) Pop every chunk.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_video_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_video_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,HMAC,HMAC and keyring,HMAC with stored keys.,"* RFC 4231 case 1, 2, 6
+* 38 CAVP vectors
+* Slots mixed with FILE
+* Second load without data
+* KEY_LEN 65
+* Reload while hashing","* MAC equals RFC, NIST value and model
+* Key not readable
+* Buffer cleared
+* Old, error, new key order","1) Load key.
+2) Send message.
+3) Pop result.
+4) Clear slot.
+5) Reload during traffic.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_hmac_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_hmac_corner_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_key_corner_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_key_reload_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+5,CPU,CPU path,"Message from APB, enable, result pop.","* FILE, VIDEO, HMAC, empty
+* FIFO full, bad last_keep, missing sof
+* en = 0, src_sel = 1
+* Pop empty FIFO","* Same result as AXIS
+* Error flags set
+* tready low
+* RES registers kept","1) Write CPU_DATA.
+2) Pop result.
+3) Inject errors.
+4) Disable input.
+5) Pop two results.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_cpu_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_cpu_corner_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_enable_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+6,Interrupt,Interrupts,Result and error interrupt.,"* Masked, enabled, W1C",* irq = STATUS & EN,"1) Send message.
+2) Clear flag.
+3) Send bad message.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_irq_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_irq_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+7,Control,Counters and soft reset,"Performance counters, soft reset.","* FILE, HMAC, VIDEO blocks
+* Mid-frame
+* During key load","* Exact block count
+* Cycles stop when idle
+* Results, flags, counters cleared
+* Keys and config kept","1) Send messages.
+2) Read counters.
+3) Start frame.
+4) Soft reset.
+5) Send again.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_counter_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_soft_rst_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,2,2,MEDIUM,,
+8,Performance,Throughput,"Parallel cores, stall.","* 64-chunk frame, 1, 2, 4 lanes
+* FIFO full for 1500 clocks
+* 70 percent source rate","* 1 lane: 4225 clocks per chunk
+* N lanes: at least 0.875 N times
+* No lost result
+* Order kept","1) Send frame at full rate.
+2) Measure time.
+3) Do not read until full.
+4) Read slowly.","util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_perf_seq --ip sha256_cluster
+util/frun test-testc=sha256_cluster_test-seqc=sha256_cluster_stall_corner_seq --ip sha256_cluster",PASS,,Phạm Chí Đạt,2,2,HIGH,,

@@ -1,0 +1,45 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Core,Compression,One-block compression.,"* NIST abc, 2-block example
+* Random loaded state, chained blocks",* Digest equals FIPS 180-4 value and model,"1) Load block.
+2) Wait digest.
+3) Compare.","util/frun test-testc=sha256_test-seqc=sha256_core_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_core_corner_seq --ip sha256",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+2,Engine,SHA-256 message,"NIST vectors, padding, protocol error, reset.","* 65 ShortMsg
+* 64 LongMsg to 6400 bytes
+* 3 Monte Carlo checkpoints
+* All lengths 0 to 200 bytes
+* Bad tkeep on beat 0
+* Reset after 150 clocks","* Digest equals NIST value
+* Digest equals model
+* One proto_err pulse
+* Next message correct
+* No stale digest","1) Send message.
+2) Compare digest.
+3) Send bad beat or reset.
+4) Send next message.
+5) Compare digest.","util/frun test-testc=sha256_test-seqc=sha256_nist_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_nist_corner_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_monte_corner_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_length_corner_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_proto_corner_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_reset_corner_seq --ip sha256",PASS,,Phạm Chí Đạt,6,6,HIGH,,
+3,,HMAC,State load and length offset.,"* RFC 4231 case 1, 2, 6
+* 38 CAVP HMAC vectors",* MAC equals RFC and NIST value,"1) Hash ipad and opad blocks.
+2) Hash inner, outer.","util/frun test-testc=sha256_test-seqc=sha256_hmac_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_hmac_corner_seq --ip sha256",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,,RAW block,One block without padding.,"* IV and loaded state
+* RAW mixed with messages
+* Wrong tlast","* Chaining state returned
+* RAW flag does not stick","1) Send RAW blocks.
+2) Mix normal messages.","util/frun test-testc=sha256_test-seqc=sha256_raw_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_raw_corner_seq --ip sha256",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+5,Performance,Throughput,"Clocks per block, stall.","* DoubleBuf 1 and 0
+* 500 clocks blocked
+* 200 random messages","* 65 or 81 clocks per block
+* No lost digest
+* Order kept","1) Time 4 and 20 blocks.
+2) Block receiver.
+3) Send messages.
+4) Release.","util/frun test-testc=sha256_test-seqc=sha256_perf_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_stall_corner_seq --ip sha256
+util/frun test-testc=sha256_test-seqc=sha256_random_corner_seq --ip sha256",PASS,,Phạm Chí Đạt,3,3,HIGH,,

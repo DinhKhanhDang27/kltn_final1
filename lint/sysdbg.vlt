@@ -2,7 +2,7 @@
 `verilator_config
 // Mã vendor (pulp-platform/riscv-dbg, common_cells) giữ nguyên bản upstream (D72, quy tắc 3): không sửa để
 // hết cảnh báo, nên bỏ qua toàn bộ cảnh báo trong thư mục vendor. Chỉ áp dụng khi top sysdbg được biên dịch
-// cùng mã vendor (dv/run_dm_adhoc.py); với manifest hiện tại (chỉ sysdbg_dtm) dòng này không có tác dụng.
+// cùng mã vendor (cấu hình dm, vjtag trong dv/sysdbg/sysdbg_tests.yml); với manifest hiện tại (chỉ sysdbg_dtm) dòng này không có tác dụng.
 lint_off -file "*vendor/riscv_dbg/*"
 // rst_por_ni vừa là reset bất đồng bộ trong sysdbg.sv, vừa được fifo_v3 (vendor) đọc đồng bộ trong macro ASSERT
 // (điều kiện tắt assertion khi reset). Không phải đường dữ liệu: chỉ có ý nghĩa khi mô phỏng.

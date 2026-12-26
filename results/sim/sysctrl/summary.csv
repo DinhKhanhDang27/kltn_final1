@@ -39,3 +39,10 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T16:30:05,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n16,"{ResetCycles: 16, SocTarget: 0}",14,0,PASS,16.7,util/flow/simflow.py sim sysctrl --suite full
 2026-12-15T16:30:21,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{ResetCycles: 2, SocTarget: 1}",14,0,PASS,14.9,util/flow/simflow.py sim sysctrl --suite full
 2026-12-15T16:30:36,6aa05c8-dirty,sysctrl,sysctrl,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n255,"{ResetCycles: 255, SocTarget: 0}",14,0,PASS,18.0,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T00:52:04,e8276ea-dirty,sysctrl,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate sysctrl --id C0 --id M1 --id M15 --id M28
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,n16,"{ResetCycles: 16, SocTarget: 0}",15,0,PASS,462.9,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,n2,"{ResetCycles: 2, SocTarget: 1}",15,0,PASS,383.8,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,n255,"{ResetCycles: 255, SocTarget: 0}",15,0,PASS,415.5,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,bad_target,"{SocTarget: 2, _expect: elab_fail, _expect_msg: SocTarget must be}",1,0,PASS,31.0,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,bad_n1,"{ResetCycles: 1, _expect: elab_fail, _expect_msg: ResetCycles must be in 2}",1,0,PASS,23.1,util/flow/simflow.py sim sysctrl --suite full
+2026-12-26T01:35:32,e8276ea-dirty,sysctrl,uvm,full,xsim,Vivado Simulator v2023.2,bad_n256,"{ResetCycles: 256, _expect: elab_fail, _expect_msg: ResetCycles must be in 2}",1,0,PASS,25.4,util/flow/simflow.py sim sysctrl --suite full

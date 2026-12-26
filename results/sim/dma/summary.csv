@@ -44,3 +44,11 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T16:18:35,6aa05c8-dirty,dma,integ,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),n4b1,"{DmaMaxBurst: 1, IdWidth: 4, NumCores: 4}",1,0,PASS,9.2,util/flow/simflow.py sim dma --suite full
 2026-12-15T16:18:44,6aa05c8-dirty,dma,integ,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n2,"{DmaMaxBurst: 16, IdWidth: 4, NumCores: 2}",1,0,PASS,33.9,util/flow/simflow.py sim dma --suite full
 2026-12-15T16:19:18,6aa05c8-dirty,dma,integ,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n4b1,"{DmaMaxBurst: 1, IdWidth: 4, NumCores: 4}",1,0,PASS,30.7,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:52:30,e8276ea-dirty,dma,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate dma --id C0 --id D1 --id D9 --id D16
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,b16,"{DmaMaxBurst: 16, IdWidth: 4}",11,0,PASS,360.2,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,b1,"{DmaMaxBurst: 1, IdWidth: 4}",11,0,PASS,399.9,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,b5,"{DmaMaxBurst: 5, IdWidth: 2}",11,0,PASS,259.4,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,n2,"{DmaMaxBurst: 16, NumCores: 2, _only: [dma_cluster_seq, dma_cluster_corner_seq]}",2,0,PASS,41.4,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,n4b1,"{DmaMaxBurst: 1, NumCores: 4, _only: [dma_cluster_seq, dma_cluster_corner_seq]}",2,0,PASS,49.3,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,bad_burst0,"{DmaMaxBurst: 0, _expect: elab_fail, _expect_msg: DmaMaxBurst must be in 1\.\.16}",1,0,PASS,14.5,util/flow/simflow.py sim dma --suite full
+2026-12-26T01:56:07,e8276ea-dirty,dma,uvm,full,xsim,Vivado Simulator v2023.2,bad_burst17,"{DmaMaxBurst: 17, _expect: elab_fail, _expect_msg: DmaMaxBurst must be in 1\.\.16}",1,0,PASS,12.6,util/flow/simflow.py sim dma --suite full

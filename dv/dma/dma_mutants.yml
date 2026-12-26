@@ -1,12 +1,15 @@
-# Mutation test cho dma — chạy: make mutate IP=dma [ID="D1 D2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của dma — chạy: make mutate IP=dma [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  dma:
-    tests: [test_dm1_basic, test_dm2_partial_last_word, test_dm3_burst_split, test_dm4_backpressure, test_dm5_read_error,
-            test_dm6_zero_len, test_dm7_start_busy_and_irq, test_dm8_registers, test_dm9_reset_midflight]
-    configs: [b16, b5]
+  dma: {configs: [b16, n2]}
 mutants:
+  - id: C0
+    bench: dma
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/dma/dma_engine.sv
+    from: 'assign msg_tdata_o = {m_rdata_i[7:0], m_rdata_i[15:8], m_rdata_i[23:16], m_rdata_i[31:24]};'
+    to: 'assign msg_tdata_o = {m_rdata_i[7:0], m_rdata_i[15:8], m_rdata_i[23:16], m_rdata_i[31:24]};'
   - {id: D1, bench: dma, file: rtl/dma/dma_engine.sv, note: "không đảo byte",
      from: "assign msg_tdata_o = {m_rdata_i[7:0], m_rdata_i[15:8], m_rdata_i[23:16], m_rdata_i[31:24]};", to: "assign msg_tdata_o = m_rdata_i;"}
   - {id: D2, bench: dma, file: rtl/dma/dma_engine.sv, note: "tlast không xét beat cuối của message (đặt ở rlast của mỗi burst)",

@@ -13,3 +13,6 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T16:30:57,6aa05c8-dirty,intmap,intmap,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),bad_sources,"{NumSources: 8, _expect: elab_fail, _expect_msg: NumSources must be 15}",1,0,PASS,0.1,util/flow/simflow.py sim intmap --suite full
 2026-12-15T16:30:57,f055670-dirty,intmap,intmap,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,default,{},5,0,PASS,16.4,util/flow/simflow.py sim intmap --suite full
 2026-12-15T16:31:13,f055670-dirty,intmap,intmap,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_sources,"{NumSources: 8, _expect: elab_fail, _expect_msg: NumSources must be 15}",1,0,PASS,0.4,util/flow/simflow.py sim intmap --suite full
+2026-12-26T00:35:19,e8276ea-dirty,intmap,uvm,full,xsim,Vivado Simulator v2023.2,default,{},8,0,PASS,117.7,util/flow/simflow.py sim intmap --suite full
+2026-12-26T00:35:19,e8276ea-dirty,intmap,uvm,full,xsim,Vivado Simulator v2023.2,bad_n8,"{NumSources: 8, _expect: elab_fail, _expect_msg: NumSources must be 15}",1,0,PASS,8.6,util/flow/simflow.py sim intmap --suite full
+2026-12-26T02:19:53,e8276ea-dirty,intmap,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate intmap --id C0 --id I1 --id I5 --id I8

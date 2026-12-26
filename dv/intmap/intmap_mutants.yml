@@ -1,11 +1,15 @@
-# Mutation test cho intmap — chạy: make mutate IP=intmap [ID="I1 I2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của intmap — chạy: make mutate IP=intmap [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  intmap:
-    tests: [test_im1_reset_and_regs, test_im2_masking, test_im3_software_irq, test_im4_apb_errors, test_im5_random]
-    configs: [default]
+  intmap: {configs: [default]}
 mutants:
+  - id: C0
+    bench: intmap
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/intmap/intmap.sv
+    from: 'assign pending = irq_i & reg2hw.enable_mask;'
+    to: 'assign pending = irq_i & reg2hw.enable_mask;'
   - {id: I1, bench: intmap, file: rtl/intmap/intmap.sv, note: "che ngắt bằng OR thay vì AND",
      from: "assign pending = irq_i & reg2hw.enable_mask;", to: "assign pending = irq_i | reg2hw.enable_mask;"}
   - {id: I2, bench: intmap, file: rtl/intmap/intmap.sv, note: "mặt nạ đảo cực tính",

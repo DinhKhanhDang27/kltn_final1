@@ -1,0 +1,35 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Basic Operation,Reset,Priority pointer after reset.,"* No request after reset
+* Reset during traffic","* No grant without request
+* First grant goes to requester 0","1) Release reset.
+2) Request all, check first grant.
+3) Reset mid-traffic, check again.","util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_reset_seq --ip prim_arb_rr
+util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_reset_corner_seq --ip prim_arb_rr",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+2,Arbitration,Single requester,One requester at a time.,"* Each requester 0..N-1
+* Same requester back-to-back
+* Ack without request","* One-hot grant in the same cycle
+* Idle ack does not move pointer","1) Request one bit at a time.
+2) Repeat last requester.
+3) Ack with no request.","util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_single_seq --ip prim_arb_rr
+util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_single_corner_seq --ip prim_arb_rr",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+3,,Round-robin fairness,Equal share under full load.,"* All request, 6 rounds
+* Random load with requester 0 always on","* Order 0..N-1
+* Equal grant count
+* Wait at most N-1 grants","1) Request all with ack.
+2) Compare order and count.
+3) Run random load.","util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_fair_seq --ip prim_arb_rr
+util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_fair_corner_seq --ip prim_arb_rr",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,,Lock,Owner keeps grant while locked.,"* Lock with all requesting
+* Owner drops request
+* Lock right after reset","* Grant stays on owner
+* No grant when owner is idle
+* Next requester after unlock","1) Grant one requester.
+2) Assert lock.
+3) Release and check next.","util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_lock_seq --ip prim_arb_rr
+util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_lock_corner_seq --ip prim_arb_rr",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+5,,Ack & random,Pointer moves only on ack.,"* No ack for 5 cycles
+* Random req, lock, ack at 5 load levels","* Grant stable without ack
+* DUT equals model every cycle","1) Hold requests without ack.
+2) Ack once.
+3) Run random stimulus.","util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_no_ack_seq --ip prim_arb_rr
+util/frun test-testc=prim_arb_rr_test-seqc=prim_arb_rr_random_corner_seq --ip prim_arb_rr",PASS,,Phạm Chí Đạt,2,2,HIGH,,

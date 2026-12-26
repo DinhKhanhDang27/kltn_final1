@@ -1,22 +1,47 @@
-# Cấu hình test của sysdbg — chạy: make sim IP=sysdbg [SUITE=smoke|regress|full]
-# Bench `dtm` (flow chuẩn): nhóm TEST-SYSDBG1.1…1.11 kiểm sysdbg_dtm với DM giả (SPEC mục Đặc tả kiểm chứng).
-#   1.1 test_idcode_dtmcs_bypass            1.2 test_dmi_write_read        1.3 test_dmi_nop_and_reserved
-#   1.4 test_busy_sticky_read               1.5 test_busy_sticky_update    1.6 test_op_failed_sticky
-#   1.7 test_dmihardreset                   1.8 test_hardreset_race_response   1.9 test_reset_midflight
-#   1.10 test_random_mix                    1.11 test_tck_ratio
-# Bench `dm` (DM thật + hart giả + SBA) chưa chạy được trong flow vì manifest chưa có mã vendor:
-# xem dv/run_dm_adhoc.py và SPEC mục TBD-001.
-benches:
-  dtm:
-    toplevel: sysdbg_dtm
-    module: test_sysdbg_dtm
-    configs:
-      a7: {AbitsWidth: 7}       # cấu hình thật (DM của upstream dùng 7 bit địa chỉ DMI)
-      a5: {AbitsWidth: 5}       # độ rộng khác: kiểm tính tham số hóa của thanh ghi dịch
+# Cấu hình test UVM của sysdbg — chạy: make sim IP=sysdbg [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: sysdbg_dtm
+# Mã vendor và file chỉ dùng cho FPGA chưa nằm trong manifest (SPEC TBD-001, TBD-002)
+extra_incs: [vendor/riscv_dbg/common_cells/include]
+extra_rtl:
+  - vendor/riscv_dbg/riscv_dbg/src/dm_pkg.sv
+  - vendor/riscv_dbg/common_cells/src/fifo_v3.sv
+  - vendor/riscv_dbg/riscv_dbg/debug_rom/debug_rom.sv
+  - vendor/riscv_dbg/riscv_dbg/debug_rom/debug_rom_one_scratch.sv
+  - vendor/riscv_dbg/riscv_dbg/src/dm_csrs.sv
+  - vendor/riscv_dbg/riscv_dbg/src/dm_mem.sv
+  - vendor/riscv_dbg/riscv_dbg/src/dm_sba.sv
+  - vendor/riscv_dbg/riscv_dbg/src/dm_top.sv
+  - rtl/sysdbg/sysdbg.sv
+  - rtl/sysdbg/sld_virtual_jtag_sim.sv
+  - rtl/sysdbg/sysdbg_vjtag_altera.sv
+  - rtl/sysdbg/tb_sysdbg_vjtag.sv
+default_configs: [a7]
+configs:
+  a7: {AbitsWidth: 7}               # DTM với DM giả
+  a5: {AbitsWidth: 5}
+  dm: {Mode: 1}                     # DTM và Debug Module thật
+  vjtag: {Mode: 2}                  # qua bộ bọc sld_virtual_jtag
+seq_configs:
+  sysdbg_dm_status_seq: [dm]
+  sysdbg_ndmreset_corner_seq: [dm]
+  sysdbg_abstract_seq: [dm]
+  sysdbg_abstract_corner_seq: [dm]
+  sysdbg_slave_port_seq: [dm]
+  sysdbg_sba_seq: [dm]
+  sysdbg_sba_corner_seq: [dm]
+  sysdbg_sba_error_corner_seq: [dm]
+  sysdbg_dtm_reg_seq: [a7, a5]
+  sysdbg_dtm_reg_corner_seq: [a7, a5]
+  sysdbg_dmi_seq: [a7, a5]
+  sysdbg_busy_corner_seq: [a7, a5]
+  sysdbg_error_corner_seq: [a7, a5]
+  sysdbg_hardreset_corner_seq: [a7, a5]
+  sysdbg_reset_corner_seq: [a7, a5]
+  sysdbg_random_corner_seq: [a7, a5]
+  sysdbg_tck_corner_seq: [a7, a5]
+  sysdbg_vjtag_seq: [vjtag]
 suites:
-  smoke:
-    - {bench: dtm, sims: [icarus], configs: [a7], tests: [test_idcode_dtmcs_bypass, test_dmi_write_read, test_busy_sticky_read]}
-  regress:
-    - {bench: dtm, sims: [icarus], configs: all, tests: all}
-  full:
-    - {bench: dtm, sims: [icarus, verilator], configs: all, tests: all}
+  smoke: [sysdbg_dtm_reg_seq, sysdbg_dmi_seq, sysdbg_busy_corner_seq]
+  regress: all
+  full: all

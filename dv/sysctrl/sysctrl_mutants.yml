@@ -1,15 +1,16 @@
-# Mutation test cho IP sysctrl (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sysctrl
-# Mỗi mutant phải làm ít nhất một test FAIL (cấu hình n16 trước, rồi n2/n255 nếu chưa bắt được).
-# Mutant tương đương (không quan sát được) KHÔNG đưa vào danh sách: xem mục "Mutant tương đương" của SPEC.
-sim: icarus
+# Mutation test của sysctrl — chạy: make mutate IP=sysctrl [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
+# Mutant tương đương (không quan sát được) không đưa vào danh sách: xem SPEC.
 benches:
-  sysctrl:
-    tests: [test_reset_values_and_id, test_por_hold_and_release, test_wdt_reset, test_ndmreset,
-            test_soft_reset_key, test_multi_cause, test_cause_w1c, test_scratch_retention,
-            test_boot_pll_sync, test_source_during_reset, test_source_held_and_por_in_reset,
-            test_glitch_on_sources, test_random_vs_model, test_cpu_hold]
-    configs: [n16, n2]
+  sysctrl: {configs: [n16]}
 mutants:
+  - id: C0
+    bench: sysctrl
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/sysctrl/sysctrl_rstctrl.sv
+    from: 'sync2_d = sync1_q;'
+    to: 'sync2_d = sync1_q;'
   - id: M1
     bench: sysctrl
     note: "bỏ một tầng đồng bộ nhả (sync2 lấy thẳng cnt==0): rst_sys_no nhả sớm 1 clock"

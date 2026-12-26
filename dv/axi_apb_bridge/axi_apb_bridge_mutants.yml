@@ -1,12 +1,15 @@
-# Mutation test cho axi_apb_bridge — chạy: make mutate IP=axi_apb_bridge [ID="B1 B2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của axi_apb_bridge — chạy: make mutate IP=axi_apb_bridge [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  bridge:
-    tests: [test_br1_single_rw, test_br2_byte_strobes, test_br3_slave_error, test_br4_burst_rejected,
-            test_br5_wait_states, test_br6_concurrent_rw, test_br7_axi_backpressure, test_br8_reset_midflight]
-    configs: [id4, id1]
+  bridge: {configs: [id4]}
 mutants:
+  - id: C0
+    bench: bridge
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/axi_apb_bridge/axi_apb_bridge.sv
+    from: 'assign s_bresp_o = (burst_q || err_q) ? RespSlvErr : RespOkay;'
+    to: 'assign s_bresp_o = (burst_q || err_q) ? RespSlvErr : RespOkay;'
   - {id: B1, bench: bridge, file: rtl/axi_apb_bridge/axi_apb_bridge.sv, note: "B không báo lỗi của pslverr",
      from: "assign s_bresp_o = (burst_q || err_q) ? RespSlvErr : RespOkay;", to: "assign s_bresp_o = burst_q ? RespSlvErr : RespOkay;"}
   - {id: B2, bench: bridge, file: rtl/axi_apb_bridge/axi_apb_bridge.sv, note: "R không báo lỗi của pslverr",

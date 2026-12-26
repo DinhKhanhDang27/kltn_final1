@@ -1,0 +1,52 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,AXI access to registers.,"* 9 registers, 4 patterns
+* 15 partial strobes
+* Unmapped address, burst","* Reset and readback correct
+* SLVERR, value kept","1) Read reset values.
+2) Write and read back.
+3) Send illegal access.","util/frun test-testc=dma_test-seqc=dma_reg_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_reg_corner_seq --ip dma",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+2,Transfer,Memory to stream,"Read memory, send AXI-Stream message.","* 4, 64, 256 bytes
+* 1 to 13 bytes, 1023 bytes
+* Start near 4 KB edge
+* Length above 4 KB
+* LEN = 0 then 20
+* 20 to 100 percent rates","* Bytes in order
+* tkeep, tlast, tuser correct
+* BYTES_DONE = LEN
+* ARLEN < DmaMaxBurst
+* No 4 KB crossing
+* Contiguous addresses
+* done and err set
+* No bus activity, no irq
+* No lost or repeated beat","1) Fill memory.
+2) Program SRC, LEN, TUSER.
+3) Start.
+4) Stall bus and stream.
+5) Compare stream with memory.","util/frun test-testc=dma_test-seqc=dma_xfer_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_xfer_corner_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_burst_corner_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_len_corner_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_stall_corner_seq --ip dma",PASS,,Phạm Chí Đạt,5,5,HIGH,,
+3,Control,Status and interrupt,"Done interrupt, error, busy, reset.","* Masked, enabled, W1C
+* Error at first, middle, last beat
+* START and register change while busy
+* Reset after 30 clocks","* irq = STATE & ENABLE
+* All beats sent
+* err set, cleared by next start
+* Second START ignored
+* Running transfer unchanged
+* Idle, registers cleared
+* Next transfer correct","1) Run one transfer.
+2) Check irq and clear it.
+3) Inject read error.
+4) Start while busy.
+5) Reset in transfer and run again.","util/frun test-testc=dma_test-seqc=dma_irq_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_error_corner_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_busy_corner_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_reset_corner_seq --ip dma",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+4,Integration,DMA to cluster,Hash message from memory.,"* 1 to 5000 bytes, 2 and 4 cores","* Digest equals SHA-256 model
+* Frame and stream ID correct","1) Enable cluster.
+2) Run DMA.
+3) Read result by APB.","util/frun test-testc=dma_test-seqc=dma_cluster_seq --ip dma
+util/frun test-testc=dma_test-seqc=dma_cluster_corner_seq --ip dma",PASS,,Phạm Chí Đạt,2,2,HIGH,,

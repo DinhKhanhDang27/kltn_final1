@@ -1,0 +1,36 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, access rules.","* All 4 registers
+* Patterns, walking 1, walking 0
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Release reset, read all registers.
+2) Write each pattern.
+3) Read back and compare.
+4) Send illegal accesses.
+5) Check PSLVERR and register value.
+6) Run back-to-back access.","util/frun test-testc=intmap_test-seqc=intmap_reg_reset_seq --ip intmap
+util/frun test-testc=intmap_test-seqc=intmap_reg_rw_seq --ip intmap
+util/frun test-testc=intmap_test-seqc=intmap_reg_access_corner_seq --ip intmap",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Interrupt,Source mapping,15 level sources to irq_fast.,"* Each source alone
+* One-bit mask with all sources on
+* Mask change while active
+* 300 random steps","* irq_fast = irq & ENABLE
+* RAW unmasked
+* Level not latched
+* Outputs equal model every cycle","1) Enable all.
+2) Drive one source at a time.
+3) Sweep mask bits.
+4) Drive random levels.
+5) Random register access.","util/frun test-testc=intmap_test-seqc=intmap_map_seq --ip intmap
+util/frun test-testc=intmap_test-seqc=intmap_map_corner_seq --ip intmap
+util/frun test-testc=intmap_test-seqc=intmap_random_corner_seq --ip intmap",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+3,,Software interrupt,SW_IRQ drives irq_software.,"* Set, clear 3 times
+* Reset while set","* Follows SW_IRQ
+* Independent of ENABLE and sources","1) Write SW_IRQ 1 then 0.
+2) Mix with sources.
+3) Reset while active.","util/frun test-testc=intmap_test-seqc=intmap_sw_irq_seq --ip intmap
+util/frun test-testc=intmap_test-seqc=intmap_sw_irq_corner_seq --ip intmap",PASS,,Phạm Chí Đạt,2,2,HIGH,,

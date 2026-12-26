@@ -38,3 +38,8 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-22T21:12:49,85ddc90-dirty,sysdbg,dtm,full,icarus,Icarus Verilog version 13.0 (stable) (v13_0),a5,{AbitsWidth: 5},11,0,PASS,21.7,util/flow/simflow.py sim sysdbg --suite full
 2026-12-22T21:13:10,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a7,{AbitsWidth: 7},11,0,PASS,28.7,util/flow/simflow.py sim sysdbg --suite full
 2026-12-22T21:13:39,85ddc90-dirty,sysdbg,dtm,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,a5,{AbitsWidth: 5},11,0,PASS,27.7,util/flow/simflow.py sim sysdbg --suite full
+2026-12-25T23:04:30,e8276ea-dirty,sysdbg,uvm,full,xsim,Vivado Simulator v2023.2,a7,{AbitsWidth: 7},9,0,PASS,142.8,util/flow/simflow.py sim sysdbg --suite full
+2026-12-25T23:04:30,e8276ea-dirty,sysdbg,uvm,full,xsim,Vivado Simulator v2023.2,a5,{AbitsWidth: 5},9,0,PASS,132.5,util/flow/simflow.py sim sysdbg --suite full
+2026-12-25T23:04:30,e8276ea-dirty,sysdbg,uvm,full,xsim,Vivado Simulator v2023.2,dm,{Mode: 1},8,0,PASS,132.4,util/flow/simflow.py sim sysdbg --suite full
+2026-12-25T23:04:30,e8276ea-dirty,sysdbg,uvm,full,xsim,Vivado Simulator v2023.2,vjtag,{Mode: 2},1,0,PASS,12.7,util/flow/simflow.py sim sysdbg --suite full
+2026-12-26T00:13:30,e8276ea-dirty,sysdbg,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate sysdbg --id C0 --id M1 --id M12 --id M23

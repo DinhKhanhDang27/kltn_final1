@@ -1,0 +1,67 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,DTM,Registers,"IDCODE, DTMCS, BYPASS.","* All 32 IR codes
+* abits 5 and 7","* Values match Debug Spec
+* Unused IR selects BYPASS","1) Scan each register.
+2) Write unused bits.","util/frun test-testc=sysdbg_test-seqc=sysdbg_dtm_reg_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_dtm_reg_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+2,,DMI access,"Read, write, sticky status, reset.","* Address and data limits
+* Op 0 and 3
+* Scan while pending
+* DM error 2 and 3
+* Pending transaction
+* Response near cancel
+* Pending request, sticky error","* Request reaches DM once
+* Data and status correct
+* Status sticky
+* New command ignored
+* dmireset clears
+* One reset pulse
+* Next access correct
+* Clean DTM state","1) Write and read DMI.
+2) Hold response, scan again.
+3) Clear by dmireset or dmihardreset.
+4) Reset in transfer.
+5) Access again.","util/frun test-testc=sysdbg_test-seqc=sysdbg_dmi_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_random_corner_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_busy_corner_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_error_corner_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_hardreset_corner_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_reset_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,6,6,HIGH,,
+3,,JTAG clock and wrapper,"TCK ratio, virtual JTAG wrapper.","* BYPASS, IDCODE, DTMCS, DMI
+* Ratio 2 to 11","* Same result as direct scan
+* No lost request","1) Scan by wrapper.
+2) Change TCK period.
+3) Write and read.","util/frun test-testc=sysdbg_test-seqc=sysdbg_vjtag_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_tck_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,2,2,MEDIUM,,
+4,Debug Module,Run control,"Halt, resume, ndmreset, hart flags.","* Two halt and resume rounds
+* ndmreset while halted
+* 40 ROM words
+* Unknown hart ID","* dmstatus correct
+* DM alive in ndmreset
+* ROM matches upstream
+* dmstatus follows hart","1) Halt.
+2) Resume.
+3) Reset hart.
+4) Read ROM.
+5) Write HALTED, RESUMING.","util/frun test-testc=sysdbg_test-seqc=sysdbg_dm_status_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_slave_port_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_ndmreset_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+5,,Abstract command,"Access Register, data, progbuf.","* Success
+* cmderr 2, 3, 4","* Hart runs once
+* cmderr correct and clearable","1) Halt.
+2) Write command.
+3) Read abstractcs.","util/frun test-testc=sysdbg_test-seqc=sysdbg_abstract_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_abstract_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+6,System Bus,SBA access,"8, 16, 32 bit access, bus errors.","* All lanes
+* Autoincrement, read on data
+* Random delay
+* Bus error, misaligned, size, busy","* Byte enable and data correct
+* Error blocks access
+* Cleared by write 1","1) Set sbcs.
+2) Access memory.
+3) Compare.
+4) Force each error.
+5) Read sbcs.
+6) Clear.","util/frun test-testc=sysdbg_test-seqc=sysdbg_sba_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_sba_corner_seq --ip sysdbg
+util/frun test-testc=sysdbg_test-seqc=sysdbg_sba_error_corner_seq --ip sysdbg",PASS,,Phạm Chí Đạt,3,3,HIGH,,

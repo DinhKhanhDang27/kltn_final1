@@ -1,16 +1,22 @@
-# Mutation test cho axi_mem — chạy: make mutate IP=axi_mem [ID="M1 M2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của axi_mem — chạy: make mutate IP=axi_mem [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  ram:
-    tests: [test_mem1_single_rw, test_mem2_byte_strobes, test_mem3_write_burst, test_mem4_read_burst,
-            test_mem5_concurrent_rw, test_mem6_ids_outstanding, test_mem7_out_of_range, test_mem8_unsupported_burst,
-            test_mem9_backpressure, test_mem10_reset_midflight, test_mem11_w_aw_order_and_b_stall]
-    configs: [w1024id6, w1000id1]
-  rom:
-    tests: [test_rom1_init_read, test_rom2_write_slverr, test_rom3_out_of_range, test_rom4_backpressure_unsupported]
-    configs: [rom256]
+  ram: {configs: [w1024id6, w1000id1]}
+  rom: {configs: [rom256]}
 mutants:
+  - id: C0
+    bench: ram
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/axi_mem/axi_mem.sv
+    from: 'if (s_wstrb_i[2]) mem2[waddr_q'
+    to: 'if (s_wstrb_i[2]) mem2[waddr_q'
+  - id: C1
+    bench: rom
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/axi_mem/axi_mem.sv
+    from: 'if (s_wstrb_i[2]) mem2[waddr_q'
+    to: 'if (s_wstrb_i[2]) mem2[waddr_q'
   - {id: M1, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "wstrb byte 2 bị bỏ qua, luôn ghi",
      from: "if (s_wstrb_i[2]) mem2[waddr_q", to: "if (1'b1) mem2[waddr_q"}
   - {id: M2, bench: ram, file: rtl/axi_mem/axi_mem.sv, note: "địa chỉ ghi không tăng giữa các beat",

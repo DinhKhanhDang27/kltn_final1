@@ -1,0 +1,47 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,CPU,Execution,"Boot, run program, reset.","* 18 ALU, multiply, divide ops
+* Divide by 0, overflow, shift 31 and 33
+* 0, 0x400, 0x10000
+* 6 reset points","* Results equal model
+* First fetch = boot + 0x80
+* AXI valids low
+* Restart from boot","1) Load program.
+2) Release reset.
+3) Reset while running.
+4) Compare signature in memory.","util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_exec_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_exec_corner_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_boot_corner_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_reset_corner_seq --ip ibex_wrapper",PASS,,Phạm Chí Đạt,4,4,HIGH,,
+2,,Load and store,"Data access, slow memory.","* All byte lanes
+* Misaligned word and half
+* 80, 40, 15 percent rates","* Only target bytes written
+* Sign extension correct
+* Results correct","1) Run program.
+2) Check memory.
+3) Set rates.","util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_mem_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_mem_corner_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_stall_corner_seq --ip ibex_wrapper",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+3,Interrupt,Interrupts,"Software, timer, fast 0..14.","* Each source
+* MIE = 0, mie = 0
+* Several at once","* mcause correct
+* Masked source ignored
+* Priority order","1) Enable sources.
+2) Drive irq.
+3) Read trap list.","util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_irq_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_irq_corner_seq --ip ibex_wrapper",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,Exception,Traps,"Trap cause, bus error.","* 3 causes
+* Trap inside handler
+* Load, store, fetch","* mcause and mepc correct
+* Double fault reported
+* mcause 5, 7, 1
+* CPU continues","1) Run program.
+2) Read trap list.
+3) Mark error address.","util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_trap_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_trap_corner_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_bus_error_corner_seq --ip ibex_wrapper",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+5,System,Sleep and debug,"wfi, debug_req.","* Wake by timer
+* Debug request","* core_sleep high
+* Fetch at 0x1A110800","1) Execute wfi.
+2) Wake.
+3) Drive debug_req.","util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_sleep_seq --ip ibex_wrapper
+util/frun test-testc=ibex_wrapper_test-seqc=ibex_wrapper_debug_corner_seq --ip ibex_wrapper",PASS,,Phạm Chí Đạt,2,2,MEDIUM,,

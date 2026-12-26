@@ -15,3 +15,7 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-14T14:34:54,24ee146-dirty,sha256,engine,regress,icarus,Icarus Verilog version 13.0 (stable) (v13_0),db0,{DoubleBuf: 0},9,0,PASS,87.9,util/flow/simflow.py sim sha256 --suite regress
 2026-12-14T14:39:03,24ee146-dirty,sha256,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,4,0,PASS,,util/flow/simflow.py mutate sha256 --id M17 --id M18 --id M19 --id M20
 2026-12-14T14:45:34,24ee146-dirty,sha256,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,20,0,PASS,,util/flow/simflow.py mutate sha256
+2026-12-25T23:31:26,e8276ea-dirty,sha256,uvm,full,xsim,Vivado Simulator v2023.2,db1,{DoubleBuf: 1},15,0,PASS,293.9,util/flow/simflow.py sim sha256 --suite full
+2026-12-25T23:31:26,e8276ea-dirty,sha256,uvm,full,xsim,Vivado Simulator v2023.2,db0,{DoubleBuf: 0},15,0,PASS,379.0,util/flow/simflow.py sim sha256 --suite full
+2026-12-26T00:46:48,e8276ea-dirty,sha256,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate sha256 --id C0 --id M1 --id M11 --id M20
+2026-12-26T02:39:47,e8276ea-dirty,sha256,-,mutation,xsim,Vivado Simulator v2023.2,-,-,3,0,PASS,,util/flow/simflow.py mutate sha256 --id C1 --id M11 --id M20

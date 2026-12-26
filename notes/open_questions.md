@@ -99,3 +99,7 @@ _Đã chốt: Q1–Q6 → D1–D6 · Q12 → D7 · Q7, Q8 → D8, D9 · Q9 → D
 - [ ] (phiên 10) FPGA còn 2 % LE (21 807/22 320): quyết định cách thêm IP mới (bỏ bớt, giảm cấu hình). `dmi_rst_no`, timeout bus của `dmi_axi` còn mở (TBD-001, TBD-005). (Opus — plan mode)
 - [ ] (phiên 10) Dựng lại DOCX/PDF `docs/guides` (cần python-docx + LibreOffice). (Sonnet)
 - [ ] (phiên 10, D113) Chốt: còn cần HMAC không; chế độ VIDEO giữ hay bỏ; có cần SDRAM không; sửa phạm vi trong CLAUDE.md, 00_overview, soc_spec; xác nhận với giảng viên. (Opus — plan mode)
+
+- [ ] (phiên 11, D115) Cập nhật chương kiểm chứng và ma trận truy vết của 17 SPEC, `CLAUDE.md` mục 4 và 7, chú thích trong `rtl/sysdbg/sysdbg.sv` và `rtl/sysctrl/sysctrl.yml` theo UVM; sinh lại PDF. (Sonnet)
+- [ ] (phiên 11) Chạy hết mutant còn lại dưới UVM (`make mutate IP=<ip>`), đóng lỗ hổng nếu có mutant lọt. (Haiku — flow-runner; phân tích mutant lọt: Opus — plan mode)
+- [ ] (phiên 11) `util/dvgen/axi_tb_wrap.py` không còn nơi dùng: giữ hay bỏ. (Sonnet)

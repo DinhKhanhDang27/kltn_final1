@@ -1,12 +1,15 @@
-# Mutation test cho obi_axi_bridge — chạy: make mutate IP=obi_axi_bridge [ID="O1 O2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của obi_axi_bridge — chạy: make mutate IP=obi_axi_bridge [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  bridge:
-    tests: [test_ob1_single_rw, test_ob2_byte_enables, test_ob3_axi_error, test_ob4_back_to_back, test_ob5_slow_axi,
-            test_ob6_reset_midflight, test_ob7_fixed_fields]
-    configs: [id4]
+  bridge: {configs: [id4]}
 mutants:
+  - id: C0
+    bench: bridge
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/obi_axi_bridge/obi_axi_bridge.sv
+    from: 'assign gnt_o = req_i && (state_q == StIdle);'
+    to: 'assign gnt_o = req_i && (state_q == StIdle);'
   - {id: O1, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "gnt khi còn giao dịch outstanding",
      from: "assign gnt_o = req_i && (state_q == StIdle);", to: "assign gnt_o = req_i;"}
   - {id: O2, bench: bridge, file: rtl/obi_axi_bridge/obi_axi_bridge.sv, note: "wstrb luôn 1111",

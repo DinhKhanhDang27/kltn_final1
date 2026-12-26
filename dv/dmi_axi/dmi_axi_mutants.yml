@@ -1,12 +1,8 @@
-# Mutation test cho dmi_axi — chạy: make mutate IP=dmi_axi [ID="A1 A2"]
-# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md 7.3). A0 là mutant đối chứng (không đổi gì): PHẢI báo LỌT.
-sim: icarus
+# Mutation test của dmi_axi — chạy: make mutate IP=dmi_axi [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  sba:
-    tests: [test_da1_reset_dmactive, test_da2_single_rw, test_da3_readonaddr, test_da4_readondata_autoinc,
-            test_da5_write_autoinc, test_da6_size_align_errors, test_da7_bus_errors, test_da8_busyerror,
-            test_da9_ndmreset_pulse, test_da10_sys_reset_abort, test_da11_random_soak]
-    configs: [id4]
+  sba: {configs: [id4]}
 mutants:
   - {id: A0, bench: sba, file: rtl/dmi_axi/dmi_axi.sv, note: "đối chứng: không đổi gì, phải LỌT",
      from: "assign m_wlast_o        = 1'b1;", to: "assign m_wlast_o        = 1'b1;"}

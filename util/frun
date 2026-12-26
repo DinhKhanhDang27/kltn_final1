@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Chạy một dòng "Test Command" của testplan: util/frun test-testc=<ip>_test-seqc=<seq> --ip <ip>
+cd "$(dirname "${BASH_SOURCE[0]}")/.." && source env.sh >/dev/null && exec python3 util/flow/simflow.py frun "$@"

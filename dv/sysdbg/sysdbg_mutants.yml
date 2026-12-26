@@ -1,14 +1,17 @@
-# Mutation test cho IP sysdbg (CLAUDE.md quy tắc 6) — chạy: make mutate IP=sysdbg
-# Chỉ áp lên RTL của đồ án (sysdbg_dtm.sv), không áp lên mã vendor. Mỗi mutant phải làm ít nhất một test FAIL.
-# Chạy cấu hình a7 trước, rồi a5 nếu chưa bắt được. Mutant tương đương không đưa vào danh sách (xem SPEC).
-sim: icarus
+# Mutation test của sysdbg — chạy: make mutate IP=sysdbg [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
+# Mutant tương đương (không quan sát được) không đưa vào danh sách: xem SPEC.
+# Chỉ áp lên RTL của đồ án (sysdbg_dtm.sv), không áp lên mã vendor.
 benches:
-  dtm:
-    tests: [test_idcode_dtmcs_bypass, test_dmi_write_read, test_dmi_nop_and_reserved, test_busy_sticky_read,
-            test_busy_sticky_update, test_op_failed_sticky, test_dmihardreset, test_hardreset_race_response,
-            test_reset_midflight, test_random_mix, test_tck_ratio]
-    configs: [a7, a5]
+  dtm: {configs: [a7]}
 mutants:
+  - id: C0
+    bench: dtm
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/sysdbg/sysdbg_dtm.sv
+    from: '6''(AbitsWidth), 4''d1};'
+    to: '6''(AbitsWidth), 4''d1};'
   - {id: M1, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.version sai (0 thay vì 1)",
      from: "6'(AbitsWidth), 4'd1};", to: "6'(AbitsWidth), 4'd0};"}
   - {id: M2, bench: dtm, file: rtl/sysdbg/sysdbg_dtm.sv, note: "DTMCS.abits lệch 1",

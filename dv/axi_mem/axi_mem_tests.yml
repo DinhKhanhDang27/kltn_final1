@@ -1,34 +1,17 @@
-# Cấu hình test của axi_mem — chạy: make sim IP=axi_mem [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="..."]
-# Test chạy thẳng trên top axi_mem; axi_mem_common.Dut ánh xạ tên s_axi_* của cocotbext-axi sang cổng s_*_i/_o (không cần wrapper).
-# InitFile là đường dẫn tương đối so với thư mục chạy của simflow (build/sim/axi_mem/<bench>/<sim>_<cfg>).
-# Giá trị chuỗi phải kèm dấu nháy kép trong YAML (runner cocotb chuyển nguyên văn cho -P của Icarus và -G của Verilator).
-benches:
-  ram:                       # RAM: ReadOnly = 0, không InitFile
-    toplevel: axi_mem
-    module: test_axi_mem
-    configs:
-      w1024id6: {DepthWords: 1024, IdWidth: 6, ReadOnly: 0}    # 4 KB, ID rộng như SoC sau axi_xbar
-      w1000id1: {DepthWords: 1000, IdWidth: 1, ReadOnly: 0}    # độ sâu không phải lũy thừa 2, ID 1 bit
-      w2048id4: {DepthWords: 2048, IdWidth: 4, ReadOnly: 0}    # 8 KB, vượt biên 4 KB
-  rom:                       # ROM: ReadOnly = 1, InitFile
-    toplevel: axi_mem
-    module: test_axi_mem_rom
-    configs:
-      rom256: {DepthWords: 256, IdWidth: 6, ReadOnly: 1, InitFile: '"../../../../../dv/axi_mem/init.hex"'}
-  init:                      # RAM có InitFile
-    toplevel: axi_mem
-    module: test_axi_mem_init
-    configs:
-      ini256: {DepthWords: 256, IdWidth: 4, ReadOnly: 0, InitFile: '"../../../../../dv/axi_mem/init.hex"'}
+# Cấu hình test UVM của axi_mem — chạy: make sim IP=axi_mem [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: axi_mem
+default_configs: [w1024id6]
+configs:
+  w1024id6: {DepthWords: 1024, IdWidth: 6}              # 4 KB, ID như SoC sau axi_xbar
+  w1000id1: {DepthWords: 1000, IdWidth: 1}              # độ sâu không phải lũy thừa 2
+  w2048id4: {DepthWords: 2048, IdWidth: 4}              # 8 KB, qua biên 4 KB
+  rom256: {DepthWords: 256, IdWidth: 6, ReadOnly: 1, UseInit: 1}
+  ini256: {DepthWords: 256, IdWidth: 4, UseInit: 1}
+seq_configs:
+  axi_mem_init_seq: [rom256, ini256]
+  axi_mem_init_corner_seq: [rom256, ini256]
 suites:
-  smoke:
-    - {bench: ram, sims: [icarus], configs: [w1024id6], tests: [test_mem1_single_rw, test_mem4_read_burst]}
-    - {bench: rom, sims: [icarus], configs: [rom256], tests: [test_rom1_init_read]}
-  regress:
-    - {bench: ram, sims: [icarus], configs: all, tests: all}
-    - {bench: rom, sims: [icarus], configs: all, tests: all}
-    - {bench: init, sims: [icarus], configs: all, tests: all}
-  full:
-    - {bench: ram, sims: [icarus, verilator], configs: all, tests: all}
-    - {bench: rom, sims: [icarus, verilator], configs: all, tests: all}
-    - {bench: init, sims: [icarus, verilator], configs: all, tests: all}
+  smoke: [axi_mem_single_seq, axi_mem_burst_seq, axi_mem_init_seq]
+  regress: all
+  full: all

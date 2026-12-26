@@ -26,3 +26,11 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T14:46:35,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n16,{N: 16},7,0,PASS,10.1,util/flow/simflow.py sim prim_arb_rr --suite full
 2026-12-15T14:46:46,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_n0,"{N: 0, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.2,util/flow/simflow.py sim prim_arb_rr --suite full
 2026-12-15T14:46:46,80831eb-dirty,prim_arb_rr,arb,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,bad_n65,"{N: 65, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,0.2,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,n3,{N: 3},10,0,PASS,231.0,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,n1,{N: 1},10,0,PASS,177.6,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,n2,{N: 2},10,0,PASS,165.4,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,n8,{N: 8},10,0,PASS,196.1,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,n16,{N: 16},10,0,PASS,201.7,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,bad_n0,"{N: 0, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,11.6,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-25T23:54:01,e8276ea-dirty,prim_arb_rr,uvm,full,xsim,Vivado Simulator v2023.2,bad_n65,"{N: 65, _expect: elab_fail, _expect_msg: N must be in 1\.\.64}",1,0,PASS,13.3,util/flow/simflow.py sim prim_arb_rr --suite full
+2026-12-26T02:11:40,e8276ea-dirty,prim_arb_rr,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate prim_arb_rr --id C0 --id A1 --id A6 --id A10

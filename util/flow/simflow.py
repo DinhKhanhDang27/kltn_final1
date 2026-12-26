@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""simflow — chạy mô phỏng cocotb và mutation test cho IP, đọc cấu hình từ dv/<ip>/<ip>_tests.yml, dv/<ip>/<ip>_mutants.yml (D105).
+"""simflow — chạy mô phỏng và mutation test cho IP, đọc cấu hình từ dv/<ip>/<ip>_tests.yml, dv/<ip>/<ip>_mutants.yml (D105).
+
+IP có `flow: uvm` trong <ip>_tests.yml chạy bằng UVM trên Vivado xsim (uvmflow.py, D115); còn lại chạy cocotb.
 
 Danh sách file nguồn luôn lấy từ manifest qua ipgen (D24), không liệt kê lại ở đây.
 Một IP có thể có nhiều bench (testbench cho từng khối con và cho top), ví dụ sha256: core, engine (D30).
@@ -53,7 +55,9 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "util" / "ipgen"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ipgen  # noqa: E402
+import uvmflow  # noqa: E402
 
 DV_COMMON = REPO / "dv" / "common"
 
@@ -73,7 +77,7 @@ def git_rev() -> str:
 
 
 def tool_version(sim: str) -> str:
-    cmd = {"icarus": ["iverilog", "-V"], "verilator": ["verilator", "--version"]}[sim]
+    cmd = {"icarus": ["iverilog", "-V"], "verilator": ["verilator", "--version"], "xsim": ["xsim", "--version"]}[sim]
     try:
         return subprocess.run(cmd, capture_output=True, text=True).stdout.splitlines()[0].strip()[:60]
     except Exception:
@@ -226,10 +230,44 @@ def run_one(ip_name: str, bench: str, sim: str, config: str, tests: list[str] | 
 
 
 # ----------------------------------------------------------------------------- lệnh
+def is_uvm(ip: ipgen.Ip) -> bool:
+    p = dv_dir(ip) / f"{ip.name}_tests.yml"
+    return p.is_file() and yaml.safe_load(p.read_text(encoding="utf-8")).get("flow") == "uvm"
+
+
+def cmd_sim_uvm(a) -> int:
+    if a.sim not in (None, "xsim"):
+        raise SystemExit(f"{a.ip}: testbench UVM chỉ chạy bằng xsim")
+    cfg = uvmflow.load(a.ip)
+    seed = a.seed or 1
+    t0 = dt.datetime.now()
+    res = uvmflow.run_plan(a.ip, uvmflow.plan(a.ip, cfg, a.suite, a.config, a.test), cfg, seed=seed)
+    uvmflow.record(a.ip, res)
+    for c in dict.fromkeys(r["config"] for r in res):
+        rs = [r for r in res if r["config"] == c]
+        bad = [r["seq"] or r["note"] for r in rs if r["status"] != "PASS"]
+        print(f"[{'FAIL' if bad else 'PASS'}] {a.ip}/uvm suite={a.suite} sim=xsim config={c}: "
+              f"{len(rs) - len(bad)} PASS, {len(bad)} FAIL" + (f" ({', '.join(bad)})" if bad else ""))
+        append_summary(a.ip, {
+            "time": t0.isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip, "bench": "uvm",
+            "suite": "select" if a.test else a.suite, "sim": "xsim", "sim_version": tool_version("xsim"), "config": c,
+            "params": yaml.safe_dump(dict(cfg["configs"][c] or {}), default_flow_style=True, width=10**6).strip(),
+            "pass": len(rs) - len(bad), "fail": len(bad), "status": "FAIL" if bad else "PASS",
+            "seconds": round(sum(r["seconds"] for r in rs), 1), "cmd": "util/flow/simflow.py " + " ".join(sys.argv[1:])})
+    return int(any(r["status"] != "PASS" for r in res) or not res)
+
+
+def cmd_frun(a) -> int:
+    ip, seq = uvmflow.parse_frun(a.args)
+    return cmd_sim_uvm(argparse.Namespace(ip=ip, suite="regress", sim=None, config=None, test=[seq], seed=None))
+
+
 def cmd_sim(a) -> int:
     ips = ipgen.discover()
     if a.ip not in ips:
         raise SystemExit(f"không có IP '{a.ip}'")
+    if is_uvm(ips[a.ip]):
+        return cmd_sim_uvm(a)
     tcfg = load_tests_yml(ips[a.ip])
     runs = tcfg["suites"].get(a.suite)
     if runs is None:
@@ -267,7 +305,7 @@ def cmd_regress(a) -> int:
         if not (dv_dir(ip) / f"{name}_tests.yml").is_file():
             print(f"[SKIP] {name}: chưa có dv/{name}/{name}_tests.yml")
             continue
-        if a.suite not in load_tests_yml(ip)["suites"]:
+        if not is_uvm(ip) and a.suite not in load_tests_yml(ip)["suites"]:
             print(f"[SKIP] {name}: không có suite '{a.suite}'")
             continue
         rc |= cmd_sim(argparse.Namespace(ip=name, suite=a.suite, bench=None, sim=None, config=None,
@@ -282,12 +320,18 @@ def mutation_extra_env(no_fail_fast: bool) -> dict:
     return {} if no_fail_fast else {"COCOTB_MAX_FAILURES": "1"}
 
 
+def is_control(m: dict) -> bool:
+    """Mutant đối chứng: không đổi gì, phải LỌT (CLAUDE.md 7.3); bị bắt nghĩa là bench tự FAIL."""
+    return m["from"] == m["to"]
+
+
 def cmd_mutate(a) -> int:
     ips = ipgen.discover()
     ip = ips[a.ip]
     spec = yaml.safe_load((dv_dir(ip) / f"{ip.name}_mutants.yml").read_text(encoding="utf-8"))
     mutants = [m for m in spec["mutants"] if not a.id or m["id"] in a.id]
-    sim = a.sim or spec.get("sim", "icarus")
+    uvm = is_uvm(ip)
+    sim = "xsim" if uvm else a.sim or spec.get("sim", "icarus")
     caught = 0
     for m in mutants:
         bspec = spec["benches"][m["bench"]]
@@ -295,7 +339,8 @@ def cmd_mutate(a) -> int:
             troot = Path(td)
             for d in ("rtl", "dv", "lint"):
                 shutil.copytree(REPO / d, troot / d, ignore=shutil.ignore_patterns("__pycache__"))
-            (troot / "vendor").symlink_to(REPO / "vendor")      # mã vendor không đổi, không chép
+            for d in ("vendor", "docs"):             # không đổi nên không chép; docs chứa vector chuẩn mà sequence đọc
+                (troot / d).symlink_to(REPO / d)
             for extra in spec.get("copy", []):      # thư mục khác mà test cần (ví dụ ảnh ROM của test mức SoC)
                 shutil.copytree(REPO / extra, troot / extra, ignore=shutil.ignore_patterns("__pycache__"))
             tgt = troot / m["file"]
@@ -306,7 +351,22 @@ def cmd_mutate(a) -> int:
             tgt.write_text(src.replace(m["from"], m["to"]), encoding="utf-8")
             res = []
             build_err = False
-            for c in m.get("configs", bspec["configs"]):
+            if uvm:
+                ucfg = uvmflow.load(a.ip, troot)
+                full = uvmflow.plan(a.ip, ucfg, "full", None, None)
+                want = m.get("tests", bspec.get("tests"))
+                runs = [(c, q) for c in m.get("configs", bspec["configs"]) for cc, q in full
+                        if cc == c and (want is None or q in want)]
+                if not runs:
+                    print(f"[ERR     ] {m['id']}: không có sequence nào để chạy")
+                    continue
+                rr = uvmflow.run_plan(a.ip, runs, ucfg, root=troot, quiet=True,
+                                      out=troot / "build" / "uvm" / a.ip,      # cùng độ sâu với chạy thường
+                                      stop_first=not a.no_fail_fast)
+                build_err = any(r["status"] == "BUILD" for r in rr)
+                res = [f"{r['config']}:{r['seq']}:{'0P/1F' if r['status'] == 'FAIL' else '1P/0F'}" for r in rr]
+                res = [r for r in res if r.endswith("/1F")][:3] or [f"{len(rr)} seq:{len(rr)}P/0F"]
+            for c in ([] if uvm else m.get("configs", bspec["configs"])):
                 ok, bad, fails = run_one(a.ip, m["bench"], sim, c, bspec["tests"], root=troot,
                                          build_root=troot / "build" / "sim" / a.ip, quiet=True,   # cùng độ sâu thư mục như chạy thường (đường dẫn tương đối của InitFile)
                                          extra_env=mutation_extra_env(a.no_fail_fast))
@@ -320,11 +380,12 @@ def cmd_mutate(a) -> int:
                 print(f"[ERR     ] {m['id']} [{m['bench']}] build mutant lỗi (không tính là bắt được): {m.get('note', '')}")
                 continue
             hit = any(not r.endswith("/0F") for r in res)
-            caught += hit
+            caught += (not hit) if is_control(m) else hit
             verdict = "BẮT ĐƯỢC" if hit else "LỌT"
             print(f"[{verdict:8s}] {m['id']} [{m['bench']}] ({' '.join(res)}) {m.get('note', '')}")
     n = len(mutants)
-    print(f"Tổng: {caught}/{n} mutant bị bắt")
+    n_ctl = sum(map(is_control, mutants))
+    print(f"Tổng: {caught}/{n} mutant đúng kỳ vọng ({n - n_ctl} phải bị bắt, {n_ctl} đối chứng phải LỌT)")
     append_summary(a.ip, {
         "time": dt.datetime.now().isoformat(timespec="seconds"), "commit": git_rev(), "ip": a.ip,
         "bench": "-", "suite": "mutation", "sim": sim, "sim_version": tool_version(sim), "config": "-",
@@ -343,8 +404,9 @@ def main() -> int:
     r = sub.add_parser("regress"); r.add_argument("--suite", default="regress"); r.add_argument("--seed", type=int)
     m = sub.add_parser("mutate"); m.add_argument("ip"); m.add_argument("--id", action="append")
     m.add_argument("--sim"); m.add_argument("--no-fail-fast", action="store_true")
+    f = sub.add_parser("frun"); f.add_argument("args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
-    return {"sim": cmd_sim, "regress": cmd_regress, "mutate": cmd_mutate}[a.cmd](a)
+    return {"frun": cmd_frun, "sim": cmd_sim, "regress": cmd_regress, "mutate": cmd_mutate}[a.cmd](a)
 
 
 if __name__ == "__main__":

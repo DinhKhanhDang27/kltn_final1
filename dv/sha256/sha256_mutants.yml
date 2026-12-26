@@ -1,10 +1,22 @@
-# Mutation test cho IP sha256 (D30) — chạy: make mutate IP=sha256
-# Mỗi mutant phải làm ít nhất 1 test FAIL ở ít nhất 1 cấu hình mà nó có tác dụng (CLAUDE.md rule 6).
-sim: icarus
+# Mutation test của sha256 — chạy: make mutate IP=sha256 [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  core:   {tests: [test_nist_example_abc, test_nist_cavp_shortmsg, test_init_load_matches_model, test_throughput_back_to_back], configs: [default]}
-  engine: {tests: [test_all_lengths_0_200, test_hmac_rfc4231_and_cavp, test_random_gaps_backpressure, test_result_stall, test_raw_block, test_raw_proto_err], configs: [db1, db0]}
+  core: {configs: [db1], tests: [sha256_core_seq, sha256_core_corner_seq]}
+  engine: {configs: [db1, db0]}
 mutants:
+  - id: C0
+    bench: core
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/sha256/sha256_pkg.sv
+    from: '6''d37: k_const = 32''h766a0abb;'
+    to: '6''d37: k_const = 32''h766a0abb;'
+  - id: C1
+    bench: engine
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/sha256/sha256_pkg.sv
+    from: '6''d37: k_const = 32''h766a0abb;'
+    to: '6''d37: k_const = 32''h766a0abb;'
   - id: M1
     bench: core
     note: sai một hằng K[37] (FIPS 180-4 §4.2.2)

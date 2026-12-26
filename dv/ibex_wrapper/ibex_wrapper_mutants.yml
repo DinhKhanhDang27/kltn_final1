@@ -1,11 +1,15 @@
-# Mutation test cho ibex_wrapper (chỉ mã của đồ án: phần nối dây; mã Ibex vendor giữ nguyên, D57) — make mutate IP=ibex_wrapper
-# Mỗi mutant phải làm ít nhất 1 test FAIL (CLAUDE.md rule 6). Chỉ chạy Verilator (Ibex không dùng được với Icarus).
-sim: verilator
+# Mutation test của ibex_wrapper — chạy: make mutate IP=ibex_wrapper [ID="<id> ..."]
+# Mỗi mutant phải làm ít nhất một sequence UVM FAIL (CLAUDE.md 7.3); mutant đối chứng không đổi gì và phải báo LỌT.
+# Bench không khai `tests` thì chạy mọi sequence hợp lệ của config, dừng ở sequence FAIL đầu tiên.
 benches:
-  ibex:
-    tests: [test_ib1_alu_ls_mul, test_ib2_interrupts, test_ib3_byte_half_stores, test_ib4_reset_restarts, test_ib5_boot_address]
-    configs: [default]
+  ibex: {configs: [default]}
 mutants:
+  - id: C0
+    bench: ibex
+    note: đối chứng, không đổi gì, phải LỌT
+    file: rtl/ibex_wrapper/ibex_wrapper.sv
+    from: "      .irq_timer_i,\n"
+    to: "      .irq_timer_i,\n"
   - {id: W1, bench: ibex, file: rtl/ibex_wrapper/ibex_wrapper.sv, note: "irq_timer_i không nối",
      from: "      .irq_timer_i,\n", to: "      .irq_timer_i(1'b0),\n"}
   - {id: W2, bench: ibex, file: rtl/ibex_wrapper/ibex_wrapper.sv, note: "irq_software_i không nối",

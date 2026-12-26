@@ -7,13 +7,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import axi_tb_wrap  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-TB = ROOT / "dv/axi_xbar/axi_xbar_tb.sv"
-
-
-def test_committed_wrapper_matches_generator():
-    assert TB.read_text(encoding="utf-8") == axi_tb_wrap.render(8, 16), "chạy: util/dvgen/axi_tb_wrap.py --out " + str(TB)
-
 
 def test_first_line_is_generated_header():
     assert axi_tb_wrap.gen(2, 2).splitlines()[0] == axi_tb_wrap.HEADER

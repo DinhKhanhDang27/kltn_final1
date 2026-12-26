@@ -1,0 +1,50 @@
+No.,Main category,Sub category,HW Feature Description,Cover bins,Check Criteria,Test Flow,Test Command,Status,Note,Owner,Total,Covered,Priority,Total Pin,Cover Pin
+1,Register,Register access,"Reset values, read-write bits, access rules.","* All 13 registers
+* Patterns, walking 1, walking 0
+* Partial PSTRB 0..14
+* Unmapped, misaligned offset
+* Back-to-back write, read","* Reset values match register table
+* Readback = write & RW mask
+* PSLVERR where expected
+* Rejected write has no effect
+* New value returned","1) Release reset, read all registers.
+2) Write each pattern.
+3) Read back and compare.
+4) Send illegal accesses.
+5) Check PSLVERR and register value.
+6) Run back-to-back access.","util/frun test-testc=gpio_test-seqc=gpio_reg_reset_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_reg_rw_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_reg_access_corner_seq --ip gpio",PASS,,Phạm Chí Đạt,3,3,HIGH,,
+2,Output,Atomic output,"DATA_OUT, SET, CLR, TGL.","* Each command
+* 200 random back-to-back commands
+* Zero mask, reset while high","* Output and readback correct
+* Only masked bits change","1) Write each command.
+2) Read DATA_OUT_RB.
+3) Run random commands.","util/frun test-testc=gpio_test-seqc=gpio_output_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_output_corner_seq --ip gpio",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+3,Input,Input sync,2-FF synchronizer latency.,"* Each pin
+* Read at P+2, P+3, P+4","* DATA_IN equals pins
+* New value from P+3","1) Drive pins.
+2) Read DATA_IN at swept cycles.","util/frun test-testc=gpio_test-seqc=gpio_input_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_input_corner_seq --ip gpio",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+4,,Debounce filter,Pulse width filter.,"* N = 0, 1, 2, 5, 16, 100, 70000
+* Width N-1 and N
+* Glitch train, filter toggle","* Short pulse rejected
+* No accumulation
+* No false edge","1) Program N.
+2) Send pulses N-1 and N.
+3) Send glitch train.","util/frun test-testc=gpio_test-seqc=gpio_filter_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_filter_corner_seq --ip gpio",PASS,,Phạm Chí Đạt,2,2,HIGH,,
+5,Interrupt,Edge interrupt,"Rise, fall flags and irq_o.","* Rise and fall masks
+* W1C swept around event
+* INTR_EN change while pending
+* 4000 random cycles
+* Reset during traffic","* Event wins over clear
+* irq_o = STATUS & INTR_EN
+* Outputs equal model every cycle","1) Enable edges.
+2) Toggle pins.
+3) Clear around the event.
+4) Drive pins and APB in parallel.
+5) Reset at the end.","util/frun test-testc=gpio_test-seqc=gpio_edge_irq_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_edge_irq_corner_seq --ip gpio
+util/frun test-testc=gpio_test-seqc=gpio_random_corner_seq --ip gpio",PASS,,Phạm Chí Đạt,3,3,HIGH,,

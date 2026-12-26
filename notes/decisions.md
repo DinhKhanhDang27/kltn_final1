@@ -750,3 +750,14 @@
 - **Công cụ:** python-docx 1.2.0, matplotlib 3.11.2 (pip, env soc). Số trang của mục lục cần LibreOffice có Writer (`libreoffice-writer`); máy hiện chỉ có `libreoffice-core`, lần dựng này dùng gói Writer giải nén tạm ngoài repo.
 - **Lý do:** người dùng yêu cầu file docx giống báo cáo đồ án trước; sinh bằng script để đo lại thì dựng lại được.
 - **Đã loại:** soạn tay trong Word (số liệu dễ lệch nguồn); pandoc từ markdown (không kiểm soát được bìa và bảng theo mẫu).
+
+## [2026-12-25] D115 — Kiểm chứng mức IP chuyển từ cocotb sang UVM 1.2 trên Vivado xsim 2023.2
+- **Quyết định:** 17 IP trong `dv/` (trừ `top_fpga` là mức SoC) dùng testbench UVM ở `dv/<ip>/verif/uvm/{common,interface,agent,scoreboard,env,sequence,test,tb}`, theo cấu trúc của dự án mẫu `dma_blk`. Phần dùng chung ở `dv/common/uvm/`.
+  - Một lớp test cho mỗi IP; sequence chọn bằng `+SEQ_CLASS`. Tên sequence: `<ip>_<khía cạnh>_seq` (happy) và `<ip>_<khía cạnh>_corner_seq` (biên).
+  - Mỗi IP có `dv/<ip>/<ip>_testplan.csv`; cột Status và Covered do `util/flow/uvmflow.py` ghi theo kết quả chạy thật, không điền tay.
+  - Lệnh: `make sim IP=<ip> [SUITE=smoke|regress|full] [CONFIG=..] [TEST="<seq> .."]`, `make mutate IP=<ip>`, hoặc `util/frun test-testc=<ip>_test-seqc=<seq> --ip <ip>`.
+  - Bench cocotb của 17 IP được gỡ (còn trong git ở `e8276ea`). Giữ `dv/sysdbg/jtag_scan.py` vì test SoC `top_fpga` dùng, và `dv/axi_xbar` phần formal.
+  - RTL không đổi. Lỗi còn lại và giới hạn của xsim ghi ở `docs/uvm_bug_report.md`.
+- **Lý do:** người dùng yêu cầu môi trường UVM như dự án mẫu của giảng viên; máy có sẵn Vivado 2023.2 kèm UVM 1.2.
+- **Đã loại:** chạy UVM bằng Verilator (chưa thử; người dùng chọn Vivado 2023.2); giữ song song hai môi trường (hai nơi khai báo cùng một yêu cầu).
+- **Còn mở:** chương kiểm chứng và ma trận truy vết trong 17 SPEC, `CLAUDE.md` mục 4 và 7 còn nhắc test cocotb.

@@ -9,3 +9,8 @@ time,commit,ip,bench,suite,sim,sim_version,config,params,pass,fail,status,second
 2026-12-15T05:19:55,e252d3c-dirty,gpio,gpio,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,n32,"{NumIn: 32, NumOut: 32}",14,0,PASS,14.1,util/flow/simflow.py sim gpio --suite full
 2026-12-15T05:20:09,e252d3c-dirty,gpio,gpio,full,verilator,Verilator 5.054 2026-11-01 rev conda-forge build,small,"{NumIn: 5, NumOut: 8}",14,0,PASS,10.6,util/flow/simflow.py sim gpio --suite full
 2026-12-15T05:20:48,e252d3c-dirty,gpio,-,mutation,icarus,Icarus Verilog version 13.0 (stable) (v13_0),-,-,21,0,PASS,,util/flow/simflow.py mutate gpio
+2026-12-26T00:15:10,e8276ea-dirty,gpio,uvm,full,xsim,Vivado Simulator v2023.2,n32,"{NumIn: 32, NumOut: 32}",12,0,PASS,204.4,util/flow/simflow.py sim gpio --suite full
+2026-12-26T00:15:10,e8276ea-dirty,gpio,uvm,full,xsim,Vivado Simulator v2023.2,small,"{NumIn: 5, NumOut: 8}",12,0,PASS,226.7,util/flow/simflow.py sim gpio --suite full
+2026-12-26T00:15:10,e8276ea-dirty,gpio,uvm,full,xsim,Vivado Simulator v2023.2,bad_out33,"{NumOut: 33, _expect: elab_fail, _expect_msg: NumOut must be in 1\.\.32}",1,0,PASS,14.8,util/flow/simflow.py sim gpio --suite full
+2026-12-26T00:15:10,e8276ea-dirty,gpio,uvm,full,xsim,Vivado Simulator v2023.2,bad_in33,"{NumIn: 33, _expect: elab_fail, _expect_msg: NumIn must be in 1\.\.32}",1,0,PASS,13.1,util/flow/simflow.py sim gpio --suite full
+2026-12-26T01:48:45,e8276ea-dirty,gpio,-,mutation,xsim,Vivado Simulator v2023.2,-,-,4,0,PASS,,util/flow/simflow.py mutate gpio --id C0 --id M1 --id M11 --id M21

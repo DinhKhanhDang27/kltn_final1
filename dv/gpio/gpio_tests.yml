@@ -1,26 +1,13 @@
-# Cấu hình test của gpio — chạy: make sim IP=gpio [SUITE=smoke|regress|full]
-# Bench `gpio`: bộ TEST-GPIO1…GPIO8 (SPEC BLK-GPIO-001 mục Đặc tả kiểm chứng).
-#   GPIO1 test_reset_and_cfg, test_reset_clears_state
-#   GPIO2 test_output_ops_directed, test_output_ops_random
-#   GPIO3 test_input_sync_latency
-#   GPIO4 test_edges_and_irq, test_irq_level_semantics
-#   GPIO5 test_filter_threshold, test_filter_latency_and_large_n, test_filter_glitch_train,
-#         test_filter_per_bit_and_enable
-#   GPIO6 test_w1c_race
-#   GPIO7 test_random_vs_model, test_random_back_to_back_apb
-#   GPIO8 cấu hình `small` (NumOut = 8, NumIn = 5): chạy lại toàn bộ test ở cấu hình tham số khác
-benches:
-  gpio:
-    toplevel: gpio
-    module: test_gpio
-    configs:
-      n32:   {NumOut: 32, NumIn: 32}     # cấu hình SoC (D50)
-      small: {NumOut: 8, NumIn: 5}       # tham số khác mặc định: kiểm mặt nạ theo NumOut/NumIn
+# Cấu hình test UVM của gpio — chạy: make sim IP=gpio [SUITE=smoke|regress|full] [CONFIG=<cfg>] [TEST="<seq> ..."]
+flow: uvm
+dut: gpio
+default_configs: [n32]
+configs:
+  n32: {NumOut: 32, NumIn: 32}     # cấu hình SoC (D50)
+  small: {NumOut: 8, NumIn: 5}
+  bad_out33: {NumOut: 33, _expect: elab_fail, _expect_msg: 'NumOut must be in 1\.\.32'}
+  bad_in33: {NumIn: 33, _expect: elab_fail, _expect_msg: 'NumIn must be in 1\.\.32'}
 suites:
-  smoke:
-    - {bench: gpio, sims: [icarus], configs: [n32],
-       tests: [test_reset_and_cfg, test_output_ops_directed, test_edges_and_irq, test_w1c_race]}
-  regress:
-    - {bench: gpio, sims: [icarus], configs: all, tests: all}
-  full:
-    - {bench: gpio, sims: [icarus, verilator], configs: all, tests: all}
+  smoke: [gpio_reg_reset_seq, gpio_output_seq]
+  regress: all
+  full: all
